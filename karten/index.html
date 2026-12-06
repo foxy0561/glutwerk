@@ -336,15 +336,14 @@ h2.sec small{font-size:15px;color:var(--muted);letter-spacing:0}
 
 .reveal{position:relative;z-index:2;display:none;flex-direction:column;align-items:center;gap:6px;width:100%}
 .reveal.on{display:flex}
-.rstack{position:relative;width:min(240px,56vw,calc((100vh - 400px) * .716));aspect-ratio:63/88;margin:26px 0 44px}
+.rstack{position:relative;width:min(240px,56vw,calc((100vh - 400px) * .716));aspect-ratio:63/88;margin:8px 0 34px}
 .rslot{--rc:var(--common);--d:0;container-type:inline-size;position:absolute;inset:0;perspective:900px;
   opacity:0;transform:translateY(40vh) scale(.5) rotate(var(--rot,0deg));transition:opacity .45s,transform .65s cubic-bezier(.2,1.3,.4,1)}
-.rslot.in{opacity:1;transform:translate(calc(var(--d)*5px),calc(var(--d)*-4px)) rotate(calc(var(--d)*1.1deg)) scale(calc(1 - var(--d)*.03))}
-/* oberste Karte: größer und ein Stück nach oben geschoben, hebt sich vom Stapel ab */
-.rslot.in.top{transform:translateY(-16px) scale(1.08)}
-.rslot.in:not(.top){filter:brightness(calc(1 - var(--d)*.07))}
-.rslot.top{cursor:pointer}
-.rslot.top.in:not(.flipped):hover{transform:translateY(-22px) scale(1.1)}
+.rslot.in{opacity:1;transform:translate(calc(var(--d)*5px),calc(var(--d)*-4px)) rotate(calc(var(--d)*1.1deg))}
+.rslot.in.vorn{transform:none}
+.rslot.in:not(.vorn){filter:brightness(calc(1 - var(--d)*.07))}
+.rslot.vorn{cursor:pointer}
+.rslot.vorn.in:not(.flipped):hover{transform:translateY(-10px)}
 .rslot.in.out{opacity:0;transform:translateY(46vh) scale(.45) rotate(14deg);transition:opacity .5s .1s,transform .55s ease-in;pointer-events:none}
 .rrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:min(760px,94vw);min-height:12px}
 .rthumb{--rc:var(--common);container-type:inline-size;position:relative;width:clamp(44px,9vw,72px);aspect-ratio:63/88;cursor:pointer;border-radius:5% / 3.6%;box-shadow:0 0 0 2px var(--rc),0 4px 12px rgba(0,0,0,.5);animation:thumbIn .45s cubic-bezier(.2,1.3,.4,1)}
@@ -357,10 +356,10 @@ h2.sec small{font-size:15px;color:var(--muted);letter-spacing:0}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face.front{transform:rotateY(180deg)}
 /* Vorahnung: die Rückseite leuchtet in der Seltenheitsfarbe */
-.rslot.top:not(.flipped).r-rare .cback{box-shadow:inset 0 0 0 1cqw #7a3a14,0 0 22px 2px var(--rc)}
-.rslot.top:not(.flipped).r-epic .cback{box-shadow:inset 0 0 0 1cqw #7a3a14,0 0 30px 6px var(--rc);animation:pulseGlow 1.2s ease-in-out infinite}
-.rslot.top:not(.flipped).r-legendary .cback,.rslot.top:not(.flipped).r-mythic .cback{box-shadow:inset 0 0 0 1cqw #7a3a14,0 0 40px 10px var(--rc);animation:pulseGlow .8s ease-in-out infinite}
-.rslot.top:not(.flipped).r-legendary .flipper,.rslot.top:not(.flipped).r-mythic .flipper{animation:tremble .25s linear infinite}
+.rslot.vorn:not(.flipped).r-rare .cback{box-shadow:inset 0 0 0 1cqw #7a3a14,0 0 22px 2px var(--rc)}
+.rslot.vorn:not(.flipped).r-epic .cback{box-shadow:inset 0 0 0 1cqw #7a3a14,0 0 30px 6px var(--rc);animation:pulseGlow 1.2s ease-in-out infinite}
+.rslot.vorn:not(.flipped).r-legendary .cback,.rslot.vorn:not(.flipped).r-mythic .cback{box-shadow:inset 0 0 0 1cqw #7a3a14,0 0 40px 10px var(--rc);animation:pulseGlow .8s ease-in-out infinite}
+.rslot.vorn:not(.flipped).r-legendary .flipper,.rslot.vorn:not(.flipped).r-mythic .flipper{animation:tremble .25s linear infinite}
 @keyframes pulseGlow{50%{filter:brightness(1.35)}}
 @keyframes tremble{25%{transform:translate(1px,-1px) rotate(.6deg)}75%{transform:translate(-1px,1px) rotate(-.6deg)}}
 .rays{position:absolute;left:50%;top:50%;width:280%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;opacity:0;transition:opacity .5s;
@@ -1416,7 +1415,7 @@ function layoutStack() {
     const i = +s.dataset.i, d = i - op.top;
     s.style.setProperty("--d", Math.min(Math.max(d, 0), 5));
     s.style.zIndex = d < 0 ? 0 : 100 - d;
-    s.classList.toggle("top", i === op.top);
+    s.classList.toggle("vorn", i === op.top);
     if (i === op.top) { s.tabIndex = 0; } else s.removeAttribute("tabindex");
   });
 }
@@ -1442,7 +1441,7 @@ $("reveal").addEventListener("click", e => {
   const th = e.target.closest(".rthumb");
   if (th) { const x = op.pulls[+th.dataset.i]; openZoom(x.c.id, x.foil); return; }
   if (op.stage !== "cards") return;
-  const s = e.target.closest(".rslot.top");
+  const s = e.target.closest(".rslot.vorn");
   if (!s) return;
   if (!s.classList.contains("flipped")) flip(s);
   else if (s.dataset.ready) sendAway(s);

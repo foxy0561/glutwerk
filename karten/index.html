@@ -306,34 +306,59 @@ h2.sec small{font-size:15px;color:var(--muted);letter-spacing:0}
 @keyframes flash{0%{opacity:.95}100%{opacity:0}}
 .op-hint{position:relative;z-index:2;font-family:Rajdhani,sans-serif;font-weight:700;font-size:20px;letter-spacing:2px;text-transform:uppercase;color:#ffcf9c;text-align:center;min-height:26px;animation:breathe 1.6s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.5}}
-.op-pack{position:relative;z-index:2;width:min(250px,58vw);cursor:pointer;transition:transform .4s}
+.op-pack{--tp:0;position:relative;z-index:2;width:min(250px,58vw);cursor:grab;transition:transform .4s;touch-action:none;outline:none;-webkit-user-select:none;user-select:none}
+.op-pack.drag{cursor:grabbing}
+.op-pack.drag .pack{transform:rotate(calc(var(--tp)*2.2deg)) scale(1.02)}
+.op-pack .pack{transition:transform .25s}
 .op-pack .pack{animation:packIn .7s cubic-bezier(.2,1.4,.4,1)}
 @keyframes packIn{from{transform:translateY(60vh) rotate(-12deg) scale(.6)}}
-.op-pack:hover .pack{transform:scale(1.03)}
 .op-pack.shake .pack{animation:shake .5s linear}
 .op-pack.shake2 .pack{animation:shake 0.4s linear infinite}
 @keyframes shake{10%,90%{transform:translateX(-2px) rotate(-1deg)}20%,80%{transform:translateX(4px) rotate(1.5deg)}30%,50%,70%{transform:translateX(-6px) rotate(-2deg)}40%,60%{transform:translateX(6px) rotate(2deg)}}
-.op-pack.torn .pk-top{transform:translate(70%,-140%) rotate(38deg);opacity:0}
+.op-pack .pk-top{clip-path:inset(0 0 0 calc(var(--tp)*100%))}
+/* aufgerissener Teil: Spalt mit Glut-Licht und der nach oben geklappte Streifen */
+.pk-slit{position:absolute;left:0;top:0;height:15.5%;width:calc(var(--tp)*100%);background:linear-gradient(#ffe2a8,#ff8a3c 45%,#200a03);box-shadow:0 0 5cqw 1cqw rgba(255,190,100,.85);border-radius:5cqw 0 0 0;pointer-events:none}
+.pk-flap{position:absolute;left:0;top:0;height:15%;width:calc(var(--tp)*100%);pointer-events:none;
+  background:linear-gradient(160deg,var(--p1),var(--p2) 80%);border-radius:5cqw 0 0 0;overflow:hidden;
+  transform-origin:100% 100%;transform:translate(0,calc(var(--tp)*-14%)) rotate(calc(var(--tp)*-30deg));box-shadow:0 1cqw 3cqw rgba(0,0,0,.45)}
+.pk-flap::after{content:"";position:absolute;left:0;right:0;top:20%;height:30%;background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 2cqw,rgba(255,255,255,.12) 2cqw 4cqw)}
+.op-pack.torn .pk-flap{transition:transform .65s ease-in,opacity .65s;transform:translate(-60%,-380%) rotate(-70deg);opacity:0}
+/* Hilfslinie: hier von links nach rechts aufziehen */
+.tear-guide{position:absolute;left:-6%;right:-6%;top:calc(15% - 10px);height:20px;pointer-events:none;transition:opacity .3s}
+.tear-guide i{position:absolute;left:6%;right:6%;top:9px;border-top:2px dashed rgba(255,235,200,.9);filter:drop-shadow(0 0 4px rgba(255,170,80,.9))}
+.tear-guide b{position:absolute;left:3%;top:-9px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:#2a1000;background:linear-gradient(135deg,#ffcf9c,#ff8a3c);box-shadow:0 0 18px rgba(255,170,80,.9);animation:nudge 1.5s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(min(150px,34vw))}}
+.op-pack.drag .tear-guide,.op-pack.torn .tear-guide{opacity:0}
 .op-pack.gone .pack{transition:transform .6s ease-in,opacity .6s;transform:translateY(80vh) rotate(8deg);opacity:0}
 .op-glow{position:absolute;z-index:1;width:min(560px,130vw);aspect-ratio:1;border-radius:50%;
   background:conic-gradient(from var(--ang),transparent 0 8deg,rgba(255,170,90,.18) 8deg 16deg,transparent 16deg 30deg,rgba(255,170,90,.14) 30deg 36deg,transparent 36deg 60deg);
   -webkit-mask:radial-gradient(circle,#000 20%,transparent 70%);mask:radial-gradient(circle,#000 20%,transparent 70%);animation:spin 18s linear infinite;pointer-events:none}
 
-.reveal{position:relative;z-index:2;display:none;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2vw,22px);max-width:1100px;width:100%}
+.reveal{position:relative;z-index:2;display:none;flex-direction:column;align-items:center;gap:6px;width:100%}
 .reveal.on{display:flex}
-.rslot{--rc:var(--common);container-type:inline-size;position:relative;width:clamp(96px,17vw,190px);aspect-ratio:63/88;perspective:900px;cursor:pointer;
+.rstack{position:relative;width:min(240px,56vw,calc((100vh - 400px) * .716));aspect-ratio:63/88;margin-bottom:34px}
+.rslot{--rc:var(--common);--d:0;container-type:inline-size;position:absolute;inset:0;perspective:900px;
   opacity:0;transform:translateY(40vh) scale(.5) rotate(var(--rot,0deg));transition:opacity .45s,transform .65s cubic-bezier(.2,1.3,.4,1)}
-.rslot.in{opacity:1;transform:none}
+.rslot.in{opacity:1;transform:translate(calc(var(--d)*5px),calc(var(--d)*-4px)) rotate(calc(var(--d)*1.1deg))}
+.rslot.in:not(.top){filter:brightness(calc(1 - var(--d)*.07))}
+.rslot.top{cursor:pointer}
+.rslot.top.in:not(.flipped):hover{transform:translateY(-8px) scale(1.02)}
+.rslot.in.out{opacity:0;transform:translateY(46vh) scale(.45) rotate(14deg);transition:opacity .5s .1s,transform .55s ease-in;pointer-events:none}
+.rrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:min(760px,94vw);min-height:12px}
+.rthumb{--rc:var(--common);container-type:inline-size;position:relative;width:clamp(44px,9vw,72px);aspect-ratio:63/88;cursor:pointer;border-radius:5% / 3.6%;box-shadow:0 0 0 2px var(--rc),0 4px 12px rgba(0,0,0,.5);animation:thumbIn .45s cubic-bezier(.2,1.3,.4,1)}
+.rthumb.r-rare{--rc:var(--rare)}.rthumb.r-epic{--rc:var(--epic)}.rthumb.r-legendary{--rc:var(--legendary)}.rthumb.r-mythic{--rc:var(--mythic)}
+.rthumb[data-tag]::after{content:attr(data-tag);position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);white-space:nowrap;font-size:9px;font-weight:800;letter-spacing:.5px;padding:1px 5px;border-radius:4px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#140800}
+@keyframes thumbIn{from{transform:translateY(-120px) scale(1.6);opacity:0}}
 .rslot.r-rare{--rc:var(--rare)}.rslot.r-epic{--rc:var(--epic)}.rslot.r-legendary{--rc:var(--legendary)}.rslot.r-mythic{--rc:var(--mythic)}
 .flipper{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,1.25,.5,1)}
 .rslot.flipped .flipper{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face.front{transform:rotateY(180deg)}
 /* Vorahnung: die Rückseite leuchtet in der Seltenheitsfarbe */
-.rslot:not(.flipped).r-rare .cback{box-shadow:inset 0 0 0 1cqw #7a3a14,0 0 22px 2px var(--rc)}
-.rslot:not(.flipped).r-epic .cback{box-shadow:inset 0 0 0 1cqw #7a3a14,0 0 30px 6px var(--rc);animation:pulseGlow 1.2s ease-in-out infinite}
-.rslot:not(.flipped).r-legendary .cback,.rslot:not(.flipped).r-mythic .cback{box-shadow:inset 0 0 0 1cqw #7a3a14,0 0 40px 10px var(--rc);animation:pulseGlow .8s ease-in-out infinite}
-.rslot:not(.flipped).r-legendary .flipper,.rslot:not(.flipped).r-mythic .flipper{animation:tremble .25s linear infinite}
+.rslot.top:not(.flipped).r-rare .cback{box-shadow:inset 0 0 0 1cqw #7a3a14,0 0 22px 2px var(--rc)}
+.rslot.top:not(.flipped).r-epic .cback{box-shadow:inset 0 0 0 1cqw #7a3a14,0 0 30px 6px var(--rc);animation:pulseGlow 1.2s ease-in-out infinite}
+.rslot.top:not(.flipped).r-legendary .cback,.rslot.top:not(.flipped).r-mythic .cback{box-shadow:inset 0 0 0 1cqw #7a3a14,0 0 40px 10px var(--rc);animation:pulseGlow .8s ease-in-out infinite}
+.rslot.top:not(.flipped).r-legendary .flipper,.rslot.top:not(.flipped).r-mythic .flipper{animation:tremble .25s linear infinite}
 @keyframes pulseGlow{50%{filter:brightness(1.35)}}
 @keyframes tremble{25%{transform:translate(1px,-1px) rotate(.6deg)}75%{transform:translate(-1px,1px) rotate(-.6deg)}}
 .rays{position:absolute;left:50%;top:50%;width:280%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;opacity:0;transition:opacity .5s;
@@ -360,6 +385,9 @@ h2.sec small{font-size:15px;color:var(--muted);letter-spacing:0}
 .op-summary b{color:#fff}
 .mute{position:absolute;top:14px;right:14px;z-index:6;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);display:grid;place-items:center;font-size:18px}
 .skip{position:absolute;top:14px;left:14px;z-index:6}
+.vol{position:absolute;top:14px;right:14px;z-index:6;display:flex;align-items:center;gap:6px;padding-right:14px;border-radius:21px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15)}
+.vol .mute{position:static;border:none;background:none}
+.vol input[type=range]{width:min(110px,26vw);accent-color:var(--accent);cursor:pointer}
 
 /* ---------- Karte groß ---------- */
 .zoom{position:fixed;inset:0;z-index:110;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;background:rgba(3,4,8,.88);backdrop-filter:blur(6px)}
@@ -406,8 +434,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
   .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   .count{min-width:22px;height:22px;font-size:13px;top:-6px;right:-6px}
   .count.foilc{top:18px}
-  .rslot{width:calc((100vw - 64px) / 3)}
-  .reveal{gap:44px 10px}
+  .rstack{width:min(220px,58vw,calc((100vh - 380px) * .716))}
   .rtag{font-size:10px;bottom:-24px;padding:3px 6px}
   .op-actions{margin-top:24px}
   .toasts{left:12px;right:12px;align-items:stretch}
@@ -501,7 +528,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
 <div class="opening" id="opening">
   <canvas id="fx"></canvas>
   <div class="flash" id="flash"></div>
-  <button class="mute" id="muteBtn" title="Ton an/aus" data-en-title="Sound on/off">🔊</button>
+  <div class="vol"><button class="mute" id="muteBtn" title="Ton an/aus" data-en-title="Sound on/off">🔊</button>
+    <input type="range" id="volRange" min="0" max="100" step="1" title="Lautstärke" data-en-title="Volume" aria-label="Lautstärke"></div>
   <div class="big-word" id="bigWord"></div>
   <div class="op-glow" id="opGlow"></div>
   <div class="op-hint" id="opHint"></div>
@@ -1008,8 +1036,8 @@ const FLAME_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1
 function aktRuecken() {
   try { const d = JSON.parse(store("glutwerk-decks") || "null"); const a = d && d.liste.find(x => x.id === d.aktiv); return (a && a.ruecken) || "glut"; } catch (e) { return "glut"; }
 }
-const packHTML = key => `<div class="pack ${key}">
-  <div class="pk-top"></div>
+const packHTML = (key, tear) => `<div class="pack ${key}">
+  <div class="pk-top"></div>${tear ? '<div class="pk-slit"></div><div class="pk-flap"></div>' : ""}
   <div class="pk-body"><div class="pk-brand">Glutwerk</div><div class="pk-emblem">${FLAME_SVG}</div>
   <div class="pk-name">${esc(PACKS[key].name.replace(/[- ]Pack$/, ""))}<br>Pack</div><div class="pk-sub">${L("Serie 1", "Series 1")} · ${PACKS[key].size} ${L("Karten", "cards")}</div></div>
 </div>`;
@@ -1274,67 +1302,170 @@ function buyPack(key, free, staub) {
    ========================================================= */
 let op = null;
 function startOpening(key, pulls, refund, sets) {
-  op = { key, pulls, refund, sets, flipped: 0, stage: "pack", taps: 0 };
+  op = { key, pulls, refund, sets, flipped: 0, stage: "pack", top: 0, tp: 0 };
   const best = pulls[pulls.length - 1].c.r;
   $("opening").classList.toggle("mythic-bg", best === "mythic");
-  $("opPack").innerHTML = packHTML(key);
+  $("opPack").innerHTML = packHTML(key, true) + `<div class="tear-guide"><i></i><b>➜</b></div>`;
   $("opPack").className = "op-pack";
+  $("opPack").style.setProperty("--tp", 0);
   $("opPack").style.display = "";
+  $("opPack").tabIndex = 0;
+  $("opPack").setAttribute("role", "button");
+  $("opPack").setAttribute("aria-label", L("Pack aufreißen", "Tear the pack open"));
   $("opGlow").style.display = "";
   $("reveal").className = "reveal"; $("reveal").innerHTML = "";
   $("opSummary").innerHTML = ""; $("opActions").innerHTML = "";
-  $("opHint").textContent = L("Tippe auf das Pack", "Tap the pack");
+  $("opHint").textContent = L("Zieh das Pack oben von links nach rechts auf", "Rip the pack open along the top, from left to right");
   $("opening").classList.add("open");
   document.body.style.overflow = "hidden";
   fxResize(); audio();
 }
-$("opPack").onclick = () => {
-  if (!op || op.stage !== "pack") return;
-  op.taps++;
+
+/* ---- Pack aufziehen: oben anfassen und nach rechts ziehen ---- */
+const TEAR_END = .96;          // ab hier ist das Pack offen
+let tear = null;               // laufende Geste { id, p, lastTick }
+function setTear(p) {
+  if (!op) return;
+  op.tp = p;
+  $("opPack").style.setProperty("--tp", p.toFixed(3));
+}
+function tearAnim(from, to, ms, done) {
+  const t0 = performance.now();
+  (function step(t) {
+    if (!op) return;
+    const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    setTear(from + (to - from) * e);
+    if (k < 1) requestAnimationFrame(step); else done && done();
+  })(t0);
+}
+function tearProgress(e) {
+  const r = $("opPack").querySelector(".pack").getBoundingClientRect();
+  return { p: Math.max(0, Math.min(1, (e.clientX - r.left - r.width * .04) / (r.width * .92))), r };
+}
+$("opPack").addEventListener("pointerdown", e => {
+  if (!op || op.stage !== "pack" || tear) return;
+  const { p, r } = tearProgress(e);
+  const y = (e.clientY - r.top) / r.height;
+  const inZone = y > -.08 && y < .36 && e.clientX > r.left - 28 && e.clientX < r.right + 28;
   const el = $("opPack");
-  if (op.taps === 1) {
-    $("opHint").textContent = L("Nochmal!", "Again!");
+  if (!inZone || p > .3) {
+    /* falsch angefasst: wackeln und nochmal erklären */
+    $("opHint").textContent = !inZone ? L("Greif das Pack ganz oben an und zieh nach rechts", "Grab the pack at the very top and pull to the right") : L("Fang links an und zieh nach rechts", "Start on the left and pull to the right");
     el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
     sfx("tap");
     return;
   }
+  tear = { id: e.pointerId, lastTick: 0 };
+  try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  el.classList.add("drag"); el.classList.remove("shake");
+  $("opHint").textContent = L("Weiter nach rechts …", "Keep pulling right …");
+  setTear(p);
+  e.preventDefault();
+});
+$("opPack").addEventListener("pointermove", e => {
+  if (!tear || e.pointerId !== tear.id || !op) return;
+  const { p } = tearProgress(e);
+  if (p > op.tp + .035 && p - tear.lastTick > .04) { tear.lastTick = p; sfx("rip", p); }
+  setTear(p);
+  if (p >= TEAR_END) { endTear(true); }
+});
+function endTear(done) {
+  if (!tear || !op) return;
+  try { $("opPack").releasePointerCapture(tear.id); } catch (err) {}
+  tear = null;
+  $("opPack").classList.remove("drag");
+  if (done || op.tp > .82) { tearOpen(); return; }
+  /* nicht weit genug: Streifen federt zurück */
+  tearAnim(op.tp, 0, 260);
+  $("opHint").textContent = L("Etwas weiter! Von links nach rechts ganz durchziehen", "A bit further! Pull all the way from left to right");
+}
+["pointerup", "pointercancel"].forEach(ev => $("opPack").addEventListener(ev, e => { if (tear && e.pointerId === tear.id) endTear(false); }));
+/* Tastatur: Enter oder Leertaste reißt das Pack selbst auf */
+$("opPack").addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && op && op.stage === "pack" && !tear) {
+    e.preventDefault();
+    $("opPack").classList.add("drag");
+    sfx("rumble");
+    tearAnim(0, 1, 700, () => { $("opPack").classList.remove("drag"); tearOpen(); });
+  }
+});
+function tearOpen() {
+  if (!op || op.stage !== "pack") return;
   op.stage = "tearing";
+  const el = $("opPack");
   $("opHint").textContent = "";
-  el.classList.remove("shake"); el.classList.add("shake2");
-  sfx("rumble");
+  setTear(1);
+  el.classList.add("torn");
+  sfx("tear");
+  const r = el.getBoundingClientRect();
+  for (let i = 0; i < 6; i++) setTimeout(() => burst(r.left + r.width * (.1 + i * .16), r.top + r.height * .15, "#ffcf9c", 14, 6), i * 45);
   setTimeout(() => {
-    el.classList.remove("shake2"); el.classList.add("torn");
-    sfx("tear");
-    const r = el.getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height * .15, "#ffcf9c", 60, 7);
-  }, 650);
-  setTimeout(() => {
+    if (!op) return;
     el.classList.add("gone");
     $("flash").classList.remove("go"); void $("flash").offsetWidth; $("flash").classList.add("go");
     dealCards();
-  }, 1250);
-};
+  }, 750);
+}
+
+/* ---- Karten: ein Stapel, nur die oberste lässt sich aufdecken ---- */
+const slotAt = i => document.querySelector(`.rslot[data-i="${i}"]`);
+function layoutStack() {
+  document.querySelectorAll(".rslot").forEach(s => {
+    const i = +s.dataset.i, d = i - op.top;
+    s.style.setProperty("--d", Math.min(Math.max(d, 0), 5));
+    s.style.zIndex = d < 0 ? 0 : 100 - d;
+    s.classList.toggle("top", i === op.top);
+    if (i === op.top) { s.tabIndex = 0; } else s.removeAttribute("tabindex");
+  });
+}
 function dealCards() {
-  op.stage = "cards";
+  op.stage = "cards"; op.top = 0; op.auto = false;
   setTimeout(() => { $("opPack").style.display = "none"; }, 600);
   $("opGlow").style.display = "none";
-  const rv = $("reveal");
-  rv.innerHTML = op.pulls.map((x, i) => `
-    <div class="rslot r-${x.c.r}" data-i="${i}" style="--rot:${(i - 2) * 9}deg">
+  const rv = $("reveal"), n = op.pulls.length;
+  rv.innerHTML = `<div class="rstack" id="rstack">${op.pulls.map((x, i) => `
+    <div class="rslot r-${x.c.r}" data-i="${i}" style="--rot:${(i % 2 ? 1 : -1) * 6}deg">
       <div class="rays"></div>
       <div class="flipper"><div class="face back">${backHTML(aktRuecken())}</div><div class="face front">${cardHTML(x.c, x.foil)}</div></div>
       <div class="rtag ${x.dup ? "dup" : "new"}">${x.isNew ? L("Neu!", "New!") : x.newFoil ? L("Neu: Glanz!", "New: shiny!") : `+${x.refund} Glut`}</div>
-    </div>`).join("");
+    </div>`).join("")}</div><div class="rrow" id="rrow"></div>`;
   rv.classList.add("on");
-  [...rv.children].forEach((s, i) => setTimeout(() => { s.classList.add("in"); sfx("deal"); }, 150 + i * 140));
-  setTimeout(() => { $("opHint").textContent = L("Tippe die Karten an", "Tap the cards"); showActions(); }, 300 + op.pulls.length * 140);
+  layoutStack();
+  /* untere Karten fliegen zuerst ein, die oberste zuletzt */
+  [...rv.querySelectorAll(".rslot")].reverse().forEach((s, k) => setTimeout(() => { if (!op) return; s.classList.add("in"); sfx("deal"); }, 150 + k * 140));
+  setTimeout(() => { if (!op) return; $("opHint").textContent = L("Tippe die oberste Karte an", "Tap the top card"); showActions(); }, 300 + n * 140);
 }
 $("reveal").addEventListener("click", e => {
-  const s = e.target.closest(".rslot");
-  if (!s || !op) return;
-  if (s.classList.contains("flipped")) { openZoom(op.pulls[+s.dataset.i].c.id, op.pulls[+s.dataset.i].foil); return; }
-  flip(s);
+  if (!op || op.auto) return;
+  const th = e.target.closest(".rthumb");
+  if (th) { const x = op.pulls[+th.dataset.i]; openZoom(x.c.id, x.foil); return; }
+  if (op.stage !== "cards") return;
+  const s = e.target.closest(".rslot.top");
+  if (!s) return;
+  if (!s.classList.contains("flipped")) flip(s);
+  else if (s.dataset.ready) sendAway(s);
 });
+$("reveal").addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("rslot")) { e.preventDefault(); e.target.click(); }
+});
+/* aufgedeckte Karte wandert nach unten in die Reihe, die nächste liegt oben */
+function sendAway(s) {
+  if (!op || s.classList.contains("out")) return;
+  const i = +s.dataset.i, x = op.pulls[i];
+  s.classList.add("out");
+  sfx("deal");
+  const th = document.createElement("div");
+  th.className = `rthumb r-${x.c.r}`;
+  th.dataset.i = i;
+  if (x.isNew || x.newFoil) th.dataset.tag = x.newFoil && !x.isNew ? L("GLANZ", "SHINY") : L("NEU", "NEW");
+  th.innerHTML = cardHTML(x.c, x.foil);
+  $("rrow").appendChild(th);
+  op.top = i + 1;
+  layoutStack();
+  setTimeout(() => s.remove(), 700);
+  if (op.top >= op.pulls.length) { $("opHint").textContent = ""; setTimeout(() => { if (op) finish(); }, 600); }
+  else $("opHint").textContent = L("Tippe die nächste Karte an", "Tap the next card");
+}
 function flip(s) {
   if (s.classList.contains("flipped")) return;
   s.classList.add("flipped");
@@ -1358,7 +1489,9 @@ function flip(s) {
     } else if (x.foil) bigWord(L("Glanz!", "Shiny!"), "#7df9ff", true);
     if (x.foil) burst(cx, cy, "#7df9ff", 30, 6);
   }, 330);
-  if (op.flipped === op.pulls.length) setTimeout(finish, 900);
+  setTimeout(() => { s.dataset.ready = "1"; }, 700);
+  if (op.top < op.pulls.length - 1) $("opHint").textContent = L("Tippe nochmal, um sie wegzulegen", "Tap again to put it away");
+  else { $("opHint").textContent = ""; setTimeout(() => { if (op && op.stage === "cards") sendAway(s); }, 1800); }
 }
 function bigWord(t, c, small) {
   const w = $("bigWord");
@@ -1370,11 +1503,18 @@ function bigWord(t, c, small) {
 }
 function showActions() {
   if (op.stage !== "cards") return;
-  $("opActions").innerHTML = `<button class="op-btn hot" id="flipAll">${L("Alle aufdecken", "Reveal all")}</button>`;
+  $("opActions").innerHTML = `<button class="op-btn" id="flipAll">${L("Alle nacheinander aufdecken", "Reveal all, one by one")}</button>`;
   $("flipAll").onclick = () => {
-    const rest = [...document.querySelectorAll(".rslot:not(.flipped)")];
-    rest.forEach((s, i) => setTimeout(() => flip(s), i * 380));
+    op.auto = true;
     $("opActions").innerHTML = "";
+    $("opHint").textContent = "";
+    (function step() {
+      if (!op || op.stage !== "cards") return;
+      const s = slotAt(op.top);
+      if (!s) return;
+      if (!s.classList.contains("flipped")) { flip(s); setTimeout(step, 1100); }
+      else { s.dataset.ready = "1"; sendAway(s); setTimeout(step, 500); }
+    })();
   };
 }
 function finish() {
@@ -1397,7 +1537,7 @@ function finish() {
 function closeOpening(keep) {
   $("opening").classList.remove("open");
   document.body.style.overflow = "";
-  op = null; parts.length = 0;
+  op = null; tear = null; parts.length = 0;
   renderAll();
   if (!keep) document.querySelector(".grid").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -1439,10 +1579,36 @@ function loop() {
 }
 
 /* ---- Ton (selbst erzeugt, keine Dateien) ---- */
-let ac = null, muted = store("glutwerk-cards-mute") === "1";
-$("muteBtn").textContent = muted ? "🔇" : "🔊";
-$("muteBtn").onclick = () => { muted = !muted; store("glutwerk-cards-mute", muted ? "1" : "0"); $("muteBtn").textContent = muted ? "🔇" : "🔊"; };
-function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch (e) { ac = null; } }
+let ac = null, master = null, muted = store("glutwerk-cards-mute") === "1";
+let vol = parseInt(store("glutwerk-cards-vol"), 10);
+if (!isFinite(vol)) vol = 40;                    // Standard: deutlich leiser als früher (100 = alte Lautstärke)
+function volIcon() { return muted || vol === 0 ? "🔇" : vol < 34 ? "🔈" : vol < 67 ? "🔉" : "🔊"; }
+function applyVol() {
+  $("volRange").value = muted ? 0 : vol;
+  $("muteBtn").textContent = volIcon();
+  if (master && ac) master.gain.setTargetAtTime(muted ? 0 : Math.pow(vol / 100, 2), ac.currentTime, .02);
+}
+$("muteBtn").onclick = () => {
+  muted = !muted && vol > 0;
+  if (!muted && vol === 0) vol = 40;
+  store("glutwerk-cards-mute", muted ? "1" : "0"); store("glutwerk-cards-vol", String(vol)); applyVol();
+};
+let volTick = 0;
+$("volRange").oninput = e => {
+  vol = +e.target.value; muted = vol === 0;
+  store("glutwerk-cards-mute", muted ? "1" : "0"); store("glutwerk-cards-vol", String(vol));
+  applyVol();
+  if (Date.now() - volTick > 180) { volTick = Date.now(); audio(); sfx("tap"); }   // kurzer Probeton
+};
+function audio() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (!master) { master = ac.createGain(); master.connect(ac.destination); }
+    if (ac.state === "suspended") ac.resume();
+    applyVol();
+  } catch (e) { ac = null; master = null; }
+}
+applyVol();
 function tone(f, t0, dur, type = "sine", vol = .15, f2) {
   const o = ac.createOscillator(), g = ac.createGain();
   o.type = type; o.frequency.setValueAtTime(f, ac.currentTime + t0);
@@ -1450,17 +1616,17 @@ function tone(f, t0, dur, type = "sine", vol = .15, f2) {
   g.gain.setValueAtTime(0, ac.currentTime + t0);
   g.gain.linearRampToValueAtTime(vol, ac.currentTime + t0 + .01);
   g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t0 + dur);
-  o.connect(g).connect(ac.destination); o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + dur + .05);
+  o.connect(g).connect(master); o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + dur + .05);
 }
 function noise(t0, dur, vol = .2, hp = 1200) {
   const b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
   const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
   s.buffer = b; f.type = "highpass"; f.frequency.value = hp; g.gain.value = vol;
-  s.connect(f).connect(g).connect(ac.destination); s.start(ac.currentTime + t0);
+  s.connect(f).connect(g).connect(master); s.start(ac.currentTime + t0);
 }
-function sfx(k) {
-  if (muted || !ac) return;
+function sfx(k, arg) {
+  if (muted || !ac || !master) return;
   try {
     const arp = (notes, gap, type, vol, dur) => notes.forEach((n, i) => tone(n, i * gap, dur || .35, type, vol));
     ({
@@ -1468,6 +1634,7 @@ function sfx(k) {
       hit: () => { noise(0, .12, .25, 600); tone(150, 0, .15, "square", .06, 70); },
       heal: () => arp([784, 1047], .06, "sine", .08, .3),
       rumble: () => { tone(70, 0, .7, "sawtooth", .08, 110); noise(0, .6, .05, 300); },
+      rip: () => noise(0, .06, .1, 1400 + (arg || 0) * 3000),
       tear: () => { noise(0, .35, .35, 900); tone(600, 0, .25, "triangle", .08, 1400); },
       deal: () => noise(0, .08, .12, 2500),
       common: () => tone(660, 0, .15, "triangle", .1),

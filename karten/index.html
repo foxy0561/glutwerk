@@ -1414,7 +1414,7 @@ function layoutStack() {
   document.querySelectorAll(".rslot").forEach(s => {
     const i = +s.dataset.i, d = i - op.top;
     s.style.setProperty("--d", Math.min(Math.max(d, 0), 5));
-    s.style.zIndex = d < 0 ? 0 : 100 - d;
+    s.style.zIndex = d < 0 ? 200 : 100 - d;   // weggelegte Karte fliegt vor dem Stapel, nicht dahinter
     s.classList.toggle("vorn", i === op.top);
     if (i === op.top) { s.tabIndex = 0; } else s.removeAttribute("tabindex");
   });

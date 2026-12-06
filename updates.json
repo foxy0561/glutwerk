@@ -267,9 +267,13 @@
    ]
   },
   "glutwerk/": {
-   "last": "2026-12-06T16:26:56+01:00",
-   "n14": 3,
+   "last": "2026-12-06T18:21:16+01:00",
+   "n14": 4,
    "items": [
+    {
+     "d": "2026-12-06",
+     "t": "Datenschutz-Seite, Link-Vorschau mit Favicon, Namensfilter (Browser und Server)"
+    },
     {
      "d": "2026-12-06",
      "t": "Einstellungen (Zahnrad) auf allen Tabs, Name bis 20 Zeichen, Konto löschen und Fortschritt zurücksetzen"
@@ -313,10 +317,6 @@
     {
      "d": "2026-11-13",
      "t": "83 Erfolge mit Glut-Belohnung, geheime Erfolge, neue Seite Erfolge"
-    },
-    {
-     "d": "2026-11-13",
-     "t": "Karten-Tab (alle Karten, Duell, Deck-Baukasten) und Minecraft-Seite"
     }
    ]
   },
@@ -375,5 +375,5 @@
    ]
   }
  },
- "stand": "2026-12-06T17:07+00:00"
+ "stand": "2026-12-06T17:21+00:00"
 }

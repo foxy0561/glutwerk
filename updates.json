@@ -1,9 +1,13 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-06T16:09:35+01:00",
-   "n14": 5,
+   "last": "2026-12-06T18:07:34+01:00",
+   "n14": 6,
    "items": [
+    {
+     "d": "2026-12-06",
+     "t": "Reparaturdrohne und Regenerator (Riftward), Kartentext 'Beim Ausspielen' nur mit vorhandenen Werten"
+    },
     {
      "d": "2026-12-06",
      "t": "Weggelegte Karte fliegt jetzt vor dem Stapel nach unten statt dahinter"
@@ -47,10 +51,6 @@
     {
      "d": "2026-11-11",
      "t": "Kiko Hüpft mit Original-Pixelgrafik aus dem Spiel"
-    },
-    {
-     "d": "2026-11-11",
-     "t": "Klarwasser-Set mit Original-Sprites aus dem Spiel"
     }
    ]
   },
@@ -375,5 +375,5 @@
    ]
   }
  },
- "stand": "2026-12-06T15:28+00:00"
+ "stand": "2026-12-06T17:07+00:00"
 }

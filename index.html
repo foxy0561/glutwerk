@@ -592,8 +592,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
     <h3 data-en="Your profile">Dein Profil</h3>
     <p data-en="The name is used automatically in every Glutwerk game that needs a name.">Der Name wird automatisch in allen Glutwerk-Spielen übernommen, die einen Namen brauchen.</p>
     <div id="avPicks"></div>
-    <input class="name-input" id="nameInput" maxlength="12" autocomplete="off" spellcheck="false" placeholder="z.B. Foxy" data-en-ph="e.g. Foxy">
-    <div class="name-hint" data-en="Up to 12 characters · only saved on this device">Maximal 12 Zeichen · wird nur auf diesem Gerät gespeichert</div>
+    <input class="name-input" id="nameInput" maxlength="20" autocomplete="off" spellcheck="false" placeholder="z.B. Foxy" data-en-ph="e.g. Foxy">
+    <div class="name-hint" data-en="Up to 20 characters · only saved on this device">Maximal 20 Zeichen · wird nur auf diesem Gerät gespeichert</div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="nameCancel" data-en="Cancel">Abbrechen</button>
       <button class="btn btn-play" id="nameSave" data-en="Save">Speichern</button>
@@ -864,7 +864,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",
 
 /* ---- Speicher (geteilt mit den Spielen) ---- */
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-const cleanName = s => String(s || "").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\ufeff]/g, "").trim().slice(0, 12);
+const cleanName = s => String(s || "").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\ufeff]/g, "").trim().slice(0, 20);
 function getName() {
   for (const k of NAME_KEYS) { const n = cleanName(store(k)); if (n) return n; }
   return "";
@@ -1527,6 +1527,7 @@ renderGrid();
 </script>
 <script src="daily.js"></script>
 <script src="konto.js"></script>
+<script src="einstellungen.js"></script>
 <script src="erfolge.js"></script>
 </body>
 </html>

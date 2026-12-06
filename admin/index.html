@@ -258,7 +258,7 @@ function kontenHTML() {
     <div class="kbar">
       <button class="sbtn" id="kAll">${l.length && l.every(k => sel.has(k.device)) ? "Auswahl aufheben" : "Alle sichtbaren auswählen"}</button>
       <button class="btn" id="kSendSel" style="padding:8px 14px;font-size:13px"${sel.size ? "" : " disabled"}>✉ An Auswahl (${sel.size})</button>
-      <button class="sbtn" id="kSendAll">An alle ${konten.length} Konten</button></div>
+      <button class="btn" id="kSendAll" style="padding:8px 14px;font-size:13px">📣 Nachricht an ALLE ${konten.length} Konten</button></div>
     <div class="list">${l.length ? l.map(k => `
       <div class="kcard${sel.has(k.device) ? " sel" : ""}">
         <input type="checkbox" data-ksel="${k.device}"${sel.has(k.device) ? " checked" : ""} aria-label="Auswählen">
@@ -320,7 +320,7 @@ function sendDialog(ziel) {   // ziel: "alle" oder Liste von Geräte-IDs
 function editDialog(id) {
   const k = kBy(id); if (!k) return;
   const m = modal(`<h2>Konto bearbeiten</h2><div class="sub">Eine Umbenennung gilt beim nächsten Besuch automatisch auf dem Gerät, in allen Spielen. Die Notiz sieht nur du.</div>
-    <label>Name (max. 12 Zeichen)</label><input class="inp" id="eName" maxlength="12" value="${esc(k.name)}">
+    <label>Name (max. 20 Zeichen)</label><input class="inp" id="eName" maxlength="20" value="${esc(k.name)}">
     <label>Notiz (privat)</label><textarea id="eNote" maxlength="500" placeholder="z. B. Freund aus der Schule, schon einmal verwarnt …">${esc(k.notiz || "")}</textarea>
     <div class="err" id="eErr"></div>
     <div class="mbtns"><button class="btn ghost" id="eNo">Abbrechen</button><button class="btn" id="eGo">Speichern</button></div>`);

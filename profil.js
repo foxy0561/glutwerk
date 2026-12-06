@@ -18,7 +18,7 @@
   const AV_KEY = "glutwerk-avatar";
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-  const cleanName = s => String(s || "").replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮﻿]/g, "").trim().slice(0, 12);
+  const cleanName = s => String(s || "").replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮﻿]/g, "").trim().slice(0, 20);
   function getName() { for (const k of NAME_KEYS) { const n = cleanName(store(k)); if (n) return n; } return ""; }
   function setName(n) {
     n = cleanName(n);
@@ -141,8 +141,8 @@
       <h3>${L("1 · Profilbild", "1 · Profile picture")}</h3>
       <div id="gwPicks"></div>
       <h3>${L("2 · Dein Name", "2 · Your name")}</h3>
-      <input class="gw-in" id="gwName" maxlength="12" autocomplete="off" spellcheck="false" placeholder="${L("z. B. Foxy", "e.g. Foxy")}">
-      <div class="gw-hint">${L("Maximal 12 Zeichen. Der Name gilt automatisch in allen Spielen und lässt sich später oben ändern.", "Up to 12 characters. The name is used in every game automatically and can be changed later at the top.")}</div>
+      <input class="gw-in" id="gwName" maxlength="20" autocomplete="off" spellcheck="false" placeholder="${L("z. B. Foxy", "e.g. Foxy")}">
+      <div class="gw-hint">${L("Maximal 20 Zeichen. Der Name gilt automatisch in allen Spielen und lässt sich später oben ändern.", "Up to 20 characters. The name is used in every game automatically and can be changed later at the top.")}</div>
       <button class="gw-go" id="gwGo" disabled>${L("Los geht's!", "Let's go!")}</button>
       <div class="gw-gift">🎁 ${L("Zum Start schenken wir dir Glut für deine ersten Kartenpacks.", "To start you off, here's some Glut for your first card packs.")}</div>
     </div>`;

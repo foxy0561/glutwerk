@@ -324,7 +324,7 @@ function migrate(o){
 }
 const isOut=()=>!!(S.ev&&S.ev.k==='out');
 const aliveAll=()=>S.tanks.flatMap(t=>t.fish.filter(f=>!f.dead));
-const playerName=()=>{try{return(localStorage.getItem('glutwerk-name')||'').trim().slice(0,16);}catch(e){return'';}};
+const playerName=()=>{try{return(localStorage.getItem('glutwerk-name')||'').trim().slice(0,20);}catch(e){return'';}};
 function mkFish(sp,o){const z=zone(SP[sp]);return Object.assign({id:S.uid++,sp,hp:95,hunger:.3,age:0,size:1,st:0,why:[],x:80+Math.random()*840,y:z[0]+Math.random()*(z[1]-z[0]),vx:0,vy:0,tx:0,ty:0,tt:0,ph:Math.random()*6,dir:Math.random()<.5?1:-1,dead:false,deadT:0},o||{});}
 function mkDeco(type,x){return{id:S.uid++,t:type,x,s:.85+Math.random()*.3,seed:Math.floor(Math.random()*1e9),age:0};}
 function mkPlant(type,x,h){return{id:S.uid++,t:type,x,h:h||.35,seed:Math.floor(Math.random()*1e9)};}

@@ -1594,6 +1594,12 @@ $("muteBtn").onclick = () => {
   if (!muted && vol === 0) vol = 40;
   store("glutwerk-cards-mute", muted ? "1" : "0"); store("glutwerk-cards-vol", String(vol)); applyVol();
 };
+/* Lautstärke wurde im Einstellungsfenster (Zahnrad) geändert */
+window.addEventListener("glutwerk-settings", () => {
+  muted = store("glutwerk-cards-mute") === "1";
+  const v = parseInt(store("glutwerk-cards-vol"), 10); if (isFinite(v)) vol = v;
+  applyVol();
+});
 let volTick = 0;
 $("volRange").oninput = e => {
   vol = +e.target.value; muted = vol === 0;
@@ -1662,6 +1668,7 @@ window.__sfx = sfx;
 <script src="duell.js"></script>
 <script src="../daily.js" data-karten="./"></script>
 <script src="../konto.js"></script>
+<script src="../einstellungen.js"></script>
 <script src="../erfolge.js"></script>
 </body>
 </html>

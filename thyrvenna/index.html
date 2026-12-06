@@ -1955,4 +1955,9 @@ $("langDE").onclick=()=>setLang("de");$("langEN").onclick=()=>setLang("en");
 if(LANG==="en")setLang("en");else{$("hStart").textContent=yr(-3000)}
 </script>
 
+<script>/* Foxys Welt hat eine eigene Sprachwahl (thyrv-lang): den Glutwerk-Skripten mitgeben */
+if(!window.L){var _gwEn=false;try{_gwEn=localStorage.getItem("thyrv-lang")==="en"||localStorage.getItem("glutwerk-lang")==="en"}catch(e){}window.EN=_gwEn;window.L=function(d,e){return _gwEn&&e!=null?e:d}}</script>
+<script src="../profil.js"></script>
+<script src="../konto.js"></script>
+<script src="../einstellungen.js"></script>
 </body></html>

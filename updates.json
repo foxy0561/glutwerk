@@ -191,9 +191,13 @@
    ]
   },
   "letzter-dreh/": {
-   "last": "2026-11-15T10:39:31+01:00",
-   "n14": 0,
+   "last": "2026-12-06T16:28:25+01:00",
+   "n14": 1,
    "items": [
+    {
+     "d": "2026-12-06",
+     "t": "Mehrspieler als geplant markiert (Spielkarte und Hauptmenü)"
+    },
     {
      "d": "2026-11-15",
      "t": "Auge einsetzen neu – Deckel abziehen, glitschiges Auge greifen, zur Augenhöhle führen, in drei Stufen hineindrücken"
@@ -237,10 +241,6 @@
     {
      "d": "2026-11-13",
      "t": "Umschauen auch beim Stromausfall, schwarze Anzeigen"
-    },
-    {
-     "d": "2026-11-13",
-     "t": "Münz-Rückgabeknopf, leiseres Telefonrauschen, Notizblock neben dem Telefon"
     }
    ]
   },
@@ -375,5 +375,5 @@
    ]
   }
  },
- "stand": "2026-12-06T15:27+00:00"
+ "stand": "2026-12-06T15:28+00:00"
 }

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datenschutz – Glutwerk</title>
+<meta name="description" content="Was bei Glutwerk gespeichert wird, in einfachen Worten.">
+<meta name="theme-color" content="#0b0d12">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Glutwerk">
+<meta property="og:title" content="Datenschutz – Glutwerk">
+<meta property="og:description" content="Was bei Glutwerk gespeichert wird, in einfachen Worten.">
+<meta property="og:url" content="https://foxy0561.github.io/glutwerk/datenschutz/">
+<meta property="og:image" content="https://foxy0561.github.io/glutwerk/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Datenschutz – Glutwerk">
+<meta name="twitter:description" content="Was bei Glutwerk gespeichert wird, in einfachen Worten.">
+<meta name="twitter:image" content="https://foxy0561.github.io/glutwerk/og.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.json">
+<script src="../lang.js"></script>
+<style>
+:root{--bg:#0b0d12;--card:#161a24;--line:#252b3a;--text:#e8ebf2;--muted:#8a93a8;--accent:#ff6a2b;--accent2:#ffb347}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 70px}
+a{color:var(--accent2)}
+.back{display:inline-block;margin-bottom:18px;font-size:14px}
+h1{font-size:30px;margin:0 0 6px;color:var(--accent)}
+h2{font-size:19px;margin:30px 0 8px;color:var(--accent2)}
+p,li{color:#d3d8e4}
+ul{padding-left:22px}
+li{margin:5px 0}
+.lead{color:var(--muted);margin:0 0 18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:8px 8px}
+th{color:var(--muted);font-weight:600}
+.stand{color:var(--muted);font-size:13px;margin-top:34px}
+</style>
+</head>
+<body>
+<main>
+
+<div id="de">
+<a class="back" href="../">← Zurück zu Glutwerk</a>
+<h1>Was bei Glutwerk gespeichert wird</h1>
+<p class="lead">Kurz und ohne Juristendeutsch: Glutwerk braucht keine Anmeldung, keine E-Mail-Adresse und keinen echten Namen. Hier steht, was trotzdem gespeichert wird.</p>
+
+<div class="box"><b>Tipp:</b> Nimm als Namen einen Spitznamen, nicht deinen echten Namen. Schreib keine privaten Daten (Adresse, Telefonnummer, E-Mail) in Namen, Fehlerberichte oder Ideen.</div>
+
+<h2>1. Auf deinem Gerät (localStorage)</h2>
+<p>Dein Fortschritt, deine Einstellungen, Name, Profilbild, Glut, Karten, Erfolge und Spielstände liegen im Speicher deines Browsers. Das sind keine Cookies und sie verlassen dein Gerät nicht, außer bei den Punkten unter 2. Löschst du die Browserdaten, ist der Fortschritt weg. Mit „Sicherung speichern“ in den Einstellungen kannst du ihn als Datei sichern.</p>
+
+<h2>2. Was an unseren Server geht</h2>
+<p>Glutwerk nutzt eine Datenbank bei Supabase (Rechenzentrum in Frankfurt, EU). Dorthin gehen:</p>
+<table>
+<tr><th>Was</th><th>Wozu</th></tr>
+<tr><td>Zufällige Geräte-ID, Name, Profilbild, Glut-Stand</td><td>Dein „Konto“, damit Foxy dir Nachrichten und Geschenke schicken kann. Die Geräte-ID ist eine zufällige Zahl, keine Hardware-Kennung.</td></tr>
+<tr><td>Zufällige Geräte-ID, welches Spiel gerade offen ist, Zeitpunkt</td><td>Online-Zähler und einfache Statistik, welche Spiele gespielt werden.</td></tr>
+<tr><td>Anonyme Spielzahlen (z. B. wie oft ein Spiel gespielt wurde, wodurch man in „Letzter Dreh“ gestorben ist)</td><td>Foxy sieht, was gut ankommt und was zu schwer ist.</td></tr>
+<tr><td>Name und Punktzahl in Bestenlisten (z. B. Shardfall, Riftward, Ameisenbau)</td><td>Öffentliche Bestenlisten. Der Name ist dort für alle sichtbar.</td></tr>
+<tr><td>Fehlerberichte und Ideen, die du selbst abschickst</td><td>Damit Foxy Fehler beheben und Ideen umsetzen kann. Dein Text, plus Handy/PC und Fenstergröße.</td></tr>
+<tr><td>Nachrichten von Foxy an dich</td><td>Warnungen, Lob, Infos und Geschenke. Gespeichert wird auch, ob du sie gelesen hast.</td></tr>
+</table>
+<p>Es gibt <b>keine Werbung</b>, <b>kein Tracking durch Dritte</b> und keine Analyse-Dienste. Der Name ist nur ein Anzeigename und muss nicht einzigartig sein; dein Konto hängt an der Geräte-ID in deinem Browser.</p>
+
+<h2>3. Externe Dienste beim Laden der Seite</h2>
+<ul>
+<li><b>GitHub Pages</b> liefert die Webseite aus. Dabei sieht GitHub technisch bedingt deine IP-Adresse (wie bei jeder Webseite).</li>
+<li><b>Google Fonts</b>: Schriften werden von Google-Servern geladen, dabei sieht Google deine IP-Adresse.</li>
+<li>Einige Spiele laden Bibliotheken von <b>cdnjs</b> und <b>jsDelivr</b>, die Startseite fragt öffentliche Projektinfos bei <b>api.github.com</b> ab. Auch dabei wird technisch deine IP-Adresse übertragen.</li>
+</ul>
+
+<h2>4. Deine Möglichkeiten</h2>
+<ul>
+<li><b>Alles löschen:</b> Einstellungen (Zahnrad) → Gefahrenzone → „Konto löschen“ entfernt dein Konto (Name, Profilbild, Glut-Stand), deine Spielstatistik und deinen Online-Eintrag auf dem Server und leert den Speicher in deinem Browser. Einträge in öffentlichen Bestenlisten und abgeschickte Berichte bleiben dabei bestehen; dafür bitte Feedback schicken (siehe unten).</li>
+<li><b>Neu anfangen:</b> „Fortschritt zurücksetzen“ in denselben Einstellungen.</li>
+<li><b>Namen ändern:</b> jederzeit in den Einstellungen oder oben über deinen Namen.</li>
+<li><b>Fragen oder Löschwünsche</b> (zum Beispiel zu Bestenlisten-Einträgen): über „Feedback geben“ auf der Startseite.</li>
+</ul>
+
+<h2>5. Namen</h2>
+<p>Namen mit Beleidigungen, Links, Kontaktdaten oder die sich als Betreiber ausgeben, werden abgelehnt oder auf der Bestenliste durch einen neutralen Namen ersetzt.</p>
+
+<p class="stand">Stand: Dezember 2026. Glutwerk ist ein privates Hobby-Projekt von Foxy. Diese Seite ist eine verständliche Übersicht und ersetzt keine Rechtsberatung.</p>
+</div>
+
+<div id="en" hidden>
+<a class="back" href="../">← Back to Glutwerk</a>
+<h1>What Glutwerk saves</h1>
+<p class="lead">Short and plain: Glutwerk needs no sign-up, no email address and no real name. Here's what is saved anyway.</p>
+
+<div class="box"><b>Tip:</b> Use a nickname, not your real name. Don't put private details (address, phone number, email) into names, bug reports or ideas.</div>
+
+<h2>1. On your device (localStorage)</h2>
+<p>Your progress, settings, name, profile picture, Glut, cards, achievements and game saves live in your browser's storage. These aren't cookies and they don't leave your device, except for the items in section 2. If you clear your browser data, the progress is gone. "Save backup" in the settings lets you keep it as a file.</p>
+
+<h2>2. What goes to our server</h2>
+<p>Glutwerk uses a database at Supabase (data center in Frankfurt, EU). It receives:</p>
+<table>
+<tr><th>What</th><th>Why</th></tr>
+<tr><td>Random device ID, name, profile picture, Glut balance</td><td>Your "account", so Foxy can send you messages and gifts. The device ID is a random number, not a hardware ID.</td></tr>
+<tr><td>Random device ID, which game is open, timestamp</td><td>Online counter and simple stats on which games are played.</td></tr>
+<tr><td>Anonymous play counts (e.g. how often a game was played, what you died to in "Letzter Dreh")</td><td>Foxy sees what works and what is too hard.</td></tr>
+<tr><td>Name and score on leaderboards (e.g. Shardfall, Riftward, Ameisenbau)</td><td>Public leaderboards. Your name is visible to everyone there.</td></tr>
+<tr><td>Bug reports and ideas you send yourself</td><td>So Foxy can fix bugs and build ideas. Your text, plus phone/PC and window size.</td></tr>
+<tr><td>Messages from Foxy to you</td><td>Warnings, praise, info and gifts. Whether you've read them is saved too.</td></tr>
+</table>
+<p>There is <b>no advertising</b>, <b>no third-party tracking</b> and no analytics service. The name is only a display name and doesn't have to be unique; your account is tied to the device ID in your browser.</p>
+
+<h2>3. External services when the page loads</h2>
+<ul>
+<li><b>GitHub Pages</b> serves the website. As with any website, GitHub technically sees your IP address.</li>
+<li><b>Google Fonts</b>: fonts are loaded from Google's servers, so Google sees your IP address.</li>
+<li>Some games load libraries from <b>cdnjs</b> and <b>jsDelivr</b>, and the start page asks <b>api.github.com</b> for public project info. Your IP address is technically transmitted there too.</li>
+</ul>
+
+<h2>4. Your options</h2>
+<ul>
+<li><b>Delete everything:</b> Settings (gear) → Danger zone → "Delete account" removes your account (name, profile picture, Glut balance), your play statistics and your online entry on the server and clears your browser storage. Entries on public leaderboards and reports you already sent stay; for those please send feedback (see below).</li>
+<li><b>Start over:</b> "Reset progress" in the same settings.</li>
+<li><b>Change your name:</b> any time in the settings or via your name at the top.</li>
+<li><b>Questions or deletion requests</b> (for example about leaderboard entries): use "Give feedback" on the start page.</li>
+</ul>
+
+<h2>5. Names</h2>
+<p>Names containing insults, links, contact details, or posing as the operator are rejected or replaced by a neutral name on leaderboards.</p>
+
+<p class="stand">Last updated: December 2026. Glutwerk is a private hobby project by Foxy. This page is a plain-language overview, not legal advice.</p>
+</div>
+
+<script>
+if (window.LANG === "en") { document.getElementById("de").hidden = true; document.getElementById("en").hidden = false; document.title = "Privacy – Glutwerk"; }
+</script>
+</main>
+</body>
+</html>

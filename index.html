@@ -5,6 +5,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Glutwerk – Spiele</title>
+<meta name="description" content="Foxys Browser-Spiele an einem Ort: ohne Anmeldung, mit Karten, Erfolgen und Glut. Für PC und Handy.">
+<meta name="theme-color" content="#0b0d12">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Glutwerk">
+<meta property="og:title" content="Glutwerk – Foxys Browser-Spiele">
+<meta property="og:description" content="Foxys Browser-Spiele an einem Ort: ohne Anmeldung, mit Karten, Erfolgen und Glut. Für PC und Handy.">
+<meta property="og:url" content="https://foxy0561.github.io/glutwerk/">
+<meta property="og:image" content="https://foxy0561.github.io/glutwerk/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Glutwerk – Foxys Browser-Spiele">
+<meta name="twitter:description" content="Foxys Browser-Spiele an einem Ort: ohne Anmeldung, mit Karten, Erfolgen und Glut. Für PC und Handy.">
+<meta name="twitter:image" content="https://foxy0561.github.io/glutwerk/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* =========================================================
@@ -594,6 +611,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
     <div id="avPicks"></div>
     <input class="name-input" id="nameInput" maxlength="20" autocomplete="off" spellcheck="false" placeholder="z.B. Foxy" data-en-ph="e.g. Foxy">
     <div class="name-hint" data-en="Up to 20 characters · only saved on this device">Maximal 20 Zeichen · wird nur auf diesem Gerät gespeichert</div>
+    <div class="name-hint" id="nameErr" role="alert" style="color:#ff8a8a"></div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="nameCancel" data-en="Cancel">Abbrechen</button>
       <button class="btn btn-play" id="nameSave" data-en="Save">Speichern</button>
@@ -1433,6 +1451,7 @@ $("siteName").innerHTML = esc(SITE_NAME.slice(0, half)) + "<span>" + esc(SITE_NA
 document.title = SITE_NAME + L(" – Spiele", " – Games");
 $("footer").innerHTML = `© ${new Date().getFullYear()} ${esc(SITE_NAME)} · ${esc(L(SITE_TAGLINE, "All my games in one place."))}` +
   (GITHUB_PROFILE ? ` · <a href="${esc(GITHUB_PROFILE)}" target="_blank" rel="noopener" style="color:var(--accent)">GitHub</a>` : "") +
+  ` · <a href="datenschutz/" style="color:var(--accent)">${L("Datenschutz", "Privacy")}</a>` +
   ` · <a href="#" class="footer-fb" id="footerFb">${L("Feedback geben", "Give feedback")}</a>` +
   ` · <a href="admin/" style="color:var(--muted);opacity:.6">Admin</a>`;
 $("footerFb").onclick = e => { e.preventDefault(); openFeedback(null); };
@@ -1443,7 +1462,12 @@ function openName() { GlutwerkProfil.addCss(); avPick = GlutwerkProfil.picker($(
 function closeName() { $("nameModal").classList.remove("open"); }
 $("nameBtn").onclick = openName;
 $("nameCancel").onclick = closeName;
-$("nameSave").onclick = () => { if (avPick) GlutwerkProfil.setAvatar(avPick.get()); setName($("nameInput").value); closeName(); };
+$("nameSave").onclick = () => {
+  const bad = GlutwerkProfil.checkName(cleanName($("nameInput").value));
+  if (bad) { $("nameErr").textContent = GlutwerkProfil.nameMsg(bad); return; }
+  if (avPick) GlutwerkProfil.setAvatar(avPick.get()); setName($("nameInput").value); closeName();
+};
+$("nameInput").addEventListener("input", () => { $("nameErr").textContent = ""; });
 $("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") $("nameSave").click(); });
 $("nameModal").addEventListener("click", e => { if (e.target === $("nameModal")) closeName(); });
 

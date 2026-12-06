@@ -206,6 +206,8 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
         <div class="ge-note">${L("Speichert Glut, Karten, Erfolge und Spielstände als Datei, zum Beispiel für ein neues Gerät. Der Spielstand von Chronicles ist nicht dabei.", "Saves Glut, cards, achievements and game saves as a file, for example for a new device. The Chronicles save is not included.")}</div>
         <div class="ge-msg" id="geBackMsg"></div></div>
 
+      <div class="ge-sec"><h3>${L("Datenschutz", "Privacy")}</h3>
+        <div class="ge-row"><a class="ge-b" href="${(P.base || "")}datenschutz/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">🔒 ${L("Was wird gespeichert?", "What is saved?")}</a></div></div>
       <div class="ge-sec"><details><summary>⚠ ${L("Gefahrenzone", "Danger zone")}</summary>
         <div class="ge-danger"><b>${L("Fortschritt zurücksetzen", "Reset progress")}</b>
           <p>${L("Du fängst wieder bei 0 an: Glut, Karten, Erfolge, Spielstände, Name und Profilbild werden gelöscht. Dein Konto und deine Einstellungen bleiben.", "You start over from 0: Glut, cards, achievements, game saves, name and profile picture are deleted. Your account and settings stay.")}</p>
@@ -231,6 +233,8 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
     $("geNameGo").onclick = () => {
       const n = P.cleanName($("geName").value);
       if (!n) { pm.className = "ge-msg err"; pm.textContent = L("Bitte gib einen Namen ein.", "Please enter a name."); return; }
+      const bad = P.checkName(n);
+      if (bad) { pm.className = "ge-msg err"; pm.textContent = P.nameMsg(bad); return; }
       P.setName(n); P.setAvatar(pk.get());
       try { window.dispatchEvent(new CustomEvent("glutwerk-profil")); } catch (e) {}
       $("geName").value = n; pm.className = "ge-msg"; pm.textContent = L("Gespeichert!", "Saved!");

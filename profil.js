@@ -18,7 +18,34 @@
   const AV_KEY = "glutwerk-avatar";
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  const BASE = ((document.currentScript && document.currentScript.src) || "").replace(/profil\.js.*$/, "");
   const cleanName = s => String(s || "").replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮﻿]/g, "").trim().slice(0, 20);
+
+  /* ---------- Namensfilter (gleiche Listen wie auf dem Server: glutwerk_name_ok) ---------- */
+  const NF_NORM = t => String(t || "").toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[013457@$!]/g, c => ({ "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i" })[c]);
+  const NF_COLL = t => t.replace(/(.)\1+/g, "$1");
+  const NF_STRONG = ["hitler", "nigger", "nigga", "faggot", "fotze", "hurensohn", "wichser", "arschloch", "schlampe", "kanake", "vergewalt", "pussy", "cunt", "bitch", "fuck", "porn", "scheisse", "ficken", "ficker", "titten", "schwuchtel", "siegheil", "heilhitler", "pedo", "kinderficker", "holocaust", "auschwitz", "hakenkreuz"].map(NF_COLL);
+  const NF_WORDS = ["nazi", "neger", "shit", "dick", "sex", "penis", "vagina", "arsch", "nutte", "hure", "spast", "mongo", "adolf", "rape", "slut", "whore", "ss", "kkk"].map(NF_COLL);
+  const NF_OFFICIAL = ["admin", "administrator", "moderator", "glutwerk", "support", "system"].map(NF_COLL);
+  /* "" = ok, sonst "bad" (Schimpfwort o. Ä.), "link" (Link/Mail/Telefon) oder "official" (gibt sich als Betreiber aus) */
+  function checkName(n) {
+    const raw = String(n || "");
+    if (/https?:|www\.|@|\.(com|de|net|org|gg|io|ly|tv|me)($|[^a-z])/i.test(raw)) return "link";
+    if (/\d{7}/.test(raw.replace(/[\s.\-]/g, ""))) return "link";
+    const x = NF_COLL(NF_NORM(raw).replace(/[^a-z]+/g, " ").trim());
+    const joined = x.replace(/ /g, "");
+    const words = x.split(" ");
+    if (NF_STRONG.some(t => joined.includes(t))) return "bad";
+    if (NF_WORDS.some(t => words.includes(t))) return "bad";
+    if (NF_OFFICIAL.some(t => words.includes(t) || joined === t)) return "official";
+    return "";
+  }
+  function nameMsg(code) {
+    return code === "link" ? L("Links, E-Mail-Adressen und Telefonnummern sind im Namen nicht erlaubt.", "Links, email addresses and phone numbers are not allowed in names.")
+      : code === "official" ? L("Dieser Name klingt nach dem Betreiber der Seite. Bitte nimm einen anderen.", "That name sounds like the site's operator. Please pick another one.")
+      : L("Dieser Name ist nicht erlaubt. Bitte nimm einen anderen.", "That name isn't allowed. Please pick another one.");
+  }
   function getName() { for (const k of NAME_KEYS) { const n = cleanName(store(k)); if (n) return n; } return ""; }
   function setName(n) {
     n = cleanName(n);
@@ -112,6 +139,10 @@
 .gw-in{width:100%;background:#0b0d12;border:1px solid #2a3040;border-radius:10px;padding:13px 14px;color:#e8ebf2;font:600 18px Inter,sans-serif;outline:none;margin-bottom:6px}
 .gw-in:focus{border-color:#ff6a2b}
 .gw-hint{font-size:12px;color:#8a93a8;margin-bottom:16px}
+.gw-err{color:#ff8a8a;font-size:13px;min-height:0;margin:-8px 0 10px}
+.gw-err:empty{display:none}
+.gw-priv{font-size:12px;color:#8a93a8;margin-top:12px;line-height:1.5}
+.gw-priv a{color:#ffb347}
 .gw-go{display:block;width:100%;padding:13px;border-radius:10px;border:none;cursor:pointer;font-family:Rajdhani,sans-serif;font-weight:700;font-size:20px;letter-spacing:1px;text-transform:uppercase;background:linear-gradient(135deg,#ff6a2b,#ffb347);color:#140800;box-shadow:0 4px 20px rgba(255,106,43,.4);transition:opacity .15s}
 .gw-go:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 .gw-gift{margin-top:12px;text-align:center;font-size:12.5px;color:#ffcf9c}
@@ -143,17 +174,22 @@
       <h3>${L("2 · Dein Name", "2 · Your name")}</h3>
       <input class="gw-in" id="gwName" maxlength="20" autocomplete="off" spellcheck="false" placeholder="${L("z. B. Foxy", "e.g. Foxy")}">
       <div class="gw-hint">${L("Maximal 20 Zeichen. Der Name gilt automatisch in allen Spielen und lässt sich später oben ändern.", "Up to 20 characters. The name is used in every game automatically and can be changed later at the top.")}</div>
+      <div class="gw-err" id="gwErr" role="alert"></div>
       <button class="gw-go" id="gwGo" disabled>${L("Los geht's!", "Let's go!")}</button>
+      <div class="gw-priv">${L("Dein Name und dein Fortschritt werden gespeichert. ", "Your name and progress are saved. ")}<a href="${BASE}datenschutz/" target="_blank" rel="noopener">${L("Was genau gespeichert wird", "What exactly is saved")}</a></div>
       <div class="gw-gift">🎁 ${L("Zum Start schenken wir dir Glut für deine ersten Kartenpacks.", "To start you off, here's some Glut for your first card packs.")}</div>
     </div>`;
     document.body.appendChild(w);
     const pk = picker(w.querySelector("#gwPicks"), AVATARS[Math.floor(Math.random() * AVATARS.length)].id);
     const input = w.querySelector("#gwName"), go = w.querySelector("#gwGo");
-    input.addEventListener("input", () => { go.disabled = !cleanName(input.value); });
+    const err = w.querySelector("#gwErr");
+    input.addEventListener("input", () => { go.disabled = !cleanName(input.value); err.textContent = ""; });
     input.addEventListener("keydown", e => { if (e.key === "Enter" && !go.disabled) go.click(); });
     go.onclick = () => {
       const n = cleanName(input.value);
       if (!n) { input.focus(); return; }
+      const bad = checkName(n);
+      if (bad) { err.textContent = nameMsg(bad); input.focus(); return; }
       setName(n); setAvatar(pk.get());
       w.remove();
       finish();
@@ -161,7 +197,7 @@
     setTimeout(() => input.focus({ preventScroll: true }), 80);
   }
 
-  window.GlutwerkProfil = { NAME_KEYS, NAME_JSON_KEYS, AVATARS, getName, setName, cleanName, getAvatar, setAvatar, avatarHTML, picker, onReady, addCss, get ready() { return ready; } };
+  window.GlutwerkProfil = { base: BASE, checkName, nameMsg, NAME_KEYS, NAME_JSON_KEYS, AVATARS, getName, setName, cleanName, getAvatar, setAvatar, avatarHTML, picker, onReady, addCss, get ready() { return ready; } };
 
   if (!ready) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", willkommen);

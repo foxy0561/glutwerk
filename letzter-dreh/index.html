@@ -683,6 +683,9 @@ html.calm .neon span{animation:none}
 .mtag.drop{animation:drop2 .35s ease-in forwards}
 .mtag.rust{background:var(--noise),radial-gradient(ellipse at 30% 70%,rgba(140,60,20,.6),transparent 50%),linear-gradient(160deg,#c9c2b8,#8e877e 45%,#5e5850);background-blend-mode:multiply,normal,normal}
 .mtag.red b{color:#6a1308}
+.mtag.locked{filter:brightness(.62) saturate(.6)}
+.mtag.locked::after{background:#3a2a20}
+.mtag.locked small{color:#2a1f14}
 @keyframes swing{0%{transform:rotate(0)}15%{transform:rotate(9deg)}35%{transform:rotate(-6deg)}55%{transform:rotate(3.5deg)}75%{transform:rotate(-1.5deg)}100%{transform:rotate(0)}}
 @keyframes drop2{to{transform:translateY(14px) rotate(4deg)}}
 .mfoot{font-family:var(--f-hand);font-size:20px;color:#8a7a6e;text-align:center}
@@ -3212,7 +3215,8 @@ function showMenu(){
   $('tags').innerHTML=(sv?menuTag('cont','Weiterspielen',`Level ${sv.level} · Tag ${sv.day}`):'')
     +menuTag('new',sv?'Neues Spiel':'Aufwachen',sv?'Spielstand wird gelöscht':'Ein neues Leben','red')
     +menuTag('book','Tagebuch','Einstellungen & Regeln','rust')
-    +menuTag('help','Steuerung','So spielst du');
+    +menuTag('help','Steuerung','So spielst du')
+    +menuTag('multi','Mehrspieler','Geplant · bald','rust locked');
   const best=loadBest();
   updateMenuFoot();
   $('mpanel').hidden=true;$('menu').hidden=false;
@@ -3236,6 +3240,10 @@ function menuAct(act,el){
   else if(act==='yes'){clearSave();$('mpanel').hidden=true;startNew();}
   else if(act==='no'||act==='close'){$('mpanel').hidden=true;}
   else if(act==='book'){openBook();}
+  else if(act==='multi'){
+    menuPanel(`<h3>Mehrspieler</h3><p>Bald wacht ihr zu zweit in diesem Keller auf. Gleicher Raum, verschiedene Aufgaben.</p><p>Noch nicht spielbar.</p>
+      <div class="row2">${menuTag('close','Okay','')}</div>`);
+  }
   else if(act==='help'){
     menuPanel(`<h3>Steuerung</h3><dl>
       <dt>Münze</dt><dd>Aus der Schüssel in den Schlitz ziehen (1–3)</dd>

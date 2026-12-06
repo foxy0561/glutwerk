@@ -1,9 +1,13 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-06T14:55:59+01:00",
-   "n14": 4,
+   "last": "2026-12-06T16:09:35+01:00",
+   "n14": 5,
    "items": [
+    {
+     "d": "2026-12-06",
+     "t": "Weggelegte Karte fliegt jetzt vor dem Stapel nach unten statt dahinter"
+    },
     {
      "d": "2026-12-06",
      "t": "Oberste Karte im Stapel war zu niedrig (Klassenname 'top' kollidierte mit dem Seitenlayout), alle Karten gleich groß"
@@ -47,10 +51,6 @@
     {
      "d": "2026-11-11",
      "t": "Klarwasser-Set mit Original-Sprites aus dem Spiel"
-    },
-    {
-     "d": "2026-11-11",
-     "t": "Glutstaub, mehrere Decks mit Namen, Spielfeld und Kartenrücken, Deckauswahl, sichtbarer Deckstapel zum Ziehen"
     }
    ]
   },
@@ -375,5 +375,5 @@
    ]
   }
  },
- "stand": "2026-12-06T14:05+00:00"
+ "stand": "2026-12-06T15:09+00:00"
 }

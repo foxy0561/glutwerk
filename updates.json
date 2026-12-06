@@ -267,9 +267,13 @@
    ]
   },
   "glutwerk/": {
-   "last": "2026-11-28T11:08:20+01:00",
-   "n14": 1,
+   "last": "2026-12-06T15:04:56+01:00",
+   "n14": 2,
    "items": [
+    {
+     "d": "2026-12-06",
+     "t": "Konten im Admin-Menü verwalten, Nachrichten (Warnung, Lob, Info) und Glut-Geschenke an Spieler"
+    },
     {
      "d": "2026-11-28",
      "t": "Willkommens-Fenster mit Namen und 5 Profilbildern beim ersten Besuch, Tagesbonus und Geschenk kommen erst danach"
@@ -313,10 +317,6 @@
     {
      "d": "2026-11-13",
      "t": "Spracherkennung und DE/EN-Schalter (Startseite und Tagesbonus)"
-    },
-    {
-     "d": "2026-11-13",
-     "t": "Spiele nach letzten Updates sortiert, Update-Fenster an der Seite statt Was-ist-neu-Liste"
     }
    ]
   },
@@ -375,5 +375,5 @@
    ]
   }
  },
- "stand": "2026-12-06T13:56+00:00"
+ "stand": "2026-12-06T14:05+00:00"
 }

@@ -1,9 +1,13 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-11-14T21:06:55+01:00",
-   "n14": 0,
+   "last": "2026-12-06T14:39:14+01:00",
+   "n14": 1,
    "items": [
+    {
+     "d": "2026-12-06",
+     "t": "Pack von links nach rechts aufziehen, Karten als Stapel nur von oben aufdeckbar, Lautstärkeregler statt nur An/Aus"
+    },
     {
      "d": "2026-11-14",
      "t": "Shardfall mit Original-Grafik und 7 neuen Gegnern, 4 Glutwerk-Karten, Gegnerwahl im Duell, Sammlung nach Sets"
@@ -47,10 +51,6 @@
     {
      "d": "2026-11-10",
      "t": "15 Wildnis-Karten mit neuen Bildern von foxy0561"
-    },
-    {
-     "d": "2026-11-10",
-     "t": "Neues Set Wildnis (19 Karten: Tiere, Monster, Gegenstände, Biome) und Computer-Deck Wildnis"
     }
    ]
   },
@@ -375,5 +375,5 @@
    ]
   }
  },
- "stand": "2026-12-04T21:10+00:00"
+ "stand": "2026-12-06T13:39+00:00"
 }

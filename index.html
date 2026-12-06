@@ -881,6 +881,7 @@ function setName(n) {
     store(k, JSON.stringify(data));
   });
   renderName();
+  setTimeout(() => window.GlutwerkKonto && GlutwerkKonto.sync(), 1500);   // neuen Namen ans Konto melden
 }
 function renderName() {
   const n = getName();
@@ -1525,6 +1526,7 @@ setInterval(() => { if (document.visibilityState === "visible") loadOnline(); },
 renderGrid();
 </script>
 <script src="daily.js"></script>
+<script src="konto.js"></script>
 <script src="erfolge.js"></script>
 </body>
 </html>

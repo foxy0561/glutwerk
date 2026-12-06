@@ -74,6 +74,35 @@ main{max-width:1180px;margin:0 auto;padding:28px}
   .logo div:last-child{display:none}
   .tag{font-size:12px;padding:3px 7px}
 }
+/* Konten */
+.kbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.kcard{display:grid;grid-template-columns:auto auto 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kcard.sel{border-color:var(--accent);background:rgba(255,106,43,.06)}
+.kcard input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.kav{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--bg2);border:1px solid var(--line)}
+.kname{font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kmeta{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.knote{font-size:12px;color:var(--accent2);margin-top:3px;white-space:pre-wrap;word-break:break-word}
+.badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(77,163,255,.16);color:var(--neu)}
+.badge.on{background:rgba(61,220,151,.16);color:var(--lob)}
+.kact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mdl{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,4,8,.8);backdrop-filter:blur(4px);overflow:auto}
+.mbox{width:min(520px,100%);margin:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.mbox h2{font-family:Rajdhani,sans-serif;font-size:26px;text-transform:uppercase;margin-bottom:4px}
+.mbox .sub{color:var(--muted);font-size:13px;margin-bottom:14px;line-height:1.5}
+.mbox label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.5px}
+.mbox textarea{width:100%;min-height:110px;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);outline:none;resize:vertical;font-size:15px;line-height:1.5}
+.mbox textarea:focus{border-color:var(--accent)}
+.mrow{display:flex;gap:8px;flex-wrap:wrap}
+.mbtns{display:flex;gap:8px;margin-top:18px;justify-content:flex-end;flex-wrap:wrap}
+.btn.ghost{background:var(--bg2);color:var(--text);border:1px solid var(--line)}
+.art{padding:8px 12px;border-radius:9px;background:var(--bg2);border:1px solid var(--line);font-weight:700;font-size:13px;color:var(--muted)}
+.art.on{color:var(--text);border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.hist{display:flex;flex-direction:column;gap:8px;margin-top:8px;max-height:50vh;overflow:auto}
+.hmsg{border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.hmsg small{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+.toastok{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0f2a1d;color:var(--lob);padding:10px 16px;border-radius:10px;border:1px solid var(--lob);z-index:70;font-weight:600;font-size:14px}
+@media (max-width:700px){.kcard{grid-template-columns:auto 1fr;}.kcard .kav{display:none}.kact{grid-column:1/-1;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -93,7 +122,7 @@ const DB_KEY = "sb_publishable_BSiWVUEtRP2hE6RL77pI8Q_J57eHlaj";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let pass = null, data = null, tab = "bugs", fGame = "alle", fKind = "alle", fStatus = "offen", q = "";
+let pass = null, data = null, konten = [], kSort = "aktiv", kFilter = "alle", kq = "", sel = new Set(), tab = "bugs", fGame = "alle", fKind = "alle", fStatus = "offen", q = "";
 try { pass = sessionStorage.getItem("glutwerk-admin"); } catch (e) {}
 
 async function rpc(fn, body) {
@@ -132,19 +161,20 @@ const when = iso => { const d = new Date(iso); return d.toLocaleDateString("de-D
 /* ---- Anmelden ---- */
 function showLogin(msg) {
   ["reload", "pwBtn", "logout"].forEach(id => $(id).hidden = true);
-  $("main").innerHTML = `<form class="login" id="lf"><h1>Admin</h1><p>Fehler, Ideen und Lob aus allen Spielen.</p>
+  $("main").innerHTML = `<form class="login" id="lf"><h1>Admin</h1><p>Fehler, Ideen, Lob und Konten aus allen Spielen.</p>
     <input class="inp" id="pw" type="password" placeholder="Passwort" autocomplete="current-password" autofocus>
     <div class="err" id="err">${esc(msg || "")}</div><button class="btn" id="go" style="width:100%">Anmelden</button></form>`;
   $("lf").onsubmit = async e => {
     e.preventDefault();
     const p = $("pw").value; if (!p) return;
     $("go").disabled = true; $("go").textContent = "Prüfe…"; $("err").textContent = "";
-    try { data = await rpc("glutwerk_admin_reports", { p_pass: p }); pass = p; try { sessionStorage.setItem("glutwerk-admin", p); } catch (e) {} showDash(); }
+    try { data = await rpc("glutwerk_admin_reports", { p_pass: p }); await ladeKonten(p); pass = p; try { sessionStorage.setItem("glutwerk-admin", p); } catch (e) {} showDash(); }
     catch (err) { $("go").disabled = false; $("go").textContent = "Anmelden"; $("err").textContent = /passwort/i.test(err.message) ? "Falsches Passwort." : "Keine Verbindung: " + err.message; }
   };
 }
+async function ladeKonten(p) { try { konten = await rpc("glutwerk_admin_konten", { p_pass: p }) || []; } catch (e) { konten = []; } }
 async function load() {
-  try { data = await rpc("glutwerk_admin_reports", { p_pass: pass }); showDash(); }
+  try { data = await rpc("glutwerk_admin_reports", { p_pass: pass }); await ladeKonten(pass); showDash(); }
   catch (e) { pass = null; try { sessionStorage.removeItem("glutwerk-admin"); } catch (x) {} showLogin(/passwort/i.test(e.message) ? "Bitte neu anmelden." : e.message); }
 }
 
@@ -168,8 +198,8 @@ function showDash() {
       <div class="stat"><b style="color:var(--bug)">${open.filter(b => b.kind === "Bug").length}</b><span>Offene Fehler</span></div>
       <div class="stat"><b>${today}</b><span>Letzte 24 Stunden</span></div>
     </div>
-    <div class="tabs">${chip(tab, "bugs", "Spiele", bugs.length, "tab").replace(/chip/, "tab")}${chip(tab, "launcher", "Minecraft-Launcher", lau.length, "tab").replace(/chip/, "tab")}</div>
-    ${tab === "bugs" ? `
+    <div class="tabs">${chip(tab, "bugs", "Spiele", bugs.length, "tab").replace(/chip/, "tab")}${chip(tab, "launcher", "Minecraft-Launcher", lau.length, "tab").replace(/chip/, "tab")}${chip(tab, "konten", "👥 Konten", konten.length, "tab").replace(/chip/, "tab")}</div>
+    ${tab === "konten" ? kontenHTML() : tab === "bugs" ? `
     <div class="filters">${chip(fGame, "alle", "Alle Spiele", bugs.length, "g")}${Object.keys(games).sort().map(g => chip(fGame, g, esc(g), games[g], "g")).join("")}</div>
     <div class="filters">
       ${chip(fKind, "alle", "Alles", null, "k")}${chip(fKind, "Bug", "🐞 Fehler", null, "k")}${chip(fKind, "Idee", "💡 Ideen", null, "k")}${chip(fKind, "Lob", "❤️ Lob", null, "k")}
@@ -192,7 +222,148 @@ function showDash() {
     <p style="color:var(--muted);font-size:12px;margin-top:12px">Status ändern geht für Launcher-Meldungen weiter im Launcher selbst.</p>`}`;
   bind();
 }
+
+/* ---- Konten ---- */
+const AVE = { fuchs: "🦊", flamme: "🔥", kristall: "💎", sieben: "7️⃣", ameise: "🐜" };
+const ARTEN = {
+  warnung: { n: "⚠️ Warnung", c: "#ff6a5e", t: "Bitte achte auf einen freundlichen Umgang und einen passenden Namen. Danke!" },
+  lob: { n: "💚 Lob", c: "#3ddc97", t: "Danke, dass du Glutwerk spielst. Richtig stark, weiter so!" },
+  info: { n: "✉️ Info", c: "#4da3ff", t: "" },
+  geschenk: { n: "🎁 Geschenk", c: "#ffb347", t: "Ein kleines Geschenk von mir für dich!" },
+};
+const ago = iso => { const m = (Date.now() - new Date(iso)) / 6e4; if (m < 2) return "gerade eben"; if (m < 60) return "vor " + Math.round(m) + " Min."; const h = m / 60; if (h < 24) return "vor " + Math.round(h) + " Std."; const d = Math.round(h / 24); return d === 1 ? "gestern" : "vor " + d + " Tagen"; };
+function kSichtbar() {
+  const t = kq.trim().toLowerCase(), now = Date.now();
+  let l = konten.filter(k =>
+    (!t || (k.name + " " + (k.notiz || "")).toLowerCase().includes(t)) &&
+    (kFilter === "alle" || (kFilter === "heute" && now - new Date(k.zuletzt) < 864e5) || (kFilter === "neu" && now - new Date(k.erstellt) < 7 * 864e5) ||
+      (kFilter === "ungelesen" && k.ungelesen > 0) || (kFilter === "notiz" && k.notiz)));
+  const cmp = { aktiv: (a, b) => new Date(b.zuletzt) - new Date(a.zuletzt), neu: (a, b) => new Date(b.erstellt) - new Date(a.erstellt),
+    name: (a, b) => a.name.localeCompare(b.name, "de"), glut: (a, b) => b.glut - a.glut, besuche: (a, b) => b.besuche - a.besuche }[kSort];
+  return l.sort(cmp);
+}
+function kontenHTML() {
+  const l = kSichtbar(), now = Date.now();
+  const heute = konten.filter(k => now - new Date(k.zuletzt) < 864e5).length, neu = konten.filter(k => now - new Date(k.erstellt) < 7 * 864e5).length;
+  const kc = (v, label) => `<button class="chip${kFilter === v ? " on" : ""}" data-kf="${v}">${label}</button>`;
+  return `
+    <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat"><b>${konten.length}</b><span>Konten gesamt</span></div>
+      <div class="stat"><b style="color:var(--lob)">${heute}</b><span>Aktiv in den letzten 24 Std.</span></div>
+      <div class="stat"><b style="color:var(--neu)">${neu}</b><span>Neu in den letzten 7 Tagen</span></div>
+    </div>
+    <div class="kbar">${kc("alle", "Alle")}${kc("heute", "Heute aktiv")}${kc("neu", "Neu (7 Tage)")}${kc("ungelesen", "Ungelesene Nachricht")}${kc("notiz", "Mit Notiz")}
+      <select class="sel" id="ks">${[["aktiv", "Zuletzt aktiv"], ["neu", "Neueste zuerst"], ["name", "Name A–Z"], ["glut", "Meiste Glut"], ["besuche", "Meiste Besuche"]].map(([v, t]) => `<option value="${v}"${kSort === v ? " selected" : ""}>${t}</option>`).join("")}</select>
+      <input class="search" id="kq" placeholder="Name oder Notiz suchen…" value="${esc(kq)}"></div>
+    <div class="kbar">
+      <button class="sbtn" id="kAll">${l.length && l.every(k => sel.has(k.device)) ? "Auswahl aufheben" : "Alle sichtbaren auswählen"}</button>
+      <button class="btn" id="kSendSel" style="padding:8px 14px;font-size:13px"${sel.size ? "" : " disabled"}>✉ An Auswahl (${sel.size})</button>
+      <button class="sbtn" id="kSendAll">An alle ${konten.length} Konten</button></div>
+    <div class="list">${l.length ? l.map(k => `
+      <div class="kcard${sel.has(k.device) ? " sel" : ""}">
+        <input type="checkbox" data-ksel="${k.device}"${sel.has(k.device) ? " checked" : ""} aria-label="Auswählen">
+        <div class="kav">${AVE[k.avatar] || "👤"}</div>
+        <div>
+          <div class="kname">${esc(k.name)}${k.neuer_name ? `<span class="badge">Umbenennung wartet</span>` : ""}${k.ungelesen ? `<span class="badge">${k.ungelesen} ungelesen</span>` : ""}</div>
+          <div class="kmeta">Zuletzt ${ago(k.zuletzt)} · ${k.besuche} ${k.besuche === 1 ? "Besuch" : "Besuche"} · seit ${new Date(k.erstellt).toLocaleDateString("de-DE")} · ${k.glut.toLocaleString("de-DE")} Glut (vom Gerät gemeldet) · ${k.nachrichten} Nachr.</div>
+          ${k.notiz ? `<div class="knote">📝 ${esc(k.notiz)}</div>` : ""}
+        </div>
+        <div class="kact"><button class="sbtn" data-ksend="${k.device}">✉ Nachricht</button><button class="sbtn" data-kedit="${k.device}">✎ Bearbeiten</button><button class="sbtn" data-khist="${k.device}">Verlauf</button><button class="sbtn del" data-kdel="${k.device}">Löschen</button></div>
+      </div>`).join("") : `<div class="empty">${konten.length ? "Kein Konto passt zu dieser Auswahl." : "Noch keine Konten. Sie erscheinen hier, sobald jemand Glutwerk mit einem Namen besucht (alte Besucher beim nächsten Besuch)."}</div>`}</div>
+    <p style="color:var(--muted);font-size:12px;margin-top:12px;line-height:1.5">Es gibt kein Login, ein Konto ist ein Gerät mit Name. Wer Browser-Daten löscht oder ein anderes Gerät nutzt, erscheint als neues Konto. „Löschen“ entfernt nur den Eintrag hier, nicht den Spielstand auf dem Gerät; kommt die Person wieder, taucht sie neu auf. Glut-Stand ist vom Gerät gemeldet und nicht geprüft.</p>`;
+}
+function modal(html) {
+  const m = document.createElement("div"); m.className = "mdl"; m.innerHTML = `<div class="mbox">${html}</div>`; document.body.appendChild(m);
+  const zu = () => { m.remove(); document.removeEventListener("keydown", esc2); };
+  const esc2 = e => { if (e.key === "Escape") zu(); };
+  document.addEventListener("keydown", esc2);
+  m.addEventListener("mousedown", e => { if (e.target === m) zu(); });
+  m.zu = zu; return m;
+}
+function ok(msg) { const d = document.createElement("div"); d.className = "toastok"; d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
+const kBy = id => konten.find(k => k.device === id);
+
+function sendDialog(ziel) {   // ziel: "alle" oder Liste von Geräte-IDs
+  const alle = ziel === "alle", ids = alle ? [] : ziel, n = alle ? konten.length : ids.length;
+  const wer = alle ? `<b>allen ${n} Konten</b>` : n === 1 ? `<b>${esc(kBy(ids[0])?.name || "")}</b>` : `<b>${n} ausgewählten Konten</b>`;
+  let art = "info";
+  const m = modal(`<h2>Nachricht senden</h2><div class="sub">An ${wer}. Sie sehen das Fenster beim nächsten Besuch auf Glutwerk. Danach ist es erledigt.</div>
+    <label>Art</label><div class="mrow" id="mArt">${Object.entries(ARTEN).map(([k, a]) => `<button type="button" class="art${k === art ? " on" : ""}" data-art="${k}" style="--ac:${a.c}">${a.n}</button>`).join("")}</div>
+    <label>Text (bis 500 Zeichen)</label><textarea id="mText" maxlength="500" placeholder="Was soll da stehen?"></textarea>
+    <label>Glut schenken (optional, 0 bis 100000)</label>
+    <div class="mrow"><input class="inp" id="mGlut" type="number" min="0" max="100000" value="0" style="width:130px">${[25, 60, 150, 400, 500].map(g => `<button type="button" class="sbtn" data-g="${g}">${g}</button>`).join("")}</div>
+    <div class="err" id="mErr"></div>
+    <div class="mbtns"><button class="btn ghost" id="mNo">Abbrechen</button><button class="btn" id="mGo">Senden</button></div>`);
+  const ta = m.querySelector("#mText"), gl = m.querySelector("#mGlut"); let vorlage = "";
+  function setArt(a) {
+    art = a; m.querySelectorAll("[data-art]").forEach(b => b.classList.toggle("on", b.dataset.art === a));
+    if (!ta.value.trim() || ta.value === vorlage) { vorlage = ARTEN[a].t; ta.value = vorlage; }
+    if (a === "geschenk" && !+gl.value) gl.value = 60;
+  }
+  m.querySelectorAll("[data-art]").forEach(b => b.onclick = () => setArt(b.dataset.art));
+  m.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { gl.value = b.dataset.g; if (art !== "geschenk" && art !== "lob") setArt("geschenk"); });
+  m.querySelector("#mNo").onclick = m.zu;
+  const go = m.querySelector("#mGo"); let sure = !alle;
+  go.onclick = async () => {
+    const text = ta.value.trim(), glut = Math.max(0, Math.round(+gl.value || 0)), err = m.querySelector("#mErr");
+    if (!text && !glut) { err.textContent = "Bitte Text oder Glut eintragen."; return; }
+    if (glut > 100000) { err.textContent = "Maximal 100000 Glut."; return; }
+    if (!sure) { sure = true; go.textContent = `Wirklich an alle ${n}${glut ? " (je " + glut + " Glut)" : ""}?`; return; }
+    go.disabled = true; err.textContent = "";
+    try {
+      const c = await rpc("glutwerk_admin_senden", { p_pass: pass, p_devices: ids, p_alle: alle, p_art: art, p_text: text, p_glut: glut });
+      m.zu(); sel.clear(); await ladeKonten(pass); showDash(); ok(`Gesendet an ${c} ${c === 1 ? "Konto" : "Konten"}.`);
+    } catch (e) { go.disabled = false; err.textContent = e.message; }
+  };
+  setTimeout(() => ta.focus(), 50);
+}
+function editDialog(id) {
+  const k = kBy(id); if (!k) return;
+  const m = modal(`<h2>Konto bearbeiten</h2><div class="sub">Eine Umbenennung gilt beim nächsten Besuch automatisch auf dem Gerät, in allen Spielen. Die Notiz sieht nur du.</div>
+    <label>Name (max. 12 Zeichen)</label><input class="inp" id="eName" maxlength="12" value="${esc(k.name)}">
+    <label>Notiz (privat)</label><textarea id="eNote" maxlength="500" placeholder="z. B. Freund aus der Schule, schon einmal verwarnt …">${esc(k.notiz || "")}</textarea>
+    <div class="err" id="eErr"></div>
+    <div class="mbtns"><button class="btn ghost" id="eNo">Abbrechen</button><button class="btn" id="eGo">Speichern</button></div>`);
+  m.querySelector("#eNo").onclick = m.zu;
+  m.querySelector("#eGo").onclick = async () => {
+    const name = m.querySelector("#eName").value.trim(), note = m.querySelector("#eNote").value;
+    if (!name) { m.querySelector("#eErr").textContent = "Der Name darf nicht leer sein."; return; }
+    try {
+      await rpc("glutwerk_admin_konto_edit", { p_pass: pass, p_device: id, p_name: name !== k.name ? name : null, p_notiz: note });
+      m.zu(); await ladeKonten(pass); showDash(); ok("Gespeichert.");
+    } catch (e) { m.querySelector("#eErr").textContent = e.message; }
+  };
+}
+async function histDialog(id) {
+  const k = kBy(id); if (!k) return;
+  const m = modal(`<h2>Verlauf · ${esc(k.name)}</h2><div class="sub">Gesendete Nachrichten. Ungelesene kannst du noch zurückziehen.</div><div class="hist" id="hList"><div class="empty">Lädt…</div></div><div class="mbtns"><button class="btn ghost" id="hNo">Schließen</button></div>`);
+  m.querySelector("#hNo").onclick = m.zu;
+  async function draw() {
+    let l = []; try { l = await rpc("glutwerk_admin_nachrichten", { p_pass: pass, p_device: id }) || []; } catch (e) { m.querySelector("#hList").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+    m.querySelector("#hList").innerHTML = l.length ? l.map(x => `<div class="hmsg" style="--ac:${(ARTEN[x.art] || ARTEN.info).c}"><small>${(ARTEN[x.art] || ARTEN.info).n} · ${when(x.erstellt)} · ${x.gelesen ? "gelesen " + when(x.gelesen) : "noch ungelesen"}${x.glut ? " · " + x.glut + " Glut" : ""}</small>${esc(x.text)}${x.gelesen ? "" : `<div style="margin-top:6px"><button class="sbtn del" data-hd="${x.id}">Zurückziehen</button></div>`}</div>`).join("") : `<div class="empty">Noch keine Nachrichten gesendet.</div>`;
+    m.querySelectorAll("[data-hd]").forEach(b => b.onclick = async () => { try { await rpc("glutwerk_admin_nachricht_delete", { p_pass: pass, p_id: +b.dataset.hd }); await ladeKonten(pass); draw(); showDash(); } catch (e) { alertMsg(e.message); } });
+  }
+  draw();
+}
+function kontenBind() {
+  document.querySelectorAll("[data-kf]").forEach(b => b.onclick = () => { kFilter = b.dataset.kf; showDash(); });
+  const ks = $("ks"); if (ks) ks.onchange = () => { kSort = ks.value; showDash(); };
+  const kqi = $("kq"); if (kqi) kqi.oninput = () => { kq = kqi.value; clearTimeout(kqi._t); kqi._t = setTimeout(() => { showDash(); const n = $("kq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
+  document.querySelectorAll("[data-ksel]").forEach(c => c.onchange = () => { c.checked ? sel.add(c.dataset.ksel) : sel.delete(c.dataset.ksel); showDash(); });
+  const ka = $("kAll"); if (ka) ka.onclick = () => { const l = kSichtbar(); const alle = l.length && l.every(k => sel.has(k.device)); l.forEach(k => alle ? sel.delete(k.device) : sel.add(k.device)); showDash(); };
+  const s1 = $("kSendSel"); if (s1) s1.onclick = () => sel.size && sendDialog([...sel]);
+  const s2 = $("kSendAll"); if (s2) s2.onclick = () => konten.length && sendDialog("alle");
+  document.querySelectorAll("[data-ksend]").forEach(b => b.onclick = () => sendDialog([b.dataset.ksend]));
+  document.querySelectorAll("[data-kedit]").forEach(b => b.onclick = () => editDialog(b.dataset.kedit));
+  document.querySelectorAll("[data-khist]").forEach(b => b.onclick = () => histDialog(b.dataset.khist));
+  document.querySelectorAll("[data-kdel]").forEach(b => b.onclick = async () => {
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Wirklich löschen?"; return; }
+    try { await rpc("glutwerk_admin_konto_delete", { p_pass: pass, p_device: b.dataset.kdel }); sel.delete(b.dataset.kdel); konten = konten.filter(k => k.device !== b.dataset.kdel); showDash(); ok("Konto gelöscht."); }
+    catch (e) { alertMsg(e.message); }
+  });
+}
 function bind() {
+  kontenBind();
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; showDash(); });
   document.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { fGame = b.dataset.g; showDash(); });
   document.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { fKind = b.dataset.k; showDash(); });

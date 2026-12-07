@@ -1,9 +1,13 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-06T18:07:34+01:00",
-   "n14": 6,
+   "last": "2026-12-07T04:21:48+01:00",
+   "n14": 7,
    "items": [
+    {
+     "d": "2026-12-07",
+     "t": "Glutwerk-Set +2 (Foxys Nachricht, Das Zahnrad)"
+    },
     {
      "d": "2026-12-06",
      "t": "Reparaturdrohne und Regenerator (Riftward), Kartentext 'Beim Ausspielen' nur mit vorhandenen Werten"
@@ -47,10 +51,6 @@
     {
      "d": "2026-11-11",
      "t": "Leeres Deck muss nicht mehr ziehen, Sieg wenn der Gegner keine Karten mehr hat"
-    },
-    {
-     "d": "2026-11-11",
-     "t": "Kiko Hüpft mit Original-Pixelgrafik aus dem Spiel"
     }
    ]
   },
@@ -375,5 +375,5 @@
    ]
   }
  },
- "stand": "2026-12-06T17:21+00:00"
+ "stand": "2026-12-07T03:21+00:00"
 }

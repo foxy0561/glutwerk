@@ -1,16 +1,16 @@
-# Tageslog Karten (kurz halten, ältere Einträge zu einer Zeile pro Woche)
+## 2026-12-07
+- Neu (Glutwerk-Set, 7 → 9 Karten, gesamt 170): **Foxys Nachricht** (rare, Zauber 2 Energie: heile 4, ziehe 1; Postfach-Brief mit Flammensiegel) und **Das Zahnrad** (common, Ausrüstung 1 Energie: +1 Schaden, +1 Leben; Einstellungen-Zahnrad). Eigene SVGs, EN-Texte in en.js.
+- Eingesetzt in den Computer-Decks „Drachenfeuer“ (statt Brot) und „Ameisenvolk“ (statt Dolch). Sim 600 Spiele (PC+Handy): 0 Fehler, Siege ca. 50:50. Seite ohne Konsolenfehler, Sammlung/Zoom auf PC und Handy geprüft.
+- Test-Tipp: Willkommens-Fenster (.gw-wrap) und Tagesbonus (.dl-wrap) in Playwright entfernen; Sammlung steht in localStorage `glutwerk-cards` als {c:{id:{n,f}}}.
 
 ## 2026-12-06
-- Neu (Riftward, dünnstes Set: 4 → 6 Karten, gesamt 168): **Reparaturdrohne** (common, 3 Leben, heilt beim Ausspielen alle eigenen Wesen um 2, Funkenschuss 1/1) und **Regenerator** (rare, 4 Leben, Passiv „Wachstum“, Zähe Hiebe 2/2). Beide mit eigenem SVG, EN-Texte in en.js.
-- Beide im Computer-Deck „Turmwacht“ eingesetzt (ersetzen Sternblock/Goldmünze), damit die Sim sie testet. Sim 600 Spiele PC+Handy: 0 Fehler, Siege ca. 50:50.
-- Kleine Änderung: Kartentext „Beim Ausspielen“ zeigt Heilung/Ziehen jetzt nur, wenn der Wert > 0 ist (vorher hätte „ziehe undefined Karten“ gestanden).
-- Test-Tipp: Tagesbonus-Fenster (.dl-wrap) verdeckt in Playwright die Seite; entfernen oder `glutwerk-daily` setzen.
+- Riftward 4 → 6 Karten: Reparaturdrohne, Regenerator.
 
 ## Ideen für kommende Tage
-1. Riftward: weitere Karten aus dem Spiel (Säureturm, Flammenwerfer, Taverne als Ort, Gott-Turm legendär), jeweils mit neuer Mechanik statt Moerser-Kopie.
-2. Glutwerk-Set (7 Karten): Karten zu Profil/Konto/Einstellungen, z. B. „Willkommensgeschenk“ oder „Foxys Nachricht“.
-3. Drako (8) und Kammerwerk (9): je 1–2 Karten, ggf. aus echten Sprites rendern.
-4. Mehr Computer-Decks mit Riftward-Karten (z. B. eigenes Deck „Rissfront“).
+1. Riftward: weitere Karten (Säureturm, Flammenwerfer, Taverne als Ort, Gott-Turm legendär), jeweils mit neuer Mechanik.
+2. Glutwerk-Set: weitere Karten zu Profil/Erfolgen (z. B. „Profilbild“-Wesen, „Sicherung“).
+3. Drako (8) und Kammerwerk (9): je 1–2 Karten, ggf. aus echten Sprites gerendert.
+4. Mehr Computer-Decks mit Riftward-/Glutwerk-Karten (z. B. „Rissfront“).
 
 ## Offene Probleme
 - Keine bekannten.

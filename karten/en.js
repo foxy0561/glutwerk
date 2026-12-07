@@ -50,6 +50,8 @@ window.CARDS_EN = {
   "gw-gratispack": ["Free Pack", "What might be inside?"],
   "gw-glutstaub": ["Glut Dust", "Duplicates become something new."],
   "gw-pokal": ["Achievement Unlocked", "Done. And everyone should see it."],
+  "gw-post": ["Foxy's Message", "A letter in your inbox. Just for you."],
+  "gw-zahnrad": ["The Cogwheel", "A turn here, a turn there. Perfect."],
   "riss": ["The Rift", "Hold it. Whatever it takes."],
   "kristallkern": ["Crystal Core", "The thing you defend."],
   "rissbestie": ["Rift Beast", "Whatever crawls through the rift is hungry."],

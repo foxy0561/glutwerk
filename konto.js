@@ -59,7 +59,9 @@
 .kp-glut small{font-size:20px;color:#ffcf9c}
 .kp-err{color:#ff8a8a;font-size:12.5px;min-height:16px;margin-top:8px}
 .kp-go{display:block;width:100%;margin-top:10px;padding:12px;border-radius:10px;border:none;cursor:pointer;font-family:Rajdhani,sans-serif;font-weight:700;font-size:19px;letter-spacing:1px;text-transform:uppercase;background:var(--c);color:#10131a;transition:opacity .15s}
-.kp-go:disabled{opacity:.5;cursor:wait}`;
+.kp-go:disabled{opacity:.5;cursor:wait}
+.kp-in{width:100%;margin-top:14px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#0b0d12;color:#e8ebf2;font-size:17px;font-family:inherit}
+.kp-in:focus{outline:2px solid var(--c);outline-offset:1px}`;
   function addCss() { if (document.getElementById("kpCss")) return; const s = document.createElement("style"); s.id = "kpCss"; s.textContent = css; document.head.appendChild(s); }
 
   function credit(n) {
@@ -113,6 +115,44 @@
     fn();
   }
 
+
+  /* Name beim Server schon vergeben (oder nicht erlaubt): neuen Namen verlangen, nicht wegklickbar */
+  let nameFensterOffen = false;
+  function nameFenster(problem) {
+    if (nameFensterOffen) return;
+    nameFensterOffen = true;
+    addCss();
+    const w = document.createElement("div");
+    w.className = "kp-wrap";
+    w.setAttribute("role", "dialog");
+    w.setAttribute("aria-modal", "true");
+    w.innerHTML = `<div class="kp" style="--c:#ff6a5e">
+      <div class="kp-ic">🪪</div>
+      <h2>${problem === "vergeben" ? L("Name schon vergeben", "Name already taken") : L("Name nicht erlaubt", "Name not allowed")}</h2>
+      <div class="kp-text">${problem === "vergeben"
+        ? L("Jeder Name gibt es bei Glutwerk nur einmal, und jemand anderes hat diesen schon. Such dir bitte einen neuen aus. Dein Fortschritt bleibt erhalten.", "Every name can only be used once on Glutwerk, and someone else already has this one. Please pick a new one. Your progress is kept.")
+        : L("Dieser Name ist nicht erlaubt. Such dir bitte einen neuen aus. Dein Fortschritt bleibt erhalten.", "This name isn't allowed. Please pick a new one. Your progress is kept.")}</div>
+      <input class="kp-in" maxlength="20" autocomplete="off" spellcheck="false" placeholder="${L("Neuer Name", "New name")}">
+      <div class="kp-err"></div>
+      <button class="kp-go" type="button" disabled>${L("Speichern", "Save")}</button>
+    </div>`;
+    document.body.appendChild(w);
+    const inp = w.querySelector(".kp-in"), go = w.querySelector(".kp-go"), err = w.querySelector(".kp-err");
+    inp.addEventListener("input", () => { go.disabled = !P.cleanName(inp.value); err.textContent = ""; });
+    inp.addEventListener("keydown", e => { if (e.key === "Enter" && !go.disabled) go.click(); });
+    go.onclick = async () => {
+      const n = P.cleanName(inp.value);
+      if (!n) return;
+      go.disabled = true;
+      const bad = await P.pruefeName(n);
+      if (bad) { err.textContent = P.nameMsg(bad); go.disabled = false; return; }
+      P.setName(n);
+      try { window.dispatchEvent(new CustomEvent("glutwerk-profil")); } catch (e) {}
+      w.remove(); nameFensterOffen = false;
+    };
+    setTimeout(() => inp.focus({ preventScroll: true }), 80);
+  }
+
   let letzter = 0, laeuft = false;
   function sync() {
     const name = P.getName();
@@ -125,8 +165,9 @@
         P.setName(res.name);
         try { window.dispatchEvent(new CustomEvent("glutwerk-profil")); } catch (e) {}
       }
+      if (res.name_problem) wennFrei(() => nameFenster(res.name_problem));
       const liste = (res.nachrichten || []).filter(m => m && m.id);
-      if (liste.length) wennFrei(() => zeigen(liste));
+      if (liste.length && !res.name_problem) wennFrei(() => zeigen(liste));
     }).catch(() => {}).then(() => { laeuft = false; });
   }
 

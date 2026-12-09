@@ -230,10 +230,12 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
     const pk = P.picker($("gePicks"), P.getAvatar());
     const pm = $("geProfMsg");
     $("geName").addEventListener("keydown", e => { if (e.key === "Enter") $("geNameGo").click(); });
-    $("geNameGo").onclick = () => {
+    $("geNameGo").onclick = async () => {
       const n = P.cleanName($("geName").value);
       if (!n) { pm.className = "ge-msg err"; pm.textContent = L("Bitte gib einen Namen ein.", "Please enter a name."); return; }
-      const bad = P.checkName(n);
+      const gb = $("geNameGo"); gb.disabled = true;
+      const bad = await P.pruefeName(n);
+      gb.disabled = false;
       if (bad) { pm.className = "ge-msg err"; pm.textContent = P.nameMsg(bad); return; }
       P.setName(n); P.setAvatar(pk.get());
       try { window.dispatchEvent(new CustomEvent("glutwerk-profil")); } catch (e) {}

@@ -610,7 +610,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
     <p data-en="The name is used automatically in every Glutwerk game that needs a name.">Der Name wird automatisch in allen Glutwerk-Spielen übernommen, die einen Namen brauchen.</p>
     <div id="avPicks"></div>
     <input class="name-input" id="nameInput" maxlength="20" autocomplete="off" spellcheck="false" placeholder="z.B. Foxy" data-en-ph="e.g. Foxy">
-    <div class="name-hint" data-en="Up to 20 characters · only saved on this device">Maximal 20 Zeichen · wird nur auf diesem Gerät gespeichert</div>
+    <div class="name-hint" data-en="Up to 20 characters · each name can only be used once">Maximal 20 Zeichen · jeder Name kann nur einmal vergeben werden</div>
     <div class="name-hint" id="nameErr" role="alert" style="color:#ff8a8a"></div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="nameCancel" data-en="Cancel">Abbrechen</button>
@@ -1462,10 +1462,13 @@ function openName() { GlutwerkProfil.addCss(); avPick = GlutwerkProfil.picker($(
 function closeName() { $("nameModal").classList.remove("open"); }
 $("nameBtn").onclick = openName;
 $("nameCancel").onclick = closeName;
-$("nameSave").onclick = () => {
-  const bad = GlutwerkProfil.checkName(cleanName($("nameInput").value));
+$("nameSave").onclick = async () => {
+  const n = cleanName($("nameInput").value), b = $("nameSave");
+  b.disabled = true;
+  const bad = await GlutwerkProfil.pruefeName(n);
+  b.disabled = false;
   if (bad) { $("nameErr").textContent = GlutwerkProfil.nameMsg(bad); return; }
-  if (avPick) GlutwerkProfil.setAvatar(avPick.get()); setName($("nameInput").value); closeName();
+  if (avPick) GlutwerkProfil.setAvatar(avPick.get()); setName(n); closeName();
 };
 $("nameInput").addEventListener("input", () => { $("nameErr").textContent = ""; });
 $("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") $("nameSave").click(); });

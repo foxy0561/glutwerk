@@ -33,6 +33,7 @@
     const raw = String(n || "");
     if (/https?:|www\.|@|\.(com|de|net|org|gg|io|ly|tv|me)($|[^a-z])/i.test(raw)) return "link";
     if (/\d{7}/.test(raw.replace(/[\s.\-]/g, ""))) return "link";
+    if (!/[\p{L}\p{N}]/u.test(raw)) return "bad";
     const x = NF_COLL(NF_NORM(raw).replace(/[^a-z]+/g, " ").trim());
     const joined = x.replace(/ /g, "");
     const words = x.split(" ");
@@ -41,8 +42,32 @@
     if (NF_OFFICIAL.some(t => words.includes(t) || joined === t)) return "official";
     return "";
   }
+
+  /* ---------- Eindeutige Namen: Server fragen, ob der Name noch frei ist ---------- */
+  const DB_URL = "https://fqidanxjcwdpjdtngimu.supabase.co";
+  const DB_KEY = "sb_publishable_BSiWVUEtRP2hE6RL77pI8Q_J57eHlaj";
+  /* "ok" | "vergeben" | "ungueltig" | null (keine Verbindung: dann nicht blockieren, der Server prüft beim Synchronisieren nochmal) */
+  function nameFrei(n) {
+    const dev = store("glutwerk-device");
+    const ctl = typeof AbortController === "function" ? new AbortController() : null;
+    const t = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) {} }, 5000);
+    return fetch(`${DB_URL}/rest/v1/rpc/glutwerk_name_frei`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: DB_KEY, Authorization: "Bearer " + DB_KEY },
+      body: JSON.stringify({ p_device: /^[0-9a-f-]{36}$/i.test(dev || "") ? dev : null, p_name: n }),
+      signal: ctl ? ctl.signal : undefined,
+    }).then(r => (r.ok ? r.json() : null)).catch(() => null).then(v => { clearTimeout(t); return typeof v === "string" ? v : null; });
+  }
+  /* "" = Name ist in Ordnung, sonst "bad" | "link" | "official" | "taken" */
+  async function pruefeName(n) {
+    const c = checkName(n);
+    if (c) return c;
+    const r = await nameFrei(n);
+    return r === "vergeben" ? "taken" : r === "ungueltig" ? "bad" : "";
+  }
   function nameMsg(code) {
-    return code === "link" ? L("Links, E-Mail-Adressen und Telefonnummern sind im Namen nicht erlaubt.", "Links, email addresses and phone numbers are not allowed in names.")
+    return code === "taken" ? L("Dieser Name ist schon vergeben. Bitte nimm einen anderen.", "That name is already taken. Please pick another one.")
+      : code === "link" ? L("Links, E-Mail-Adressen und Telefonnummern sind im Namen nicht erlaubt.", "Links, email addresses and phone numbers are not allowed in names.")
       : code === "official" ? L("Dieser Name klingt nach dem Betreiber der Seite. Bitte nimm einen anderen.", "That name sounds like the site's operator. Please pick another one.")
       : L("Dieser Name ist nicht erlaubt. Bitte nimm einen anderen.", "That name isn't allowed. Please pick another one.");
   }
@@ -173,7 +198,7 @@
       <div id="gwPicks"></div>
       <h3>${L("2 · Dein Name", "2 · Your name")}</h3>
       <input class="gw-in" id="gwName" maxlength="20" autocomplete="off" spellcheck="false" placeholder="${L("z. B. Foxy", "e.g. Foxy")}">
-      <div class="gw-hint">${L("Maximal 20 Zeichen. Der Name gilt automatisch in allen Spielen und lässt sich später oben ändern.", "Up to 20 characters. The name is used in every game automatically and can be changed later at the top.")}</div>
+      <div class="gw-hint">${L("Maximal 20 Zeichen. Jeder Name kann nur einmal vergeben werden. Der Name gilt automatisch in allen Spielen und lässt sich später oben ändern.", "Up to 20 characters. Each name can only be used once. The name is used in every game automatically and can be changed later at the top.")}</div>
       <div class="gw-err" id="gwErr" role="alert"></div>
       <button class="gw-go" id="gwGo" disabled>${L("Los geht's!", "Let's go!")}</button>
       <div class="gw-priv">${L("Dein Name und dein Fortschritt werden gespeichert. ", "Your name and progress are saved. ")}<a href="${BASE}datenschutz/" target="_blank" rel="noopener">${L("Was genau gespeichert wird", "What exactly is saved")}</a></div>
@@ -185,10 +210,12 @@
     const err = w.querySelector("#gwErr");
     input.addEventListener("input", () => { go.disabled = !cleanName(input.value); err.textContent = ""; });
     input.addEventListener("keydown", e => { if (e.key === "Enter" && !go.disabled) go.click(); });
-    go.onclick = () => {
+    go.onclick = async () => {
       const n = cleanName(input.value);
       if (!n) { input.focus(); return; }
-      const bad = checkName(n);
+      go.disabled = true;
+      const bad = await pruefeName(n);
+      go.disabled = false;
       if (bad) { err.textContent = nameMsg(bad); input.focus(); return; }
       setName(n); setAvatar(pk.get());
       w.remove();
@@ -197,7 +224,7 @@
     setTimeout(() => input.focus({ preventScroll: true }), 80);
   }
 
-  window.GlutwerkProfil = { base: BASE, checkName, nameMsg, NAME_KEYS, NAME_JSON_KEYS, AVATARS, getName, setName, cleanName, getAvatar, setAvatar, avatarHTML, picker, onReady, addCss, get ready() { return ready; } };
+  window.GlutwerkProfil = { base: BASE, checkName, pruefeName, nameFrei, nameMsg, NAME_KEYS, NAME_JSON_KEYS, AVATARS, getName, setName, cleanName, getAvatar, setAvatar, avatarHTML, picker, onReady, addCss, get ready() { return ready; } };
 
   if (!ready) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", willkommen);

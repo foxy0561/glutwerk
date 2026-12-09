@@ -267,9 +267,13 @@
    ]
   },
   "glutwerk/": {
-   "last": "2026-12-06T18:21:16+01:00",
-   "n14": 4,
+   "last": "2026-12-09T12:39:23+01:00",
+   "n14": 5,
    "items": [
+    {
+     "d": "2026-12-09",
+     "t": "Namen sind jetzt einmalig (Prüfung im Browser und in der Datenbank, Fenster bei vergebenem Namen)"
+    },
     {
      "d": "2026-12-06",
      "t": "Datenschutz-Seite, Link-Vorschau mit Favicon, Namensfilter (Browser und Server)"
@@ -313,10 +317,6 @@
     {
      "d": "2026-11-13",
      "t": "Hinweise zu Erfolgen und Sprache für die Arbeit an den Spielen"
-    },
-    {
-     "d": "2026-11-13",
-     "t": "83 Erfolge mit Glut-Belohnung, geheime Erfolge, neue Seite Erfolge"
     }
    ]
   },
@@ -375,5 +375,5 @@
    ]
   }
  },
- "stand": "2026-12-09T03:19+00:00"
+ "stand": "2026-12-09T11:39+00:00"
 }

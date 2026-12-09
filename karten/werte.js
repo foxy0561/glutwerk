@@ -136,6 +136,8 @@ window.WERTE = {
   "kristalltal":   { t: "ort", kosten: 2, ort: "kristalltal" },
   "schaf":         { t: "wesen", hp: 2, pas: "schaf", atk: [["Mäh", 0, 1]] },
   "golem":         { t: "wesen", hp: 9, waechter: true, atk: [["Steinwurf", 3, 3]] },
+  "drachenei":     { t: "wesen", hp: 2, pas: "wachstum", atk: [["Knabbern", 1, 1]] },
+  "drachenschuppe": { t: "ausr", kosten: 2, plusLeben: 2, weniger: 1 },
   "vulkaninsel":   { t: "ort", kosten: 3, ort: "vulkan" },
 
   /* ---------------- Glutwerk ---------------- */
@@ -298,5 +300,5 @@ window.GEGNER_DECKS = [
   { name: "Kiko Hüpft", deck: ["kiko", "gruenling", "gruenling", "panzerkaefer", "panzerkaefer", "stachler", "stachler", "flatterling", "flatterling", "kiko-dino", "feuerkoenig", "sternblock", "sternblock", "muenze", "muenze", "roehre", "extraleben", "vier-freunde", "wiesenland", "heiltrank"] },
   { name: "Klarwasser", deck: ["kw-neon", "kw-neon", "kw-guppy", "kw-guppy", "kw-cory", "kw-shrimp", "kw-gourami", "kw-loach", "kw-pleco", "kw-betta", "kw-malawi", "kw-angel", "kw-root", "kw-holey", "kw-cave", "kw-castle", "kw-leaves", "kw-fern", "kw-wreck", "kw-becken"] },
   { name: "Wildnis", deck: ["w-schwein", "w-schwein", "w-huhn", "w-kuh", "w-wolf", "w-wolf", "w-zombie", "w-zombie", "w-skelett", "w-hoehlenspinne", "w-drache", "w-spitzhacke", "w-spitzhacke", "w-fackel", "w-eisen", "w-gold", "w-werkbank", "w-diamant", "w-dschungel", "heiltrank"] },
-  { name: "Drachenfeuer", deck: ["drako", "kiko", "gruenling", "gruenling", "schaf", "schaf", "rissbestie", "rissbestie", "golem", "phantom", "feueratem", "feueratem", "funke", "funke", "drachenkristall", "kristalltal", "dolch", "heiltrank", "gw-post", "glut"] },
+  { name: "Drachenfeuer", deck: ["drako", "kiko", "gruenling", "gruenling", "schaf", "drachenei", "rissbestie", "rissbestie", "golem", "phantom", "feueratem", "feueratem", "funke", "funke", "drachenkristall", "kristalltal", "drachenschuppe", "heiltrank", "gw-post", "glut"] },
 ];

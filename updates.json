@@ -1,9 +1,13 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-09T04:19:09+01:00",
-   "n14": 9,
+   "last": "2026-12-10T04:19:34+01:00",
+   "n14": 10,
    "items": [
+    {
+     "d": "2026-12-10",
+     "t": "Kammerwerk +2 (Laserschranke, Säurebecken)"
+    },
     {
      "d": "2026-12-09",
      "t": "Drako +2 (Drachenei, Drachenschuppe)"
@@ -47,10 +51,6 @@
     {
      "d": "2026-11-13",
      "t": "Letzter Dreh aktualisiert (Kassierer, Zahltag, Türspion, Messer, Gewitter, neue Bilder)"
-    },
-    {
-     "d": "2026-11-12",
-     "t": "Letzter-Dreh-Set mit Bildern direkt aus dem Spiel"
     }
    ]
   },
@@ -375,5 +375,5 @@
    ]
   }
  },
- "stand": "2026-12-09T11:39+00:00"
+ "stand": "2026-12-10T03:19+00:00"
 }

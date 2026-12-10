@@ -1,3 +1,7 @@
+## 2026-12-10
+- Neu (Kammerwerk-Set, 9 → 11 Karten, gesamt 176): **Laserschranke** (rare, Wächter, 5 Leben, Strahlschnitt 2/2 mit Kette) und **Säurebecken** (common, Zauber 2 Energie: 3 Schaden auf ein gegnerisches Wesen). Kammerwerk war mit Riftward/Drako das dünnste Set; Laser und Säure kommen im Spiel vor. Eigene SVGs, EN-Texte in en.js, keine neue Mechanik.
+- Computer-Deck „Turmwacht“: Regenerator → Laserschranke, Laterne → Säurebecken. Sim 600 Spiele PC + Handy: 0 Fehler, Siege ca. 55:45 bzw. 51:49. Sammlung/Zoom PC + Handy geprüft, Duell-Start ohne Konsolenfehler.
+
 ## 2026-12-09
 - Neu (Drako-Set, 8 → 10 Karten, gesamt 174): **Drachenei** (common, Wesen, 2 Leben, Passiv „Wachstum“ wie beim Regenerator, Knabbern 1/1) und **Drachenschuppe** (rare, Ausrüstung 2 Energie: +2 Leben, 1 Schaden weniger). Drako war mit Riftward das dünnste Set; keine neue Mechanik nötig. Eigene SVGs, EN-Texte in en.js.
 - Computer-Deck „Drachenfeuer“: Dolch → Drachenschuppe, 2. Schaf → Drachenei. Sim 600 Spiele PC + Handy: 0 Fehler, Siege ca. 50:50. Karten-Screenshots (PC/Handy) geprüft, keine Konsolenfehler außer erwartetem Netzwerk.
@@ -16,10 +20,10 @@
 
 ## Ideen für kommende Tage
 1. Riftward (8): weitere Karten (Taverne als Ort, Gott-Turm legendär, Eisturm), jeweils mit neuer Mechanik.
-2. Glutwerk-Set: weitere Karten zu Profil/Erfolgen (z. B. „Profilbild“-Wesen, „Sicherung“).
-3. Kammerwerk (9) und Drako (10): je 1–2 Karten, ggf. aus echten Sprites gerendert (Drako: Drachentempel als Ort, Lavasäule).
-5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.
+2. Glutwerk-Set (9): weitere Karten zu Profil/Erfolgen (z. B. „Profilbild“-Wesen, „Sicherung“).
+3. Drako (10): Drachentempel als Ort, Lavasäule; Kammerwerk (11): Lift (Zauber), Energiekugel.
 4. Mehr Computer-Decks mit Riftward-/Glutwerk-Karten (z. B. „Rissfront“).
+5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.
 
 ## Offene Probleme
 - Keine bekannten.

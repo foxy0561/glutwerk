@@ -267,9 +267,13 @@
    ]
   },
   "glutwerk/": {
-   "last": "2026-12-09T12:39:23+01:00",
-   "n14": 5,
+   "last": "2026-12-11T21:57:24+01:00",
+   "n14": 6,
    "items": [
+    {
+     "d": "2026-12-11",
+     "t": "Wochenbonus neu (7 Tage in Folge = +500 Glut extra), Tagesbonus-Fenster zeigt den Weg dorthin, neuer Erfolg 'Drei Wochen Glut'"
+    },
     {
      "d": "2026-12-09",
      "t": "Namen sind jetzt einmalig (Prüfung im Browser und in der Datenbank, Fenster bei vergebenem Namen)"
@@ -313,10 +317,6 @@
     {
      "d": "2026-11-13",
      "t": "Erfolge als Fenster auf der Startseite, Knopf neben Spiele und bei Alle Spiele"
-    },
-    {
-     "d": "2026-11-13",
-     "t": "Hinweise zu Erfolgen und Sprache für die Arbeit an den Spielen"
     }
    ]
   },
@@ -375,5 +375,5 @@
    ]
   }
  },
- "stand": "2026-12-11T03:19+00:00"
+ "stand": "2026-12-11T20:57+00:00"
 }

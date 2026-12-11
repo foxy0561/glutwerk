@@ -267,9 +267,13 @@
    ]
   },
   "glutwerk/": {
-   "last": "2026-12-11T22:46:59+01:00",
-   "n14": 7,
+   "last": "2026-12-11T23:38:39+01:00",
+   "n14": 8,
    "items": [
+    {
+     "d": "2026-12-11",
+     "t": "Klick auf eine Spielkarte öffnet jetzt eine Übersicht mit Bildern, Erfolgen und Neuigkeiten; Zahnrad dreht sich ohne den Kasten; Wochenrückblick nur noch im Admin-Menü"
+    },
     {
      "d": "2026-12-11",
      "t": "Wochenrückblick-Seite neu (jeden Samstag: Neues, Verbessertes, Behobenes), Link im Seitenfuß"
@@ -313,10 +317,6 @@
     {
      "d": "2026-11-13",
      "t": "Karten auch bei Foxys Welt direkt neben Spiele"
-    },
-    {
-     "d": "2026-11-13",
-     "t": "Reiter Erfolge oben entfernt, Karten direkt neben Spiele"
     }
    ]
   },
@@ -375,5 +375,5 @@
    ]
   }
  },
- "stand": "2026-12-11T22:03+00:00"
+ "stand": "2026-12-11T22:38+00:00"
 }

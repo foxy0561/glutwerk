@@ -1,9 +1,13 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-11T04:19:48+01:00",
-   "n14": 11,
+   "last": "2026-12-11T23:46:45+01:00",
+   "n14": 12,
    "items": [
+    {
+     "d": "2026-12-11",
+     "t": "Schmiedelehrling, Die Sicherung"
+    },
     {
      "d": "2026-12-11",
      "t": "Riftward +2 (Rissfänger, Wartungsturm)"
@@ -47,10 +51,6 @@
     {
      "d": "2026-12-06",
      "t": "Pack von links nach rechts aufziehen, Karten als Stapel nur von oben aufdeckbar, Lautstärkeregler statt nur An/Aus"
-    },
-    {
-     "d": "2026-11-14",
-     "t": "Shardfall mit Original-Grafik und 7 neuen Gegnern, 4 Glutwerk-Karten, Gegnerwahl im Duell, Sammlung nach Sets"
     }
    ]
   },
@@ -375,5 +375,5 @@
    ]
   }
  },
- "stand": "2026-12-11T22:38+00:00"
+ "stand": "2026-12-11T22:46+00:00"
 }

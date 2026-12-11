@@ -80,6 +80,8 @@
     { id: "ld-wiederbelebt", spiel: "letzter-dreh", stufe: "mittel", name: "Noch nicht", desc: "Hol deinen toten Partner mit einer Adrenalinspritze zurück.", name_en: "Not Yet", desc_en: "Bring your dead partner back with an adrenaline shot." },
     { id: "ld-verrat", spiel: "letzter-dreh", stufe: "schwer", geheim: true, name: "Frei und allein", desc: "Unterschreib den Zettel und lass deinen Partner zurück.", name_en: "Free and Alone", desc_en: "Sign the note and leave your partner behind." },
     { id: "ld-tod-verrat", spiel: "letzter-dreh", stufe: "mittel", geheim: true, name: "Er hat nicht gezögert", desc: "Stirb, weil dein Partner dich verkauft hat.", name_en: "He Didn't Hesitate", desc_en: "Die because your partner sold you out." },
+    { id: "ld-winken", spiel: "letzter-dreh", stufe: "leicht", name: "Noch da?", desc: "Heb im Mehrspieler die Hand, damit dein Partner sie sieht.", name_en: "Still There?", desc_en: "Raise your hand in multiplayer so your partner can see it." },
+    { id: "ld-loeten", spiel: "letzter-dreh", stufe: "mittel", name: "Ruhige Hand", desc: "Löte eine Platine ohne einen einzigen matten Punkt.", name_en: "Steady Hand", desc_en: "Solder a circuit board without a single dull joint." },
     { id: "ld-foxy", spiel: "letzter-dreh", stufe: "mittel", geheim: true, name: "Ein Anruf von Foxy", desc: "Ruf die richtige Nummer an.", name_en: "A Call from Foxy", desc_en: "Dial the right number." },
     { id: "ld-notruf", spiel: "letzter-dreh", stufe: "leicht", geheim: true, name: "Hier hört dich niemand", desc: "Versuch, den Notruf zu wählen.", name_en: "Nobody Hears You Here", desc_en: "Try to call emergency services." },
 

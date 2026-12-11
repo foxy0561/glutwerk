@@ -1451,6 +1451,7 @@ $("siteName").innerHTML = esc(SITE_NAME.slice(0, half)) + "<span>" + esc(SITE_NA
 document.title = SITE_NAME + L(" – Spiele", " – Games");
 $("footer").innerHTML = `© ${new Date().getFullYear()} ${esc(SITE_NAME)} · ${esc(L(SITE_TAGLINE, "All my games in one place."))}` +
   (GITHUB_PROFILE ? ` · <a href="${esc(GITHUB_PROFILE)}" target="_blank" rel="noopener" style="color:var(--accent)">GitHub</a>` : "") +
+  ` · <a href="wochenrueckblick/" style="color:var(--accent)">${L("Wochenrückblick", "Weekly recap")}</a>` +
   ` · <a href="datenschutz/" style="color:var(--accent)">${L("Datenschutz", "Privacy")}</a>` +
   ` · <a href="#" class="footer-fb" id="footerFb">${L("Feedback geben", "Give feedback")}</a>` +
   ` · <a href="admin/" style="color:var(--muted);opacity:.6">Admin</a>`;

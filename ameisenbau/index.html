@@ -228,8 +228,9 @@ details.help[open] summary{margin-bottom:8px}
   .stat b{font-size:15px}
   .chip{font-size:14px;padding:1px 3px}
   .goal{flex-basis:100%;font-size:13px}
-  .tools{grid-template-columns:repeat(5,1fr);flex:1 1 100%}
-  .tools .btn{font-size:14px;padding:6px 2px}
+  .tools{grid-template-columns:repeat(5,minmax(0,1fr));flex:1 1 100%}
+  .tools .btn{font-size:14px;padding:6px 2px;min-width:0}
+  .tools .btn i{display:none}
   .group.rec{flex:1 1 auto}
   .group.rec .btn{flex:1}
   .ctrl{grid-template-columns:1fr}

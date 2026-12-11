@@ -139,9 +139,13 @@
    ]
   },
   "ameisenbau/": {
-   "last": "2026-11-11T03:33:39+01:00",
-   "n14": 0,
+   "last": "2026-12-11T23:49:28+01:00",
+   "n14": 1,
    "items": [
+    {
+     "d": "2026-12-11",
+     "t": "Werkzeugleiste ragt auf schmalen Handys nicht mehr über den Rand, Überlauf behoben"
+    },
     {
      "d": "2026-11-11",
      "t": "v2.3.5 · Angriffsbefehl mit Wegprüfung, größere Trefferfläche"
@@ -375,5 +379,5 @@
    ]
   }
  },
- "stand": "2026-12-11T22:46+00:00"
+ "stand": "2026-12-11T22:49+00:00"
 }

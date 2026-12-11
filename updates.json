@@ -195,9 +195,13 @@
    ]
   },
   "letzter-dreh/": {
-   "last": "2026-12-11T23:02:52+01:00",
-   "n14": 3,
+   "last": "2026-12-12T00:33:00+01:00",
+   "n14": 4,
    "items": [
+    {
+     "d": "2026-12-12",
+     "t": "Mehrspieler – sich sehen und Hand heben, Lötplatz mit 3 Platinentypen, Rückansicht von Schüssel und Telefon, Wandtelefon mit Hausleitung"
+    },
     {
      "d": "2026-12-11",
      "t": "Mehrspieler-Rückseite als echter Raum (Automat in Originalgröße, Tisch gespiegelt, Umschauen) und Seitenwechsel unter den Hebel verlegt"
@@ -241,10 +245,6 @@
     {
      "d": "2026-11-13",
      "t": "Raum füllt den ganzen Bildschirm, keine schwarzen Balken"
-    },
-    {
-     "d": "2026-11-13",
-     "t": "Eigene Hände in der Ich-Perspektive"
     }
    ]
   },
@@ -379,5 +379,5 @@
    ]
   }
  },
- "stand": "2026-12-11T22:49+00:00"
+ "stand": "2026-12-11T23:33+00:00"
 }

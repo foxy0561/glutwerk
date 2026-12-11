@@ -46,9 +46,10 @@
 
   const css = `
 html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}
-.ge-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;border-radius:8px;background:var(--bg2,#12151d);border:1px solid var(--line,#252b3a);color:var(--muted,#8a93a8);cursor:pointer;transition:border-color .15s,color .15s,transform .3s}
-.ge-btn:hover{border-color:var(--accent,#ff6a2b);color:var(--text,#e8ebf2);transform:rotate(45deg)}
-.ge-btn svg{width:20px;height:20px}
+.ge-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;border-radius:8px;background:var(--bg2,#12151d);border:1px solid var(--line,#252b3a);color:var(--muted,#8a93a8);cursor:pointer;transition:border-color .15s,color .15s}
+.ge-btn:hover{border-color:var(--accent,#ff6a2b);color:var(--text,#e8ebf2)}
+.ge-btn svg{width:20px;height:20px;transition:transform .3s}
+.ge-btn:hover svg{transform:rotate(45deg)}
 .ge-wrap{position:fixed;inset:0;z-index:440;display:flex;align-items:flex-start;justify-content:center;padding:16px;background:rgba(3,4,8,.84);backdrop-filter:blur(5px);overflow:auto;animation:geFade .25s}
 @keyframes geFade{from{opacity:0}}
 .ge{width:min(560px,100%);margin:auto;padding:22px 22px 18px;border-radius:18px;color:#e8ebf2;font-family:Inter,system-ui,sans-serif;background:linear-gradient(160deg,#1a1410,#12151d);border:1px solid rgba(255,106,43,.4);box-shadow:0 20px 60px rgba(0,0,0,.6)}

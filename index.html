@@ -264,6 +264,37 @@ main{max-width:1240px;margin:0 auto;padding:32px}
 .fake-win .wbtn.hl{background:#fff;color:#1f5fa8;font-weight:700;box-shadow:0 0 0 3px var(--accent2)}
 .fake-win u{color:#fff;font-weight:700;text-decoration-color:var(--accent2);text-decoration-thickness:2px}
 .modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+/* ---------- Spiel-Übersicht (Klick auf die Karte) ---------- */
+.card{cursor:pointer}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.info-modal{max-width:640px;max-height:92vh;overflow:auto;padding:0;position:relative}
+.info-x{position:absolute;top:10px;right:10px;z-index:3;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,12,18,.7);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.info-x:hover{background:rgba(255,106,43,.8)}
+.info-hero{position:relative;aspect-ratio:16/9;background:#10131b;overflow:hidden;border-radius:16px 16px 0 0}
+.info-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.info-hero .info-art{position:absolute;inset:0;display:grid;place-items:center;font-family:Rajdhani,sans-serif;font-size:42px;font-weight:700;color:rgba(255,255,255,.9);text-shadow:0 2px 18px rgba(0,0,0,.5);text-align:center;padding:12px}
+.info-thumbs{display:flex;gap:6px;padding:8px 20px 0;overflow-x:auto}
+.info-thumbs img{width:76px;height:44px;object-fit:cover;border-radius:6px;border:2px solid transparent;opacity:.6;cursor:pointer;flex:none}
+.info-thumbs img.on{border-color:var(--accent);opacity:1}
+.info-body{padding:16px 22px 22px}
+.info-body h3{margin:0 0 8px;padding-right:8px}
+.info-badges{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.info-badges span{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.04)}
+.info-badges .live{color:var(--browser);border-color:rgba(61,220,151,.4)}
+.info-desc{color:#d3d8e4;font-size:15px;line-height:1.55;margin:0 0 12px}
+.info-note{font-size:13px;color:var(--accent2);margin:0 0 12px}
+.info-sec{margin:14px 0 6px;font-family:Rajdhani,sans-serif;font-size:15px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.info-list{list-style:none;padding:0;margin:0}
+.info-list li{font-size:14px;color:#c3c9d6;padding:5px 0;border-bottom:1px solid var(--line)}
+.info-list li:last-child{border:none}
+.info-list li b{color:var(--accent2);margin-right:6px;font-weight:600}
+.info-erf{display:flex;align-items:center;gap:10px;font-size:14px;color:#c3c9d6}
+.info-bar{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.info-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.info-act{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.info-act .btn{flex:1;justify-content:center;min-width:140px}
+@media (max-width:520px){.info-hero .info-art{font-size:30px}.info-body{padding:14px 16px 18px}}
+
 
 footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;border-top:1px solid var(--line);margin-top:60px}
 
@@ -523,6 +554,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
 </main>
 
 <footer id="footer"></footer>
+
+<!-- Spiel-Übersicht (Klick auf eine Spielkarte) -->
+<div class="modal-wrap" id="infoWrap">
+  <div class="modal info-modal" id="infoBox" role="dialog" aria-modal="true" aria-labelledby="infoTitle"></div>
+</div>
 
 <!-- Fenster für Browser-Spiele -->
 <div class="overlay" id="player">
@@ -1089,7 +1125,7 @@ function renderGrid() {
     return;
   }
   $("grid").innerHTML = list.map(g => `
-    <article class="card">
+    <article class="card" data-title="${esc(g.title)}" tabindex="0" role="button" aria-label="${esc(g.title)}: ${L("Übersicht öffnen", "open overview")}">
       <div class="cover">
         <div class="cover-art" style="${coverStyle(g)}">${coverHTML(g)}</div>
         <div class="badge ${g.type}">${LABELS[g.type]}</div>
@@ -1390,11 +1426,79 @@ function openDownload(g) {
 }
 function closeDownload() { $("dlModal").classList.remove("open"); }
 
+
+/* ---- Spiel-Übersicht: Klick auf die Karte (nicht nur auf „Spielen“) ---- */
+function erfSpielId(g) {
+  const sp = window.Erfolge && Erfolge.spiele; if (!sp) return null;
+  const t = g.title.toLowerCase();
+  return Object.keys(sp).find(k => { const n = sp[k].name.toLowerCase(); return t === n || t.startsWith(n) || n.startsWith(t); }) || null;
+}
+function infoHTML(g) {
+  const shots = g.shots && g.shots.length ? g.shots : (g.cover ? [g.cover] : []);
+  const [ca, cb] = g.colors || ["#333", "#555"];
+  const hero = shots.length ? `<img id="infoImg" src="${esc(shots[0])}" alt="">` : `<div class="info-art" style="background:linear-gradient(135deg,${ca},${cb})">${esc(g.title)}</div>`;
+  const thumbs = shots.length > 1 ? `<div class="info-thumbs">${shots.map((x, i) => `<img src="${esc(x)}" alt="" data-i="${i}" class="${i === 0 ? "on" : ""}" loading="lazy">`).join("")}</div>` : "";
+  const badges = [LABELS[g.type], g.dev ? devLabel(g) : "", g.ended ? devText(g.ended) : ""].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")
+    + (onlineCounts[gameId(g)] ? `<span class="live">● ${liveText(onlineCounts[gameId(g)])}</span>` : "");
+  const u = UPD[gKey(g)], items = (u && u.items ? u.items : []).slice(0, 4);
+  const news = items.length ? items.map(i => `<li><b>${esc(relDay(i.d))}</b>${esc(i.t.replace(/^v[\d.]+ · /, ""))}</li>`).join("")
+    : (g.news || []).slice(-2).reverse().map(n => `<li><b>${esc(fmtDate(n.date))}</b>${esc((EN && n.en) || n.text)}</li>`).join("");
+  const sid = erfSpielId(g);
+  let erf = "";
+  if (sid && Erfolge.liste) {
+    const all = Erfolge.liste.filter(e => e.spiel === sid), got = Erfolge.freigeschaltet();
+    const n = all.filter(e => got[e.id]).length;
+    if (all.length) erf = `<div class="info-sec">${L("Erfolge", "Achievements")}</div><div class="info-erf"><span>🏆 ${n}/${all.length}</span><div class="info-bar"><i style="width:${Math.round(n / all.length * 100)}%"></i></div></div>`;
+  }
+  return `<button class="info-x" id="infoX" aria-label="${L("Schließen", "Close")}">×</button>
+    <div class="info-hero">${hero}</div>${thumbs}
+    <div class="info-body">
+      <h3 id="infoTitle">${esc(g.title)}</h3>
+      <div class="info-badges">${badges}</div>
+      <p class="info-desc">${esc(T(g, "desc"))}</p>
+      ${g.note ? `<div class="info-note">${esc(T(g, "note"))}</div>` : ""}
+      ${compatHTML(g)}
+      <div class="tags" style="margin-top:10px">${(T(g, "tags") || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+      ${erf}
+      ${news ? `<div class="info-sec">${L("Neuigkeiten", "What's new")}</div><ul class="info-list">${news}</ul>` : ""}
+      <div class="info-act">${actionHTML(g)}<button class="btn btn-ghost" id="infoClose">${L("Schließen", "Close")}</button></div>
+    </div>`;
+}
+let infoOpener = null;
+function openInfo(g, opener) {
+  if (!g) return;
+  infoOpener = opener || null;
+  $("infoBox").innerHTML = infoHTML(g);
+  $("infoWrap").classList.add("open"); document.body.style.overflow = "hidden";
+  $("infoBox").scrollTop = 0;
+  $("infoX").onclick = $("infoClose").onclick = closeInfo;
+  $("infoBox").querySelectorAll(".info-thumbs img").forEach(im => im.onclick = () => {
+    $("infoImg").src = im.getAttribute("src");
+    $("infoBox").querySelectorAll(".info-thumbs img").forEach(x => x.classList.toggle("on", x === im));
+  });
+  setTimeout(() => $("infoX").focus({ preventScroll: true }), 30);
+}
+function closeInfo() {
+  if (!$("infoWrap").classList.contains("open")) return;
+  $("infoWrap").classList.remove("open");
+  if (!$("erfWrap").classList.contains("open")) document.body.style.overflow = "";
+  if (infoOpener && document.body.contains(infoOpener)) { try { infoOpener.focus({ preventScroll: true }); } catch (e) {} }
+  infoOpener = null;
+}
+$("infoWrap").addEventListener("click", e => { if (e.target === $("infoWrap")) closeInfo(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeInfo();
+  const c = e.target.closest && e.target.closest(".card[data-title]");
+  if (c && e.target === c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openInfo(findGame(c.dataset.title), c); }
+});
+
 document.addEventListener("click", e => {
   const play = e.target.closest("[data-play]");
   const dl = e.target.closest("[data-dl]");
-  if (play && !play.disabled) openPlayer(findGame(play.dataset.play));
-  if (dl && !dl.disabled) openDownload(findGame(dl.dataset.dl));
+  if (play && !play.disabled) { closeInfo(); openPlayer(findGame(play.dataset.play)); }
+  if (dl && !dl.disabled) { closeInfo(); openDownload(findGame(dl.dataset.dl)); }
+  const card = e.target.closest(".card[data-title]");
+  if (card && !play && !dl && !e.target.closest("a,button,input,select,textarea")) openInfo(findGame(card.dataset.title), card);
   if (e.target === $("dlModal")) closeDownload();
 });
 $("closeBtn").onclick = closePlayer;
@@ -1451,7 +1555,6 @@ $("siteName").innerHTML = esc(SITE_NAME.slice(0, half)) + "<span>" + esc(SITE_NA
 document.title = SITE_NAME + L(" – Spiele", " – Games");
 $("footer").innerHTML = `© ${new Date().getFullYear()} ${esc(SITE_NAME)} · ${esc(L(SITE_TAGLINE, "All my games in one place."))}` +
   (GITHUB_PROFILE ? ` · <a href="${esc(GITHUB_PROFILE)}" target="_blank" rel="noopener" style="color:var(--accent)">GitHub</a>` : "") +
-  ` · <a href="wochenrueckblick/" style="color:var(--accent)">${L("Wochenrückblick", "Weekly recap")}</a>` +
   ` · <a href="datenschutz/" style="color:var(--accent)">${L("Datenschutz", "Privacy")}</a>` +
   ` · <a href="#" class="footer-fb" id="footerFb">${L("Feedback geben", "Give feedback")}</a>` +
   ` · <a href="admin/" style="color:var(--muted);opacity:.6">Admin</a>`;

@@ -198,8 +198,8 @@ function showDash() {
       <div class="stat"><b style="color:var(--bug)">${open.filter(b => b.kind === "Bug").length}</b><span>Offene Fehler</span></div>
       <div class="stat"><b>${today}</b><span>Letzte 24 Stunden</span></div>
     </div>
-    <div class="tabs">${chip(tab, "bugs", "Spiele", bugs.length, "tab").replace(/chip/, "tab")}${chip(tab, "launcher", "Minecraft-Launcher", lau.length, "tab").replace(/chip/, "tab")}${chip(tab, "konten", "👥 Konten", konten.length, "tab").replace(/chip/, "tab")}</div>
-    ${tab === "konten" ? kontenHTML() : tab === "bugs" ? `
+    <div class="tabs">${chip(tab, "bugs", "Spiele", bugs.length, "tab").replace(/chip/, "tab")}${chip(tab, "launcher", "Minecraft-Launcher", lau.length, "tab").replace(/chip/, "tab")}${chip(tab, "konten", "👥 Konten", konten.length, "tab").replace(/chip/, "tab")}${chip(tab, "rueck", "📅 Rückblick", null, "tab").replace(/chip/, "tab")}</div>
+    ${tab === "rueck" ? rueckblickHTML() : tab === "konten" ? kontenHTML() : tab === "bugs" ? `
     <div class="filters">${chip(fGame, "alle", "Alle Spiele", bugs.length, "g")}${Object.keys(games).sort().map(g => chip(fGame, g, esc(g), games[g], "g")).join("")}</div>
     <div class="filters">
       ${chip(fKind, "alle", "Alles", null, "k")}${chip(fKind, "Bug", "🐞 Fehler", null, "k")}${chip(fKind, "Idee", "💡 Ideen", null, "k")}${chip(fKind, "Lob", "❤️ Lob", null, "k")}
@@ -221,6 +221,28 @@ function showDash() {
       </div>`).join("") : `<div class="empty">Keine Meldungen aus dem Launcher.</div>`}</div>
     <p style="color:var(--muted);font-size:12px;margin-top:12px">Status ändern geht für Launcher-Meldungen weiter im Launcher selbst.</p>`}`;
   bind();
+}
+
+
+/* ---- Wochenrückblick (nur hier im Admin-Bereich, jeden Samstag von der geplanten Aufgabe geschrieben) ---- */
+let rb = null;
+function rueckblickHTML() {
+  if (rb === null) {
+    fetch("rueckblick.json", { cache: "no-cache" }).then(r => (r.ok ? r.json() : { wochen: [] })).catch(() => ({ wochen: [] }))
+      .then(d => { rb = (d && d.wochen) || []; if (tab === "rueck") showDash(); });
+    return `<div class="empty">Lade Rückblick …</div>`;
+  }
+  const tx = v => (v && typeof v === "object") ? (v.de || "") : (v || "");
+  const dat = d => { try { return new Date(d + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long" }); } catch (e) { return d; } };
+  if (!rb.length) return `<div class="empty">Der erste Rückblick erscheint am nächsten Samstag.</div>`;
+  const SEC = [["neu", "✨ Neu", "#3ddc97"], ["besser", "🔧 Verbessert", "#5aa9ff"], ["fix", "🐞 Behoben", "#ff8a8a"]];
+  return rb.slice().sort((a, b) => (a.bis < b.bis ? 1 : -1)).map(w => `
+    <div class="rep" style="--kc:var(--accent)">
+      <div class="rep-top"><span class="pill game">Woche bis ${esc(dat(w.bis))}</span><span>${esc(dat(w.von))} – ${esc(dat(w.bis))}</span></div>
+      ${w.kopf ? `<div class="rep-text">${esc(tx(w.kopf))}</div>` : ""}
+      ${(w.highlights || []).length ? `<div class="rep-meta">⭐ ${(w.highlights || []).map(h => esc(tx(h))).join(" · ")}</div>` : ""}
+      ${(w.bereiche || []).map(b => `<div class="rep-text" style="margin-top:10px"><b>${esc(b.name)}</b>${SEC.map(([k, label, col]) => (b[k] || []).length ? `<div style="margin-top:4px"><span style="color:${col};font-weight:700">${label}</span><ul style="margin:2px 0 0 20px">${b[k].map(i => `<li>${esc(tx(i))}</li>`).join("")}</ul></div>` : "").join("")}</div>`).join("")}
+    </div>`).join("");
 }
 
 /* ---- Konten ---- */

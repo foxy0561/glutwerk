@@ -191,9 +191,13 @@
    ]
   },
   "letzter-dreh/": {
-   "last": "2026-12-11T22:16:52+01:00",
-   "n14": 2,
+   "last": "2026-12-11T23:02:52+01:00",
+   "n14": 3,
    "items": [
+    {
+     "d": "2026-12-11",
+     "t": "Mehrspieler-Rückseite als echter Raum (Automat in Originalgröße, Tisch gespiegelt, Umschauen) und Seitenwechsel unter den Hebel verlegt"
+    },
     {
      "d": "2026-12-11",
      "t": "Mehrspieler-Testraum (Rückseite reparieren, Wiederbeleben, Verrat) und eigener Mauszeiger"
@@ -237,10 +241,6 @@
     {
      "d": "2026-11-13",
      "t": "Eigene Hände in der Ich-Perspektive"
-    },
-    {
-     "d": "2026-11-13",
-     "t": "Notizblock zum Zeichnen statt Tippen"
     }
    ]
   },
@@ -375,5 +375,5 @@
    ]
   }
  },
- "stand": "2026-12-11T21:47+00:00"
+ "stand": "2026-12-11T22:03+00:00"
 }

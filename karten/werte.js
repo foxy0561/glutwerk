@@ -116,6 +116,8 @@ window.WERTE = {
   "regenerator":   { t: "wesen", hp: 4, pas: "wachstum", atk: [["Zähe Hiebe", 2, 2]] },
   "saeureturm":    { t: "wesen", hp: 5, waechter: true, atk: [["Ätztropfen", 1, 2], ["Säureregen", 3, 2, "alle"]] },
   "flammenwerfer": { t: "wesen", hp: 4, atk: [["Funkenflug", 1, 1], ["Flammenzunge", 3, 3, "kette"]] },
+  "rissfaenger":   { t: "wesen", hp: 3, flink: true, atk: [["Fangnetz", 2, 1, "frost"]] },
+  "wartungsturm":  { t: "wesen", hp: 5, waechter: true, pas: "kuh", atk: [["Funkenschuss", 1, 1]] },
 
   /* ---------------- Ameisenbau ---------------- */
   "waldameise":    { t: "wesen", hp: 3, atk: [["Biss", 1, 2]] },
@@ -295,7 +297,7 @@ window.STARTERDECK = [
 /* Decks des Computers (eins wird zufällig gewählt) */
 window.GEGNER_DECKS = [
   { name: "Ameisenvolk", deck: ["waldameise", "waldameise", "ernteameise", "ernteameise", "blattschneider", "spinne", "honigtopf", "koenigin", "treiberameise", "gruenling", "gruenling", "kraeuter", "blattlausfarm", "pilzgarten", "funke", "funke", "gw-zahnrad", "heiltrank", "rivalen", "muenze"] },
-  { name: "Turmwacht", deck: ["bolzenturm", "bolzenturm", "kanone-sf", "kanone-sf", "frostkristall", "frostkristall", "blitzspule", "moerser", "leuchtfeuer", "schildtraeger", "saeureturm", "flammenwerfer", "kristallkern", "kristallkern", "reparaturdrohne", "feueratem", "funke", "laserschranke", "saeurebecken", "burg"] },
+  { name: "Turmwacht", deck: ["bolzenturm", "wartungsturm", "kanone-sf", "kanone-sf", "frostkristall", "frostkristall", "blitzspule", "moerser", "leuchtfeuer", "schildtraeger", "saeureturm", "flammenwerfer", "kristallkern", "kristallkern", "reparaturdrohne", "feueratem", "rissfaenger", "laserschranke", "saeurebecken", "burg"] },
   { name: "Nebelwald", deck: ["spinne", "blattschneider", "golem", "drako", "rissbestie", "rissbestie", "kiko", "ernteameise", "waldameise", "phantom", "verband", "gifttrank", "gifttrank", "bombe", "pfotentrank", "grimoire", "fuchsschild", "umhang", "uralter-baum", "heiltrank"] },
   { name: "Letzter Dreh", deck: ["ld-automat", "ld-glaeubiger", "ld-augen", "ld-augen", "ld-schatten", "ld-schatten", "ld-kassierer", "ld-777", "ld-schaedel", "ld-joker", "ld-risiko", "ld-risiko", "ld-strom", "ld-licht", "ld-telefon", "ld-messer", "ld-gewitter", "ld-zahltag", "ld-hebel", "ld-zelle"] },
   { name: "Rissbrut", deck: ["sf-laeufer", "sf-laeufer", "sf-laeufer", "sf-flitzer", "sf-flitzer", "sf-splitterling", "sf-schwebling", "sf-schwebling", "sf-heiler", "sf-panzerkoloss", "sf-panzerkoloss", "sf-teiler", "sf-teiler", "schildtraeger", "phantom", "risslaeufer", "riftkoloss", "riss", "rissbestie", "kristallkern"] },

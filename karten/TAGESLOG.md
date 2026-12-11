@@ -1,3 +1,7 @@
+## 2026-12-11
+- Neu (Riftward-Set, 8 → 10 Karten, gesamt 178): **Rissfänger** (common, flinkes Wesen, 3 Leben, Fangnetz 2/1 mit Frost) und **Wartungsturm** (rare, Wächter, 5 Leben, Passiv „kuh“: Rundenbeginn heilen deine Wesen 1, Funkenschuss 1/1). Riftward war das dünnste Set; keine neue Mechanik, eigene SVGs, EN-Texte in en.js.
+- Computer-Deck „Turmwacht“: 2. Bolzenturm → Wartungsturm, Funke → Rissfänger. Sim 600 Spiele PC + Handy: 0 Fehler, Siege ca. 50:50; Turmwacht gegen alle anderen Decks je 100 Spiele zwischen 42 und 60 % Siege. Karten-Screenshots PC + Handy geprüft, Seite ohne Konsolenfehler.
+
 ## 2026-12-10
 - Neu (Kammerwerk-Set, 9 → 11 Karten, gesamt 176): **Laserschranke** (rare, Wächter, 5 Leben, Strahlschnitt 2/2 mit Kette) und **Säurebecken** (common, Zauber 2 Energie: 3 Schaden auf ein gegnerisches Wesen). Kammerwerk war mit Riftward/Drako das dünnste Set; Laser und Säure kommen im Spiel vor. Eigene SVGs, EN-Texte in en.js, keine neue Mechanik.
 - Computer-Deck „Turmwacht“: Regenerator → Laserschranke, Laterne → Säurebecken. Sim 600 Spiele PC + Handy: 0 Fehler, Siege ca. 55:45 bzw. 51:49. Sammlung/Zoom PC + Handy geprüft, Duell-Start ohne Konsolenfehler.
@@ -19,8 +23,8 @@
 - Riftward 4 → 6 Karten: Reparaturdrohne, Regenerator.
 
 ## Ideen für kommende Tage
-1. Riftward (8): weitere Karten (Taverne als Ort, Gott-Turm legendär, Eisturm), jeweils mit neuer Mechanik.
-2. Glutwerk-Set (9): weitere Karten zu Profil/Erfolgen (z. B. „Profilbild“-Wesen, „Sicherung“).
+1. Riftward (10): Gott-Turm (legendär) oder Eisturm mit neuer Mechanik; Taverne als Ort (braucht neuen Ort-Effekt).
+2. Glutwerk-Set (9): Karten zu Profil/Erfolgen (z. B. „Profilbild“-Wesen, „Sicherung“).
 3. Drako (10): Drachentempel als Ort, Lavasäule; Kammerwerk (11): Lift (Zauber), Energiekugel.
 4. Mehr Computer-Decks mit Riftward-/Glutwerk-Karten (z. B. „Rissfront“).
 5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.

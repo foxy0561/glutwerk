@@ -154,6 +154,8 @@ window.WERTE = {
   "gw-pokal":      { t: "ausr", kosten: 2, plusSchaden: 1, plusLeben: 3 },
   "gw-post":       { t: "zauber", kosten: 2, heileSpieler: 4, ziehe: 1 },
   "gw-zahnrad":    { t: "ausr", kosten: 1, plusSchaden: 1, plusLeben: 1 },
+  "gw-lehrling":   { t: "wesen", hp: 4, atk: [["Hammerschlag", 1, 2]] },
+  "gw-sicherung":  { t: "zauber", kosten: 2, ziel: "eigenesWesen", heile: 4, schild: true },
 
   /* ---------------- Thyrvenna ---------------- */
   "heiltrank":     { t: "zauber", kosten: 1, ziel: "eigen", heile: 5 },
@@ -298,7 +300,7 @@ window.STARTERDECK = [
 window.GEGNER_DECKS = [
   { name: "Ameisenvolk", deck: ["waldameise", "waldameise", "ernteameise", "ernteameise", "blattschneider", "spinne", "honigtopf", "koenigin", "treiberameise", "gruenling", "gruenling", "kraeuter", "blattlausfarm", "pilzgarten", "funke", "funke", "gw-zahnrad", "heiltrank", "rivalen", "muenze"] },
   { name: "Turmwacht", deck: ["bolzenturm", "wartungsturm", "kanone-sf", "kanone-sf", "frostkristall", "frostkristall", "blitzspule", "moerser", "leuchtfeuer", "schildtraeger", "saeureturm", "flammenwerfer", "kristallkern", "kristallkern", "reparaturdrohne", "feueratem", "rissfaenger", "laserschranke", "saeurebecken", "burg"] },
-  { name: "Nebelwald", deck: ["spinne", "blattschneider", "golem", "drako", "rissbestie", "rissbestie", "kiko", "ernteameise", "waldameise", "phantom", "verband", "gifttrank", "gifttrank", "bombe", "pfotentrank", "grimoire", "fuchsschild", "umhang", "uralter-baum", "heiltrank"] },
+  { name: "Nebelwald", deck: ["spinne", "blattschneider", "golem", "drako", "rissbestie", "gw-lehrling", "kiko", "ernteameise", "waldameise", "phantom", "gw-sicherung", "gifttrank", "gifttrank", "bombe", "pfotentrank", "grimoire", "fuchsschild", "umhang", "uralter-baum", "heiltrank"] },
   { name: "Letzter Dreh", deck: ["ld-automat", "ld-glaeubiger", "ld-augen", "ld-augen", "ld-schatten", "ld-schatten", "ld-kassierer", "ld-777", "ld-schaedel", "ld-joker", "ld-risiko", "ld-risiko", "ld-strom", "ld-licht", "ld-telefon", "ld-messer", "ld-gewitter", "ld-zahltag", "ld-hebel", "ld-zelle"] },
   { name: "Rissbrut", deck: ["sf-laeufer", "sf-laeufer", "sf-laeufer", "sf-flitzer", "sf-flitzer", "sf-splitterling", "sf-schwebling", "sf-schwebling", "sf-heiler", "sf-panzerkoloss", "sf-panzerkoloss", "sf-teiler", "sf-teiler", "schildtraeger", "phantom", "risslaeufer", "riftkoloss", "riss", "rissbestie", "kristallkern"] },
   { name: "Kiko Hüpft", deck: ["kiko", "gruenling", "gruenling", "panzerkaefer", "panzerkaefer", "stachler", "stachler", "flatterling", "flatterling", "kiko-dino", "feuerkoenig", "sternblock", "sternblock", "muenze", "muenze", "roehre", "extraleben", "vier-freunde", "wiesenland", "heiltrank"] },

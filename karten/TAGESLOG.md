@@ -1,3 +1,9 @@
+## 2026-12-11 (abends)
+- Neu (Glutwerk-Set, 9 → 11 Karten, gesamt 180): **Schmiedelehrling** (common, Wesen, 4 Leben, Hammerschlag 1/2; Gesellenbild mit Amboss) und **Die Sicherung** (rare, Zauber 2 Energie: heile ein eigenes Wesen um 4 und gib ihm ein Schild). Glutwerk war das dünnste Set und hatte kaum Wesen. Eigene SVGs, EN-Texte in en.js (inkl. Angriff „Hammer Blow“).
+- Computer-Deck „Nebelwald“: 2. Rissbestie → Schmiedelehrling, Verband → Sicherung. Sim 600 Spiele PC + Handy: 0 Fehler, Siege ca. 51:49 bzw. 52:48. Karten-Screenshots PC + Handy geprüft, keine Konsolenfehler (nur blockierte Google-Fonts im Testnetz).
+- Grafik geprüft (keine Änderung nötig): Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer. Hinweis: Karten in `figuren.js` (z. B. riftbeast) werden aus `fig/*.webp` gezeichnet; der ART-Eintrag in index.html ist dort wirkungslos.
+- Keine Karten überarbeitet: nichts klar verbesserbar.
+
 ## 2026-12-11
 - Neu (Riftward-Set, 8 → 10 Karten, gesamt 178): **Rissfänger** (common, flinkes Wesen, 3 Leben, Fangnetz 2/1 mit Frost) und **Wartungsturm** (rare, Wächter, 5 Leben, Passiv „kuh“: Rundenbeginn heilen deine Wesen 1, Funkenschuss 1/1). Riftward war das dünnste Set; keine neue Mechanik, eigene SVGs, EN-Texte in en.js.
 - Computer-Deck „Turmwacht“: 2. Bolzenturm → Wartungsturm, Funke → Rissfänger. Sim 600 Spiele PC + Handy: 0 Fehler, Siege ca. 50:50; Turmwacht gegen alle anderen Decks je 100 Spiele zwischen 42 und 60 % Siege. Karten-Screenshots PC + Handy geprüft, Seite ohne Konsolenfehler.
@@ -24,10 +30,13 @@
 
 ## Ideen für kommende Tage
 1. Riftward (10): Gott-Turm (legendär) oder Eisturm mit neuer Mechanik; Taverne als Ort (braucht neuen Ort-Effekt).
-2. Glutwerk-Set (9): Karten zu Profil/Erfolgen (z. B. „Profilbild“-Wesen, „Sicherung“).
+2. Glutwerk-Set (11): Ort „Die Esse“ (neuer Ort-Effekt nötig) oder Karte zu Erfolgen/Wochenbonus; Computer-Deck mit Glutwerk-Karten.
 3. Drako (10): Drachentempel als Ort, Lavasäule; Kammerwerk (11): Lift (Zauber), Energiekugel.
 4. Mehr Computer-Decks mit Riftward-/Glutwerk-Karten (z. B. „Rissfront“).
 5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.
+
+## Grafik geprüft (bisher)
+Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer. Als Nächstes: Ameisenbau-, Drako- und Shardfall-Karten.
 
 ## Offene Probleme
 - Keine bekannten.

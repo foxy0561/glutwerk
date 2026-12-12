@@ -195,9 +195,13 @@
    ]
   },
   "letzter-dreh/": {
-   "last": "2026-12-12T00:33:00+01:00",
-   "n14": 4,
+   "last": "2026-12-12T01:09:59+01:00",
+   "n14": 5,
    "items": [
+    {
+     "d": "2026-12-12",
+     "t": "Rückseite überarbeitet (Hebel und Telefon wackeln mit, Tisch läuft auf Spieler 2 zu, altes Wandtelefon mit Wählscheibe, Kabel von unten), Lötkolben am Griff, Handzeichen per Mausrad, Hand-Fixes"
+    },
     {
      "d": "2026-12-12",
      "t": "Mehrspieler – sich sehen und Hand heben, Lötplatz mit 3 Platinentypen, Rückansicht von Schüssel und Telefon, Wandtelefon mit Hausleitung"
@@ -241,10 +245,6 @@
     {
      "d": "2026-11-13",
      "t": "Ton-aus schaltet wirklich alles stumm, Ton-Knopf im Menü erreichbar, Atemwolken in der Nacht, Schmutz auf der Sicht"
-    },
-    {
-     "d": "2026-11-13",
-     "t": "Raum füllt den ganzen Bildschirm, keine schwarzen Balken"
     }
    ]
   },
@@ -379,5 +379,5 @@
    ]
   }
  },
- "stand": "2026-12-11T23:33+00:00"
+ "stand": "2026-12-12T00:10+00:00"
 }

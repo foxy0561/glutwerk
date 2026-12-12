@@ -89,6 +89,7 @@
 
     // ---------- Mondschein-Theater ----------
     { id: "mt-intro", spiel: "mondschein", stufe: "leicht", name: "Willkommen im Mondschein", desc: "Beginne deine erste Schicht im Mondschein-Theater.", name_en: "Welcome to the Moonlight", desc_en: "Start your first shift at the Moonlight Theater." },
+    { id: "mt-erinnerung", spiel: "mondschein", stufe: "leicht", name: "Erinnerung", desc: "Sieh dir dein erstes Erinnerungs-Fragment an.", name_en: "Memory", desc_en: "Watch your first memory fragment.", check: () => (json("mondschein_save_v1", {}).fragmente || []).length >= 1 },
     { id: "mt-nacht1", spiel: "mondschein", stufe: "leicht", name: "Erste Schicht", desc: "Überlebe Nacht 1 im Mondschein-Theater.", name_en: "First Shift", desc_en: "Survive night 1 at the Moonlight Theater.", check: () => (json("mondschein_save_v1", {}).night || 1) >= 2 },
     { id: "mt-nacht5", spiel: "mondschein", stufe: "schwer", name: "Die Laterne leuchtet noch", desc: "Überlebe alle fünf Nächte.", name_en: "The Lantern Still Glows", desc_en: "Survive all five nights.", check: () => !!json("mondschein_save_v1", {}).beat5 },
     { id: "mt-nacht6", spiel: "mondschein", stufe: "legendaer", name: "Überstunden", desc: "Überlebe Nacht 6.", name_en: "Overtime", desc_en: "Survive night 6.", check: () => !!json("mondschein_save_v1", {}).beat6 },

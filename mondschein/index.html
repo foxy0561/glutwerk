@@ -1110,28 +1110,32 @@ function afterWin(){const n=G.night;
   if(n<=5&&FRAGS[n]&&!save.fragmente.includes(n))playFragment(n,next);else next();}
 // ---- Galerie „Erinnerungen“ ----
 const thumbs={};
-function makeThumb(n){const[si,tt]=FRAGS[n].thumb,sc=FRAGS[n].scenes[si];
-  ctx.save();ctx.setTransform(1,0,0,1,0,0);X=ctx;SHADE=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);sc.draw(tt,tt/sc.dur);ctx.restore();X=ctx;SHADE=false;fragFx(tt);
+// Einträge der Galerie: 0 = Intro „Wie alles begann“, 1–5 = Fragmente
+const memOpen=n=>n===0?!!(save.introSeen||save.night>1||save.beat5):fragOpen(n);
+const memTitle=n=>n===0?'Wie alles begann':FRAGS[n].t;
+function makeThumb(n){const[si,tt]=n===0?[3,4.2]:FRAGS[n].thumb,list=n===0?INTRO:FRAGS[n].scenes,sc=list[si];
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);X=ctx;SHADE=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);sc.draw(tt,tt/sc.dur);ctx.restore();X=ctx;SHADE=false;if(n>0)fragFx(tt);
   const c=document.createElement('canvas');c.width=420;c.height=236;c.getContext('2d').drawImage(cv,0,0,c.width,c.height);thumbs[n]=c;}
-const memRect=i=>({x:72+i*232,y:270,w:208,h:117});
+const memRect=n=>({x:38+n*204,y:270,w:164,h:92});
 function drawMemories(){
-  for(let n=1;n<=MEM_N;n++)if(fragOpen(n)&&!thumbs[n])makeThumb(n);
+  for(let n=0;n<=MEM_N;n++)if(memOpen(n)&&!thumbs[n])makeThumb(n);
   X=ctx;SHADE=false;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0d0a07';ctx.fillRect(0,0,W,H);drawNoise(0.05);
   txt('ERINNERUNGEN',640,110,46,'#e8dcc0','center');
-  for(let i=0;i<MEM_N;i++){const n=i+1,r=memRect(i),open=fragOpen(n),h=open&&inR(mx,my,r);
-    ctx.save();ctx.translate(r.x+r.w/2,r.y+r.h/2);ctx.rotate((hash(n)-0.5)*0.08);if(h)ctx.scale(1.06,1.06);
+  for(let n=0;n<=MEM_N;n++){const r=memRect(n),open=memOpen(n),h=open&&inR(mx,my,r);
+    ctx.save();ctx.translate(r.x+r.w/2,r.y+r.h/2);ctx.rotate((hash(n+1)-0.5)*0.08);if(h)ctx.scale(1.06,1.06);
     ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(-r.w/2-4,-r.h/2-4,r.w+22,r.h+50);
-    ctx.fillStyle=open?'#d9ccb0':'#2a2520';ctx.fillRect(-r.w/2-10,-r.h/2-10,r.w+20,r.h+52);
+    ctx.fillStyle=open?(n===0?'#e6e2d8':'#d9ccb0'):'#2a2520';ctx.fillRect(-r.w/2-10,-r.h/2-10,r.w+20,r.h+52);
     if(open)ctx.drawImage(thumbs[n],-r.w/2,-r.h/2,r.w,r.h);
-    else{ctx.fillStyle='#120e0b';ctx.fillRect(-r.w/2,-r.h/2,r.w,r.h);txt('?',0,0,60,'#3a322a','center');}
-    txt(open?FRAGS[n].t:'???',0,r.h/2+21,16,open?'#3a2a18':'#6a6055','center','Georgia,serif');
-    if(open&&!save.fragmente.includes(n)){X.fillStyle='#c23a2a';rr(r.w/2-44,-r.h/2-18,56,24,5);txt('NEU',r.w/2-16,-r.h/2-6,14,'#fff','center');}
+    else{ctx.fillStyle='#120e0b';ctx.fillRect(-r.w/2,-r.h/2,r.w,r.h);txt('?',0,0,52,'#3a322a','center');}
+    txt(open?memTitle(n):'???',0,r.h/2+21,15,open?'#3a2a18':'#6a6055','center','Georgia,serif');
+    if(n>0&&open&&!save.fragmente.includes(n)){X.fillStyle='#c23a2a';rr(r.w/2-44,-r.h/2-18,56,24,5);txt('NEU',r.w/2-16,-r.h/2-6,14,'#fff','center');}
     ctx.restore();
-    txt(open?'Nacht '+n:(FRAGS[n]?'Überlebe Nacht '+n:'Bald …'),r.x+r.w/2,r.y+r.h+78,14,'#8a8070','center');}
+    txt(n===0?'Heute':open?'Nacht '+n:(FRAGS[n]?'Überlebe Nacht '+n:'Bald …'),r.x+r.w/2,r.y+r.h+78,14,'#8a8070','center');}
   txt('Jede überlebte Nacht bringt eine Erinnerung zurück.',640,590,16,'#6f665a','center');
   const b=CUST_BTNS.back;X.fillStyle=inR(mx,my,b)?'#3a2a1a':'#221a12';rr(b.x,b.y,b.w,b.h,6);txt('← Menü',b.x+b.w/2,b.y+b.h/2,18,'#fff','center');
 }
-function memClick(x,y){for(let i=0;i<MEM_N;i++)if(fragOpen(i+1)&&inR(x,y,memRect(i))){playFragment(i+1,()=>{scene='memories';});return;}
+function memClick(x,y){for(let n=0;n<=MEM_N;n++)if(memOpen(n)&&inR(x,y,memRect(n))){
+    if(n===0)playCutscene(INTRO,()=>{scene='memories';});else playFragment(n,()=>{scene='memories';});return;}
   if(inR(x,y,CUST_BTNS.back))scene='menu';}
 
 // ================= OPTIONEN =================
@@ -1165,8 +1169,7 @@ function buildMenu(){
   menuItems=[{t:'Neues Spiel',f:()=>{save.night=1;persist();startIntro();}}];
   if(save.night>1)menuItems.push({t:'Weiter – Nacht '+save.night,f:()=>startNight(save.night)});
   if(save.beat5){menuItems.push({t:'Nacht 6',f:()=>startNight(6)});menuItems.push({t:'Custom Night',f:()=>{scene='custom';}});}
-  if(save.introSeen)menuItems.push({t:'Intro ansehen',f:()=>playCutscene(INTRO,()=>{scene='menu';})});
-  if(save.introSeen||[1,2,3,4,5].some(fragOpen))menuItems.push({t:'Erinnerungen',f:()=>{scene='memories';}});
+  if(save.introSeen||save.night>1||[1,2,3,4,5].some(fragOpen))menuItems.push({t:'Erinnerungen',f:()=>{scene='memories';}});
   menuItems.push({t:'Animatronics',f:()=>{scene='extras';}});
   menuItems.push({t:'Optionen',f:()=>openOptions('menu')});
 }

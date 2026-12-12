@@ -253,9 +253,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-12T16:16:52+01:00",
-   "n14": 4,
+   "last": "2026-12-12T16:22:38+01:00",
+   "n14": 5,
    "items": [
+    {
+     "d": "2026-12-12",
+     "t": "Intro jetzt als erste Erinnerung „Wie alles begann“ in der Galerie (eigener Intro-Knopf entfällt)"
+    },
     {
      "d": "2026-12-12",
      "t": "Erinnerungs-Fragmente neu – nach Nacht 1 siehst du die Eröffnung von 1987, Galerie „Erinnerungen“ im Menü, Menü passt wieder aufs Handy"
@@ -405,5 +409,5 @@
    ]
   }
  },
- "stand": "2026-12-12T15:17+00:00"
+ "stand": "2026-12-12T15:22+00:00"
 }

@@ -1,1 +1,139 @@
-{ "wochen": [] }
+{
+ "wochen": [
+  {
+   "von": "2026-12-06",
+   "bis": "2026-12-12",
+   "kopf": {
+    "de": "Eine Woche mit vielen neuen Karten (16), dem neuen Wochenbonus und großem Fortschritt beim Mehrspieler von Letzter Dreh.",
+    "en": "A week with lots of new cards (16), the new weekly bonus and big progress on Last Spin's multiplayer."
+   },
+   "highlights": [
+    {
+     "de": "Wochenbonus: 7 Tage in Folge = +500 Glut extra.",
+     "en": "Weekly bonus: 7 days in a row = +500 bonus Glut."
+    },
+    {
+     "de": "Letzter Dreh bekommt einen Mehrspieler-Testraum mit Rückseite, Lötplatz, Laden und Handzeichen.",
+     "en": "Last Spin gets a multiplayer test room with a back room, soldering station, shop and hand signs."
+    },
+    {
+     "de": "Namen sind jetzt einmalig, dazu Einstellungen, Datenschutz-Seite und Namensfilter.",
+     "en": "Names are now unique, plus settings, a privacy page and a name filter."
+    },
+    {
+     "de": "16 neue Karten, jetzt 182 insgesamt.",
+     "en": "16 new cards, now 182 in total."
+    }
+   ],
+   "bereiche": [
+    {
+     "name": "Glutwerk / Startseite",
+     "neu": [
+      {
+       "de": "Einstellungen (Zahnrad) auf allen Tabs: Name, Sprache, Sicherung, Fortschritt zurücksetzen und Konto löschen.",
+       "en": "Settings (gear) on all tabs: name, language, backup, reset progress and delete account."
+      },
+      {
+       "de": "Wochenbonus: 7 Tage in Folge geben +500 Glut extra; das Tagesbonus-Fenster zeigt den Weg dorthin.",
+       "en": "Weekly bonus: 7 days in a row give +500 Glut extra; the daily bonus window shows the way there."
+      },
+      {
+       "de": "Neuer Erfolg „Drei Wochen Glut“.",
+       "en": "New achievement \"Three Weeks of Glut\"."
+      },
+      {
+       "de": "Datenschutz-Seite und Link-Vorschau mit Favicon für alle Seiten.",
+       "en": "Privacy page and link previews with favicon for all pages."
+      }
+     ],
+     "besser": [
+      {
+       "de": "Namen sind jetzt einmalig; ist ein Name vergeben, erscheint ein Fenster für einen neuen.",
+       "en": "Names are now unique; if a name is taken, a window asks for a new one."
+      },
+      {
+       "de": "Namensfilter schützt vor unpassenden Namen (Namen bis 20 Zeichen).",
+       "en": "A name filter blocks unsuitable names (names up to 20 characters)."
+      }
+     ]
+    },
+    {
+     "name": "Karten",
+     "neu": [
+      {
+       "de": "16 neue Karten, jetzt 182 insgesamt: Riftward +6 (u. a. Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Rissfänger, Wartungsturm), Drako +3 (u. a. Drachenei, Drachenschuppe, Lavaechse), Kammerwerk +3 (u. a. Laserschranke, Säurebecken, Energiekugel), Glutwerk-Set +4 (Foxys Nachricht, Das Zahnrad, Schmiedelehrling, Die Sicherung).",
+       "en": "16 new cards, 182 in total: Riftward +6 (incl. Repair Drone, Regenerator, Acid Tower, Flamethrower, Rift Catcher, Maintenance Tower), Drako +3 (incl. Dragon Egg, Dragon Scale, Lava Lizard), Kammerwerk +3 (incl. Laser Barrier, Acid Pool, Energy Orb), Glutwerk set +4 (Foxy's Message, The Cog, Smith's Apprentice, The Fuse)."
+      }
+     ],
+     "besser": [
+      {
+       "de": "Eine weggelegte Karte fliegt jetzt vor dem Stapel nach unten statt dahinter.",
+       "en": "A discarded card now flies down in front of the pile instead of behind it."
+      },
+      {
+       "de": "Kartentext „Beim Ausspielen“ erscheint nur noch mit vorhandenen Werten.",
+       "en": "The card text \"On play\" now only shows with actual values."
+      },
+      {
+       "de": "Mehrere Computer-Decks wurden mit den neuen Karten aufgefrischt.",
+       "en": "Several computer decks were refreshed with the new cards."
+      }
+     ]
+    },
+    {
+     "name": "Letzter Dreh",
+     "neu": [
+      {
+       "de": "Mehrspieler-Testraum mit eigenem Mauszeiger: Rückseite reparieren, Wiederbeleben, Verrat.",
+       "en": "Multiplayer test room with its own mouse cursor: repair the back side, revive, betrayal."
+      },
+      {
+       "de": "Rückseite als echter Raum mit Umschauen, Lötplatz mit 3 Platinentypen, Wandtelefon mit Hausleitung.",
+       "en": "Back side as a real room with looking around, soldering station with 3 board types, wall phone with house line."
+      },
+      {
+       "de": "Laden für beide Spieler; Wiederbeleben nur per Spritze oder Defibrillator aus dem Laden; Mülleimer.",
+       "en": "Shop for both players; reviving only with a syringe or defibrillator from the shop; trash bin."
+      },
+      {
+       "de": "Spieler sehen sich gegenseitig, können die Hand heben und Handzeichen per Mausrad zeigen.",
+       "en": "Players can see each other, raise a hand and show hand signs with the mouse wheel."
+      }
+     ],
+     "besser": [
+      {
+       "de": "Handzeichen neu gezeichnet, Daumen zeigen wirklich nach oben und unten.",
+       "en": "Hand signs redrawn, thumbs now really point up and down."
+      },
+      {
+       "de": "Rückseite überarbeitet: Hebel und Telefon wackeln mit, altes Wandtelefon mit Wählscheibe, Tisch bei Spieler 2 weiter rechts.",
+       "en": "Back side reworked: lever and phone wobble along, old wall phone with a dial, table further right for player 2."
+      },
+      {
+       "de": "Mehr Lötpunkte, größere Platinen, Körper liegt fest am Boden; Mehrspieler ist als geplant markiert.",
+       "en": "More solder points, bigger boards, body lies firmly on the floor; multiplayer is marked as planned."
+      }
+     ]
+    },
+    {
+     "name": "Kammerwerk",
+     "besser": [
+      {
+       "de": "Lädt die 3D-Bibliothek nicht, erscheint eine freundliche Meldung mit „Neu laden“-Knopf statt eines leeren Bildschirms.",
+       "en": "If the 3D library fails to load, a friendly message with a reload button appears instead of a blank screen."
+      }
+     ]
+    },
+    {
+     "name": "Ameisenbau",
+     "fix": [
+      {
+       "de": "Die Werkzeugleiste ragt auf schmalen Handys nicht mehr über den Rand.",
+       "en": "The toolbar no longer sticks out past the edge on narrow phones."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

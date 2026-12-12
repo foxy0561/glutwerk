@@ -3496,7 +3496,7 @@ function mpBuild(){
   const blb=mpStrip($('bulb').cloneNode(true));blb.classList.add('mb-bulb');bg.appendChild(blb);
   const lw=document.createElement('div');lw.className='mb-levw';lw.style.cssText='position:absolute;transform:scaleX(-1);z-index:-1';const lev=mpStrip($('lever').cloneNode(true));lev.classList.add('mb-lev');lev.style.margin='0';lw.appendChild(lev);back.querySelector('.mb-cabbox').appendChild(lw);
   const tb=document.createElement('div');tb.className='mb-table';tb.style.cssText='position:absolute;transform:scaleX(-1)';bg.appendChild(tb);
-  bg.appendChild(mpStrip($('notepad').cloneNode(true)));
+  {const np=mpStrip($('notepad').cloneNode(true));np.classList.add('mb-pad');bg.appendChild(np);}
   const dc=document.createElement('canvas');dc.className='desk mb-desk';bg.appendChild(dc);
   const dk=document.createElement('div');dk.className='dark mb-darkc';back.querySelector('.mb-fg').appendChild(dk);
   const hud=document.createElement('div');hud.id='mpHud';hud.hidden=true;hud.innerHTML='<div class="mb-hearts" id="mbHearts"></div><div id="mpMsg"></div>';document.body.appendChild(hud);
@@ -3524,7 +3524,7 @@ function mpFit(){
   const sp=back.querySelector('.mb-spares');Object.assign(sp.style,P?{left:(X-200)+'px',top:(floor-150)+'px',transform:'scale(.8)',transformOrigin:'100% 100%'}:{left:(X-250)+'px',top:(floor-150)+'px',transform:'',transformOrigin:''});
   const bd=back.querySelector('.mb-body');Object.assign(bd.style,{left:(X-(P?560:620))+'px',top:(floor-(P?160:200))+'px'});
   const ar=back.querySelector('.mb-arrow');Object.assign(ar.style,{left:(X+cw+8)+'px',top:(cy+ch*.25)+'px',width:'84px',height:(ch*.45)+'px'});
-  const dc=back.querySelector('.mb-desk');dc.width=$('desk').width;dc.height=$('desk').height;dc.style.cssText=$('desk').style.cssText;
+  const dc=back.querySelector('.mb-desk');dc.width=$('desk').width;dc.height=$('desk').height;dc.style.cssText=$('desk').style.cssText;if(MP.tOff!=null)dc.style.translate=`${-MP.tOff}px 0`;
   if(typeof mp2Fit==='function')mp2Fit();
 }
 // pointer → Koordinaten im Automaten
@@ -3606,7 +3606,7 @@ function mpBeginGuest(rejoin){
 function mpEnd(){
   MP.on=false;MP.ended=true;MP.hosting=MP.joining=false;clearInterval(MP.hostIv);
   document.body.classList.remove('mpback');
-  ['mpBack','mpHud','mpArrowF','mpBodyF','mpDead'].forEach(id=>{if($(id))$(id).hidden=true;});
+  ['mpBack','mpHud','mpArrowF','mpBodyF','mpDead','mpWpBack','mpP2elbow','mpP2boot','mpP2limp'].forEach(id=>{if($(id))$(id).hidden=true;});if($('mpPhF'))$('mpPhF').style.display='none';
   if(S&&S.mp){$('cab').classList.remove('mpdead');document.querySelector('.displays').classList.remove('mpoff');$('rig').classList.remove('mploose');}
   MP.peer=null;MP.side='front';
 }
@@ -4077,7 +4077,10 @@ const BTYPES=[{id:'zuf',name:'Zufall',short:'ZUF',col:'#1f4a2a',edge:'#2f6a3a'},
 .mb-blanks{position:absolute;left:4px;top:-18px;font:700 10px/1 ui-monospace,monospace;color:#8b8578;letter-spacing:.12em;opacity:.75;white-space:nowrap}
 .mb-wphone{position:absolute;z-index:6;width:100px;height:200px;cursor:pointer}
 .mb-wphone svg{width:100%;height:100%;overflow:visible;display:block}
-.mb-wphone.ring{animation:rattle .3s infinite}
+.mb-wphone.ring,.mp-wpb.ring{animation:rattle .3s infinite}
+.mp-wpb{position:absolute;width:100px;height:200px;pointer-events:none;left:-96px;top:34px}
+.mode-P .mp-wpb,body.P .mp-wpb{top:70px}
+.mp-wpb svg{width:100%;height:100%;display:block;overflow:visible}
 #mpCarry{position:fixed;z-index:44;width:26px;height:44px;border-radius:2px;pointer-events:none;display:none;transform:translate(-50%,-60%) rotate(-8deg);box-shadow:0 10px 18px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.2)}
 .mpov{position:fixed;inset:0;z-index:41;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
 .mpov[hidden]{display:none}
@@ -4179,6 +4182,16 @@ ${Array.from({length:10},(_,k)=>{const a=(58*Math.PI/180-0.72)-k*0.5;return `<ci
 <ellipse cx="7" cy="70" rx="10" ry="12" fill="#151210" stroke="#2a2420" stroke-width="2"/><ellipse cx="9" cy="144" rx="11" ry="10" fill="#151210" stroke="#2a2420" stroke-width="2"/>
 <path d="M10 154 C2 166 20 170 12 180 C6 188 26 190 30 176" stroke="#111" stroke-width="3" fill="none" stroke-dasharray="3 2"/></g></svg>`;
 
+const MP_WPBACK=`<svg viewBox="0 0 100 200"><defs><linearGradient id="wpbk" x1="0" x2="1"><stop offset="0" stop-color="#1e130a"/><stop offset=".5" stop-color="#3a2414"/><stop offset="1" stop-color="#170e07"/></linearGradient><radialGradient id="wpbb" cx=".6" cy=".3"><stop offset="0" stop-color="#9a8e70"/><stop offset=".7" stop-color="#5a5040"/><stop offset="1" stop-color="#2a2418"/></radialGradient></defs>
+<ellipse cx="46" cy="196" rx="40" ry="5" fill="#000" opacity=".5"/>
+<circle cx="26" cy="20" r="13" fill="url(#wpbb)" stroke="#1a160e" stroke-width="2"/><circle cx="66" cy="20" r="13" fill="url(#wpbb)" stroke="#1a160e" stroke-width="2"/><rect x="40" y="20" width="12" height="10" fill="#2a2418"/>
+<rect x="12" y="30" width="68" height="146" rx="6" fill="url(#wpbk)" stroke="#0c0703" stroke-width="3"/>
+<path d="M18 60 H74 M18 100 H74 M18 140 H74" stroke="#120a04" stroke-width="2" opacity=".7"/>
+<rect x="30" y="40" width="32" height="8" rx="2" fill="#4a4236"/><rect x="30" y="160" width="32" height="8" rx="2" fill="#4a4236"/>
+<circle cx="34" cy="44" r="2" fill="#8a7a5a"/><circle cx="58" cy="44" r="2" fill="#8a7a5a"/><circle cx="34" cy="164" r="2" fill="#8a7a5a"/><circle cx="58" cy="164" r="2" fill="#8a7a5a"/>
+<path d="M80 56 H92 V64" stroke="#6a645a" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M94 64 C98 70 98 120 96 140" stroke="#0d0b09" stroke-width="9" fill="none" stroke-linecap="round"/>
+<path d="M46 176 C44 186 54 188 50 196" stroke="#111" stroke-width="3" fill="none" stroke-dasharray="3 2"/></svg>`;
 /* ---------- Partner-Figuren ---------- */
 function mp2Build(){
   if($('mpP2elbow')) return;
@@ -4188,6 +4201,7 @@ function mp2Build(){
   mk('mpP1elbow',MP_ELBOW,b);mk('mpP1boot',MP_BOOT,b);mk('mpP1limp',mpU(MP_ARM),b);
   [['mpPhF',w],['mpPhB',b]].forEach(([id,p])=>{const d=document.createElement('div');d.id=id;d.className='mp-ph';d.innerHTML=mpU(MP_PALM);p.appendChild(d);});
   const g=document.createElement('div');g.className='mb-grip';g.innerHTML=MP_GRIP;b.appendChild(g);
+  const fpb=document.createElement('div');fpb.id='mpWpBack';fpb.className='mp-wpb';fpb.innerHTML=MP_WPBACK;fpb.hidden=true;$('rig').appendChild(fpb);
   // Werkbank + Wandtelefon
   const bench=document.createElement('div');bench.className='mb-bench';bench.innerHTML=MP_BENCH+`<div class="hit" style="left:0;top:-50px;width:145px;height:160px" role="button" tabindex="0" aria-label="Lötplatz"></div><div class="mb-ready"></div><div class="mb-blanks"></div>`;b.appendChild(bench);
   bench.querySelector('.hit').addEventListener('click',()=>{if(!MP.dead)mpSolderOpen();});
@@ -4207,7 +4221,9 @@ function mp2Fit(){
   const t0=document.querySelector('#world .table');if(!t0)return;
   const cs=getComputedStyle(t0),tl=parseFloat(cs.left),tt=parseFloat(cs.top),tw=parseFloat(cs.width);
   // Tisch läuft von hinten (am Automaten) nach vorne zu Spieler 2
-  const xL=W-tl-tw,xR=W-tl,y0=tt+8,y1=P?1400:980,nL=xL-(P?50:110),nR=xR+(P?160:330);
+  const OFF=P?30:70;MP.tOff=OFF;
+  const xL=W-tl-tw+OFF,xR=W-tl+OFF,y0=tt+8,y1=P?1400:980,nL=xL-(P?40:60),nR=xR+(P?160:330);
+  back.querySelectorAll('.mb-desk,.mb-pad').forEach(e=>e.style.translate=`${-OFF}px 0`);
   const bx=nL-20,bw=nR-nL+40,bh=y1-y0+10,tb=back.querySelector('.mb-table');
   Object.assign(tb.style,{left:(W-bx-bw)+'px',top:y0+'px',width:bw+'px',height:bh+'px'});
   const q=(x,y)=>`${(x-bx).toFixed(1)},${(y-y0).toFixed(1)}`;let planks='';
@@ -4241,6 +4257,7 @@ function mp2Partner(){
   return {alive:true};
 }
 function mp2Figures(){
+  const wpb=$('mpWpBack');if(wpb){wpb.hidden=!MP.on;wpb.style.top=(mode==='P'?70:34)+'px';wpb.classList.toggle('ring',!!(MP.calling&&MP.side==='front'));}
   const p=mp2Partner(),front=MP.side==='front';
   const set=(id,v)=>{const e=$(id);if(e)e.hidden=!v;};
   set('mpP2elbow',p&&p.alive&&front);set('mpP2boot',p&&p.alive&&front);set('mpP2limp',p&&p.dead&&front);
@@ -4268,12 +4285,21 @@ addEventListener('blur',mpHandDown);
 
 // Handzeichen (Mausrad): offene Hand, Daumen hoch, Daumen runter, Zeigefinger
 const MP_ARMPART=`<path d="M52 200 C50 250 50 290 52 330 L100 330 C100 290 102 250 104 200 Z" fill="url(#mppk)" stroke="#4a3a30" stroke-width="3"/><path d="M36 318 C60 306 94 306 116 318 L130 625 L22 625 Z" fill="url(#mppsl)" stroke="#0e0b09" stroke-width="3"/><path d="M40 330 C64 322 92 322 112 330" stroke="#4a3f33" stroke-width="4" fill="none"/>`;
-const MP_FIST=`<path d="M44 150 C40 122 50 106 66 104 L104 106 C118 110 122 128 118 152 C116 178 112 196 104 212 L54 212 C48 196 46 172 44 150 Z" fill="url(#mppk)" stroke="#4a3a30" stroke-width="3"/>${[112,136,160,184].map((y,i)=>`<rect x="${58+i*2}" y="${y}" width="${60-i*4}" height="24" rx="12" fill="url(#mppk)" stroke="#4a3a30" stroke-width="2.5"/>`).join('')}`;
+const MP_FIST=`<path d="M46 122 C45 107 57 100 70 101 L103 103 C116 105 121 117 119 134 L117 194 C115 210 104 219 89 219 L63 219 C52 219 46 211 46 199 Z" fill="url(#mppk)" stroke="#4a3a30" stroke-width="3"/>
+<path d="M52 128 C72 122 98 122 118 130 M51 152 C72 146 98 146 118 154 M51 176 C72 171 98 171 117 178" stroke="#7a6252" stroke-width="2.5" fill="none"/>
+<path d="M117 120 C123 124 123 136 118 140 M118 144 C124 148 124 160 118 164 M118 168 C123 172 123 184 117 188" stroke="#4a3a30" stroke-width="2.5" fill="none"/>
+<path d="M60 108 C64 104 70 104 74 108 M80 107 C84 103 90 103 94 107 M99 108 C103 104 109 105 112 110" stroke="#6f5a4e" stroke-width="2" fill="none" opacity=".8"/>`;
+const MP_THUMB_UP=`<path d="M50 156 C40 134 40 98 44 64 C46 48 64 46 68 62 C72 86 72 118 68 140 C64 152 56 160 50 156 Z" fill="url(#mppk)" stroke="#4a3a30" stroke-width="3"/><ellipse cx="56" cy="62" rx="7" ry="9" fill="#d6c2b2" opacity=".7"/><path d="M48 104 C54 100 62 100 68 104" stroke="#7a6252" stroke-width="2" fill="none"/>`;
+const MP_THUMB_DN=`<path d="M50 176 C40 196 40 232 44 262 C46 278 64 280 68 264 C72 240 72 208 68 188 C64 176 56 172 50 176 Z" fill="url(#mppk)" stroke="#4a3a30" stroke-width="3"/><ellipse cx="56" cy="264" rx="7" ry="9" fill="#d6c2b2" opacity=".7"/><path d="M48 226 C54 230 62 230 68 226" stroke="#7a6252" stroke-width="2" fill="none"/>`;
 const MP_DEFS=`<defs><linearGradient id="mppk" x1="0" x2="1"><stop offset="0" stop-color="#8a7464"/><stop offset=".5" stop-color="#c2aa98"/><stop offset="1" stop-color="#7a6556"/></linearGradient><linearGradient id="mppsl" x1="0" x2="1"><stop offset="0" stop-color="#1c1813"/><stop offset=".5" stop-color="#3a3128"/><stop offset="1" stop-color="#16120e"/></linearGradient></defs>`;
 const MP_GEST=[null,
-  `<svg viewBox="0 0 150 625">${MP_DEFS}${MP_ARMPART}${MP_FIST}<rect x="34" y="40" width="24" height="104" rx="12" fill="url(#mppk)" stroke="#4a3a30" stroke-width="3"/></svg>`,
-  `<svg viewBox="0 0 150 625">${MP_DEFS}${MP_ARMPART}<g transform="rotate(180 80 158)">${MP_FIST}<rect x="34" y="40" width="24" height="104" rx="12" fill="url(#mppk)" stroke="#4a3a30" stroke-width="3"/></g></svg>`,
-  `<svg viewBox="0 0 150 625">${MP_DEFS}${MP_ARMPART}<path d="M44 150 C40 122 50 106 66 104 L104 106 C118 110 122 128 118 152 C116 178 112 196 104 212 L54 212 C48 196 46 172 44 150 Z" fill="url(#mppk)" stroke="#4a3a30" stroke-width="3"/><rect x="64" y="22" width="22" height="104" rx="11" fill="url(#mppk)" stroke="#4a3a30" stroke-width="3"/>${[136,160,184].map((y,i)=>`<rect x="${60+i*2}" y="${y}" width="${56-i*4}" height="24" rx="12" fill="url(#mppk)" stroke="#4a3a30" stroke-width="2.5"/>`).join('')}<rect x="38" y="140" width="40" height="20" rx="10" fill="url(#mppk)" stroke="#4a3a30" stroke-width="2.5" transform="rotate(-20 58 150)"/></svg>`];
+  `<svg viewBox="0 0 150 625">${MP_DEFS}${MP_ARMPART}${MP_FIST}${MP_THUMB_UP}</svg>`,
+  `<svg viewBox="0 0 150 625">${MP_DEFS}${MP_ARMPART}${MP_FIST}${MP_THUMB_DN}</svg>`,
+  `<svg viewBox="0 0 150 625">${MP_DEFS}${MP_ARMPART}<path d="M46 122 C45 107 57 100 70 101 L103 103 C116 105 121 117 119 134 L117 194 C115 210 104 219 89 219 L63 219 C52 219 46 211 46 199 Z" fill="url(#mppk)" stroke="#4a3a30" stroke-width="3"/>
+   <path d="M72 128 C88 123 104 124 118 130 M60 152 C78 146 100 146 118 154 M58 176 C76 171 98 171 117 178" stroke="#7a6252" stroke-width="2.5" fill="none"/>
+   <path d="M117 120 C123 124 123 136 118 140 M118 144 C124 148 124 160 118 164 M118 168 C123 172 123 184 117 188" stroke="#4a3a30" stroke-width="2.5" fill="none"/>
+   <path d="M49 126 C46 96 48 62 52 40 C54 26 72 26 74 40 C77 64 76 98 74 126 Z" fill="url(#mppk)" stroke="#4a3a30" stroke-width="3"/><ellipse cx="62" cy="40" rx="7" ry="8" fill="#d6c2b2" opacity=".7"/><path d="M50 82 C56 79 66 79 74 82" stroke="#7a6252" stroke-width="2" fill="none"/>
+   <path d="M44 172 C56 160 80 156 100 160 C108 162 108 172 100 174 C82 176 64 180 50 188 Z" fill="url(#mppk)" stroke="#4a3a30" stroke-width="3"/></svg>`];
 function mpGestSvg(g){return mpU(g?MP_GEST[g]:MP_PALM);}
 function mpOwnGest(){const h=HANDS.r;if(!h)return;h.el.innerHTML=MP.hand.up?mpGestSvg(MP.hand.g||0):HAND_SVG;}
 addEventListener('wheel',e=>{if(!MP.on||!MP.hand.up)return;e.preventDefault();MP.hand.g=((MP.hand.g||0)+(e.deltaY>0?1:3))%4;mpOwnGest();beep(700,.02,'square',.015);mpHandSend(true);},{passive:false});

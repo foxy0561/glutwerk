@@ -82,6 +82,7 @@
     { id: "ld-tod-verrat", spiel: "letzter-dreh", stufe: "mittel", geheim: true, name: "Er hat nicht gezögert", desc: "Stirb, weil dein Partner dich verkauft hat.", name_en: "He Didn't Hesitate", desc_en: "Die because your partner sold you out." },
     { id: "ld-winken", spiel: "letzter-dreh", stufe: "leicht", name: "Noch da?", desc: "Heb im Mehrspieler die Hand, damit dein Partner sie sieht.", name_en: "Still There?", desc_en: "Raise your hand in multiplayer so your partner can see it." },
     { id: "ld-loeten", spiel: "letzter-dreh", stufe: "mittel", name: "Ruhige Hand", desc: "Löte eine Platine ohne einen einzigen matten Punkt.", name_en: "Steady Hand", desc_en: "Solder a circuit board without a single dull joint." },
+    { id: "ld-tafel", spiel: "letzter-dreh", stufe: "leicht", name: "Wieder dicht", desc: "Steck die Kabel der rausgesprungenen Anzeige wieder ein und drück sie zurück.", name_en: "Sealed Again", desc_en: "Reconnect the cables of the popped-out display and push it back in." },
     { id: "ld-foxy", spiel: "letzter-dreh", stufe: "mittel", geheim: true, name: "Ein Anruf von Foxy", desc: "Ruf die richtige Nummer an.", name_en: "A Call from Foxy", desc_en: "Dial the right number." },
     { id: "ld-notruf", spiel: "letzter-dreh", stufe: "leicht", geheim: true, name: "Hier hört dich niemand", desc: "Versuch, den Notruf zu wählen.", name_en: "Nobody Hears You Here", desc_en: "Try to call emergency services." },
 

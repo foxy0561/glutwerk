@@ -1,0 +1,61 @@
+# Fünf Nächte im Mondschein-Theater – Update-Plan
+
+Dieser Plan wird von der täglichen Aufgabe „Mondschein-Theater täglich“ gelesen und fortgeschrieben.
+Jeden Tag: **1 Schritt aus dem Fahrplan** (oder ein Teil davon) **+ Bugs/Verbesserungen**.
+Erledigtes abhaken `[x]`, Neues unten im Log eintragen.
+
+## Grundregeln
+- Wenig Text im Spiel. Geschichte wird **gezeigt** (Bilder, Bewegung, Ton), nicht erzählt. Höchstens kurze Untertitel.
+- Alles läuft auf PC und Handy, Cutscenes sind immer überspringbar (Klick/Tippen halten oder „Überspringen“).
+- Spielstand `mondschein_save_v1` bleibt kompatibel: nur Felder **hinzufügen**, nie umbenennen/löschen.
+- Foxys handgemalte Bilder in `img/` (buero, tuer_links, tuer_rechts, westflur, lueftung) nie überschreiben oder ersetzen. Neue Bilder dürfen dazukommen.
+- Erfolgs-Zeilen `(window.glutwerkErfolg||function(){})('…')` bleiben.
+
+## Die Geschichte (Leitfaden)
+- 1987–1993: Das Mondschein-Theater, Familienrestaurant mit Bühne. Animatronics: Otto Otter (Trommler), Eula (Sängerin), Kasimir (Froschkönig im Teichraum).
+- Laternenfest 1993: Die kleine Lina bastelt eine Mottenlaterne. Am Abend ist sie verschwunden, gefunden wird nur die Laterne im Teichraum. Das Theater schließt.
+- Henrik war danach Nachtwache. Er hat der „Motte“ seine Lampe gegeben, „es war nicht genug“. Was mit ihm passiert ist, bleibt offen.
+- Die Motte steht auf keiner Inventarliste. Sie sucht ihr Licht, nicht dich.
+- Heute: Du hast die Stellenanzeige gelesen. Du brauchst das Geld.
+
+## Fahrplan
+
+### Phase 1 – Intro-Cutscene „Wie du hier landest“
+- [ ] 1. Cutscene-System: Szenen nacheinander abspielen (Canvas-Zeichnung, Kamerafahrt/Zoom, Ton, kurze Untertitel), überspringbar, läuft vor Nacht 1 nach „Neues Spiel“ (die Zeitungsanzeige wird Teil davon).
+- [ ] 2. Szenen: Regennacht in der Wohnung, Rechnungen auf dem Tisch → Zeitungsanzeige → Busfahrt durch die Stadt → Theater von außen mit flackerndem Schild → Tür quietscht auf, dunkler Speisesaal, Otto auf der Bühne dreht kurz den Kopf → Büro, Henriks Zettel „Ruf mich nicht an. Ich ruf DICH an.“
+- [ ] 3. Feinschliff: Musik/Geräusche (Regen, Bus, Schild-Summen), Handy-Test, Erfolg „Willkommen im Mondschein“ (leicht).
+
+### Phase 2 – Erinnerungs-Fragmente zwischen den Nächten
+- [ ] 4. Fragment-System: Nach jeder geschafften Nacht 1–5 spielt ein kurzes Fragment (15–30 s, verwaschener Retro-Look, Filmkorn, Sepia). Gespeichert als Liste in `mondschein_save_v1.fragmente` (neues Feld).
+- [ ] 5. Hauptmenü-Punkt „Erinnerungen“: Galerie mit allen Fragmenten, gesperrte als Silhouette mit „???“, freigeschaltete erneut ansehen.
+- [ ] 6. Fragment 1 (nach Nacht 1): Eröffnungstag 1987, Otto trommelt, Kinder klatschen.
+- [ ] 7. Fragment 2: Eula singt, ein Mädchen (Lina) sitzt allein in der ersten Reihe.
+- [ ] 8. Fragment 3: Lina bastelt im Werkraum die Mottenlaterne.
+- [ ] 9. Fragment 4: Laternenfest-Abend, Lichter, Lina folgt etwas Leuchtendem in den Teichraum.
+- [ ] 10. Fragment 5: Henrik allein im Büro 1993, er stellt seine Lampe vor die Tür. Licht geht aus.
+- [ ] 11. Erfolge: „Erinnerung“ (erstes Fragment, leicht), „Das ganze Bild“ (alle Fragmente, schwer).
+
+### Phase 3 – Ende und Geheimnisse
+- [ ] 12. End-Cutscene nach Nacht 5 statt nur Text (die Laterne unter dem Tisch, du trägst sie zum Teich, eine Motte fliegt hinein, sie leuchtet).
+- [ ] 13. Geheimes Fragment 6: nur nach Nacht 6. Henriks letzte Nacht.
+- [ ] 14. Geheimes Fragment 7: Custom Night 20/20/20/5. Linas Sicht.
+- [ ] 15. Kleine versteckte Hinweise in den Kameras, die auf die Fragmente verweisen (nur sichtbar, wenn man das Fragment schon kennt).
+
+### Danach – laufend
+- Bugs suchen und beheben (PC 1366x860, Handy 390x844), Balance der Nächte, Lesbarkeit.
+- Handy-Steuerung verbessern (größere Knöpfe, Wischen zum Umschauen).
+- Englisch über `../lang.js`.
+- Mehr Atmosphäre: Sounds, Lichtflackern, Details in Räumen.
+- Neue Ideen selbst ausdenken und unten im Ideen-Speicher sammeln.
+
+## Ideen-Speicher (noch nicht gemacht)
+- Glutwerk-Spielername auf dem Namensschild im Büro.
+- Telefon-Kassetten im Büro, die man selbst anklicken kann.
+- Animatronics sehen ab Nacht 4 kaputter aus.
+- Fenster mit Regen und Blitzen im Büro.
+- Atemnebel am Bildschirmrand, wenn Eula vor der Tür steht.
+- Becher wackelt, wenn Kasimir im Schacht ist.
+- Nacht 7 „Henriks Schicht“ im Jahr 1993.
+
+## Log
+- 2026-12-12: Spiel auf Glutwerk veröffentlicht (5 Nächte, Nacht 6, Custom Night, 4 Animatronics, Jumpscare-Szenen, Foxys Umgebungsbilder, 9 Erfolge). Plan angelegt.

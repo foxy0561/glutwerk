@@ -195,9 +195,13 @@
    ]
   },
   "letzter-dreh/": {
-   "last": "2026-12-12T02:07:02+01:00",
-   "n14": 7,
+   "last": "2026-12-12T02:24:40+01:00",
+   "n14": 8,
    "items": [
+    {
+     "d": "2026-12-12",
+     "t": "Laden für beide Spieler mit Mauszeigern und Klopfen, Wiederbeleben nur per Spritze oder Defibrillator aus dem Laden, Körper liegt fest am Boden, mehr Lötpunkte, größere Platinen, Mülleimer"
+    },
     {
      "d": "2026-12-12",
      "t": "Daumen hoch/runter zeigen jetzt wirklich nach oben und unten"
@@ -241,10 +245,6 @@
     {
      "d": "2026-11-13",
      "t": "Hals der Silhouette fest am Körper"
-    },
-    {
-     "d": "2026-11-13",
-     "t": "Schuss aus der Tür ist immer tödlich, Ohrenklingeln nur als Effekt beim Sterben"
     }
    ]
   },
@@ -379,5 +379,5 @@
    ]
   }
  },
- "stand": "2026-12-12T01:07+00:00"
+ "stand": "2026-12-12T01:24+00:00"
 }

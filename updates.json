@@ -55,9 +55,13 @@
    ]
   },
   "kammerwerk/": {
-   "last": "2026-11-08T19:00:10+01:00",
-   "n14": 0,
+   "last": "2026-12-12T06:42:15+01:00",
+   "n14": 1,
    "items": [
+    {
+     "d": "2026-12-12",
+     "t": "Hinweis mit Neu-laden-Knopf, wenn die 3D-Bibliothek nicht lädt, verbessert"
+    },
     {
      "d": "2026-11-08",
      "t": "Ameisenbau und Kammerwerk hinzugefügt"
@@ -379,5 +383,5 @@
    ]
   }
  },
- "stand": "2026-12-12T03:21+00:00"
+ "stand": "2026-12-12T05:42+00:00"
 }

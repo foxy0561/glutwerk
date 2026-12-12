@@ -1,3 +1,9 @@
+## 2026-12-12
+- Neu (gesamt 182): **Lavaechse** (Drako, common, Wesen, 3 Leben, Lavaspucke 1/1, Glutbiss 2/2; Drako 10 → 11) und **Energiekugel** (Kammerwerk, common, Zauber 2 Energie: 3 Schaden auf den Gegner; Kammerwerk 11 → 12). Beide Sets waren mit am dünnsten; eigene SVGs, EN-Texte in en.js (inkl. Angriffe).
+- Computer-Decks: „Drachenfeuer“ 2. Rissbestie → Lavaechse, „Turmwacht“ 2. Kristallkern → Energiekugel. Sim 600 Spiele PC + Handy: 0 Fehler, Siege ca. 49:51 bzw. 49:51. Karten-Screenshots PC + Handy geprüft, keine Konsolenfehler.
+- Keine Karten überarbeitet: nichts klar verbesserbar gefunden (Zeit für Neues genutzt).
+- Test-Tipp: Karten einzeln rendern per `cardHTML(byId(id), false)` in einem eingefügten Div; Sim ist synchron (`Duell.sim(600)`).
+
 ## 2026-12-11 (abends)
 - Neu (Glutwerk-Set, 9 → 11 Karten, gesamt 180): **Schmiedelehrling** (common, Wesen, 4 Leben, Hammerschlag 1/2; Gesellenbild mit Amboss) und **Die Sicherung** (rare, Zauber 2 Energie: heile ein eigenes Wesen um 4 und gib ihm ein Schild). Glutwerk war das dünnste Set und hatte kaum Wesen. Eigene SVGs, EN-Texte in en.js (inkl. Angriff „Hammer Blow“).
 - Computer-Deck „Nebelwald“: 2. Rissbestie → Schmiedelehrling, Verband → Sicherung. Sim 600 Spiele PC + Handy: 0 Fehler, Siege ca. 51:49 bzw. 52:48. Karten-Screenshots PC + Handy geprüft, keine Konsolenfehler (nur blockierte Google-Fonts im Testnetz).
@@ -31,12 +37,12 @@
 ## Ideen für kommende Tage
 1. Riftward (10): Gott-Turm (legendär) oder Eisturm mit neuer Mechanik; Taverne als Ort (braucht neuen Ort-Effekt).
 2. Glutwerk-Set (11): Ort „Die Esse“ (neuer Ort-Effekt nötig) oder Karte zu Erfolgen/Wochenbonus; Computer-Deck mit Glutwerk-Karten.
-3. Drako (10): Drachentempel als Ort, Lavasäule; Kammerwerk (11): Lift (Zauber), Energiekugel.
+3. Drako (11): Drachentempel als Ort, Lavasäule; Kammerwerk (12): Lift (Zauber), Energiekugel.
 4. Mehr Computer-Decks mit Riftward-/Glutwerk-Karten (z. B. „Rissfront“).
 5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.
 
 ## Grafik geprüft (bisher)
-Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer. Als Nächstes: Ameisenbau-, Drako- und Shardfall-Karten.
+Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel (neu). Als Nächstes: Ameisenbau-, Drako- und Shardfall-Karten.
 
 ## Offene Probleme
 - Keine bekannten.

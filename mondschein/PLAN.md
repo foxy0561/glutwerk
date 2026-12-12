@@ -21,9 +21,9 @@ Erledigtes abhaken `[x]`, Neues unten im Log eintragen.
 ## Fahrplan
 
 ### Phase 1 – Intro-Cutscene „Wie du hier landest“
-- [ ] 1. Cutscene-System: Szenen nacheinander abspielen (Canvas-Zeichnung, Kamerafahrt/Zoom, Ton, kurze Untertitel), überspringbar, läuft vor Nacht 1 nach „Neues Spiel“ (die Zeitungsanzeige wird Teil davon).
-- [ ] 2. Szenen: Regennacht in der Wohnung, Rechnungen auf dem Tisch → Zeitungsanzeige → Busfahrt durch die Stadt → Theater von außen mit flackerndem Schild → Tür quietscht auf, dunkler Speisesaal, Otto auf der Bühne dreht kurz den Kopf → Büro, Henriks Zettel „Ruf mich nicht an. Ich ruf DICH an.“
-- [ ] 3. Feinschliff: Musik/Geräusche (Regen, Bus, Schild-Summen), Handy-Test, Erfolg „Willkommen im Mondschein“ (leicht).
+- [x] 1. Cutscene-System: Szenen nacheinander abspielen (Canvas-Zeichnung, Kamerafahrt/Zoom, Ton, kurze Untertitel), überspringbar, läuft vor Nacht 1 nach „Neues Spiel“ (die Zeitungsanzeige wird Teil davon).
+- [x] 2. Szenen: Regennacht in der Wohnung, Rechnungen auf dem Tisch → Zeitungsanzeige → Busfahrt durch die Stadt → Theater von außen mit flackerndem Schild → Tür quietscht auf, dunkler Speisesaal, Otto auf der Bühne dreht kurz den Kopf → Büro, Henriks Zettel „Ruf mich nicht an. Ich ruf DICH an.“
+- [x] 3. Feinschliff: Musik/Geräusche (Regen, Bus, Schild-Summen), Handy-Test, Erfolg „Willkommen im Mondschein“ (leicht).
 
 ### Phase 2 – Erinnerungs-Fragmente zwischen den Nächten
 - [ ] 4. Fragment-System: Nach jeder geschafften Nacht 1–5 spielt ein kurzes Fragment (15–30 s, verwaschener Retro-Look, Filmkorn, Sepia). Gespeichert als Liste in `mondschein_save_v1.fragmente` (neues Feld).
@@ -59,3 +59,5 @@ Erledigtes abhaken `[x]`, Neues unten im Log eintragen.
 
 ## Log
 - 2026-12-12: Spiel auf Glutwerk veröffentlicht (5 Nächte, Nacht 6, Custom Night, 4 Animatronics, Jumpscare-Szenen, Foxys Umgebungsbilder, 9 Erfolge). Plan angelegt.
+- 2026-12-12: Phase 1 fertig. Cutscene-System (`playCutscene(list, onEnd)`, Szenen mit `dur/sub/start/ev/draw`, Halten zum Überspringen, Letterbox, eigene Ton-Schleifen). Intro `INTRO` mit 6 Szenen (Wohnung mit Mahnungen und Gewitter, Zeitungsanzeige wird rot eingekreist, Busfahrt, Theater mit flackerndem Schild, Speisesaal mit Taschenlampe und Otto, der den Kopf dreht, Büro mit Henriks Zettel). Läuft bei „Neues Spiel“, danach Menüpunkt „Intro ansehen“ (`save.introSeen`). Erfolg `mt-intro`. Getestet: alle Szenen als Screenshot, Ende startet Nacht 1, keine Konsolenfehler. Nächster Schritt: Phase 2, Schritt 4 (Fragment-System). Das Cutscene-System kann dafür wiederverwendet werden.
+

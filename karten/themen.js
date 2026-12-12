@@ -29,6 +29,7 @@
     hoehle:   { name: "Kristallhöhle", bild: "img/w-tiefe.webp",     farbe: "#0e0a1c" },
     lava:     { name: "Lavawelt",      bild: "img/w-lavawelt.webp",  farbe: "#1c0604" },
     zelle:    { name: "Die Zelle",     bild: "img/ld-zelle.webp",    farbe: "#0e0a0a" },
+    theater:  { name: "Mondschein-Theater", bild: "img/mt-feld.webp", farbe: "#12081a" },
   };
 
   /* Kartenrücken als HTML */

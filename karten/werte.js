@@ -159,6 +159,20 @@ window.WERTE = {
   "gw-lehrling":   { t: "wesen", hp: 4, atk: [["Hammerschlag", 1, 2]] },
   "gw-sicherung":  { t: "zauber", kosten: 2, ziel: "eigenesWesen", heile: 4, schild: true },
 
+  /* ---------------- Mondschein-Theater ---------------- */
+  "mt-henrik":     { t: "wesen", hp: 3, beimSpielen: { heileAlle: 1, ziehe: 1 }, atk: [["Schlüsselbund", 1, 1]] },
+  "mt-otto":       { t: "wesen", hp: 6, atk: [["Tatzenhieb", 1, 2], ["Zur Bühne!", 3, 4]] },
+  "mt-eula":       { t: "wesen", hp: 5, atk: [["Lied", 1, 1, "frost"], ["Eulenschrei", 4, 2, "alle"]] },
+  "mt-kasimir":    { t: "wesen", hp: 5, flink: true, atk: [["Zungenschlag", 1, 2, "saugen"], ["Königssprung", 3, 3]] },
+  "mt-motte":      { t: "wesen", hp: 6, flink: true, atk: [["Flügelschlag", 1, 2], ["Lichtstaub", 4, 2, "alle"]] },
+  "mt-lina":       { t: "wesen", hp: 9, pas: "leuchtfeuer", atk: [["Laternenschein", 2, 3], ["Verlorenes Licht", 5, 5, "saugen"]] },
+  "mt-lampe":      { t: "ausr", kosten: 1, plusSchaden: 1 },
+  "mt-lueftung":   { t: "zauber", kosten: 2, ziel: "feindWesen", frost: true, schaden: 1 },
+  "mt-tuer":       { t: "zauber", kosten: 3, frostAlle: true },
+  "mt-strom":      { t: "zauber", kosten: 5, schadenAlleFeinde: 2, frostAlle: true },
+  "mt-teich":      { t: "ort", kosten: 2, ort: "teichraum" },
+  "mt-theater":    { t: "ort", kosten: 3, ort: "theater" },
+
   /* ---------------- Thyrvenna ---------------- */
   "heiltrank":     { t: "zauber", kosten: 1, ziel: "eigen", heile: 5 },
   "manatrank":     { t: "zauber", kosten: 0, energie: 2 },
@@ -281,7 +295,12 @@ window.ORTE = {
   hoehle:      "Zauber kosten 1 Energie weniger.",
   zelle:       "Rundenbeginn: Der Spieler am Zug verliert 1 Leben, zieht aber 1 Karte mehr.",
   ruinen:      "Wird ein Wesen besiegt, zieht sein Besitzer 1 Karte.",
+  teichraum:   "Rundenbeginn: Wesen des Spielers am Zug heilen 1 und bekommen kein Frost.",
+  theater:     "Wird ein Wesen besiegt, zieht sein Besitzer 1 Karte.",
 };
+
+/* Orte, die wie ein anderer Ort wirken (nur Name, Bild und Text sind anders) */
+window.ORT_ALIAS = { teichraum: "becken", theater: "ruinen" };
 
 /* Kleine Wesen, die von Karten erschaffen werden */
 window.MARKER = {
@@ -308,5 +327,6 @@ window.GEGNER_DECKS = [
   { name: "Kiko Hüpft", deck: ["kiko", "gruenling", "gruenling", "panzerkaefer", "panzerkaefer", "stachler", "stachler", "flatterling", "flatterling", "kiko-dino", "feuerkoenig", "sternblock", "sternblock", "muenze", "muenze", "roehre", "extraleben", "vier-freunde", "wiesenland", "heiltrank"] },
   { name: "Klarwasser", deck: ["kw-neon", "kw-neon", "kw-guppy", "kw-guppy", "kw-cory", "kw-shrimp", "kw-gourami", "kw-loach", "kw-pleco", "kw-betta", "kw-malawi", "kw-angel", "kw-root", "kw-holey", "kw-cave", "kw-castle", "kw-leaves", "kw-fern", "kw-wreck", "kw-becken"] },
   { name: "Wildnis", deck: ["w-schwein", "w-schwein", "w-huhn", "w-kuh", "w-wolf", "w-wolf", "w-zombie", "w-zombie", "w-skelett", "w-hoehlenspinne", "w-drache", "w-spitzhacke", "w-spitzhacke", "w-fackel", "w-eisen", "w-gold", "w-werkbank", "w-diamant", "w-dschungel", "heiltrank"] },
+  { name: "Mondscheinschicht", deck: ["mt-henrik", "mt-henrik", "mt-otto", "mt-otto", "mt-eula", "mt-eula", "mt-kasimir", "mt-kasimir", "mt-motte", "mt-motte", "mt-lina", "mt-lampe", "mt-lampe", "mt-lueftung", "mt-lueftung", "mt-tuer", "mt-strom", "mt-teich", "mt-theater", "funke"] },
   { name: "Drachenfeuer", deck: ["drako", "kiko", "gruenling", "gruenling", "schaf", "drachenei", "rissbestie", "lavaechse", "golem", "phantom", "feueratem", "feueratem", "funke", "funke", "drachenkristall", "kristalltal", "drachenschuppe", "heiltrank", "gw-post", "glut"] },
 ];

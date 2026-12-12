@@ -163,6 +163,18 @@ window.CARDS_EN = {
   "ld-tuerspion": ["Peephole", "You look out. Something looks back."],
   "ld-messer": ["The Knife", "Curiosity has a price too."],
   "ld-gewitter": ["Thunderstorm", "A flash, the power fails. The machine reboots."],
+  "mt-henrik": ["Henrik, Night Guard", "\"If it scratches: shut the hatch. Questions later.\""],
+  "mt-otto": ["Otto Otter", "He escorts you to the stage. Whether you like it or not."],
+  "mt-eula": ["Eula", "Look at her and she stands still. Look away and she sings."],
+  "mt-kasimir": ["Kasimir, Frog King", "Something scratches in the vent. He never stayed in the pond."],
+  "mt-motte": ["The Moth", "She loves the light. The light does not love her back."],
+  "mt-lina": ["Lina and the Lantern", "Only the lantern was found. It is still burning."],
+  "mt-lampe": ["The Flashlight", "A narrow beam. It is all you have."],
+  "mt-lueftung": ["Vent Hatch", "Shut. Now. Don't ask what was behind it."],
+  "mt-tuer": ["Security Door", "Door shut, power gone, heart loud."],
+  "mt-strom": ["Power Outage", "Zero percent. And suddenly there are eyes."],
+  "mt-teich": ["The Pond Room", "Still water. Two red dots in it."],
+  "mt-theater": ["The Moonshine Theatre", "Closed since 1993. The curtain moves anyway."],
   "w-schwein": ["Pig", "Grunts, roots, eats everything."],
   "w-huhn": ["Chicken", "Faster than it looks."],
   "w-kuh": ["Cow", "Fresh milk for everyone."],
@@ -192,7 +204,7 @@ window.CARDS_EN = {
 window.ATK_EN = {
   "Hüpfer": "Hop", "Stampfer": "Stomp", "Rempler": "Bump", "Panzerstoß": "Shell Bash", "Rutschpanzer": "Shell Slide",
   "Stacheln": "Spikes", "Sturzflug": "Dive", "Kreischen": "Screech", "Zungenschlag": "Tongue Lash",
-  "Einarmiger Schlag": "One-Armed Hit", "Jackpot": "Jackpot", "Mahnung": "Reminder", "Letzte Warnung": "Final Warning",
+  "Schlüsselbund": "Key Ring", "Tatzenhieb": "Paw Swipe", "Zur Bühne!": "To the Stage!", "Lied": "Song", "Eulenschrei": "Owl Screech", "Zungenschlag": "Tongue Lash", "Königssprung": "Royal Leap", "Flügelschlag": "Wing Beat", "Lichtstaub": "Light Dust", "Laternenschein": "Lantern Glow", "Verlorenes Licht": "Lost Light", "Einarmiger Schlag": "One-Armed Hit", "Jackpot": "Jackpot", "Mahnung": "Reminder", "Letzte Warnung": "Final Warning",
   "Starren": "Stare", "Kratzen": "Scratch", "Lauern": "Lurk", "Kassieren": "Collect", "Zahltag": "Payday",
   "Feuerball": "Fireball", "Lavawelle": "Lava Wave", "Schubsen": "Shove", "Laser": "Laser", "Dauerfeuer": "Rapid Fire",
   "Knabbern": "Nibble", "Lavaspucke": "Lava Spit", "Glutbiss": "Ember Bite", "Strahlschnitt": "Beam Slice", "Fangnetz": "Snare Net", "Hammerschlag": "Hammer Blow", "Bolzen": "Bolt", "Ätztropfen": "Acid Drop", "Säureregen": "Acid Rain", "Funkenflug": "Flying Sparks", "Flammenzunge": "Flame Tongue", "Funkenschuss": "Spark Shot", "Zähe Hiebe": "Tough Hits", "Frosthauch": "Frost Breath", "Kettenblitz": "Chain Lightning", "Schattenhieb": "Shadow Strike",
@@ -228,6 +240,8 @@ window.PASSIV_EN = {
 };
 
 window.ORTE_EN = {
+  teichraum: "Start of turn: the active player's creatures heal 1 and lose Frost.",
+  theater: "When a creature is defeated, its owner draws 1 card.",
   wiese: "Start of turn: the active player's creatures heal 1.",
   burg: "All creatures take 1 less damage.",
   riss: "Start of turn: a random enemy creature takes 2 damage.",
@@ -256,7 +270,7 @@ window.MARKER_EN = { splitterling: "Shardling", ameise: "Ant", babyguppy: "Baby 
 
 window.NAMES_EN = {
   // Computer-Gegner
-  "Ameisenvolk": "Ant Colony", "Turmwacht": "Tower Watch", "Nebelwald": "Fog Forest", "Letzter Dreh": "Last Spin", "Rissbrut": "Rift Brood",
+  "Ameisenvolk": "Ant Colony", "Turmwacht": "Tower Watch", "Nebelwald": "Fog Forest", "Letzter Dreh": "Last Spin", "Mondscheinschicht": "Moonshine Shift", "Mondschein-Theater": "Moonshine Theatre", "Rissbrut": "Rift Brood",
   "Kiko Hüpft": "Kiko Hüpft", "Klarwasser": "Clear Water", "Wildnis": "Wilderness", "Drachenfeuer": "Dragonfire",
   // Kartenrücken und Spielfelder
   "Kristall": "Crystal", "Schatten": "Shadow", "Glutschmiede": "Ember Forge", "Dschungel": "Jungle",

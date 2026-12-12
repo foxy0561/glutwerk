@@ -1,3 +1,8 @@
+## 2026-12-12 (Mondschein-Set, von Foxy gewünscht)
+- Neues Set **Mondschein** (12 Karten, gesamt 194) zum neuen Spiel Mondschein-Theater: Henrik (common), Otto Otter, Eula, Kasimir, Taschenlampe, Lüftungsklappe, Sicherheitstür, Teichraum, Theater, Motte (epic), Stromausfall (epic), Lina und die Laterne (legendär). Bilder sind aus dem Spiel gerendert (`karten/img/mt-*.webp`), Spielfeld „Mondschein-Theater“ (`mt-feld.webp`), Computer-Deck „Mondscheinschicht“.
+- Neue Orte nutzen `ORT_ALIAS` in `werte.js` (Teichraum wirkt wie Becken, Theater wie Ruinen), dazu kleine Änderung an `ortIs` in `duell.js`.
+- Sim PC + Handy: 0 Fehler. Deck gegen die anderen je 120 Spiele: gewinnt klar gegen Ameisenvolk/Turmwacht/Nebelwald/Rissbrut/Klarwasser/Drachenfeuer, verliert gegen Letzter Dreh, etwa gleich gegen Kiko/Wildnis.
+
 ## 2026-12-12
 - Neu (gesamt 182): **Lavaechse** (Drako, common, Wesen, 3 Leben, Lavaspucke 1/1, Glutbiss 2/2; Drako 10 → 11) und **Energiekugel** (Kammerwerk, common, Zauber 2 Energie: 3 Schaden auf den Gegner; Kammerwerk 11 → 12). Beide Sets waren mit am dünnsten; eigene SVGs, EN-Texte in en.js (inkl. Angriffe).
 - Computer-Decks: „Drachenfeuer“ 2. Rissbestie → Lavaechse, „Turmwacht“ 2. Kristallkern → Energiekugel. Sim 600 Spiele PC + Handy: 0 Fehler, Siege ca. 49:51 bzw. 49:51. Karten-Screenshots PC + Handy geprüft, keine Konsolenfehler.

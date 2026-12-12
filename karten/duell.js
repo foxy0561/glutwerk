@@ -30,7 +30,7 @@
   }
   const mkPlayer = (name, deck, ki) => ({ name, ki, hp: R.leben, deck: shuffle(deck.slice()), hand: [], feld: [], energie: 0, maxE: 0, grab: [], beschworen: 0, verbrannt: false, zieh: 0 });
   const foe = pi => 1 - pi;
-  const ortIs = k => S.ort && W[S.ort.id].ort === k;
+  const ortIs = k => { if (!S.ort) return false; const o = W[S.ort.id].ort; return o === k || (window.ORT_ALIAS && ORT_ALIAS[o] === k); };
   const log = t => { S.log.unshift(t); S.log.length = Math.min(S.log.length, 30); };
   const ev = (ref, txt, cls) => S.fx.push({ ref, txt, cls });
 

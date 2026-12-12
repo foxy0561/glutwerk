@@ -25,7 +25,7 @@
   const PREFIXES = ["glutwerk", "kiko", "td_", "rd_", "ld_", "drako", "ameisenbau", "kammerwerk", "thyrv", "shardfall", "cotf", "chronicles", "klarwasser", "riftward", "mondschein"];
   const KEEP = ["glutwerk-device", "glutwerk-lang", "glutwerk-cards-vol", "glutwerk-cards-mute", "glutwerk-calm",
     "ld_settings", "ld_muted", "drako-vol", "drako-cfg", "drako-keybinds-v2", "ameisenbau-snd", "ameisenbau-opts",
-    "td_audio", "td_display", "rd_music_track", "rd_music_muted", "thyrv-lang"];
+    "td_audio", "td_display", "rd_music_track", "rd_music_muted", "thyrv-lang", "mondschein_lautstaerke"];
   const IDB_NAMES = ["chronicles_of_the_forgotten"];
 
   const isOwn = k => PREFIXES.some(p => String(k).startsWith(p));

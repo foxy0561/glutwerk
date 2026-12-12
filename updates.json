@@ -252,6 +252,16 @@
     }
    ]
   },
+  "mondschein/": {
+   "last": "2026-12-12T14:49:34+01:00",
+   "n14": 1,
+   "items": [
+    {
+     "d": "2026-12-12",
+     "t": "Neues Spiel – Fünf Nächte im Mondschein-Theater (FNAF-Fan-Game mit 4 Animatronics, Custom Night und 9 Erfolgen)"
+    }
+   ]
+  },
   "chronicles/": {
    "last": "2026-11-19T21:20:29+01:00",
    "n14": 0,
@@ -383,5 +393,5 @@
    ]
   }
  },
- "stand": "2026-12-12T12:19+00:00"
+ "stand": "2026-12-12T13:49+00:00"
 }

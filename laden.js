@@ -178,12 +178,14 @@ html.gw-calm .gl-logo{animation:none;filter:drop-shadow(0 0 14px rgba(255,106,43
     return ctl.start();
   }
 
-  /* Ganze Seite: erscheint nur, wenn das Laden länger als ~0,45 s dauert */
+  /* Ganze Seite: erscheint nur, wenn das Laden länger als ~1,5 s dauert */
   function seite(o) {
     o = o || {};
     if (document.readyState === "complete" || window.top !== window) return null;
-    const ctl = bildschirm({ fix: true, titel: o.titel || "Glutwerk", verzoegerung: 450, minimum: 500, langsam: 9000, nochmal: () => location.reload() });
+    const ctl = bildschirm({ fix: true, titel: o.titel || "Glutwerk", verzoegerung: 1500, minimum: 0, langsam: 9000, nochmal: () => location.reload() });
     ctl.start();
+    /* weg, sobald die Seite benutzbar ist (muss nicht auf alle Bilder warten) */
+    document.addEventListener("DOMContentLoaded", () => ctl.zu());
     window.addEventListener("load", () => ctl.zu());
     setTimeout(() => ctl.zu(), 20000);   // Sicherheit: nie dauerhaft die Seite verdecken
     return ctl;

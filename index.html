@@ -1428,7 +1428,7 @@ function openPlayer(g) {
   $("player").classList.add("open");
   document.body.style.overflow = "hidden";
   if (ladePlayer) ladePlayer.abbrechen();
-  ladePlayer = GlutwerkLaden.frame($("frame"), { titel: g.title, sub: L("Spiel wird geladen …", "Loading game …"), parent: $("player"), unter: document.querySelector(".player-bar"), url: g.url, minimum: 700 });
+  ladePlayer = GlutwerkLaden.frame($("frame"), { titel: g.title, sub: L("Spiel wird geladen …", "Loading game …"), parent: $("player"), unter: document.querySelector(".player-bar"), url: g.url, verzoegerung: 900, minimum: 500 });
   $("frame").src = g.url;
 }
 let ladePlayer = null;
@@ -1536,7 +1536,7 @@ $("dlGo").addEventListener("click", () => setTimeout(closeDownload, 300));
 /* ---- Erfolge-Fenster ---- */
 function openErfolge() {
   if (!$("erfFrame").getAttribute("src")) {
-    GlutwerkLaden.frame($("erfFrame"), { titel: L("Erfolge", "Achievements"), sub: L("Wird geladen …", "Loading …"), parent: $("erfFrame").parentElement, url: "erfolge/?fenster=1", verzoegerung: 200, minimum: 400, tipps: false });
+    GlutwerkLaden.frame($("erfFrame"), { titel: L("Erfolge", "Achievements"), sub: L("Wird geladen …", "Loading …"), parent: $("erfFrame").parentElement, url: "erfolge/?fenster=1", verzoegerung: 700, minimum: 400, tipps: false });
     $("erfFrame").src = "erfolge/?fenster=1";
   }
   else try { $("erfFrame").contentWindow.erfRender && $("erfFrame").contentWindow.erfRender(); } catch (e) {}

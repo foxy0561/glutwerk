@@ -1,9 +1,13 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-12T04:20:54+01:00",
-   "n14": 13,
+   "last": "2026-12-12T15:04:45+01:00",
+   "n14": 14,
    "items": [
+    {
+     "d": "2026-12-12",
+     "t": "Neues Set „Mondschein“ mit 12 Karten zum Mondschein-Theater (Otto, Eula, Kasimir, Motte, Lina, Henrik, Lampe, Lüftung, Tür, Stromausfall, Teichraum, Theater), eigenes Spielfeld und Computer-Deck"
+    },
     {
      "d": "2026-12-12",
      "t": "Lavaechse, Energiekugel"
@@ -47,10 +51,6 @@
     {
      "d": "2026-12-06",
      "t": "Oberste Karte im Stapel größer und leicht angehoben"
-    },
-    {
-     "d": "2026-12-06",
-     "t": "Abgelegte Karten nach dem Aufdecken wieder anklickbar (Vergrößern)"
     }
    ]
   },
@@ -393,5 +393,5 @@
    ]
   }
  },
- "stand": "2026-12-12T13:59+00:00"
+ "stand": "2026-12-12T14:04+00:00"
 }

@@ -756,7 +756,7 @@ html.calm .neon span{animation:none}
         <div class="displays">
           <div class="disp wide"><span class="lbl">SCHULD</span><span class="seg red" id="dDebt">0</span></div>
           <div class="disp wide"><span class="lbl">GELD</span><span class="seg amb" id="dMoney">0</span><span class="pop" id="pop"></span></div>
-          <div class="disp small"><span class="lbl">TAG</span><span class="seg" id="dDay">1/3</span></div>
+          <div class="disp small"><span class="lbl">RUNDE</span><span class="seg" id="dDay">1/3</span></div>
           <div class="disp small"><span class="lbl">DREHS</span><span class="seg" id="dSpins">0</span></div>
           <div class="disp small"><span class="lbl">PULS</span><span class="seg red" id="dPuls">♥♥♥</span></div>
           <div class="meter"><i id="dBar"></i><span id="dPct">0%</span></div>
@@ -784,7 +784,7 @@ html.calm .neon span{animation:none}
             </div>
             <div class="tinylbl" id="riskInfo">Risiko · 50 %</div>
           </div>
-          <button class="pbtn endbtn" id="endBtn" type="button">TAG<br>ENDE</button>
+          <button class="pbtn endbtn" id="endBtn" type="button">RUNDE<br>ENDE</button>
         </div>
         <svg class="scratch" width="80" height="40" viewBox="0 0 80 40"><path d="M2 30 L40 4 M10 36 L60 8 M30 38 L78 12" stroke="rgba(255,255,255,.4)" stroke-width="1"/></svg>
         <div class="tray" id="tray" tabindex="0" role="button" aria-label="Ausgabeschale leeren">
@@ -896,7 +896,7 @@ const CHARMS = [
   {id:'zitrone',n:'Zitronenpresse',     d:'🍋 zahlt dreifach.', base:9},
   {id:'brille', n:'Schielbrille',       d:'Diagonalen zahlen doppelt.', base:14},
   {id:'saeulen',n:'Säulenheiliger',     d:'Senkrechte Linien zahlen doppelt.', base:14},
-  {id:'muenzen',n:'Münzrolle',          d:'+3 Drehs pro Tag.', base:15},
+  {id:'muenzen',n:'Münzrolle',          d:'+3 Drehs pro Runde.', base:15},
   {id:'schwein',n:'Sparschwein',        d:'Am Tagesende 15 % Zinsen auf dein Geld.', base:18},
   {id:'amulett',n:'Schädel-Amulett',    d:'💀 erscheinen nicht mehr.', base:12},
   {id:'sieben', n:'Glückssieben',       d:'7 kommt doppelt so oft.', base:16},
@@ -1224,7 +1224,7 @@ function render(){
   const dayOver=(S.spinsLeft<=0||broke())&&!S.spinning&&!S.shaking&&S.credits===0;
   $('endBtn').disabled=!dayOver;
   $('endBtn').classList.toggle('glow',dayOver);
-  $('endBtn').innerHTML=S.day===DAYS?'ZAHL-<br>TAG':'TAG<br>ENDE';
+  $('endBtn').innerHTML=S.day===DAYS?'ZAHL-<br>TAG':'RUNDE<br>ENDE';
   $('trayAmt').textContent=S.pending?fmt(S.pending):'';
   $('tray').classList.toggle('full',S.pending>0);
   $('trayLbl').textContent=S.pending?'Antippen zum Einsammeln':'Ausgabe';
@@ -1248,7 +1248,7 @@ function insertCoin(){
   if(!canInsert()){
     if(S.spinsLeft<=0) setMsg('KEINE DREHS MEHR','bad');
     else if(S.credits>=maxBet()) setMsg(`MAX. ${maxBet()} MÜNZEN`);
-    else if(S.money<=0) setMsg('SCHÜSSEL LEER · KLOPFEN ODER TAG ENDE','bad');
+    else if(S.money<=0) setMsg('SCHÜSSEL LEER · KLOPFEN ODER RUNDE ENDE','bad');
     return false;
   }
   if(S.pending) collect();
@@ -1652,7 +1652,7 @@ function springBack(){
 function leverTriggered(){
   thunk();
   if(S.spinning||S.shaking) return;
-  if(S.spinsLeft<=0){setMsg('KEINE DREHS · TAG ENDE DRÜCKEN','bad');return;}
+  if(S.spinsLeft<=0){setMsg('KEINE DREHS · RUNDE ENDE DRÜCKEN','bad');return;}
   if(S.credits<=0){setMsg('ERST MÜNZE EINWERFEN','bad');beep(120,.2,'sawtooth',.04);return;}
   spin();
 }
@@ -1738,7 +1738,7 @@ function resolve(bet,fromShake){
     melody(r.jackpot?[523,659,784,1046,1318]:[523,784],r.jackpot?110:80);
   }else{
     if(fromShake) setMsg('GERÜTTELT · IMMER NOCH NICHTS');
-    else setMsg(S.spinsLeft?'NICHTS · RÜTTELN ODER NEU':'NICHTS · RÜTTELN ODER TAG ENDE');
+    else setMsg(S.spinsLeft?'NICHTS · RÜTTELN ODER NEU':'NICHTS · RÜTTELN ODER RUNDE ENDE');
     beep(140,.15,'sawtooth',.03);
     if(!fromShake) trost(bet);
   }
@@ -1824,7 +1824,7 @@ function endDay(){
   if(has('schwein')&&S.money>0){interest=Math.floor(S.money*0.15);S.money+=interest;}
   if(S.day>=DAYS){payday(interest);return;}
   S.day++;
-  openShop(`Tag ${S.day-1} vorbei`, interest?`Sparschwein: +${fmt(interest)} Zinsen. `:'');
+  openShop(`Runde ${S.day-1} vorbei`, interest?`Sparschwein: +${fmt(interest)} Zinsen. `:'');
   render();
 }
 
@@ -1863,12 +1863,12 @@ function introLines(){return [
   'Um deinen Knöchel liegt eine Kette. Sie führt zum Fuß eines alten Spielautomaten.',
   'In der Ecke knackt ein Lautsprecher.',
   (playerName()?`»Guten Morgen, ${playerName()}. Nenn mich den Kassierer.«`:'»Guten Morgen. Nenn mich den Kassierer.«'),
-  '»Du schuldest mir 40 Münzen. Ich gebe dir drei Tage.«',
-  '»Um sechs Uhr schaltet sich der Automat ab. Jeden Tag.«',
+  '»Du schuldest mir 40 Münzen. Ich gebe dir drei Runden.«',
+  '»Um sechs Uhr schaltet sich der Automat ab. Jede Runde.«',
   '»Er ist dein Freund. Ich bin es nicht.«',
   'Neben dir steht ein Tisch. Darauf ein altes Telefon und eine Blechschüssel mit 15 Münzen.',
   '»Und wenn du mehr brauchst, klopf. Dreimal. Nicht öfter.«'
-].flatMap(l=>l==='»Du schuldest mir 40 Münzen. Ich gebe dir drei Tage.«'&&deathCount!==null?[`»Du bist Nummer ${fmt(deathCount+1)}. Die anderen haben nicht bezahlt.«`,l]:[l]);}
+].flatMap(l=>l==='»Du schuldest mir 40 Münzen. Ich gebe dir drei Runden.«'&&deathCount!==null?[`»Du bist Nummer ${fmt(deathCount+1)}. Die anderen haben nicht bezahlt.«`,l]:[l]);}
 const LEVEL_SCENES={
   2:['Der Lautsprecher knackt.','»Brav. Du hast bezahlt.«','»Aber Schulden wachsen. Das ist ihre Natur.«','Die Kette ruckt. Jemand zieht sie von draußen ein Stück ein.'],
   3:['Im Licht des Automaten siehst du die Kratzer in der Wand zum ersten Mal richtig.','Striche. Jemand hat hier Tage gezählt.','Die letzte Fünfergruppe ist nicht fertig.','»Du bist nicht der Erste an diesem Automaten. Nur der Hartnäckigste.«'],
@@ -2665,7 +2665,7 @@ function panCam(to,ms){const from=cam,t0=performance.now();const st=n=>{const k=
 const EXCUSES=[
   {t:'»Morgen hab ich alles. Versprochen.«',no:'»Das hat der Letzte auch gesagt.«'},
   {t:'»Ich kann für dich arbeiten.«',no:'»Du arbeitest schon für mich.«'},
-  {t:'»Bitte. Nur noch einen Tag.«',no:'»Bitten kostet extra.«'}
+  {t:'»Bitte. Nur noch eine Runde.«',no:'»Bitten kostet extra.«'}
 ];
 function askExcuse(paid,calm,door,op,disp){
   $('subt').hidden=true;
@@ -2683,7 +2683,7 @@ function askExcuse(paid,calm,door,op,disp){
     setTimeout(()=>{
       if(i===lucky){
         say('»…«',1100);
-        setTimeout(()=>say('»Ein Tag. Einer.«',1600),1300);
+        setTimeout(()=>say('»Eine Runde. Eine.«',1600),1300);
         setTimeout(()=>say('»Und du schuldest mir das Doppelte.«',2200),3100);
         setTimeout(()=>spare(paid,door,op,disp),5600);
       }else{say(EXCUSES[i].no,1900);setTimeout(()=>debtFinish(calm,door,op,disp),2100);}
@@ -2700,7 +2700,7 @@ function spare(paid,door,op,disp){
   setTimeout(()=>{op.classList.remove('on');$('doorgap').classList.remove('hide');thunk();setTimeout(thunk,240);stepSound(4);shadow('go');},reduce?20:900);
   disp.classList.remove('off');panCam(0,900);
   dying=false;S.started=true;S.inShop=false;startDay();applySet();clearMarks();
-  setMsg(`»EIN TAG.« SCHULD ${fmt(S.debt)}`,'bad');render();
+  setMsg(`»EINE RUNDE.« SCHULD ${fmt(S.debt)}`,'bad');render();
 }
 function debtDeath(){
   dying=true;stopHiss();S.started=false;clearSave();
@@ -2732,7 +2732,7 @@ function debtDeath(){
     },110);
   });
   T(11400,()=>say(`»${fmt(owed)} zu wenig.«`,2000));
-  T(13600,()=>say('»Ich hab dir drei Tage gegeben.«',2200));
+  T(13600,()=>say('»Ich hab dir drei Runden gegeben.«',2200));
   // 5) one last word
   T(15600,()=>askExcuse(paid,calm,door,op,disp));
 }
@@ -2902,7 +2902,7 @@ function openNote(){
 /* ---------- the book ---------- */
 const DIARY=[
   [1,'Tag 1. Der Automat zahlt mehr, wenn man mehr reinwirft. Klingt logisch. Ist eine Falle, wenn der Beutel leer ist.'],
-  [2,'Rütteln hilft. Aber nicht öfter als zweimal am Tag. Meine Finger sind immer noch taub.'],
+  [2,'Rütteln hilft. Aber nicht öfter als zweimal pro Runde. Meine Finger sind immer noch taub.'],
   [3,'Dreimal klopfen, dann geht oben der Schlitz auf. Er ist immer sofort da. Als würde er die ganze Zeit hinter der Tür stehen.'],
   [4,'In der Lüftung ist jemand. Ich habe geflüstert. Es hat zurückgeflüstert. Ich weiß nicht, ob das gut ist.'],
   [5,'Nimm nicht den großen Kredit. Und klopf nie mehr als dreimal. Er hat ein Gewehr hinter der Tür. Ich hab das Nachladen gehört.'],
@@ -2922,18 +2922,18 @@ function bookPages(){
     <label class="opt" for="setCalm"><input type="checkbox" id="setCalm" ${SET.calm?'checked':''}> Weniger Flackern</label>
     <p style="margin-top:14px">Die Uhr am Automaten:</p>
     <label class="opt" for="tmA"><input type="radio" name="timer" id="tmA" value="aus" ${SET.timer==='aus'?'checked':''}> steht still (kein Zeitdruck)</label>
-    <label class="opt" for="tmN"><input type="radio" name="timer" id="tmN" value="normal" ${SET.timer==='normal'?'checked':''}> normal · 4 Minuten pro Tag</label>
+    <label class="opt" for="tmN"><input type="radio" name="timer" id="tmN" value="normal" ${SET.timer==='normal'?'checked':''}> normal · 4 Minuten pro Runde</label>
     <label class="opt" for="tmH"><input type="radio" name="timer" id="tmH" value="hart" ${SET.timer==='hart'?'checked':''}> hart · 2½ Minuten</label>
-    <p class="stuck">Um 06:00 ist der Tag vorbei. Egal wie viele Drehs noch übrig sind.</p>`);
+    <p class="stuck">Um 06:00 ist die Runde vorbei. Egal wie viele Drehs noch übrig sind.</p>`);
   P.push(`<h3>Regeln</h3><p>8 Linien: 3 quer, 3 runter, 2 über Kreuz. Alle 9 gleich = alles ×10. 3 Schädel irgendwo = Fluch: Einsatz ×3 weg, jede volle Schädel-Linie ×5 extra. Geld kann ins Minus gehen.</p><p>Wer zu viel hat, wird geschröpft. Er nimmt sich, was er für zu viel hält.</p>
     <div class="pt">${keys.map(k=>`<span class="e">${SYMS[k].e}</span><span>${SYMS[k].n}</span><span>${fmt(symValue(k)*(S?mult():1))}</span>`).join('')}</div>
     <p style="margin-top:8px">pro Linie und Münze.</p>`);
-  P.push(`<h3>Talismane</h3>${owned.length?'<ul>'+owned.map(c=>`<li>${c.n}${c.stack?' ×'+S.charms[c.id]:''}: ${c.d}</li>`).join('')+'</ul>':'<p class="stuck">Noch nichts. Das Tablett kommt zwischen den Tagen durch die Klappe.</p>'}`);
+  P.push(`<h3>Talismane</h3>${owned.length?'<ul>'+owned.map(c=>`<li>${c.n}${c.stack?' ×'+S.charms[c.id]:''}: ${c.d}</li>`).join('')+'</ul>':'<p class="stuck">Noch nichts. Das Tablett kommt zwischen den Runden durch die Klappe.</p>'}`);
   DIARY.forEach(([lv,t],i)=>{
     const open=S&&S.level>=lv;
-    P.push(`<h3>Eintrag ${i+1}</h3>${open?`<p>${t}</p>`:`<p class="stuck">Die Seite klebt fest. Vielleicht später. (ab Level ${lv})</p>`}`);
+    P.push(`<h3>Eintrag ${i+1}</h3>${open?`<p>${t}</p>`:`<p class="stuck">Die Seite klebt fest. Vielleicht später. (ab Tag ${lv})</p>`}`);
   });
-  P.push(`<h3>Statistik</h3><p>Level: ${S?S.level:1}</p><p>Hebel gezogen: ${S?fmt(S.spinsTotal):0}×</p><p>Gewonnen: ${S?fmt(S.won):0}</p><p>Geliehen: ${S?fmt(S.borrowed):0} (${S?S.notes||0:0} Schuldscheine unterschrieben)</p><p>Bestes Level: ${loadBest()}</p>`);
+  P.push(`<h3>Statistik</h3><p>Tag: ${S?S.level:1}</p><p>Hebel gezogen: ${S?fmt(S.spinsTotal):0}×</p><p>Gewonnen: ${S?fmt(S.won):0}</p><p>Geliehen: ${S?fmt(S.borrowed):0} (${S?S.notes||0:0} Schuldscheine unterschrieben)</p><p>Bester Tag: ${loadBest()}</p>`);
   if(P.length%2) P.push(`<p class="stuck" style="margin-top:40%;text-align:center">— leer —</p>`);
   return P;
 }
@@ -3083,7 +3083,7 @@ function payday(interest){
     $('goOn').onclick=()=>{
       S.money=left;S.level++;S.debt=nextDebt;S.day=1;S.puls=Math.min(Math.max(3,S.puls),S.puls+1);
       S.inShop=true;S.spinsLeft=0;saveBest();closeOv();render();
-      cutscene(levelScene(S.level),()=>openShop(`Level ${S.level}`,'Neue Schuld. Durch die Klappe wird ein Tablett geschoben. '));
+      cutscene(levelScene(S.level),()=>openShop(`Tag ${S.level}`,'Neue Schuld. Durch die Klappe wird ein Tablett geschoben. '));
     };
   }else{
     debtDeath();
@@ -3126,11 +3126,11 @@ function deathSheet(cause){
     ['Zelle','B-3 · Keller'],
     ['Todesursache',info.cause],
     ...(cause==='schuld'?[['Fehlbetrag',`${fmt(owed)} Münzen`]]:[]),
-    ['Überlebt',`${days} ${days===1?'Tag':'Tage'} · Level ${S.level}`],
+    ['Überlebt',`${days} ${days===1?'Runde':'Runden'} · Tag ${S.level}`],
     ['Hebel gezogen',`${fmt(S.spinsTotal)}×`],
     ['Gewonnen',`${fmt(S.won)} Münzen`],
     ['Geliehen',`${fmt(S.borrowed)} Münzen`],
-    ['Bestes Level',String(loadBest())]
+    ['Bester Tag',String(loadBest())]
   ];
   const el=$('deathscr');
   el.innerHTML=`<div class="ds-wrap">
@@ -3177,7 +3177,7 @@ function openShop(title,note){shopTitle=title;shopNote=note;S.inShop=true;S.rero
 function rerollCost(){return Math.round((3+S.rerolls*2)*(1+0.5*(S.level-1)));}
 function drawShop(){
   openOv(`<h2>${shopTitle} · Das Tablett</h2>
-    <p class="sub">${shopNote}Du hast <b style="color:var(--gold)">${fmt(S.money)}</b>. Fällig am Ende von Tag ${DAYS}: <b style="color:var(--red)">${fmt(S.debt)}</b>. Jede Münze hier fehlt dir beim Zahltag.</p>
+    <p class="sub">${shopNote}Du hast <b style="color:var(--gold)">${fmt(S.money)}</b>. Fällig am Ende von Runde ${DAYS}: <b style="color:var(--red)">${fmt(S.debt)}</b>. Jede Münze hier fehlt dir beim Zahltag.</p>
     <div class="shopgrid">
       ${S.offers.map((o,i)=>{const p=price(o.c);return `<div class="offer ${o.sold?'sold':''}">
         <h4>${o.c.n}${o.c.stack&&has(o.c.id)?' ('+(S.charms[o.c.id]+1)+')':''}</h4><p>${o.c.d}</p>
@@ -3185,7 +3185,7 @@ function drawShop(){
     </div>
     <div class="shopfoot">
       <button class="ghost" id="reroll" type="button" ${S.money<rerollCost()?'disabled':''}>Neu mischen · ${fmt(rerollCost())}</button>
-      <button class="big" id="leave" type="button">Tag ${S.day} beginnen</button>
+      <button class="big" id="leave" type="button">Runde ${S.day} beginnen</button>
     </div>`,'shop');
   $('sheet').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
     const o=S.offers[+b.dataset.buy];const p=price(o.c);
@@ -3205,7 +3205,7 @@ function menuTag(id,title,sub,cls=''){return `<button class="mtag ${cls}" type="
 function chime(){beep(1900+Math.random()*700,.05,'triangle',.025);setTimeout(()=>beep(2600+Math.random()*500,.06,'triangle',.015),50);}
 function updateMenuFoot(){
   const best=loadBest();
-  const a=best?`Am weitesten gekommen: Level ${best}.`:'Noch niemand ist hier rausgekommen.';
+  const a=best?`Am weitesten gekommen: Tag ${best}.`:'Noch niemand ist hier rausgekommen.';
   const b=deathCount!==null?` ${fmt(deathCount)} Gefangene sind in diesem Keller gestorben.`:'';
   $('mfoot').textContent=a+b;
 }
@@ -3214,7 +3214,7 @@ function showMenu(){
   stopHiss();
   closeOv();$('cine').hidden=true;$('bookOv').hidden=true;
   const sv=loadSave();
-  $('tags').innerHTML=(sv?menuTag('cont','Weiterspielen',`Level ${sv.level} · Tag ${sv.day}`):'')
+  $('tags').innerHTML=(sv?menuTag('cont','Weiterspielen',`Tag ${sv.level} · Runde ${sv.day}`):'')
     +menuTag('new',sv?'Neues Spiel':'Aufwachen',sv?'Spielstand wird gelöscht':'Ein neues Leben','red')
     +menuTag('book','Tagebuch','Einstellungen & Regeln','rust')
     +menuTag('help','Steuerung','So spielst du')
@@ -3235,7 +3235,7 @@ function menuAct(act,el){
   if(act==='cont'){const sv=loadSave();if(!sv)return showMenu();el.classList.add('drop');thunk();setTimeout(()=>{hideMenu();continueGame(sv);},300);}
   else if(act==='new'){
     if(loadSave()){
-      menuPanel(`<h3>Neu anfangen?</h3><p>Dein Spielstand (Level ${loadSave().level}) ist dann weg. Für immer.</p>
+      menuPanel(`<h3>Neu anfangen?</h3><p>Dein Spielstand (Tag ${loadSave().level}) ist dann weg. Für immer.</p>
         <div class="row2">${menuTag('yes','Ja, neu','','red')}${menuTag('no','Nein','')}</div>`);
     }else{el.classList.add('drop');thunk();setTimeout(startNew,300);}
   }
@@ -3286,7 +3286,7 @@ function continueGame(d){
   [0,1,2].forEach(restStrip);closeOv();resetCard();clearTray();
   if(S.pending) pourCoins(S.pending);
   render();
-  if(S.inShop) openShop(`Tag ${S.day}`,'');
+  if(S.inShop) openShop(`Runde ${S.day}`,'');
   else setMsg(taunt(),'bad');
 }
 function loadBest(){try{return +localStorage.getItem('ld_best')||0}catch(e){return 0}}
@@ -3976,7 +3976,7 @@ function mpRender(){
   // Servicezähler
   const ms=DAY_MS[SET.timer]||DAY_MS.normal,frac=isFinite(ms)?Math.min(1,(info.time||0)/ms):0,mins=Math.min(359,Math.floor(frac*360));
   const svc=$('mbSvc');svc.classList.toggle('off',!mp.cables.r);
-  svc.innerHTML=`<span><small>SCHULD</small>${fmt(info.debt)}</span><span><small>KASSE</small>${fmt(info.money)}</span><span><small>TAG</small>${info.day}/${DAYS}</span><span><small>UHR</small>0${Math.floor(mins/60)}:${String(mins%60).padStart(2,'0')}</span>`;
+  svc.innerHTML=`<span><small>SCHULD</small>${fmt(info.debt)}</span><span><small>KASSE</small>${fmt(info.money)}</span><span><small>RUNDE</small>${info.day}/${DAYS}</span><span><small>UHR</small>0${Math.floor(mins/60)}:${String(mins%60).padStart(2,'0')}</span>`;
   const myP=MP.auth?S.puls:mp.backPuls;
   $('mbHearts').innerHTML='♥'.repeat(Math.max(0,myP))+'<i>'+'♥'.repeat(Math.max(0,3-myP))+'</i>';
   document.querySelectorAll('.mb-screw').forEach((el,i)=>{el.classList.toggle('loose',!!mp.screws[i]);if(!mp.screws[i]&&MP.drag!=='screw'){el.style.rotate='';el.style.scale='';}else if(mp.screws[i]&&MP.drag!=='screw'){el.style.scale='1.18';}});
@@ -3985,7 +3985,7 @@ function mpRender(){
   const box=document.querySelector('.mb-spares');box.innerHTML=Array.from({length:mp.spares},(_,k)=>`<span style="bottom:${22+k*14}px"></span>`).join('')+`<em>ERSATZ · ${mp.spares}</em>`;
   if(!MP.drag||!MP.drag.startsWith('plug'))mpDrawCables();
   if(typeof mp2RenderBench==='function')mp2RenderBench();
-  if(MP.dead&&$('mpDeadSt')&&MP.snap){const s=MP.snap;$('mpDeadSt').innerHTML=`Er lebt noch · ${'♥'.repeat(Math.max(0,s.puls))}<br>Schuld ${fmt(s.debt)} · Kasse ${fmt(s.money)} · Tag ${s.day}/${DAYS}`;}
+  if(MP.dead&&$('mpDeadSt')&&MP.snap){const s=MP.snap;$('mpDeadSt').innerHTML=`Er lebt noch · ${'♥'.repeat(Math.max(0,s.puls))}<br>Schuld ${fmt(s.debt)} · Kasse ${fmt(s.money)} · Runde ${s.day}/${DAYS}`;}
 }
 
 /* ---------- Schleifen ---------- */

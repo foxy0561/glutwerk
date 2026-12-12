@@ -253,9 +253,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-12T15:26:07+01:00",
-   "n14": 2,
+   "last": "2026-12-12T16:03:35+01:00",
+   "n14": 3,
    "items": [
+    {
+     "d": "2026-12-12",
+     "t": "Lautstärke-Optionen neu, Augen sitzen fest am Kopf, Regen und Kamera-Rauschen verbessert, Intro schöner"
+    },
     {
      "d": "2026-12-12",
      "t": "Intro-Cutscene neu – sieh, wie du im Theater landest (überspringbar, im Menü erneut ansehbar)"
@@ -397,5 +401,5 @@
    ]
   }
  },
- "stand": "2026-12-12T14:26+00:00"
+ "stand": "2026-12-12T15:03+00:00"
 }

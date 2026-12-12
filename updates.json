@@ -1,9 +1,13 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-11T23:46:45+01:00",
-   "n14": 12,
+   "last": "2026-12-12T04:20:54+01:00",
+   "n14": 13,
    "items": [
+    {
+     "d": "2026-12-12",
+     "t": "Lavaechse, Energiekugel"
+    },
     {
      "d": "2026-12-11",
      "t": "Schmiedelehrling, Die Sicherung"
@@ -47,10 +51,6 @@
     {
      "d": "2026-12-06",
      "t": "Abgelegte Karten nach dem Aufdecken wieder anklickbar (Vergrößern)"
-    },
-    {
-     "d": "2026-12-06",
-     "t": "Pack von links nach rechts aufziehen, Karten als Stapel nur von oben aufdeckbar, Lautstärkeregler statt nur An/Aus"
     }
    ]
   },
@@ -379,5 +379,5 @@
    ]
   }
  },
- "stand": "2026-12-12T01:24+00:00"
+ "stand": "2026-12-12T03:21+00:00"
 }

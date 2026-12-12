@@ -549,7 +549,7 @@
   ui.loadLeaderboard = async function () {
     const list = $("lbList");
     const filter = ui.lbFilter === "all" ? null : ui.lbFilter;
-    list.innerHTML = `<li class="empty">Lade…</li>`;
+    list.innerHTML = `<li class="empty laden">Lade…</li>`;
     let rows = await SF.online.fetchScores(filter);
     const online = !!rows;
     $("lbMode").textContent = online ? "Online" : "Lokal";

@@ -164,8 +164,9 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
     ja.onclick = async () => {
       if (!passt() || sek > 0 || busy) return;
       busy = true; refresh(); err.textContent = "";
+      const zurueck = window.GlutwerkLaden ? GlutwerkLaden.knopf(ja, L("Einen Moment …", "One moment …")) : () => {};
       try { await opt.aktion(); }
-      catch (e) { busy = false; sek = 0; refresh(); err.textContent = opt.fehler || L("Das hat nicht geklappt. Bitte nochmal versuchen.", "That didn't work. Please try again."); }
+      catch (e) { zurueck(); busy = false; sek = 0; refresh(); err.textContent = opt.fehler || L("Das hat nicht geklappt. Bitte nochmal versuchen.", "That didn't work. Please try again."); }
     };
     setTimeout(() => inp.focus({ preventScroll: true }), 50);
   }
@@ -234,9 +235,9 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
     $("geNameGo").onclick = async () => {
       const n = P.cleanName($("geName").value);
       if (!n) { pm.className = "ge-msg err"; pm.textContent = L("Bitte gib einen Namen ein.", "Please enter a name."); return; }
-      const gb = $("geNameGo"); gb.disabled = true;
+      const gb = $("geNameGo"); const zurueck = window.GlutwerkLaden ? GlutwerkLaden.knopf(gb, L("Prüfe …", "Checking …")) : (gb.disabled = true, () => { gb.disabled = false; });
       const bad = await P.pruefeName(n);
-      gb.disabled = false;
+      zurueck();
       if (bad) { pm.className = "ge-msg err"; pm.textContent = P.nameMsg(bad); return; }
       P.setName(n); P.setAvatar(pk.get());
       try { window.dispatchEvent(new CustomEvent("glutwerk-profil")); } catch (e) {}

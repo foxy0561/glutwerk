@@ -229,7 +229,7 @@ main{max-width:1240px;margin:0 auto;padding:32px}
 .erf-win{position:relative;width:min(1100px,100%);height:min(88vh,900px);border-radius:18px;overflow:hidden;border:1px solid rgba(255,196,67,.35);box-shadow:0 24px 80px rgba(0,0,0,.7),0 0 40px rgba(255,196,67,.12);background:#0b0d12;animation:erfPop .35s cubic-bezier(.2,1.2,.4,1)}
 @keyframes erfPop{from{transform:scale(.94) translateY(16px);opacity:0}}
 .erf-win iframe{width:100%;height:100%;border:none;display:block;background:#0b0d12}
-.erf-x{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border-radius:10px;background:rgba(20,22,30,.9);border:1px solid var(--line);color:var(--text);font-size:24px;line-height:1;cursor:pointer}
+.erf-x{position:absolute;top:12px;right:12px;z-index:8;width:38px;height:38px;border-radius:10px;background:rgba(20,22,30,.9);border:1px solid var(--line);color:var(--text);font-size:24px;line-height:1;cursor:pointer}
 .erf-x:hover{border-color:var(--accent)}
 @media (max-width:640px){.erf-wrap{padding:0}.erf-win{height:100%;border-radius:0;border:none}}
 
@@ -485,6 +485,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
 @media (max-width:640px){.launcher-wrap,.launcher-btn{display:none!important}}
 </style>
 <script src="lang.js"></script>
+<script src="laden.js"></script>
+<script>GlutwerkLaden.seite();</script>
 <script src="profil.js"></script>
 <script src="noselect.js"></script>
 <link rel="stylesheet" href="tabfarben.css">
@@ -1161,6 +1163,7 @@ function renderGrid() {
         <div class="card-actions">${actionHTML(g)}</div>
       </div>
     </article>`).join("");
+  GlutwerkLaden.bilder($("grid"));
 }
 
 function findGame(title) { return GAMES.find(g => g.title === title); }
@@ -1226,9 +1229,11 @@ function renderTop(rows) {
       </span>
     </button>`).join("") + `</div>`;
   applySide();
+  GlutwerkLaden.bilder($("top"));
 }
 function loadTop() {
   if (!TOP_DB_URL) { $("top").style.display = "none"; return; }
+  if (!lastTopRows) $("top").innerHTML = `<h2>${ICON_FIRE} ${L("Beliebt", "Popular")}</h2>` + GlutwerkLaden.zeile(L("Beliebte Spiele werden geladen …", "Loading popular games …"));
   topRpc("glutwerk_top", { p_limit: TOP_COUNT + 3 })
     .then(r => r.ok ? r.json() : Promise.reject())
     .then(renderTop)
@@ -1386,7 +1391,7 @@ function sendFeedback() {
   if (text.length < 3) { $("fbText").focus(); $("fbHint").textContent = L("Schreib bitte kurz, was los ist.", "Please write a few words about what happened."); return; }
   const last = +store("glutwerk-fb-last") || 0;
   if (Date.now() - last < 30000) { $("fbHint").textContent = L("Kurz warten, du hast gerade schon etwas gesendet.", "Wait a moment, you just sent something."); return; }
-  const btn = $("fbSend"); btn.disabled = true; btn.textContent = L("Sendet…", "Sending…");
+  const btn = $("fbSend"); const zurueck = GlutwerkLaden.knopf(btn, L("Sendet…", "Sending…"));
   const mobile = window.matchMedia("(pointer: coarse)").matches;
   fetch(`${TOP_DB_URL}/rest/v1/bug_reports`, {
     method: "POST",
@@ -1405,7 +1410,7 @@ function sendFeedback() {
        <p style="color:var(--muted);margin:6px 0 20px">${L("Deine Nachricht ist angekommen.", "Your message arrived.")}</p>
        <button class="btn btn-play" onclick="closeFeedback()">${L("Weiterspielen", "Keep playing")}</button></div>`;
   }).catch(() => {
-    btn.disabled = false; btn.textContent = L("Senden", "Send");
+    zurueck();
     $("fbHint").textContent = L("Senden hat nicht geklappt. Bist du online? Versuch es gleich nochmal.", "Sending failed. Are you online? Try again in a moment.");
   });
 }
@@ -1420,13 +1425,17 @@ function openPlayer(g) {
   startPlayTimer();
   markSeen(g); renderGrid();
   $("playerTitle").textContent = g.title;
-  $("frame").src = g.url;
   $("player").classList.add("open");
   document.body.style.overflow = "hidden";
+  if (ladePlayer) ladePlayer.abbrechen();
+  ladePlayer = GlutwerkLaden.frame($("frame"), { titel: g.title, sub: L("Spiel wird geladen …", "Loading game …"), parent: $("player"), unter: document.querySelector(".player-bar"), url: g.url, minimum: 700 });
+  $("frame").src = g.url;
 }
+let ladePlayer = null;
 function closePlayer() {
   stopOnline();
   stopPlayTimer();
+  if (ladePlayer) { ladePlayer.abbrechen(); ladePlayer = null; }
   $("frame").src = "about:blank";
   $("player").classList.remove("open");
   document.body.style.overflow = "";
@@ -1485,11 +1494,13 @@ function openInfo(g, opener) {
   if (!g) return;
   infoOpener = opener || null;
   $("infoBox").innerHTML = infoHTML(g);
+  GlutwerkLaden.bilder($("infoBox"));
   $("infoWrap").classList.add("open"); document.body.style.overflow = "hidden";
   $("infoBox").scrollTop = 0;
   $("infoX").onclick = $("infoClose").onclick = closeInfo;
   $("infoBox").querySelectorAll(".info-thumbs img").forEach(im => im.onclick = () => {
     $("infoImg").src = im.getAttribute("src");
+    GlutwerkLaden.bilder($("infoBox").querySelector(".info-hero"));
     $("infoBox").querySelectorAll(".info-thumbs img").forEach(x => x.classList.toggle("on", x === im));
   });
   setTimeout(() => $("infoX").focus({ preventScroll: true }), 30);
@@ -1524,7 +1535,10 @@ $("dlCancel").onclick = closeDownload;
 $("dlGo").addEventListener("click", () => setTimeout(closeDownload, 300));
 /* ---- Erfolge-Fenster ---- */
 function openErfolge() {
-  if (!$("erfFrame").src) $("erfFrame").src = "erfolge/?fenster=1";
+  if (!$("erfFrame").getAttribute("src")) {
+    GlutwerkLaden.frame($("erfFrame"), { titel: L("Erfolge", "Achievements"), sub: L("Wird geladen …", "Loading …"), parent: $("erfFrame").parentElement, url: "erfolge/?fenster=1", verzoegerung: 200, minimum: 400, tipps: false });
+    $("erfFrame").src = "erfolge/?fenster=1";
+  }
   else try { $("erfFrame").contentWindow.erfRender && $("erfFrame").contentWindow.erfRender(); } catch (e) {}
   $("erfWrap").classList.add("open"); document.body.style.overflow = "hidden";
   if (location.hash !== "#erfolge") history.replaceState(null, "", "#erfolge");
@@ -1584,9 +1598,9 @@ $("nameBtn").onclick = openName;
 $("nameCancel").onclick = closeName;
 $("nameSave").onclick = async () => {
   const n = cleanName($("nameInput").value), b = $("nameSave");
-  b.disabled = true;
+  const zurueck = GlutwerkLaden.knopf(b, L("Prüfe …", "Checking …"));
   const bad = await GlutwerkProfil.pruefeName(n);
-  b.disabled = false;
+  zurueck();
   if (bad) { $("nameErr").textContent = GlutwerkProfil.nameMsg(bad); return; }
   if (avPick) GlutwerkProfil.setAvatar(avPick.get()); setName(n); closeName();
 };

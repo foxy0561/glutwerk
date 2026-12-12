@@ -104,6 +104,7 @@ main{max-width:1180px;margin:0 auto;padding:28px}
 .toastok{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0f2a1d;color:var(--lob);padding:10px 16px;border-radius:10px;border:1px solid var(--lob);z-index:70;font-weight:600;font-size:14px}
 @media (max-width:700px){.kcard{grid-template-columns:auto 1fr;}.kcard .kav{display:none}.kact{grid-column:1/-1;justify-content:flex-start}}
 </style>
+<script src="../laden.js"></script>
 </head>
 <body>
 <header>
@@ -167,9 +168,9 @@ function showLogin(msg) {
   $("lf").onsubmit = async e => {
     e.preventDefault();
     const p = $("pw").value; if (!p) return;
-    $("go").disabled = true; $("go").textContent = "Prüfe…"; $("err").textContent = "";
+    const zurueck = GlutwerkLaden.knopf($("go"), "Prüfe…"); $("err").textContent = "";
     try { data = await rpc("glutwerk_admin_reports", { p_pass: p }); await ladeKonten(p); pass = p; try { sessionStorage.setItem("glutwerk-admin", p); } catch (e) {} showDash(); }
-    catch (err) { $("go").disabled = false; $("go").textContent = "Anmelden"; $("err").textContent = /passwort/i.test(err.message) ? "Falsches Passwort." : "Keine Verbindung: " + err.message; }
+    catch (err) { zurueck(); $("err").textContent = /passwort/i.test(err.message) ? "Falsches Passwort." : "Keine Verbindung: " + err.message; }
   };
 }
 async function ladeKonten(p) { try { konten = await rpc("glutwerk_admin_konten", { p_pass: p }) || []; } catch (e) { konten = []; } }
@@ -230,7 +231,7 @@ function rueckblickHTML() {
   if (rb === null) {
     fetch("rueckblick.json", { cache: "no-cache" }).then(r => (r.ok ? r.json() : { wochen: [] })).catch(() => ({ wochen: [] }))
       .then(d => { rb = (d && d.wochen) || []; if (tab === "rueck") showDash(); });
-    return `<div class="empty">Lade Rückblick …</div>`;
+    return GlutwerkLaden.zeile("Rückblick wird geladen …");
   }
   const tx = v => (v && typeof v === "object") ? (v.de || "") : (v || "");
   const dat = d => { try { return new Date(d + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long" }); } catch (e) { return d; } };
@@ -413,11 +414,11 @@ function bind() {
 }
 function alertMsg(m) { const d = document.createElement("div"); d.className = "err"; d.style.cssText = "position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#2a1014;padding:10px 16px;border-radius:10px;border:1px solid #ff4d5e;z-index:50"; d.textContent = "Fehler: " + m; document.body.appendChild(d); setTimeout(() => d.remove(), 4000); }
 
-$("reload").onclick = () => { $("reload").textContent = "…"; load().then(() => $("reload").textContent = "↻"); };
+$("reload").onclick = () => { const z = GlutwerkLaden.knopf($("reload")); load().then(z, z); };
 $("logout").onclick = () => { pass = null; data = null; try { sessionStorage.removeItem("glutwerk-admin"); } catch (e) {} showLogin(); };
 $("pwBtn").onclick = () => $("pwBox") && $("pwBox").classList.toggle("open");
 
-if (pass) { $("main").innerHTML = `<div class="empty">Lädt…</div>`; load(); } else showLogin();
+if (pass) { $("main").innerHTML = GlutwerkLaden.zeile("Daten werden geladen …"); load(); } else showLogin();
 </script>
 </body>
 </html>

@@ -213,9 +213,9 @@
     go.onclick = async () => {
       const n = cleanName(input.value);
       if (!n) { input.focus(); return; }
-      go.disabled = true;
+      const zurueck = window.GlutwerkLaden ? GlutwerkLaden.knopf(go, L("Prüfe …", "Checking …")) : (go.disabled = true, () => { go.disabled = false; });
       const bad = await pruefeName(n);
-      go.disabled = false;
+      zurueck();
       if (bad) { err.textContent = nameMsg(bad); input.focus(); return; }
       setName(n); setAvatar(pk.get());
       w.remove();

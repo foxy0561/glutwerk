@@ -225,6 +225,8 @@ footer a{color:var(--purple2)}
 }
 </style>
 <script src="../lang.js"></script>
+<script src="../laden.js"></script>
+<script>GlutwerkLaden.seite();</script>
 <script src="../profil.js"></script>
 <script src="../noselect.js"></script>
 <link rel="stylesheet" href="../tabfarben.css">
@@ -258,7 +260,7 @@ footer a{color:var(--purple2)}
   <section class="hero">
     <div class="hero-icon"><img src="foxy-launcher.png" alt="Foxy Launcher"></div>
     <div class="hero-text">
-      <div class="badge" id="versionBadge" data-en="Loading the latest version…">Neueste Version wird geladen…</div>
+      <div class="badge gl-lade" id="versionBadge" data-en="Loading the latest version…">Neueste Version wird geladen…</div>
       <div class="kicker" data-en="Minecraft launcher">Minecraft-Launcher</div>
       <h1>Foxy Launcher</h1>
       <p class="tagline" data-en="My own Minecraft launcher: install mods, shaders, resource packs and modpacks with one click, be online with friends and share profiles.">Mein eigener Minecraft-Launcher: Mods, Shader, Resourcepacks und Modpacks mit einem Klick installieren, mit Freunden online sein und Profile teilen.</p>
@@ -318,7 +320,7 @@ footer a{color:var(--purple2)}
   <!-- ===== Was ist neu (wird live von GitHub geladen) ===== -->
   <section>
     <h2 data-en="What's new">Was ist neu</h2>
-    <div class="releases" id="releases"><div class="loading" data-en="Loading news…">Neuigkeiten werden geladen…</div></div>
+    <div class="releases" id="releases"><div class="loading gl-lade" data-en="Loading news…">Neuigkeiten werden geladen…</div></div>
   </section>
   </div>
 
@@ -418,6 +420,7 @@ async function loadReleases() {
     if (!res.ok) throw new Error(res.status);
     const all = (await res.json()).filter(r => !r.draft && !r.prerelease);
     renderReleases(all);
+    $("versionBadge").classList.remove("gl-lade");
 
     const latest = all[0];
     if (!latest) return;
@@ -426,8 +429,10 @@ async function loadReleases() {
       downloadUrl = exe.browser_download_url;
       $("dlMeta").innerHTML = `<b>${esc(latest.tag_name)}</b> · ${fmtSize(exe.size)} · ${fmtDate(latest.published_at)}<br>${L("Für Windows (64 Bit)", "For Windows (64-bit)")}`;
     }
+    $("versionBadge").classList.remove("gl-lade");
     $("versionBadge").textContent = L(`Version ${String(latest.tag_name).replace(/^v/i, "")} verfügbar`, `Version ${String(latest.tag_name).replace(/^v/i, "")} available`);
   } catch (e) {
+    $("versionBadge").classList.remove("gl-lade");
     $("versionBadge").textContent = L("Neueste Version auf GitHub", "Latest version on GitHub");
     $("releases").innerHTML = `<div class="loading">${L("Neuigkeiten konnten gerade nicht geladen werden.", "News could not be loaded right now.")} <a href="https://github.com/${REPO}/releases" target="_blank" rel="noopener" style="color:var(--purple2)">${L("Auf GitHub ansehen →", "View on GitHub →")}</a></div>`;
   }

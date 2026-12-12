@@ -96,12 +96,12 @@
       if (m.text) w.querySelector(".kp-text").textContent = m.text;   // nie als HTML einfügen
       const go = w.querySelector(".kp-go"), err = w.querySelector(".kp-err");
       go.onclick = () => {
-        go.disabled = true;
+        const zurueck = window.GlutwerkLaden ? GlutwerkLaden.knopf(go) : (go.disabled = true, () => { go.disabled = false; });
         rpc("glutwerk_nachricht_gelesen", { p_device: deviceId(), p_ids: [m.id] }).then(n => {
           credit(Number(n) || 0);
           i++;
           if (i < liste.length) bild(); else { w.remove(); zeigtGerade = false; }
-        }).catch(() => { go.disabled = false; err.textContent = L("Keine Verbindung. Bitte nochmal versuchen.", "No connection. Please try again."); });
+        }).catch(() => { zurueck(); err.textContent = L("Keine Verbindung. Bitte nochmal versuchen.", "No connection. Please try again."); });
       };
       setTimeout(() => go.focus({ preventScroll: true }), 60);
     }
@@ -143,9 +143,9 @@
     go.onclick = async () => {
       const n = P.cleanName(inp.value);
       if (!n) return;
-      go.disabled = true;
+      const zurueck = window.GlutwerkLaden ? GlutwerkLaden.knopf(go, L("Prüfe …", "Checking …")) : (go.disabled = true, () => { go.disabled = false; });
       const bad = await P.pruefeName(n);
-      if (bad) { err.textContent = P.nameMsg(bad); go.disabled = false; return; }
+      if (bad) { err.textContent = P.nameMsg(bad); zurueck(); return; }
       P.setName(n);
       try { window.dispatchEvent(new CustomEvent("glutwerk-profil")); } catch (e) {}
       w.remove(); nameFensterOffen = false;

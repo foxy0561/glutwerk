@@ -216,6 +216,8 @@ input[type=range] { accent-color: var(--accent); }
 .lb-list .sc { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
 .lb-list .meta { color: var(--muted); font-size: 11px; }
 .lb-list .empty { color: var(--muted); justify-content: center; padding: 30px 0; }
+.lb-list .empty.laden::before { content: ""; width: 16px; height: 16px; margin-right: 10px; border-radius: 50%; border: 2px solid rgba(255,179,71,.25); border-top-color: #ffb347; animation: sfDreh .8s linear infinite; flex: none; }
+@keyframes sfDreh { to { transform: rotate(360deg); } }
 .menu-links { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
 .menu-foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; }
 

@@ -36,6 +36,7 @@
   const SPIELE = {
     glutwerk: { name: "Glutwerk", c: ["#ff6a2b", "#ffb347"] },
     "letzter-dreh": { name: "Letzter Dreh", c: ["#5a0f12", "#e3443a"] },
+    mondschein: { name: "Mondschein-Theater", c: ["#141030", "#e3b341"] },
     kiko: { name: "Kiko Hüpft", c: ["#ff5f6d", "#ffc371"] },
     ameisenbau: { name: "Ameisenbau", c: ["#8e5a2b", "#d4a056"] },
     klarwasser: { name: "Klarwasser", c: ["#0f6e7a", "#f0b357"] },
@@ -85,6 +86,17 @@
     { id: "ld-tafel", spiel: "letzter-dreh", stufe: "leicht", name: "Wieder dicht", desc: "Steck die Kabel der rausgesprungenen Anzeige wieder ein und drück sie zurück.", name_en: "Sealed Again", desc_en: "Reconnect the cables of the popped-out display and push it back in." },
     { id: "ld-foxy", spiel: "letzter-dreh", stufe: "mittel", geheim: true, name: "Ein Anruf von Foxy", desc: "Ruf die richtige Nummer an.", name_en: "A Call from Foxy", desc_en: "Dial the right number." },
     { id: "ld-notruf", spiel: "letzter-dreh", stufe: "leicht", geheim: true, name: "Hier hört dich niemand", desc: "Versuch, den Notruf zu wählen.", name_en: "Nobody Hears You Here", desc_en: "Try to call emergency services." },
+
+    // ---------- Mondschein-Theater ----------
+    { id: "mt-nacht1", spiel: "mondschein", stufe: "leicht", name: "Erste Schicht", desc: "Überlebe Nacht 1 im Mondschein-Theater.", name_en: "First Shift", desc_en: "Survive night 1 at the Moonlight Theater.", check: () => (json("mondschein_save_v1", {}).night || 1) >= 2 },
+    { id: "mt-nacht5", spiel: "mondschein", stufe: "schwer", name: "Die Laterne leuchtet noch", desc: "Überlebe alle fünf Nächte.", name_en: "The Lantern Still Glows", desc_en: "Survive all five nights.", check: () => !!json("mondschein_save_v1", {}).beat5 },
+    { id: "mt-nacht6", spiel: "mondschein", stufe: "legendaer", name: "Überstunden", desc: "Überlebe Nacht 6.", name_en: "Overtime", desc_en: "Survive night 6.", check: () => !!json("mondschein_save_v1", {}).beat6 },
+    { id: "mt-custom", spiel: "mondschein", stufe: "legendaer", name: "20/20/20/5", desc: "Überlebe die Custom Night auf höchster Stufe.", name_en: "20/20/20/5", desc_en: "Survive the Custom Night on the highest setting.", check: () => !!json("mondschein_save_v1", {}).beatCustom },
+    { id: "mt-tod-otto", spiel: "mondschein", stufe: "leicht", geheim: true, name: "Zur Bühne begleitet", desc: "Werde von Otto erwischt.", name_en: "Escorted to the Stage", desc_en: "Get caught by Otto." },
+    { id: "mt-tod-eula", spiel: "mondschein", stufe: "leicht", geheim: true, name: "Publikum", desc: "Werde von Eula erwischt.", name_en: "Audience", desc_en: "Get caught by Eula." },
+    { id: "mt-tod-kasi", spiel: "mondschein", stufe: "mittel", geheim: true, name: "Audienz beim König", desc: "Werde von Kasimir aus der Lüftung erwischt.", name_en: "Audience with the King", desc_en: "Get caught by Kasimir from the vent." },
+    { id: "mt-tod-motte", spiel: "mondschein", stufe: "mittel", geheim: true, name: "Zum Licht", desc: "Werde von der Motte erwischt.", name_en: "Into the Light", desc_en: "Get caught by the Moth." },
+    { id: "mt-tod-strom", spiel: "mondschein", stufe: "mittel", geheim: true, name: "Spieluhr", desc: "Stirb, nachdem der Strom ausgefallen ist.", name_en: "Music Box", desc_en: "Die after the power runs out." },
 
     // ---------- Kiko Hüpft (liest den Spielstand) ----------
     { id: "ki-level", spiel: "kiko", stufe: "leicht", name: "Los geht's", desc: "Schaff dein erstes Level.", name_en: "Let's Go", desc_en: "Beat your first level.", check: () => Object.keys(kiko().lv || {}).length >= 1 },

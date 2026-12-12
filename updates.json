@@ -253,9 +253,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-12T16:22:38+01:00",
-   "n14": 5,
+   "last": "2026-12-12T16:54:10+01:00",
+   "n14": 6,
    "items": [
+    {
+     "d": "2026-12-12",
+     "t": "Neue Erinnerung nach Nacht 2 „Samstagskonzert“ – Eula singt, jemand sitzt allein in der ersten Reihe. Anruf jetzt auch auf dem Handy stumm schaltbar"
+    },
     {
      "d": "2026-12-12",
      "t": "Intro jetzt als erste Erinnerung „Wie alles begann“ in der Galerie (eigener Intro-Knopf entfällt)"
@@ -409,5 +413,5 @@
    ]
   }
  },
- "stand": "2026-12-12T15:22+00:00"
+ "stand": "2026-12-12T15:54+00:00"
 }

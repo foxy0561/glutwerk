@@ -1,5 +1,19 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-12 – Schwerpunkt A/B (Kammerwerk)
+- Kammerwerk: freundliche Meldung mit „Neu laden“-Knopf (Deutsch/Englisch), wenn three.js nicht lädt; vorher Skriptfehler und leerer Bildschirm.
+- Getestet: Kammerwerk auf 390 px ohne CDN: Meldung erscheint, keine Skriptfehler. Mit CDN nicht testbar (Container gesperrt), Spielcode unverändert bis auf Frühausstieg.
+- Offen: Kammerwerk nutzt lang.js nicht (Sprache nur per Browsersprache in der Meldung).
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Einstellungen/Startseite auf Handy: Tastatur- und Fokusreihenfolge prüfen (B).
+2. Neuer Erfolg oder kleine Komfortfunktion für Klarwasser oder Shardfall (C).
+3. Englisch-Lücken in Chronicles/Riftward mit lang.js abgleichen.
+4. Kammerwerk: lang.js einbinden und Texte übersetzen.
+
 ## 2026-12-11 – Schwerpunkt A (Fehler suchen)
 - Alle Seiten auf PC (1366x860) und Handy (390x844) geöffnet: keine Skriptfehler, kein Seitenüberlauf außer Ameisenbau.
 - Behoben: Ameisenbau, Werkzeugleiste ragte auf schmalen Bildschirmen 64 px über den Rand (Grid mit minmax(0,1fr), Tastenhinweise im Handy-Layout ausgeblendet).

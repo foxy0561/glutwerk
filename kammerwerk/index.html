@@ -148,8 +148,21 @@ h2{margin:0;font:800 clamp(34px,7vw,52px)/.95 var(--display);letter-spacing:.01e
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+if(typeof THREE==='undefined'){
+  var en=(navigator.language||'').slice(0,2)!=='de';
+  document.addEventListener('DOMContentLoaded',function(){
+    var d=document.createElement('div');
+    d.setAttribute('role','alert');
+    d.style.cssText='position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#0a0d10;color:#e6eef4;z-index:99999;font:15px/1.5 sans-serif';
+    d.innerHTML='<b style="font-size:20px">'+(en?'Kammerwerk could not load':'Kammerwerk konnte nicht laden')+'</b><span>'+(en?'The 3D library is missing. Check your internet connection and try again.':'Die 3D-Bibliothek fehlt. Prüfe deine Internetverbindung und versuche es noch einmal.')+'</span><button style="padding:10px 20px;font:inherit;border-radius:8px;border:1px solid #6b8a2a;background:#1b2a10;color:#fff;cursor:pointer" onclick="location.reload()">'+(en?'Retry':'Neu laden')+'</button>';
+    document.body.appendChild(d);
+  });
+}
+</script>
+<script>
 (()=>{
 'use strict';
+if(typeof THREE==='undefined')return;
 const V3=THREE.Vector3, $=s=>document.querySelector(s), AX=['x','y','z'];
 const G=18, EYE=.72;
 

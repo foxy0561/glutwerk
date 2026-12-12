@@ -199,9 +199,13 @@
    ]
   },
   "letzter-dreh/": {
-   "last": "2026-12-12T12:59:50+01:00",
-   "n14": 9,
+   "last": "2026-12-12T13:19:32+01:00",
+   "n14": 10,
    "items": [
+    {
+     "d": "2026-12-12",
+     "t": "Anzeigetafel springt beim Stromausfall raus – Kabel einstecken und zurückdrücken, rotes Licht dahinter"
+    },
     {
      "d": "2026-12-12",
      "t": "Aus den 3 Tagen werden 3 Runden, aus den Levels werden Tage"
@@ -245,10 +249,6 @@
     {
      "d": "2026-11-13",
      "t": "Feinschliff – Boden-Kante, Laden als Blechtablett mit Zetteln, lesbare Anzeigen, Kette am Handy, hellere Tagebuch-Schalter"
-    },
-    {
-     "d": "2026-11-13",
-     "t": "Tod durch das zweite Auge (nur Ton), neuer Todesbildschirm als Akte mit gefundenen Todesarten"
     }
    ]
   },
@@ -383,5 +383,5 @@
    ]
   }
  },
- "stand": "2026-12-12T12:00+00:00"
+ "stand": "2026-12-12T12:19+00:00"
 }

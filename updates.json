@@ -253,9 +253,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-13T19:21:35+01:00",
-   "n14": 9,
+   "last": "2026-12-13T19:31:10+01:00",
+   "n14": 10,
    "items": [
+    {
+     "d": "2026-12-13",
+     "t": "Im Laden laufen Gäste jetzt um Tische und Pflanzen herum, zugestellte Tische werden rot markiert. Behoben: Essen für gegangene Gäste blieb ewig in der Hand"
+    },
     {
      "d": "2026-12-13",
      "t": "Im Laden kannst du Sachen jetzt drehen und versetzen und deinem Laden einen eigenen Namen geben"
@@ -425,5 +429,5 @@
    ]
   }
  },
- "stand": "2026-12-13T18:21+00:00"
+ "stand": "2026-12-13T18:31+00:00"
 }

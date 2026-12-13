@@ -360,7 +360,26 @@ const STIL_KEY='mondschein_figurstil';let KLASSISCH=false;try{KLASSISCH=localSto
 function useSpr(kind,o){return!KLASSISCH&&!(o&&o.flat)&&!!SPRIMG[kind];}
 function sprDims(kind){const im=SPRIMG[kind],h=SPR[kind].H;return{w:h*im.width/im.height,h};}
 function headY(kind){if(useSpr(kind,{})){const sp=SPR[kind];return(1-(sp.e[0][1]+sp.e[1][1])/2)*sp.H-12;}return{otto:310,eula:300,kasi:230,motte:205,fidel:300}[kind];}
+// Motte in Ebenen (Flügel links/rechts, Körper, Kragen vorne, Kopf) – Flügel bewegen sich am Schultergelenk
+const MRIG={},MRIG_N=['fluegel_links','fluegel_rechts','koerper','koerper_vorne','kopf'];
+for(const n of MRIG_N){const im=new Image();im.onload=()=>{MRIG[n]=im;};im.src='img/figuren/motte/'+n+'.png';}
+function rMotteRig(o,w,h,jy){const k=w/483,sp=Math.max(0,Math.min(1,o.spread||0)),ph=o.wing??T*1.3;
+  const b=Math.sin(ph),tr=sp>0.6?Math.sin(T*47)*0.012*sp:0; // langsames Atmen, bei voller Drohung leichtes Zittern
+  const r=0.035*b+0.13*sp+tr,sx=1+0.03*b+0.1*sp;
+  X.save();X.translate(-w/2,-h);X.scale(k,k);
+  const wing=(n,px,dir)=>{X.save();X.translate(px,255);X.rotate(-dir*r);X.scale(sx,1+0.04*sp);X.translate(-px,-255);X.drawImage(MRIG[n],0,0);X.restore();};
+  X.drawImage(MRIG.koerper,0,0);wing('fluegel_links',185,1);wing('fluegel_rechts',298,-1);X.drawImage(MRIG.koerper_vorne,0,0);
+  // Bauch-Laterne pulsiert
+  const lp=0.55+0.45*Math.sin(T*3.1)*Math.sin(T*1.7)+sp*0.4,pS=SHADE;SHADE=false;X.globalCompositeOperation='lighter';
+  const g=X.createRadialGradient(241,432,4,241,432,70+30*sp);g.addColorStop(0,`rgba(255,170,60,${0.38*lp})`);g.addColorStop(1,'rgba(255,120,30,0)');
+  X.fillStyle=g;X.fillRect(150,340,182,184);X.globalCompositeOperation='source-over';SHADE=pS;
+  X.translate(241,250);X.rotate((o.mhead||0)+Math.sin(T*0.9)*0.02);X.translate(-241,-250+jy/k);X.drawImage(MRIG.kopf,0,0);
+  X.restore();}
 function rSprite(kind,o){const im=SPRIMG[kind],{w,h}=sprDims(kind),sp=SPR[kind];
+  if(kind==='motte'&&MRIG_N.every(n=>MRIG[n])){const jy=(o.jaw||0)>0.1?Math.sin(T*40)*o.jaw*3:0,br=1+Math.sin(T*2.1)*0.008;
+    X.save();X.scale(1,br);rMotteRig(o,w,h,jy);
+    if(o.hollow){const px=(241/483-0.5)*w,py=-(1-250/820)*h;X.translate(px,py);X.rotate((o.mhead||0)+Math.sin(T*0.9)*0.02);X.translate(-px,-py);X.fillStyle='rgba(0,0,0,0.88)';for(const[u,v]of sp.e){X.beginPath();X.arc((u-0.5)*w,-(1-v)*h+jy,sp.r*w,0,7);X.fill();}}
+    X.restore();return;}
   const br=1+Math.sin(T*2.1+w)*0.008,fx=kind==='motte'&&o.flap!=null?1+Math.sin(o.flap*Math.PI)*0.03:1,jy=(o.jaw||0)>0.1?Math.sin(T*40)*o.jaw*3:0;
   X.save();X.scale(fx,br);X.drawImage(im,-w/2,-h+jy,w,h);
   if(o.hollow){X.fillStyle='rgba(0,0,0,0.88)';for(const[u,v]of sp.e){X.beginPath();X.arc((u-0.5)*w,-(1-v)*h+jy,sp.r*w,0,7);X.fill();}}
@@ -369,6 +388,7 @@ function renderAnim(c,kind,x,y,s,o={}){const P=X,pS=SHADE,pO=OUTLINE;X=c;SHADE=!
   X.save();X.translate(x,y);X.scale(s,s);if(o.tilt)X.rotate(o.tilt);if(useSpr(kind,o)){if(o.head)X.rotate(o.head*0.5);rSprite(kind,o);}else RENDER[kind](o);X.restore();X=P;SHADE=pS;OUTLINE=pO;}
 function renderEyes(c,kind,x,y,s,o={}){
   if(useSpr(kind,o)){const sp=SPR[kind],{w,h}=sprDims(kind),P=X,pS=SHADE;X=c;SHADE=false;X.save();X.translate(x,y);X.scale(s,s);if(o.tilt)X.rotate(o.tilt);if(o.head)X.rotate(o.head*0.5);
+    if(kind==='motte'){const px=(241/483-0.5)*w,py=-(1-250/820)*h;X.translate(px,py);X.rotate((o.mhead||0)+Math.sin(T*0.9)*0.02);X.translate(-px,-py);}
     const col=EYES[kind].c,rr2=sp.r*w;X.shadowColor=col;X.shadowBlur=30;X.fillStyle=col;for(const[u,v]of sp.e)ell((u-0.5)*w,-(1-v)*h,rr2*0.6,rr2*0.6);
     X.shadowBlur=0;X.fillStyle='#fff';for(const[u,v]of sp.e)ell((u-0.5)*w,-(1-v)*h,rr2*0.22,rr2*0.22);X.restore();X=P;SHADE=pS;return;}
   const e=EYES[kind];const P=X;X=c;X.save();X.translate(x,y);X.scale(s,s);if(o.tilt)X.rotate(o.tilt);
@@ -857,7 +877,7 @@ function drawOffice(){
     X.fillStyle='#8a8f96';for(const xx of[800,940])ell(xx,590+h-8,3,3);
     for(let i=0;i<6;i++){X.fillStyle=i%2?'#c9a227':'#111';X.fillRect(792+i*26,590+h-6,26,6);}SHADE=pS;}
   // Die Motte
-  if(g.motte.active){const k=clamp(1-g.motte.timer/2.6,0,1);drawAnim('motte',1150,520,0.85+k*0.25,{flap:T*6,bright:0.95});}
+  if(g.motte.active){const k=clamp(1-g.motte.timer/2.6,0,1);drawAnim('motte',1150,520+(1-Math.min(1,k*2.2))*60,0.85+k*0.25,{flap:T*6,spread:Math.min(1,k*1.4),wing:T*1.6,mhead:Math.sin(T*1.1)*0.05,bright:0.95});}
   ctx.restore();
   if(g.flash>0){ctx.fillStyle=`rgba(255,255,255,${g.flash*2})`;ctx.fillRect(0,0,W,H);}
   ctx.drawImage(vig,0,0);
@@ -983,7 +1003,7 @@ function drawCams(){
   if(g.cam==='kitchen'){nz=0.22;const sh=isAt('eula','kitchen')&&Math.sin(T*1.1)>0.55;if(sh){ctx.save();ctx.globalAlpha=0.75;drawAnim('eula',200+((T*90)%900),700,1.1,{bright:0,shadow:false});ctx.restore();}
     txt('– KAMERA DEFEKT –',640,330,34,'#ddd','center');txt('NUR TON',640,380,24,'#aaa','center');}
   drawNoise(nz);scanlines(0.09);
-  if(g.halluc>0){ctx.globalAlpha=0.85;renderAnim(ctx,'motte',640,1060,3,{hollow:true,flap:0.5,jaw:1});ctx.globalAlpha=1;drawNoise(0.4);}
+  if(g.halluc>0){ctx.globalAlpha=0.85;renderAnim(ctx,'motte',640,1060,3,{hollow:true,flap:0.5,jaw:1,spread:0.8,wing:T*2});ctx.globalAlpha=1;drawNoise(0.4);}
   ctx.drawImage(vig,0,0);
   ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.strokeRect(24,24,W-48,H-48);
   const c=CAMS.find(c=>c.id===g.cam);txt(c.n+' · '+c.name,48,62,30,'#fff');
@@ -1991,7 +2011,7 @@ function drawScare(){
   ctx.save();ctx.translate(ox,oy);const bz=1+Math.min(1,t/0.3)*0.1;ctx.translate(640,360);ctx.scale(bz,bz);ctx.translate(-640,-360);drawScareBg(who);ctx.restore();
   const k=Math.min(1,t/0.2),e=1-Math.pow(1-k,3);
   const hy=headY(who),s=0.8+e*2.1,cx=640+ox*1.6,cy=360+hy*s+oy*1.6+(1-e)*140;
-  const o={jaw:0.5+0.5*Math.abs(Math.sin(t*18)),hollow:true,flap:t*8,tilt:Math.sin(t*30)*0.04*(1-Math.min(1,t))};
+  const o={jaw:0.5+0.5*Math.abs(Math.sin(t*18)),hollow:true,flap:t*8,spread:Math.min(1,t*4),wing:t*3,mhead:Math.sin(t*22)*0.04*(1-Math.min(1,t)),tilt:Math.sin(t*30)*0.04*(1-Math.min(1,t))};
   renderAnim(ctx,who,cx,cy,s,o);renderEyes(ctx,who,cx,cy,s,o);
   if(t<0.07){ctx.fillStyle='rgba(255,255,255,0.85)';ctx.fillRect(0,0,W,H);}
   ctx.fillStyle=`rgba(150,0,0,${0.1+Math.random()*0.12})`;ctx.fillRect(0,0,W,H);
@@ -2060,7 +2080,7 @@ function drawExtras(){X=ctx;SHADE=false;ctx.fillStyle='#0a0808';ctx.fillRect(0,0
     if(id==='otto'){const beat=Math.abs(Math.sin(T*(hov?8:3)+ph));y-=beat*(hov?6:3);o.look=Math.sin(T*0.8+ph);o.head=hov?Math.sin(T*8)*0.1:Math.sin(T*1.1+ph)*0.06;o.jaw=hov?0.25+0.25*Math.sin(T*8):0;}
     if(id==='eula'){o.tilt=Math.sin(T*0.7+ph)*0.04+(hov?Math.sin(T*2.2)*0.07:0);o.look=Math.sin(T*0.5+ph);o.jaw=hov?0.3+0.3*Math.sin(T*6):0;}
     if(id==='kasi'){const cr=Math.max(0,Math.sin(T*(hov?5:1.6)+ph));y-=cr*4;o.jaw=hov?cr*0.7:0;}
-    if(id==='motte'){o.flap=T*(hov?9:3)+ph;y-=Math.sin(T*1.5+ph)*8+10;}
+    if(id==='motte'){o.flap=T*(hov?9:3)+ph;o.wing=T*1.4+ph;o.spread=hov?0.5+0.5*Math.sin(T*2.2)**2:0;o.mhead=Math.sin(T*0.8+ph)*0.06;if(KLASSISCH)y-=Math.sin(T*1.5+ph)*8+10;}
     if(id==='fidel'){o.head=Math.sin(T*0.9+ph)*0.08+(hov?Math.sin(T*3)*0.06:0);o.look=Math.sin(T*0.6+ph);o.jaw=hov?0.25:0;}
     if(ac>0){o.jaw=Math.max(o.jaw||0,0.4+0.5*Math.abs(Math.sin(act*14)));o.tilt=(o.tilt||0)+Math.sin(act*30)*0.05*ac;o.bright=0.95+0.05*ac;}
     if(lock){o.glowEyes=Math.sin(T*0.9+ph)>-0.85;}

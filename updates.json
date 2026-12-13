@@ -253,9 +253,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-13T19:31:10+01:00",
-   "n14": 10,
+   "last": "2026-12-13T21:49:15+01:00",
+   "n14": 11,
    "items": [
+    {
+     "d": "2026-12-13",
+     "t": "Neuer Animatronic Fidel, der Zauberfuchs – dreh dich um (S), halte ihn im Licht und schock ihn am Podest zurück (X). Mit eigener Todes-Animation"
+    },
     {
      "d": "2026-12-13",
      "t": "Im Laden laufen Gäste jetzt um Tische und Pflanzen herum, zugestellte Tische werden rot markiert. Behoben: Essen für gegangene Gäste blieb ewig in der Hand"
@@ -429,5 +433,5 @@
    ]
   }
  },
- "stand": "2026-12-13T20:33+00:00"
+ "stand": "2026-12-13T20:49+00:00"
 }

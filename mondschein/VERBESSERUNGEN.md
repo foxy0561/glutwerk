@@ -1,0 +1,46 @@
+# Mondschein-Theater – Verbesserungs-Plan (Gameplay, Bugs, Neues)
+
+Wird von der täglichen Aufgabe „Mondschein-Theater täglich: Verbesserungen“ gelesen und fortgeschrieben.
+Die **Geschichte** (Cutscenes, Erinnerungs-Fragmente, Lore) macht eine andere Aufgabe mit `PLAN.md` – hier keine Story-Inhalte.
+
+## Jeden Tag
+1. **Bugs suchen und beheben** (PC 1366x860 und Handy quer 844x390): Konsole, Screenshots, Bedienung, Überläufe, Balance.
+2. **Einen Schritt** aus dem Fahrplan unten (oder einen fertigen Teil davon).
+3. Erledigtes abhaken `[x]`, Log unten ergänzen, Ideen-Speicher erweitern.
+
+## Fahrplan
+
+### A) Mein Laden (nach Nacht 5 freigeschaltet) – Grundfunktion steht
+Stand: Bau-Modus (Raster 12x8, 8 Gegenstände, Abreißen), Tag-Modus (Gäste kommen, Bestellung aufnehmen → Theke → servieren), Tagesbericht, Ruf 0–5, Geld, `save.laden`, Erfolge `mt-laden`, `mt-laden-100`.
+- [ ] A1. Laden-Namen selbst vergeben (max. 20 Zeichen, Namensfilter `GlutwerkProfil.checkName`, wenn vorhanden) und über dem Eingang anzeigen.
+- [ ] A2. Gegenstände drehen (R / Knopf) und verschieben (anheben und neu absetzen, ohne Geld zu verlieren).
+- [ ] A3. Gäste laufen um Hindernisse herum (einfache Wegsuche auf dem Raster statt gerader Linie).
+- [ ] A4. Speisekarte: Pizza, Getränk, Eis, Kuchen. Neue Gerichte kaufen, sie haben Preis und Kochzeit. Gäste bestellen nur, was es gibt.
+- [ ] A5. Animatronics für die Bühne kaufen (Otto, Eula, Kasimir): mehr Spaß und Gäste, aber …
+- [ ] A6. … **Nachtschicht im eigenen Laden**: Nach einem Tag mit Animatronics gibt es eine kurze Nacht (Kameras = dein eigener Grundriss, Türen am Eingang und Personaleingang), in der sie herumlaufen. Wer überlebt, behält das Geld. Das ist der Kern-Reiz.
+- [ ] A7. Personal einstellen (Kellner trägt automatisch, Koch kocht schneller), Lohn pro Tag.
+- [ ] A8. Ausbau: Laden vergrößern (mehr Raster), Wandfarbe und Bodenmuster wählen.
+- [ ] A9. Zufalls-Ereignisse am Tag: Geburtstagsgruppe, Stromausfall, Kritiker (gute Bewertung = großer Ruf-Sprung).
+- [ ] A10. Handy-Bedienung des Ladens prüfen und verbessern (große Felder, Ziehen zum Platzieren).
+
+### B) Gameplay im Hauptspiel
+- [ ] B1. Optionen erweitern: Helligkeit, „Weniger Wackeln/Blitze“ (Glutwerk-Einstellung „Weniger Animationen“ beachten).
+- [ ] B2. Handy: große Tür/Licht-Knöpfe am Rand, Wischen zum Umschauen, Vibration beim Jumpscare.
+- [ ] B3. Balance aller Nächte prüfen (Simulation mit einem einfachen Bot, Ziel: Nacht 1 leicht, Nacht 5 schwer aber fair).
+- [ ] B4. Englisch über `../lang.js` für Menü, Optionen, Laden, Tipps.
+- [ ] B5. Statistik-Seite: Tode pro Animatronic, beste Custom Night, Spielzeit.
+- [ ] B6. Mehr Atmosphäre im Büro (Becher wackelt bei Kasimir, Atemnebel bei Eula, Fenster mit Regen).
+
+## Regeln
+- Spielstand `mondschein_save_v1` nur erweitern, nie umbenennen. Lautstärke liegt in `mondschein_lautstaerke`.
+- Foxys Bilder in `img/` (buero, tuer_links, tuer_rechts, westflur, lueftung) nie verändern.
+- Keine Story-Inhalte (Fragmente, Cutscenes) – das macht `PLAN.md`.
+
+## Ideen-Speicher
+- Laden-Bewertungen als kleine Zettel an der Wand („Tolle Pizza! ★★★★“).
+- Trinkgeld-Glas an der Theke, das sich sichtbar füllt.
+- Spielautomat im Laden selbst spielbar (Mini-Spiel, Münzen für den Laden).
+- Wöchentliche Laden-Herausforderung („Bediene 30 Gäste ohne Verärgerte“).
+
+## Log
+- 2026-12-13: Plan angelegt. Laden-Grundfunktion gebaut und getestet (Bauen, Tag mit Bedienen, Tagesbericht, Ruf max. ±1 pro Tag, Menüpunkt „Mein Laden 🔒“ mit Hinweis vor Nacht 5).

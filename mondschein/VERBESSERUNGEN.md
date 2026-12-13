@@ -12,8 +12,8 @@ Die **Geschichte** (Cutscenes, Erinnerungs-Fragmente, Lore) macht eine andere Au
 
 ### A) Mein Laden (nach Nacht 5 freigeschaltet) – Grundfunktion steht
 Stand: Bau-Modus (Raster 12x8, 8 Gegenstände, Abreißen), Tag-Modus (Gäste kommen, Bestellung aufnehmen → Theke → servieren), Tagesbericht, Ruf 0–5, Geld, `save.laden`, Erfolge `mt-laden`, `mt-laden-100`.
-- [ ] A1. Laden-Namen selbst vergeben (max. 20 Zeichen, Namensfilter `GlutwerkProfil.checkName`, wenn vorhanden) und über dem Eingang anzeigen.
-- [ ] A2. Gegenstände drehen (R / Knopf) und verschieben (anheben und neu absetzen, ohne Geld zu verlieren).
+- [x] A1. Laden-Namen selbst vergeben (max. 20 Zeichen, Namensfilter `GlutwerkProfil.checkName`, wenn vorhanden) und über dem Eingang anzeigen.
+- [x] A2. Gegenstände drehen (R / Knopf) und verschieben (anheben und neu absetzen, ohne Geld zu verlieren).
 - [ ] A3. Gäste laufen um Hindernisse herum (einfache Wegsuche auf dem Raster statt gerader Linie).
 - [ ] A4. Speisekarte: Pizza, Getränk, Eis, Kuchen. Neue Gerichte kaufen, sie haben Preis und Kochzeit. Gäste bestellen nur, was es gibt.
 - [ ] A5. Animatronics für die Bühne kaufen (Otto, Eula, Kasimir): mehr Spaß und Gäste, aber …
@@ -41,6 +41,11 @@ Stand: Bau-Modus (Raster 12x8, 8 Gegenstände, Abreißen), Tag-Modus (Gäste kom
 - Trinkgeld-Glas an der Theke, das sich sichtbar füllt.
 - Spielautomat im Laden selbst spielbar (Mini-Spiel, Münzen für den Laden).
 - Wöchentliche Laden-Herausforderung („Bediene 30 Gäste ohne Verärgerte“).
+- Laden-Schild am Eingang in verschiedenen Farben (Neon rosa/blau/gold) wählbar.
+- Gegenstände per Ziehen statt Antippen versetzen (passt zu A10 Handy).
+- „Rückgängig“-Knopf im Bau-Modus für den letzten Kauf (volles Geld zurück, solange der Tag nicht begonnen hat).
+- Gäste reagieren auf die Ausrichtung: Wer an einem Tisch mit Blick zur Bühne sitzt, gibt mehr Trinkgeld.
 
 ## Log
 - 2026-12-13: Plan angelegt. Laden-Grundfunktion gebaut und getestet (Bauen, Tag mit Bedienen, Tagesbericht, Ruf max. ±1 pro Tag, Menüpunkt „Mein Laden 🔒“ mit Hinweis vor Nacht 5).
+- 2026-12-13 (2): **A1 + A2 fertig.** Neu: Laden-Name (Titel oben antippen → kleines Fenster, max. 20 Zeichen, Namensfilter `GlutwerkProfil.checkName` aus `window`/`parent` oder nachgeladenem `../profil.js`, wenn schon ein Glutwerk-Name existiert; Leuchtschild unter dem Eingang; `save.laden.name`). Drehen (⟳-Knopf oder R; vor dem Kauf, beim Versetzen oder per Antippen; `it.r` 0–3, `lDim(it,r)`), Versetzen (✥ anheben → neuen Platz antippen, kostet nichts; der Gegenstand bleibt bis zum Absetzen im Spielstand am alten Platz). Seitenleiste etwas enger (Zeilen 46 px), Werkzeuge in einer Reihe mit kurzem Hinweis. Theke zeigt Kochen/Fertiges auch hochkant richtig. Behoben: Hinweis-Meldung verdeckte das Schild am Eingang (jetzt oben über dem Raster), Tagesbericht schließt jetzt auch mit Enter/Leertaste, Tasten im Namensfeld lösen keine Spiel-Tasten aus. Getestet: PC + Handy (Touch: Drehen, Namensfenster), alter Spielstand ohne `laden` und ohne `r`, Laden-Tag mit Bedienen, Nächte 1–6 + Custom (Sieg und Niederlage simuliert), keine Konsolenfehler. Nächster Schritt: A3 Wegsuche.

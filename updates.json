@@ -253,9 +253,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-13T22:30:19+01:00",
-   "n14": 13,
+   "last": "2026-12-13T22:32:14+01:00",
+   "n14": 14,
    "items": [
+    {
+     "d": "2026-12-13",
+     "t": "Animatronics-Galerie lebt – Bühnenlicht, eigene Animationen, Show beim Drüberfahren und Reaktion mit Ton beim Antippen"
+    },
     {
      "d": "2026-12-13",
      "t": "Der Schock knistert jetzt direkt an Fidel statt als Strahl vom Podest"
@@ -299,10 +303,6 @@
     {
      "d": "2026-12-12",
      "t": "Lautstärke-Optionen neu, Augen sitzen fest am Kopf, Regen und Kamera-Rauschen verbessert, Intro schöner"
-    },
-    {
-     "d": "2026-12-12",
-     "t": "Intro-Cutscene neu – sieh, wie du im Theater landest (überspringbar, im Menü erneut ansehbar)"
     }
    ]
   },
@@ -437,5 +437,5 @@
    ]
   }
  },
- "stand": "2026-12-13T21:30+00:00"
+ "stand": "2026-12-13T21:32+00:00"
 }

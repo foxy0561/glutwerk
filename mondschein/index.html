@@ -317,7 +317,7 @@ function rMotte(o){const fl=o.flap??0.5,ws=0.5+0.5*Math.abs(Math.sin(fl*Math.PI)
 }
 // ---------- FIDEL, der Zauberfuchs (hinter dem Büro) ----------
 function rFidel(o){const f='#c4632a',dk='#7a3a18',wh='#efe4d0',j=o.jaw||0;
-  X.fillStyle=f;ell(-112,-78,38,92,0.7);furEdge(-112,-78,38,92,f,26,6,41);X.fillStyle=wh;ell(-158,-22,22,30,0.7);
+  X.save();X.translate(-112,-78);X.rotate(0.7);X.fillStyle=f;ell(0,0,38,92);furEdge(0,0,38,92,f,26,6,41);X.fillStyle=wh;ell(1,70,22,30);X.restore();
   X.fillStyle='#2a1a12';rr(-50,-104,36,100,12);rr(14,-104,36,100,12);joint(-32,-22,8);joint(32,-22,8);
   X.fillStyle='#1a120c';ell(-32,-4,28,10);ell(32,-4,28,10);
   X.fillStyle='#3a1a4a';poly([[-82,-262],[82,-262],[124,-40],[92,-62],[62,-28],[30,-56],[0,-22],[-30,-56],[-62,-28],[-92,-62],[-124,-40]]);
@@ -458,7 +458,7 @@ function tryMove(a){
 }
 function attack(id){const g=G;g.attacker=id;g.attackTimer=3;g.lightL=g.lightR=false;}
 function jumpscare(who){scene='scare';sceneT=0;scareWho=who;(window.glutwerkErfolg||function(){})(G.powerOut?'mt-tod-strom':'mt-tod-'+who);stopAmb();stopMusicBox();if(who==='fidel'){G.foxScreamed=false;noise(0.45,{freq:500,q:0.4,gain:0.4});tone(70,0.8,{type:'sawtooth',gain:0.12,slide:40});}else SFX.scream();
-  overTip=TIPS[who==='eula'&&G.powerOut?'power':who];}
+  overTip=TIPS[who==='eula'&&G.powerOut?'power':who]||TIPS[who]||'';}
 function powerOut(){const g=G;g.powerOut=true;g.doorL=g.doorR=g.lightL=g.lightR=g.vent=false;g.camUp=false;g.attacker=null;g.motte.active=false;
   g.poTimer=rnd(3,6);g.poStage=0;SFX.powerdown();if(amb){amb.hg.gain.value=0;amb.fg.gain.value=0;amb.lg.gain.value=0;}}
 function winNight(){
@@ -891,7 +891,7 @@ function drawRoom(cam){
     break;}
   case'dining':{
     X.fillStyle='#120e0d';X.fillRect(0,0,W,H);X.fillStyle='#2b2220';X.fillRect(0,0,W,330);
-    X.fillStyle='#4a2a2a';X.fillRect(0,250,W,20);checker(330,H,8,'#1a1a1a','#2f2d2b');
+    X.fillStyle='#4a2a2a';X.fillRect(0,250,W,20);checker(330,H,8,'#1c1a1a','#272423');
     for(let i=0;i<6;i++){const bx=120+i*210;X.strokeStyle='#555';X.lineWidth=1;ln(bx,60+(i%2)*20,bx+10,200);X.fillStyle=['#a33','#36a','#3a6','#a83'][i%4];ell(bx,50+(i%2)*20,22,28);}
     table(640,380,0.7);table(320,420,0.8);table(960,420,0.8);
     if(isAt('otto','dining'))drawAnim('otto',300,640,0.85,{bright:0.65,glowEyes:true});
@@ -903,8 +903,9 @@ function drawRoom(cam){
     X.fillStyle='#111';for(let i=0;i<10;i++)for(let j=0;j<6;j++)ell(110+i*48,110+j*48,4,4);
     X.strokeStyle='#888';X.lineWidth=6;ln(150,140,150,260);ln(260,130,300,250);ln(400,150,380,280);
     X.fillStyle='#3d2a1a';X.fillRect(700,200,420,16);X.fillRect(700,320,420,16);
-    X.fillStyle='#6e4b2d';ell(800,170,40,34);X.fillStyle='#000';ell(786,165,8,8);ell(814,165,8,8);
-    X.fillStyle='#5b6878';ell(950,290,40,34);X.fillStyle='#000';ell(936,288,10,10);ell(964,288,10,10);
+    X.save();X.beginPath();X.rect(700,60,420,140);X.clip();renderAnim(X,'otto',800,190+305*0.45,0.45,{hollow:true,tilt:-0.15});X.restore();
+    X.save();X.beginPath();X.rect(860,180,260,140);X.clip();renderAnim(X,'eula',990,312+305*0.4,0.4,{hollow:true,tilt:0.2});X.restore();
+    X.fillStyle='rgba(0,0,0,.35)';X.fillRect(700,200,420,8);X.fillRect(700,320,420,8);
     X.fillStyle='#d8d2c0';X.fillRect(860,370,190,120);txt('LATERNENFEST',955,392,16,'#a33','center');txt('1993',955,414,18,'#a33','center');
     X.fillStyle='#f0a040';ell(955,455,18,22);
     X.fillStyle='#e8e4d4';X.fillRect(620,390,150,110);txt('VERMISST',695,408,15,'#111','center');X.fillStyle='#999';for(let i=0;i<5;i++)X.fillRect(635,425+i*14,120-i*10,5);
@@ -924,7 +925,14 @@ function drawRoom(cam){
     if(isAt('eula','easthall'))drawAnim('eula',660,690,1.1,{bright:0.55,glowEyes:true});
     break;}
   case'kitchen':{
-    X.fillStyle='#000';X.fillRect(0,0,W,H);break;}
+    X.fillStyle='#0b0b0d';X.fillRect(0,0,W,H);SHADE=false;
+    X.fillStyle='#121216';for(let x=0;x<W;x+=60)X.fillRect(x,0,58,420);
+    X.fillStyle='#17171b';X.fillRect(0,420,W,300);X.fillStyle='#1d1d22';X.fillRect(80,380,1120,50);X.fillStyle='#141418';X.fillRect(80,430,1120,240);
+    for(let i=0;i<6;i++){X.fillStyle='#0f0f12';X.fillRect(110+i*180,450,150,200);X.fillStyle='#26262b';X.fillRect(170+i*180,540,30,6);}
+    X.fillStyle='#1a1a1f';X.fillRect(1010,120,170,260);X.strokeStyle='#222';X.lineWidth=2;ln(200,40,1080,40);
+    for(let i=0;i<5;i++){const px=260+i*170;ln(px,40,px,90+i%2*14);X.fillStyle='#1e1e23';ell(px,110+i%2*14,34-i%2*8,22-i%2*5);}
+    X.fillStyle='#1b1b20';ell(400,372,60,14);ell(760,372,44,12);
+    break;}
   case'pond':{
     X.fillStyle='#132022';X.fillRect(0,0,W,H);
     X.fillStyle='#1c2e30';for(let i=0;i<16;i++)for(let j=0;j<5;j++)X.fillRect(i*82,j*82,78,78);
@@ -952,7 +960,8 @@ function drawCams(){
   const g=G;drawRoom(g.cam);X=ctx;
   ctx.fillStyle='rgba(30,50,40,0.22)';ctx.fillRect(0,0,W,H);
   let nz=0.045+(g.camGlitch>0?Math.min(0.5,g.camGlitch*0.6):0);
-  if(g.cam==='kitchen'){nz=0.22;txt('– KAMERA DEFEKT –',640,330,34,'#ddd','center');txt('NUR TON',640,380,24,'#aaa','center');}
+  if(g.cam==='kitchen'){nz=0.22;const sh=isAt('eula','kitchen')&&Math.sin(T*1.1)>0.55;if(sh){ctx.save();ctx.globalAlpha=0.75;drawAnim('eula',200+((T*90)%900),700,1.1,{bright:0,shadow:false});ctx.restore();}
+    txt('– KAMERA DEFEKT –',640,330,34,'#ddd','center');txt('NUR TON',640,380,24,'#aaa','center');}
   drawNoise(nz);scanlines(0.09);
   if(g.halluc>0){ctx.globalAlpha=0.85;renderAnim(ctx,'motte',640,1060,3,{hollow:true,flap:0.5,jaw:1});ctx.globalAlpha=1;drawNoise(0.4);}
   ctx.drawImage(vig,0,0);
@@ -961,7 +970,7 @@ function drawCams(){
   if((T%1.2)<0.7){ctx.fillStyle='#e22';ell(56,104,10,10);}txt('REC',76,104,20,'#fff');
   if(g.camGlitch>0.6)txt('SIGNAL GESTÖRT',640,560,26,'#fff','center');
   // Karte
-  X.fillStyle='rgba(0,0,0,.6)';rr(895,385,360,300,8);
+  X.fillStyle='rgba(0,0,0,.38)';rr(895,385,360,300,8);
   X.strokeStyle='#777';X.lineWidth=10;X.lineCap='round';
   const P=id=>CAMS.find(c=>c.id===id);
   const links=[['stage','dining'],['dining','workshop'],['workshop','westhall'],['dining','kitchen'],['kitchen','easthall']];
@@ -1971,7 +1980,7 @@ function drawOver(){
   if(Math.random()<0.05){ctx.save();ctx.globalAlpha=0.25;const hy={otto:310,eula:300,kasi:230,motte:205,fidel:300}[scareWho];renderAnim(ctx,scareWho,640,360+hy*2.4,2.4,{hollow:true});renderEyes(ctx,scareWho,640,360+hy*2.4,2.4);ctx.restore();}
   drawNoise(Math.max(0.15,1-sceneT));
   if(sceneT>0.8){txt('GAME OVER',640,260,72,'#d22','center');txt(NAMES[scareWho]+' hat dich erwischt.',640,340,24,'#bbb','center');
-    txt('Tipp: '+overTip,640,400,20,'#888','center');
+    if(overTip)txt('Tipp: '+overTip,640,400,20,'#888','center');
     for(const b of OVER_BTNS){const h=inR(mx,my,b);X.fillStyle=h?'#333':'#1a1a1a';rr(b.x,b.y,b.w,b.h,6);txt(b.t,b.x+b.w/2,b.y+b.h/2,22,'#fff','center');}}
 }
 function drawWin(){

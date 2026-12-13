@@ -10,6 +10,7 @@ Nicht zuständig: andere Animatronics, „Mein Laden“ (→ `VERBESSERUNGEN.md`
 - Umdrehen: Taste S / Knopf unten rechts (`G.back`, Überblendung `G.turnA`). Kamera geht nur nach vorne.
 - 6 Stufen `G.fox.pos` 0–5: hinter dem Vorhang → späht → am Vorhang → im Raum → nah → direkt hinter dir; nächste Bewegung = Jumpscare.
 - Bewegt sich nur, wenn man nicht hinsieht. Im Licht beobachtet erstarrt er. Licht hinten fällt zufällig aus (`blTimer`, `blOff`): dann bewegt er sich auch beim Hinsehen und doppelt so schnell. Bei Stromausfall ist hinten immer dunkel.
+- Schock-Effekt nur AM Animatronic (Foxy-Wunsch): knisternde Entladungen über den Körper, Funken, bläuliches Leuchten; kein Strahl vom Podest zu Fidel. Während des Effekts (0,6 s) bleibt er an der getroffenen Stelle (`shockAt`) und weicht erst danach zurück.
 - Schock-Podest (X / anklicken): −8 % Strom, 2,2 s Abklingzeit. Ergebnis zufällig, besser je näher: kein Effekt `0.45−0.35·nah`, ganz zurück `0.10+0.55·nah`, sonst halb zurück.
 - KI je Nacht (5. Wert in `NIGHT_AI`): N1 0, N2 2, N3 4, N4 7, N5 10, N6 15; Custom Night 0–20. Steigt ab 2 Uhr wie die anderen.
 - Stufen-Positionen `FOXP`: 1 in der Nische, 2 tritt heraus, 3 neben dem Aktenschrank, 4 nah, 5 direkt hinter dir.
@@ -35,3 +36,4 @@ Nicht zuständig: andere Animatronics, „Mein Laden“ (→ `VERBESSERUNGEN.md`
 ## Log
 - 2026-12-13: Fidel eingebaut (Figur, 6 Stufen, Umdrehen, Licht hinten, Schock-Podest, eigene Todes-Animation, Custom Night, Galerie, 2 Erfolge). Getestet: alle Stufen mit/ohne Licht, Schock, Jumpscare, Nächte 1–7 ohne Fehler.
 - 2026-12-13 22:40: Rückansicht umgebaut, damit sie wie die Rückseite des Büros aussieht (vorher wirkte sie wie ein großer eigener Raum). Getestet: alle Stufen, Licht an/aus, Jumpscare.
+- 2026-12-13 22:50: Schock-Strahl entfernt, Blitz jetzt nur am Körper sichtbar.

@@ -569,14 +569,14 @@ function updateFox(dt){const g=G,f=g.fox;
   if(f.pos>=5){jumpscare('fidel');return;}
   f.pos++;f.jump=0.2;if(watching)SFX.zap();else if(f.pos>=3)creak();else if(Math.random()<0.5)tone(180,0.6,{type:'sawtooth',gain:0.03,slide:140});
 }
-function drawFox(lit,eyesOnly){const g=G,f=g.fox,p=FOXP[f.pos];if(!p)return;
+function drawFox(lit,eyesOnly){const g=G,f=g.fox,p=FOXP[g.shockFx>0?g.shockAt:f.pos];if(!p)return;
   const jx=g.shockFx>0?rnd(-7,7):0;
   if(eyesOnly){renderEyes(ctx,'fidel',p.x+jx,p.y,p.s);return;}
-  drawAnim('fidel',p.x+jx,p.y,p.s,{bright:lit?0.82:0.1,glowEyes:!lit||f.pos>=4,shadow:lit,jaw:f.pos>=5?0.35:0});}
+  drawAnim('fidel',p.x+jx,p.y,p.s,{bright:g.shockFx>0?1:(lit?0.82:0.1),glowEyes:!lit||f.pos>=4,shadow:lit,jaw:f.pos>=5?0.35:0});}
 // Rückseite des Büros (gleiche Wand, gleiches Fliesenband, gleicher Boden wie vorne) mit schmaler Vorhang-Nische
 const NISCHE={x:505,y:150,w:270,h:310};
 function drawBackScene(withFox){
-  const g=G,f=g.fox,lit=g.backLight&&!g.powerOut,pos=withFox?f.pos:0,N=NISCHE;X=ctx;SHADE=false;
+  const g=G,f=g.fox,lit=g.backLight&&!g.powerOut,pos=withFox?(g.shockFx>0?g.shockAt:f.pos):0,N=NISCHE;X=ctx;SHADE=false;
   // Holzvertäfelte Wand wie vorne
   ctx.fillStyle='#2c2420';ctx.fillRect(0,0,W,H);
   for(let x=0;x<W;x+=85){const gr=ctx.createLinearGradient(x,0,x+85,0);gr.addColorStop(0,'#33291f');gr.addColorStop(0.5,'#2b231c');gr.addColorStop(1,'#241d17');ctx.fillStyle=gr;ctx.fillRect(x,0,85,420);
@@ -640,10 +640,19 @@ function drawPodest(){const g=G,r=PODEST,ready=!g.powerOut&&g.shockCD<=0,hov=inR
   if(g.shockCD>0){ctx.fillStyle='#222';ctx.fillRect(r.x+30,r.y+232,r.w-60,6);ctx.fillStyle='#4af';ctx.fillRect(r.x+30,r.y+232,(r.w-60)*(1-g.shockCD/2.2),6);}
 }
 function drawBack(){const g=G,f=g.fox;drawBackScene(true);drawPodest();
-  if(g.shockFx>0){const p=FOXP[g.shockAt]||{x:640,y:560,s:0.6},tx=p.x,ty=p.y-230*p.s,sx=PODEST.x+PODEST.w/2,sy=PODEST.y+40;
-    ctx.save();ctx.strokeStyle='#bfefff';ctx.shadowColor='#4af';ctx.shadowBlur=20;for(let k=0;k<3;k++){ctx.lineWidth=3-k;ctx.beginPath();ctx.moveTo(sx,sy);
-      for(let i=1;i<=10;i++){const q=i/10;ctx.lineTo(sx+(tx-sx)*q+rnd(-26,26)*(1-Math.abs(q-0.5)),sy+(ty-sy)*q+rnd(-26,26));}ctx.stroke();}ctx.restore();
-    ctx.fillStyle=`rgba(120,200,255,${g.shockFx*0.25})`;ctx.fillRect(0,0,W,H);}
+  // Schock nur AM Animatronic sichtbar: knisternde Entladungen über den Körper, Funken, bläuliches Leuchten – kein Strahl vom Podest
+  if(g.shockFx>0&&FOXP[g.shockAt]){const p=FOXP[g.shockAt],cx=p.x,cy=p.y-200*p.s,rx=95*p.s,ry=190*p.s,k=g.shockFx/0.6;
+    ctx.save();
+    if(g.shockAt===1){ctx.beginPath();ctx.rect(NISCHE.x,NISCHE.y,NISCHE.w,NISCHE.h);ctx.clip();}
+    ctx.globalCompositeOperation='lighter';
+    const gl=ctx.createRadialGradient(cx,cy,10,cx,cy,Math.max(rx,ry)*1.3);gl.addColorStop(0,`rgba(120,200,255,${0.35*k})`);gl.addColorStop(1,'rgba(120,200,255,0)');ctx.fillStyle=gl;{const R=Math.max(rx,ry)*1.3;ctx.fillRect(cx-R,cy-R,R*2,R*2);}
+    ctx.strokeStyle='#cff4ff';ctx.shadowColor='#4af';ctx.shadowBlur=16;ctx.lineCap='round';
+    for(let a=0;a<7;a++){const t0=Math.random()*7,t1=t0+rnd(0.6,1.6),r0=rnd(0.3,1),r1=rnd(0.3,1);
+      let x0=cx+Math.cos(t0)*rx*r0,y0=cy+Math.sin(t0)*ry*r0;const x1=cx+Math.cos(t1)*rx*r1,y1=cy+Math.sin(t1)*ry*r1;
+      ctx.lineWidth=rnd(1.2,3)*Math.max(0.6,p.s);ctx.beginPath();ctx.moveTo(x0,y0);
+      for(let i=1;i<=6;i++){const q=i/6;ctx.lineTo(x0+(x1-x0)*q+rnd(-12,12)*p.s,y0+(y1-y0)*q+rnd(-12,12)*p.s);}ctx.stroke();}
+    ctx.shadowBlur=0;ctx.fillStyle='#e8fbff';for(let i=0;i<14;i++){const a=Math.random()*7,r=Math.random();ctx.beginPath();ctx.arc(cx+Math.cos(a)*rx*r*1.1,cy+Math.sin(a)*ry*r*1.05,rnd(1,2.6)*Math.max(0.7,p.s),0,7);ctx.fill();}
+    ctx.restore();}
   if(f.jump>0){ctx.fillStyle=`rgba(255,255,255,${f.jump*0.6})`;ctx.fillRect(0,0,W,H);}
   if(g.shockResT>0){ctx.globalAlpha=Math.min(1,g.shockResT*2);txt(g.shockRes,640,190,30,g.shockRes==='Volltreffer!'?'#7cf':g.shockRes==='Kein Effekt!'?'#f77':'#fd6','center');ctx.globalAlpha=1;}
   drawNoise(0.04);ctx.drawImage(vig,0,0);

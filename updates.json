@@ -329,9 +329,13 @@
    ]
   },
   "glutwerk/": {
-   "last": "2026-12-13T21:33:15+01:00",
-   "n14": 12,
+   "last": "2026-12-14T00:53:19+01:00",
+   "n14": 13,
    "items": [
+    {
+     "d": "2026-12-14",
+     "t": "Events mit Winter-Deko und Adventskalender (24 Türchen)"
+    },
     {
      "d": "2026-12-13",
      "t": "Freundesliste (hinzufügen per Namen, annehmen, ablehnen, blockieren)"
@@ -375,10 +379,6 @@
     {
      "d": "2026-12-06",
      "t": "Einstellungen (Zahnrad) auf allen Tabs, Name bis 20 Zeichen, Konto löschen und Fortschritt zurücksetzen"
-    },
-    {
-     "d": "2026-12-06",
-     "t": "Konten im Admin-Menü verwalten, Nachrichten (Warnung, Lob, Info) und Glut-Geschenke an Spieler"
     }
    ]
   },
@@ -437,5 +437,5 @@
    ]
   }
  },
- "stand": "2026-12-13T22:56+00:00"
+ "stand": "2026-12-13T23:53+00:00"
 }

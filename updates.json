@@ -1,9 +1,13 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-12T15:04:45+01:00",
-   "n14": 14,
+   "last": "2026-12-13T04:19:24+01:00",
+   "n14": 15,
    "items": [
+    {
+     "d": "2026-12-13",
+     "t": "Wächterameise (Ameisenbau) und Zielturm (Riftward)"
+    },
     {
      "d": "2026-12-12",
      "t": "Neues Set „Mondschein“ mit 12 Karten zum Mondschein-Theater (Otto, Eula, Kasimir, Motte, Lina, Henrik, Lampe, Lüftung, Tür, Stromausfall, Teichraum, Theater), eigenes Spielfeld und Computer-Deck"
@@ -47,10 +51,6 @@
     {
      "d": "2026-12-06",
      "t": "Oberste Karte im Stapel war zu niedrig (Klassenname 'top' kollidierte mit dem Seitenlayout), alle Karten gleich groß"
-    },
-    {
-     "d": "2026-12-06",
-     "t": "Oberste Karte im Stapel größer und leicht angehoben"
     }
    ]
   },
@@ -413,5 +413,5 @@
    ]
   }
  },
- "stand": "2026-12-12T15:54+00:00"
+ "stand": "2026-12-13T03:19+00:00"
 }

@@ -6,11 +6,13 @@ Nicht zuständig: andere Animatronics, „Mein Laden“ (→ `VERBESSERUNGEN.md`
 
 ## So funktioniert Fidel (Stand 2026-12-13)
 - Code-Abschnitte in `index.html`: `rFidel` (Zeichnung), `HINTER DIR: FIDEL` (`FOXP`, `CURT_OPEN`, `PODEST`, `TURNBTN`, `toggleTurn`, `foxShock`, `updateFox`, `drawBackScene`, `drawPodest`, `drawBack`, `drawTurnBtn`), `drawFoxScare` (eigene Todes-Animation, 2,3 s, Schrei bei 0,75 s).
+- **Hinterer Bereich = Rückseite DESSELBEN Büros** (Foxy-Wunsch): gleiche Holzvertäfelung, Fliesenband (y 420–460) und Boden wie `drawOfficeBase`; Zauberbühne nur als schmale Vorhang-Nische `NISCHE` (x 505, y 150, 270×310) mit Wandlampe darüber. Dazu Aktenschrank mit Kassetten, Garderobe mit Wachmann-Jacke, Plakat „Fidels große Show“, Wanduhr, Sicherungskasten, Stuhllehne vorne. Keinen großen separaten Raum daraus machen.
 - Umdrehen: Taste S / Knopf unten rechts (`G.back`, Überblendung `G.turnA`). Kamera geht nur nach vorne.
 - 6 Stufen `G.fox.pos` 0–5: hinter dem Vorhang → späht → am Vorhang → im Raum → nah → direkt hinter dir; nächste Bewegung = Jumpscare.
 - Bewegt sich nur, wenn man nicht hinsieht. Im Licht beobachtet erstarrt er. Licht hinten fällt zufällig aus (`blTimer`, `blOff`): dann bewegt er sich auch beim Hinsehen und doppelt so schnell. Bei Stromausfall ist hinten immer dunkel.
 - Schock-Podest (X / anklicken): −8 % Strom, 2,2 s Abklingzeit. Ergebnis zufällig, besser je näher: kein Effekt `0.45−0.35·nah`, ganz zurück `0.10+0.55·nah`, sonst halb zurück.
 - KI je Nacht (5. Wert in `NIGHT_AI`): N1 0, N2 2, N3 4, N4 7, N5 10, N6 15; Custom Night 0–20. Steigt ab 2 Uhr wie die anderen.
+- Stufen-Positionen `FOXP`: 1 in der Nische, 2 tritt heraus, 3 neben dem Aktenschrank, 4 nah, 5 direkt hinter dir.
 - Erfolge: `mt-schock-voll` (Volltreffer aus Stufe 4+), `mt-tod-fidel` (geheim). Einmaliger Hinweis `save.foxHinweis`.
 
 ## Fahrplan
@@ -32,3 +34,4 @@ Nicht zuständig: andere Animatronics, „Mein Laden“ (→ `VERBESSERUNGEN.md`
 
 ## Log
 - 2026-12-13: Fidel eingebaut (Figur, 6 Stufen, Umdrehen, Licht hinten, Schock-Podest, eigene Todes-Animation, Custom Night, Galerie, 2 Erfolge). Getestet: alle Stufen mit/ohne Licht, Schock, Jumpscare, Nächte 1–7 ohne Fehler.
+- 2026-12-13 22:40: Rückansicht umgebaut, damit sie wie die Rückseite des Büros aussieht (vorher wirkte sie wie ein großer eigener Raum). Getestet: alle Stufen, Licht an/aus, Jumpscare.

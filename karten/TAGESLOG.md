@@ -1,3 +1,9 @@
+## 2026-12-13
+- Neu (gesamt 196): **Wächterameise** (Ameisenbau, common, Wächter, 4 Leben, Zwicken 1/2; Ameisenbau 11 → 12) und **Zielturm** (Riftward, common, 3 Leben, Zielschuss 2/3; Riftward 10 → 11). Beide Sets gehörten zu den dünnsten, Wächter fehlte bei den Ameisen. Eigene SVGs (Ameise im Tunneleingang, Scharfschützenturm am Riss), EN-Texte inkl. Angriffe in en.js.
+- Computer-Decks: „Ameisenvolk“ 2. Grünling → Wächterameise, „Turmwacht“ 2. Kanone → Zielturm. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 315:282 bzw. 304:296. Karten-Screenshots PC + Handy ohne Konsolenfehler.
+- Keine Karten überarbeitet (nichts klar verbesserbar gefunden, Fokus auf Neues).
+- Test-Tipp: Karten in Wrapper-Div mit fester Breite (z. B. 240px) rendern, sonst sind sie wegen `cqw` riesig.
+
 ## 2026-12-12 (Mondschein-Set, von Foxy gewünscht)
 - Neues Set **Mondschein** (12 Karten, gesamt 194) zum neuen Spiel Mondschein-Theater: Henrik (common), Otto Otter, Eula, Kasimir, Taschenlampe, Lüftungsklappe, Sicherheitstür, Teichraum, Theater, Motte (epic), Stromausfall (epic), Lina und die Laterne (legendär). Bilder sind aus dem Spiel gerendert (`karten/img/mt-*.webp`), Spielfeld „Mondschein-Theater“ (`mt-feld.webp`), Computer-Deck „Mondscheinschicht“.
 - Neue Orte nutzen `ORT_ALIAS` in `werte.js` (Teichraum wirkt wie Becken, Theater wie Ruinen), dazu kleine Änderung an `ortIs` in `duell.js`.
@@ -40,14 +46,14 @@
 - Riftward 4 → 6 Karten: Reparaturdrohne, Regenerator.
 
 ## Ideen für kommende Tage
-1. Riftward (10): Gott-Turm (legendär) oder Eisturm mit neuer Mechanik; Taverne als Ort (braucht neuen Ort-Effekt).
+1. Riftward (11): Gott-Turm (legendär) oder Eisturm mit neuer Mechanik; Taverne als Ort (braucht neuen Ort-Effekt).
 2. Glutwerk-Set (11): Ort „Die Esse“ (neuer Ort-Effekt nötig) oder Karte zu Erfolgen/Wochenbonus; Computer-Deck mit Glutwerk-Karten.
 3. Drako (11): Drachentempel als Ort, Lavasäule; Kammerwerk (12): Lift (Zauber), Energiekugel.
 4. Mehr Computer-Decks mit Riftward-/Glutwerk-Karten (z. B. „Rissfront“).
 5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.
 
 ## Grafik geprüft (bisher)
-Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel (neu). Als Nächstes: Ameisenbau-, Drako- und Shardfall-Karten.
+Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm (neu). Als Nächstes: Ameisenbau-, Drako- und Shardfall-Karten.
 
 ## Offene Probleme
 - Keine bekannten.

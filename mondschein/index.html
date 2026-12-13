@@ -48,7 +48,10 @@ addEventListener('selectstart',e=>e.preventDefault());
 const SAVE_KEY='mondschein_save_v1';
 let save={night:1,beat5:false,beat6:false,beatCustom:false,fragmente:[]};
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s)save=Object.assign(save,s);}catch(e){}
-function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+function persist(){
+  // Im Admin-Test wird der echte Laden gespeichert, der Test-Laden nur in dieser Sitzung
+  if(typeof LTEST!=='undefined'&&LTEST){const t=save.laden;try{sessionStorage.setItem('mondschein-admin-testladen',JSON.stringify(t));}catch(e){}save.laden=echtLaden;try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}save.laden=t;return;}
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -1443,6 +1446,23 @@ const TAG_DAUER=75;
 let L=null;
 function ladenSave(){if(!save.laden||typeof save.laden!=='object')save.laden={};
   save.laden=Object.assign({geld:300,tag:1,items:[],bedient:0,ruf:2},save.laden);if(!Array.isArray(save.laden.items))save.laden.items=[];return save.laden;}
+// ---- Admin-Test (nur nach Login im Glutwerk-Admin-Menü im selben Tab) ----
+// Eigener Test-Laden mit viel Geld; der echte Spielstand und die Erfolge bleiben unberührt.
+const IST_ADMIN=(()=>{try{return!!sessionStorage.getItem('glutwerk-admin');}catch(e){return false;}})();
+const LTEST_KEY='mondschein-admin-testladen';
+let LTEST=false,echtLaden=null,echtErfolg=null;
+function openLadenTest(){if(!IST_ADMIN)return;
+  LTEST=true;echtLaden=save.laden;let t=null;try{t=JSON.parse(sessionStorage.getItem(LTEST_KEY));}catch(e){}
+  save.laden=t||{geld:99999,tag:1,items:[],bedient:0,ruf:3};echtErfolg=window.glutwerkErfolg;window.glutwerkErfolg=function(){};openLaden();}
+function ladenTestEnd(){if(!LTEST)return;try{sessionStorage.setItem(LTEST_KEY,JSON.stringify(save.laden));}catch(e){}
+  save.laden=echtLaden;LTEST=false;if(echtErfolg)window.glutwerkErfolg=echtErfolg;echtErfolg=null;}
+const LADMIN=[{t:'+1000 €',f:()=>{save.laden.geld+=1000;}},{t:'Ruf +1',f:()=>{save.laden.ruf=Math.min(5,save.laden.ruf+1);}},{t:'Ruf −1',f:()=>{save.laden.ruf=Math.max(0,save.laden.ruf-1);}},
+  {t:'Tag beenden',f:()=>{if(L.mode==='tag'){L.t=TAG_DAUER+30;L.guests=[];}}},{t:'Leeren',f:()=>{save.laden.items=[];L.guests=[];}},{t:'Neu',f:()=>{save.laden={geld:99999,tag:1,items:[],bedient:0,ruf:3};ladenSave();openLaden();}}];
+const lAdminRect=i=>({x:180+i*104,y:672,w:98,h:34});
+function drawLadenAdmin(){if(!LTEST)return;X=ctx;
+  X.fillStyle='#7a1fa8';rr(180,8,190,26,6);txt('🧪 ADMIN-TEST',275,21,14,'#fff','center');
+  LADMIN.forEach((b,i)=>{const r=lAdminRect(i);X.fillStyle=inR(mx,my,r)?'#5a2a7a':'#3a1a52';rr(r.x,r.y,r.w,r.h,6);txt(b.t,r.x+r.w/2,r.y+r.h/2,13,'#fff','center');});}
+function ladenAdminClick(x,y){if(!LTEST||!L)return false;for(let i=0;i<LADMIN.length;i++)if(inR(x,y,lAdminRect(i))){LADMIN[i].f();SFX.click();return true;}return false;}
 function openLaden(){ladenSave();L={mode:'bau',sel:-1,rot:0,held:null,hr:0,guests:[],koch:[],fertig:[],carry:null,t:0,spawn:2,einnahmen:0,served:0,lost:0,msg:'',msgT:0,muenzT:0};scene='laden';}
 function lMsg(m){L.msg=m;L.msgT=2.6;}
 // Größe auf dem Raster (gedreht: Breite und Höhe getauscht). r = 0–3 (Vierteldrehungen), alte Spielstände ohne r = 0.
@@ -1555,7 +1575,8 @@ function updateLaden(dt){
 function ladenClick(x,y){
   if(!L)return;
   const back={x:40,y:30,w:120,h:40};
-  if(inR(x,y,back)){persist();L=null;scene='menu';return;}
+  if(ladenAdminClick(x,y))return;
+  if(inR(x,y,back)){persist();ladenTestEnd();L=null;scene='menu';return;}
   if(L.mode==='bericht'){if(inR(x,y,{x:540,y:470,w:200,h:56})){L.mode='bau';}return;}
   if(L.mode==='bau'){
     if(inR(x,y,LNAME_R)){lNameDialog();return;}
@@ -1673,6 +1694,7 @@ function drawLaden(){
     txt('Ruf '+(L.rufDelta>=0?'steigt':'sinkt')+': '+s.ruf.toFixed(1)+' / 5',640,365,20,L.rufDelta>=0?'#7c7':'#f88','center');
     txt('Mehr Spaß und Stil = mehr Gäste und Trinkgeld',640,410,14,'#998','center');
     const b={x:540,y:470,w:200,h:56};X.fillStyle=inR(mx,my,b)?'#3a2a1a':'#2a1e12';rr(b.x,b.y,b.w,b.h,8);txt('Weiter',640,498,20,'#fff','center');}
+  drawLadenAdmin();
 }
 
 // ================= SZENEN =================
@@ -1682,6 +1704,7 @@ function buildMenu(){
   if(save.night>1)menuItems.push({t:'Weiter – Nacht '+save.night,f:()=>startNight(save.night)});
   if(save.beat5){menuItems.push({t:'Nacht 6',f:()=>startNight(6)});menuItems.push({t:'Custom Night',f:()=>{scene='custom';}});}
   if(save.introSeen||save.night>1||[1,2,3,4,5].some(fragOpen))menuItems.push({t:'Erinnerungen',f:()=>{scene='memories';}});
+  if(IST_ADMIN)menuItems.push({t:'🧪 Laden testen (Admin)',f:openLadenTest});
   menuItems.push(save.beat5?{t:'Mein Laden',f:openLaden}:{t:'Mein Laden 🔒',f:()=>{menuLock=2.5;SFX.dead();}});
   menuItems.push({t:'Animatronics',f:()=>{scene='extras';}});
   menuItems.push({t:'Optionen',f:()=>openOptions('menu')});
@@ -1877,13 +1900,15 @@ addEventListener('keydown',e=>{
     else if(!g.camUp){if(k==='a')toggleDoor('L');else if(k==='d')toggleDoor('R');else if(k==='q')toggleLight('L');else if(k==='e')toggleLight('R');else if(k==='w')toggleVent();else if(k==='f')lampOff();}
   }else if(scene==='pause'&&(k==='escape'||k==='p'))scene='play';
   else if(scene==='options'&&k==='escape')scene=optReturn;
-  else if(scene==='laden'&&k==='escape'){if(L&&L.mode==='bau'&&L.held)L.held=null;else if(L&&L.mode==='bau'&&L.sel!==-1)L.sel=-1;else if(L&&L.mode!=='tag'){persist();L=null;scene='menu';}}
+  else if(scene==='laden'&&k==='escape'){if(L&&L.mode==='bau'&&L.held)L.held=null;else if(L&&L.mode==='bau'&&L.sel!==-1)L.sel=-1;else if(L&&L.mode!=='tag'){persist();ladenTestEnd();L=null;scene='menu';}}
   else if(scene==='laden'&&(k==='enter'||k===' ')&&L&&L.mode==='bericht'){e.preventDefault();L.mode='bau';}
   else if(scene==='laden'&&k==='r'&&L&&L.mode==='bau'){if(!lDreh()){const[cx,cy]=lCell(mx,my),it=lItemAt(cx,cy);if(it)lDrehItem(it);}}
   else if((scene==='memories'||scene==='extras'||scene==='custom')&&k==='escape')scene='menu';
   // Weiter mit Enter/Leertaste statt nur per Klick
   else if(k==='enter'||k===' '){e.preventDefault();if(scene==='win'||scene==='ending')onClick(-1,-1,'key');else if(scene==='over'&&sceneT>0.8)startNight(G.night,G.ai);}
 });
+// Direkt aus dem Admin-Menü: ?admin=laden öffnet den Test-Laden
+if(IST_ADMIN&&/[?&]admin=laden/.test(location.search))openLadenTest();
 </script>
 <script src="../erfolge.js"></script>
 </body></html>

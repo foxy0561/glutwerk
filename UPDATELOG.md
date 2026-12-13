@@ -1,5 +1,20 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-13 – Schwerpunkt B (Einstellungen, Tastatur)
+- Einstellungen-Fenster: Fokus springt beim Öffnen auf „Schließen“, Tab bleibt im Fenster (Umschalt+Tab ebenso), nach dem Schließen kehrt der Fokus zum Zahnrad zurück, sichtbarer Fokusrahmen, Schalter/Regler haben Namen für Screenreader (Deutsch/Englisch).
+- Getestet: Startseite und Karten-Tab auf 1366 und 390 px, 30× Tab bleibt im Fenster, Escape schließt, Fokus zurück, keine Konsolenfehler. Startseite hatte keine unbeschrifteten Knöpfe/Links.
+- Bewusst nicht: Riftward ist eine 590-KB-Datei komplett auf Deutsch ohne lang.js – Übersetzung zu groß für einen Tag; Chronicles hat eigene Sprachlogik.
+- Offen: Daily-Bonus-Fenster (`dl-wrap`) liegt über dem Zahnrad, bis es geschlossen ist (gewollt).
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Neuer Erfolg oder kleine Komfortfunktion für Klarwasser oder Shardfall (C).
+2. Riftward: Menü- und Hauptbildschirm-Texte schrittweise mit lang.js übersetzen (nur Menüs).
+3. Kammerwerk: lang.js einbinden und Texte übersetzen.
+4. Fokus-/Tastaturprüfung für Erfolge-Fenster und Spiel-Übersicht (`openInfo`).
+
 ## 2026-12-12 – Schwerpunkt A/B (Kammerwerk)
 - Kammerwerk: freundliche Meldung mit „Neu laden“-Knopf (Deutsch/Englisch), wenn three.js nicht lädt; vorher Skriptfehler und leerer Bildschirm.
 - Getestet: Kammerwerk auf 390 px ohne CDN: Meldung erscheint, keine Skriptfehler. Mit CDN nicht testbar (Container gesperrt), Spielcode unverändert bis auf Frühausstieg.

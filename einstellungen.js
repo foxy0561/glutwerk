@@ -55,6 +55,7 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
 .ge{width:min(560px,100%);margin:auto;padding:22px 22px 18px;border-radius:18px;color:#e8ebf2;font-family:Inter,system-ui,sans-serif;background:linear-gradient(160deg,#1a1410,#12151d);border:1px solid rgba(255,106,43,.4);box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .ge-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .ge-head h2{flex:1;font-family:Rajdhani,sans-serif;font-size:30px;text-transform:uppercase;letter-spacing:1px;line-height:1}
+.ge-wrap :focus-visible{outline:2px solid #ffb347;outline-offset:2px}
 .ge-x{width:34px;height:34px;border-radius:8px;border:1px solid #2a3040;background:rgba(255,255,255,.05);color:#e8ebf2;font-size:18px;cursor:pointer}
 .ge-sec{padding:14px 0;border-top:1px solid rgba(255,255,255,.08)}
 .ge-sec h3{font-family:Rajdhani,sans-serif;font-size:15px;letter-spacing:1.5px;text-transform:uppercase;color:#ffb347;margin-bottom:8px}
@@ -222,9 +223,27 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
     document.body.appendChild(w);
 
     const $ = id => w.querySelector("#" + id);
-    const zu = () => { w.remove(); offen = null; document.removeEventListener("keydown", onKey); };
-    const onKey = e => { if (e.key === "Escape" && !document.querySelector(".ge-cw")) zu(); };
+    const vorher = document.activeElement;
+    const zu = () => { w.remove(); offen = null; document.removeEventListener("keydown", onKey); try { if (vorher && vorher.focus && document.contains(vorher)) vorher.focus({ preventScroll: true }); } catch (e) {} };
+    const onKey = e => {
+      if (document.querySelector(".ge-cw")) return;
+      if (e.key === "Escape") { zu(); return; }
+      if (e.key === "Tab") {   // Tab bleibt im Fenster
+        const f = [...w.querySelectorAll("button, a[href], input, summary")].filter(x => !x.disabled && x.getClientRects().length > 0 && (x.tagName === "SUMMARY" || !x.closest("details:not([open])")));
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (!w.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
     document.addEventListener("keydown", onKey);
+    w.setAttribute("aria-label", L("Einstellungen", "Settings"));
+    const mt = w.querySelector("#geMute"), cm = w.querySelector("#geCalm"), vl = w.querySelector("#geVol");
+    if (mt) mt.setAttribute("aria-label", L("Kartenpacks stumm", "Mute card packs"));
+    if (cm) cm.setAttribute("aria-label", L("Weniger Animationen", "Fewer animations"));
+    if (vl) vl.setAttribute("aria-label", L("Lautstärke der Kartenpacks", "Card pack volume"));
+    setTimeout(() => { const x = w.querySelector("#geX"); if (x && offen === w) x.focus({ preventScroll: true }); }, 30);
     $("geX").onclick = zu;
     w.addEventListener("mousedown", e => { if (e.target === w) zu(); });
 

@@ -253,9 +253,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-13T21:49:15+01:00",
-   "n14": 11,
+   "last": "2026-12-13T22:29:13+01:00",
+   "n14": 12,
    "items": [
+    {
+     "d": "2026-12-13",
+     "t": "Hinter dir ist jetzt wirklich die Rückseite des Büros – mit Aktenschrank, Garderobe, Sicherungskasten und Fidels Vorhang-Nische in der Wand"
+    },
     {
      "d": "2026-12-13",
      "t": "Neuer Animatronic Fidel, der Zauberfuchs – dreh dich um (S), halte ihn im Licht und schock ihn am Podest zurück (X). Mit eigener Todes-Animation"
@@ -433,5 +437,5 @@
    ]
   }
  },
- "stand": "2026-12-13T20:49+00:00"
+ "stand": "2026-12-13T21:29+00:00"
 }

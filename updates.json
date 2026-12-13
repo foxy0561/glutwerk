@@ -253,9 +253,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-13T19:02:02+01:00",
-   "n14": 8,
+   "last": "2026-12-13T19:21:35+01:00",
+   "n14": 9,
    "items": [
+    {
+     "d": "2026-12-13",
+     "t": "Im Laden kannst du Sachen jetzt drehen und versetzen und deinem Laden einen eigenen Namen geben"
+    },
     {
      "d": "2026-12-13",
      "t": "Mein Laden neu – nach Nacht 5 eigenen Laden bauen, öffnen und Gäste selbst bedienen"
@@ -421,5 +425,5 @@
    ]
   }
  },
- "stand": "2026-12-13T18:02+00:00"
+ "stand": "2026-12-13T18:21+00:00"
 }

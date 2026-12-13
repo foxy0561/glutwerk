@@ -140,7 +140,8 @@ main{max-width:1240px;margin:0 auto;padding:32px}
 .tab.active{background:var(--card-hover);color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
 
 /* ---------- Spiele-Karten ---------- */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:20px}
+.grid>*,.main-col{min-width:0}
 .card{
   background:var(--card);border:1px solid var(--line);border-radius:14px;
   overflow:hidden;display:flex;flex-direction:column;
@@ -394,8 +395,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
 .top-count{display:block;font-size:12px;color:var(--muted)}
 .top-empty{font-size:13px;color:var(--muted);line-height:1.5;padding:6px 2px}
 @media (max-width:900px){
-  .layout{grid-template-columns:1fr}
-  .side{position:static;max-height:none;order:-1;margin-bottom:24px;gap:10px}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .side{min-width:0;position:static;max-height:none;order:-1;margin-bottom:24px;gap:10px}
   /* Am Handy sind Beliebt und Updates eingeklappt, Antippen klappt sie auf */
   .side h2{cursor:pointer;-webkit-tap-highlight-color:transparent}
   .side h2::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .2s;flex:none;margin-right:6px}
@@ -425,7 +426,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
 @keyframes glutBump{30%{transform:scale(1.18);box-shadow:0 0 24px rgba(255,106,43,.8)}}
 .player-glut{font-family:Rajdhani,sans-serif;font-weight:700;font-size:15px;color:var(--accent2);display:flex;align-items:center;gap:5px}
 .player-glut:empty{display:none}
-.toasts{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;flex-direction:column;gap:10px;align-items:flex-end;pointer-events:none}
+.toasts{position:fixed;right:18px;bottom:78px;z-index:80;display:flex;flex-direction:column;gap:10px;align-items:flex-end;pointer-events:none}
 .toast{pointer-events:auto;display:flex;align-items:center;gap:12px;min-width:240px;max-width:340px;padding:12px 16px;border-radius:12px;
   background:linear-gradient(135deg,#2a1408,#1a0e08);border:1px solid rgba(255,106,43,.55);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 24px rgba(255,106,43,.25);
   animation:toastIn .45s cubic-bezier(.2,1.4,.4,1)}
@@ -438,13 +439,6 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
 .toast-text a{color:var(--accent);font-weight:700}
 
 /* Feedback */
-.fb-kinds{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.fb-kind{padding:8px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--muted)}
-.fb-kind.on{color:var(--text);border-color:var(--accent);background:rgba(255,106,43,.12)}
-.fb-text{width:100%;min-height:120px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;color:var(--text);font:15px/1.5 Inter,sans-serif;outline:none;margin-bottom:8px}
-.fb-text:focus{border-color:var(--accent)}
-.fb-done{text-align:center;padding:10px 0 4px}
-.fb-done .big{font-size:44px;margin-bottom:8px}
 .footer-fb{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- Handy ---------- */
@@ -472,7 +466,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
   .nav a{flex:1;text-align:center;font-size:12.5px;padding:7px 3px}
   .nav{gap:0}
   .glut-chip{padding:7px 9px;font-size:16px}
-  .fb-btn span,#newTabBtn{display:none}
+  #newTabBtn{display:none}
   .player-bar{gap:8px;padding:8px 10px}
   .player-bar h3{font-size:16px}
   .player-bar h3{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -487,6 +481,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
 <script src="lang.js"></script>
 <script src="laden.js"></script>
 <script>GlutwerkLaden.seite();</script>
+<script src="einladung.js"></script>
 <script src="profil.js"></script>
 <script src="noselect.js"></script>
 <link rel="stylesheet" href="tabfarben.css">
@@ -567,10 +562,6 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
   <div class="player-bar">
     <h3 id="playerTitle"></h3>
     <span class="player-glut" id="playerGlut" title="Du sammelst gerade Glut-Punkte" data-en-title="You are collecting Glut points"></span>
-    <button class="icon-btn fb-btn" id="fbOpenBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v4M12 14.5v.01"/></svg>
-      <span data-en="Report a bug">Fehler melden</span>
-    </button>
     <button class="icon-btn" id="fullscreenBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       <span data-en="Fullscreen">Vollbild</span>
@@ -611,24 +602,6 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
   </div>
 </div>
 
-<!-- Fehler / Feedback melden -->
-<div class="modal-wrap" id="fbModal">
-  <div class="modal">
-    <h3 id="fbTitle">Feedback</h3>
-    <p data-en="What did you notice? Your message goes straight to the developer.">Was ist dir aufgefallen? Deine Nachricht geht direkt an den Entwickler.</p>
-    <div class="fb-kinds" id="fbKinds">
-      <button class="fb-kind on" data-kind="Bug" data-en="🐞 Bug">🐞 Fehler</button>
-      <button class="fb-kind" data-kind="Idee" data-en="💡 Idea">💡 Idee</button>
-      <button class="fb-kind" data-kind="Lob" data-en="❤️ Praise">❤️ Lob</button>
-    </div>
-    <textarea class="fb-text" id="fbText" maxlength="1000" placeholder="z.B. In Level 3 falle ich durch den Boden, wenn ich …" data-en-ph="e.g. In level 3 I fall through the floor when I …"></textarea>
-    <div class="name-hint" id="fbHint"></div>
-    <div class="modal-actions">
-      <button class="btn btn-ghost" id="fbCancel" data-en="Cancel">Abbrechen</button>
-      <button class="btn btn-play" id="fbSend" data-en="Send">Senden</button>
-    </div>
-  </div>
-</div>
 
 <!-- Glut-Meldungen -->
 <div class="toasts" id="toasts"></div>
@@ -1358,64 +1331,9 @@ function startPlayTimer() {
 function stopPlayTimer() { clearInterval(playTimer); playTimer = null; }
 
 /* ---- Fehler / Feedback ---- */
-let fbGame = null, fbKind = "Bug";
-function openFeedback(g) {
-  fbGame = g || { title: "Glutwerk" };
-  $("fbTitle").textContent = fbGame.title + ": Feedback";
-  $("fbText").value = "";
-  $("fbModal").querySelector(".modal").classList.remove("sent");
-  resetFbModal();
-  $("fbHint").textContent = L("Gesendet als: ", "Sent as: ") + (getName() || L("Anonym", "Anonymous")) + L(" · ohne Anmeldung", " · no login needed");
-  $("fbModal").classList.add("open");
-  setTimeout(() => $("fbText").focus(), 50);
-}
-function resetFbModal() {
-  const m = $("fbModal").querySelector(".modal");
-  if (m._orig) m.innerHTML = m._orig; else m._orig = m.innerHTML;
-  bindFbModal();
-}
-function closeFeedback() { $("fbModal").classList.remove("open"); }
-function bindFbModal() {
-  document.querySelectorAll(".fb-kind").forEach(b => b.onclick = () => {
-    document.querySelectorAll(".fb-kind").forEach(x => x.classList.remove("on"));
-    b.classList.add("on"); fbKind = b.dataset.kind;
-    $("fbText").placeholder = fbKind === "Bug" ? L("z.B. In Level 3 falle ich durch den Boden, wenn ich …", "e.g. In level 3 I fall through the floor when I …") :
-      fbKind === "Idee" ? L("z.B. Es wäre cool, wenn man …", "e.g. It would be cool if you could …") : L("Was gefällt dir besonders?", "What do you like most?");
-  });
-  fbKind = "Bug";
-  $("fbCancel").onclick = closeFeedback;
-  $("fbSend").onclick = sendFeedback;
-}
-function sendFeedback() {
-  const text = $("fbText").value.trim();
-  if (text.length < 3) { $("fbText").focus(); $("fbHint").textContent = L("Schreib bitte kurz, was los ist.", "Please write a few words about what happened."); return; }
-  const last = +store("glutwerk-fb-last") || 0;
-  if (Date.now() - last < 30000) { $("fbHint").textContent = L("Kurz warten, du hast gerade schon etwas gesendet.", "Wait a moment, you just sent something."); return; }
-  const btn = $("fbSend"); const zurueck = GlutwerkLaden.knopf(btn, L("Sendet…", "Sending…"));
-  const mobile = window.matchMedia("(pointer: coarse)").matches;
-  fetch(`${TOP_DB_URL}/rest/v1/bug_reports`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", apikey: TOP_DB_KEY, Authorization: "Bearer " + TOP_DB_KEY, Prefer: "return=minimal" },
-    body: JSON.stringify({
-      player_name: (getName() || "Anonym").slice(0, 40),
-      report_text: (`[GLUTWERK] [${fbKind}] ${fbGame.title}: ${text}\n— ${mobile ? "Handy" : "PC"}, ${innerWidth}×${innerHeight}`).slice(0, 1500),
-      game_version: ("Glutwerk · " + fbGame.title).slice(0, 80),
-    }),
-  }).then(r => {
-    if (!r.ok) throw 0;
-    store("glutwerk-fb-last", String(Date.now()));
-    if (window.glutwerkErfolg) glutwerkErfolg("gw-feedback");
-    $("fbModal").querySelector(".modal").innerHTML =
-      `<div class="fb-done"><div class="big">${fbKind === "Lob" ? "❤️" : fbKind === "Idee" ? "💡" : "🛠️"}</div><h3>${L("Danke!", "Thank you!")}</h3>
-       <p style="color:var(--muted);margin:6px 0 20px">${L("Deine Nachricht ist angekommen.", "Your message arrived.")}</p>
-       <button class="btn btn-play" onclick="closeFeedback()">${L("Weiterspielen", "Keep playing")}</button></div>`;
-  }).catch(() => {
-    zurueck();
-    $("fbHint").textContent = L("Senden hat nicht geklappt. Bist du online? Versuch es gleich nochmal.", "Sending failed. Are you online? Try again in a moment.");
-  });
-}
-$("fbOpenBtn").onclick = () => openFeedback(currentGame);
-$("fbModal").addEventListener("click", e => { if (e.target === $("fbModal")) closeFeedback(); });
+/* Fehler/Idee melden: Fenster und schwebender Knopf kommen aus melden.js */
+function openFeedback(g) { GlutwerkMelden.open(g ? g.title : undefined); }
+window.glutwerkMeldenOrt = () => ($("player").classList.contains("open") && currentGame) ? currentGame.title : "Glutwerk";
 
 function openPlayer(g) {
   currentGame = g;
@@ -1426,6 +1344,7 @@ function openPlayer(g) {
   markSeen(g); renderGrid();
   $("playerTitle").textContent = g.title;
   $("player").classList.add("open");
+  GlutwerkMelden.imSpiel(true);
   document.body.style.overflow = "hidden";
   if (ladePlayer) ladePlayer.abbrechen();
   ladePlayer = GlutwerkLaden.frame($("frame"), { titel: g.title, sub: L("Spiel wird geladen …", "Loading game …"), parent: $("player"), unter: document.querySelector(".player-bar"), url: g.url, verzoegerung: 900, minimum: 500 });
@@ -1435,6 +1354,7 @@ let ladePlayer = null;
 function closePlayer() {
   stopOnline();
   stopPlayTimer();
+  GlutwerkMelden.imSpiel(false);
   if (ladePlayer) { ladePlayer.abbrechen(); ladePlayer = null; }
   $("frame").src = "about:blank";
   $("player").classList.remove("open");
@@ -1563,7 +1483,6 @@ setInterval(renderErfCount, 5000);
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && $("erfWrap").classList.contains("open")) { closeErfolge(); return; }
   if (e.key !== "Escape") return;
-  if ($("fbModal").classList.contains("open")) { closeFeedback(); return; }
   closePlayer(); closeDownload(); closeName();
 });
 
@@ -1688,9 +1607,28 @@ loadOnline();
 setInterval(() => { if (document.visibilityState === "visible") loadOnline(); }, 30000);
 renderGrid();
 </script>
+<script>
+/* ---- Einladungslink: ?spiel=<kurzname>&raum=<code>&von=<name> → Spiel direkt mit ?join=<code> öffnen ---- */
+(function () {
+  const inv = window.glutwerkEinladung; if (!inv) return;
+  const g = GAMES.find(x => GlutwerkEinladung.slug(x.title) === inv.spiel && x.type === "browser");
+  if (!g) { GlutwerkEinladung.erledigt(); return; }
+  function los() {
+    GlutwerkEinladung.erledigt();
+    const sep = g.url.indexOf("?") < 0 ? "?" : "&";
+    openPlayer(Object.assign({}, g, { url: g.url + sep + "join=" + encodeURIComponent(inv.raum) }));
+  }
+  function warte(n) {   /* erst starten, wenn Willkommens-/Tagesbonus-Fenster weg sind */
+    if (document.querySelector(".gw-wrap, .dl-wrap") && n < 120) return setTimeout(() => warte(n + 1), 400);
+    los();
+  }
+  GlutwerkProfil.onReady(() => setTimeout(() => warte(0), 300));
+})();
+</script>
 <script src="daily.js"></script>
 <script src="konto.js"></script>
 <script src="einstellungen.js"></script>
+<script src="melden.js"></script>
 <script src="erfolge.js"></script>
 </body>
 </html>

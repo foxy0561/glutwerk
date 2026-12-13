@@ -170,8 +170,10 @@
 .gw-priv a{color:#ffb347}
 .gw-go{display:block;width:100%;padding:13px;border-radius:10px;border:none;cursor:pointer;font-family:Rajdhani,sans-serif;font-weight:700;font-size:20px;letter-spacing:1px;text-transform:uppercase;background:linear-gradient(135deg,#ff6a2b,#ffb347);color:#140800;box-shadow:0 4px 20px rgba(255,106,43,.4);transition:opacity .15s}
 .gw-go:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.gw-inv{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(255,138,43,.14);border:1px solid rgba(255,138,43,.5);color:#ffe3c8;font-size:13.5px;line-height:1.45;text-align:center}
 .gw-gift{margin-top:12px;text-align:center;font-size:12.5px;color:#ffcf9c}
 @media (max-width:420px){.gw-box{padding:22px 16px 18px}.gw-box h2{font-size:27px}.gw-picks{gap:5px}.gw-pick{font-size:10px}}`;
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function addCss() { if (document.getElementById("gwProfilCss")) return; const s = document.createElement("style"); s.id = "gwProfilCss"; s.textContent = css; document.head.appendChild(s); }
 
   /* ---------- Bereit-Meldung: Tagesbonus & Co. warten, bis es einen Namen gibt ---------- */
@@ -191,7 +193,10 @@
     w.className = "gw-wrap";
     w.setAttribute("role", "dialog");
     w.setAttribute("aria-modal", "true");
+    const inv = window.glutwerkEinladung;
+    const invHtml = inv ? `<div class="gw-inv">🔗 ${inv.von ? "<b>" + esc(inv.von) + "</b> " : ""}${L("lädt dich zu einer Runde ein. Such dir kurz Bild und Namen aus, dann geht es direkt los.", "invites you to a game. Pick a picture and a name, then you'll jump right in.")}</div>` : "";
     w.innerHTML = `<div class="gw-box">
+      ${invHtml}
       <h2>${L("Willkommen bei Glutwerk!", "Welcome to Glutwerk!")}</h2>
       <div class="gw-sub">${L("Hier findest du Foxys Browser-Spiele. Alles ohne Anmeldung, dein Fortschritt bleibt auf deinem Gerät. Such dir erst ein Profilbild und einen Namen aus.", "Here you'll find Foxy's browser games. No sign-up needed, your progress stays on your device. First pick a profile picture and a name.")}</div>
       <h3>${L("1 · Profilbild", "1 · Profile picture")}</h3>

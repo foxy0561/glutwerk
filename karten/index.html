@@ -1151,10 +1151,19 @@ function bisMorgen() {
   const min = Math.ceil((m - Date.now()) / 6e4);
   return min >= 60 ? `${Math.floor(min / 60)} ${L("Std", "h")} ${min % 60} min` : `${min} min`;
 }
+const geschenkGet = () => { try { const p = JSON.parse(store("glutwerk-geschenkpacks") || "{}") || {}; return { glut: Math.max(0, p.glut | 0), inferno: Math.max(0, p.inferno | 0) }; } catch (e) { return { glut: 0, inferno: 0 }; } };
+function geschenkRow() {
+  const p = geschenkGet();
+  if (!p.glut && !p.inferno) return "";
+  return `<div class="free-row ready"><div class="free-ic">🎄</div>
+    <div class="free-t"><b>${L("Event-Packs", "Event packs")}</b><span>${L("Geschenke aus dem Adventskalender, zufällige Karten.", "Gifts from the Advent calendar, random cards.")}</span></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${["glut", "inferno"].filter(k => p[k]).map(k => `<button class="buy free-b" data-geschenk="${k}">${p[k]}× ${esc(PACKS[k].name)}</button>`).join("")}</div></div>`;
+}
+window.addEventListener("glutwerk-events", () => { try { renderGlut(); } catch (e) {} });
 function renderShop() {
   const g = glutGet();
   const frei = freiOffen();
-  $("shop").innerHTML = `
+  $("shop").innerHTML = geschenkRow() + `
     <div class="free-row${frei ? " ready" : ""}">
       <div class="free-ic">🎁</div>
       <div class="free-t"><b>${L("Tägliches Gratis-Pack", "Daily free pack")}</b><span>${frei ? L("Ein Glut-Pack geschenkt, jeden Tag neu!", "A free Glut Pack, new every day!") : L(`Nächstes in ${bisMorgen()}`, `Next in ${bisMorgen()}`)}</span></div>
@@ -1276,6 +1285,8 @@ document.addEventListener("click", e => {
   if (b && !b.disabled) { buyPack(b.dataset.buy); return; }
   const sb = e.target.closest("[data-staub]");
   if (sb && !sb.disabled) { buyPack(sb.dataset.staub, false, true); return; }
+  const gb = e.target.closest("[data-geschenk]");
+  if (gb) { buyPack(gb.dataset.geschenk, false, false, true); return; }
   const fb = e.target.closest("[data-free]");
   if (fb && !fb.disabled) { buyPack("glut", true); return; }
   const c = e.target.closest(".grid [data-card]");
@@ -1326,9 +1337,13 @@ function pickCard(r) {
   for (const c of list) { x -= (c.w || 1); if (x <= 0) return c; }
   return list[0];
 }
-function buyPack(key, free, staub) {
+function buyPack(key, free, staub, geschenk) {
   const p = PACKS[key];
-  if (staub) {
+  if (geschenk) {
+    const gp = geschenkGet(); if (!gp[key]) return;
+    gp[key]--; store("glutwerk-geschenkpacks", JSON.stringify(gp));
+    renderShop();
+  } else if (staub) {
     if (staubGet() < p.staub) return;
     store("glutwerk-staub", String(staubGet() - p.staub));
     renderShop();
@@ -1743,6 +1758,7 @@ window.__sfx = sfx;
 <script src="../konto.js"></script>
 <script src="../einstellungen.js"></script>
 <script src="../freunde.js"></script>
+<script src="../events.js"></script>
 <script src="../melden.js"></script>
 <script src="../erfolge.js"></script>
 </body>

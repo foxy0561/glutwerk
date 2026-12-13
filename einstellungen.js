@@ -23,7 +23,7 @@
 
   /* Alles, was dieser Webseite gehört (localStorage ist auf github.io mit anderen Projekten geteilt) */
   const PREFIXES = ["glutwerk", "kiko", "td_", "rd_", "ld_", "drako", "ameisenbau", "kammerwerk", "thyrv", "shardfall", "cotf", "chronicles", "klarwasser", "riftward", "mondschein"];
-  const KEEP = ["glutwerk-device", "glutwerk-lang", "glutwerk-cards-vol", "glutwerk-cards-mute", "glutwerk-calm",
+  const KEEP = ["glutwerk-device", "glutwerk-lang", "glutwerk-cards-vol", "glutwerk-cards-mute", "glutwerk-calm", "glutwerk-events-off",
     "ld_settings", "ld_muted", "drako-vol", "drako-cfg", "drako-keybinds-v2", "ameisenbau-snd", "ameisenbau-opts",
     "td_audio", "td_display", "rd_music_track", "rd_music_muted", "thyrv-lang", "mondschein_lautstaerke", "mondschein_figurstil"];
   const IDB_NAMES = ["chronicles_of_the_forgotten"];
@@ -201,6 +201,7 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
         <div class="ge-note">${L("Die Spiele haben ihre eigenen Tonregler direkt im Spiel.", "The games have their own sound controls inside the game.")}</div></div>
 
       <div class="ge-sec"><h3>${L("Anzeige", "Display")}</h3>
+        ${window.GlutwerkEvents && GlutwerkEvents.aktuell() ? `<div class="ge-line"><span>${L("Event-Deko (Schnee, Lichter)", "Event decoration (snow, lights)")}</span><input type="checkbox" id="geEv"${GlutwerkEvents.dekoAn() ? " checked" : ""}></div>` : ""}
         <div class="ge-line"><span>${L("Weniger Animationen", "Fewer animations")}</span><input type="checkbox" id="geCalm"${store(CALM_KEY) === "1" ? " checked" : ""}></div>
         <div class="ge-note">${L("Macht Fenster und Effekte auf der Seite ruhiger. Gut für schwächere Geräte.", "Makes windows and effects on the site calmer. Good for slower devices.")}</div></div>
 
@@ -280,7 +281,8 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
     };
 
     /* Anzeige */
-    $("geCalm").onchange = e => { store(CALM_KEY, e.target.checked ? "1" : "0"); applyCalm(); };
+    $("geCalm").onchange = e => { store(CALM_KEY, e.target.checked ? "1" : "0"); applyCalm(); if (window.GlutwerkEvents) GlutwerkEvents.neuZeichnen(); };
+    if ($("geEv")) $("geEv").onchange = e => GlutwerkEvents.dekoSetzen(e.target.checked);
 
     /* Sicherung */
     const bm = $("geBackMsg");

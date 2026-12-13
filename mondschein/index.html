@@ -353,8 +353,8 @@ const RENDER={otto:rOtto,eula:rEula,kasi:rKasi,motte:rMotte,fidel:rFidel};
 // Die Animatronics werden als Bilder aus img/figuren/ gezeichnet (Foxys überarbeitete Designs).
 // e = Augenpositionen im Bild (0–1), r = Augengröße (Anteil der Bildbreite), H = Höhe in Spiel-Einheiten (wie die alten Figuren).
 // Optionen → „Figuren-Stil: Klassisch“ zeigt wieder die gezeichneten Figuren. Kinderzeichnungen ({flat:true}) bleiben immer gezeichnet.
-const SPR={otto:{H:385,e:[[0.394,0.110],[0.630,0.089]],r:0.035},eula:{H:415,e:[[0.433,0.164],[0.636,0.170]],r:0.055},
-  kasi:{H:335,e:[[0.374,0.100],[0.686,0.101]],r:0.05},motte:{H:360,e:[[0.445,0.209],[0.571,0.210]],r:0.035},fidel:{H:430,e:[[0.453,0.179],[0.658,0.178]],r:0.04}};
+const SPR={otto:{H:385,e:[[0.39,0.104],[0.625,0.083]],r:0.03},eula:{H:415,e:[[0.43,0.157],[0.635,0.157]],r:0.04},
+  kasi:{H:335,e:[[0.37,0.094],[0.73,0.108]],r:0.045},motte:{H:360,e:[[0.445,0.2],[0.57,0.2]],r:0.03},fidel:{H:430,e:[[0.455,0.172],[0.665,0.172]],r:0.035}};
 const SPRIMG={};for(const k in SPR){const im=new Image();im.onload=()=>{SPRIMG[k]=im;};im.src='img/figuren/'+k+'.png';}
 const STIL_KEY='mondschein_figurstil';let KLASSISCH=false;try{KLASSISCH=localStorage.getItem(STIL_KEY)==='klassisch';}catch(e){}
 function useSpr(kind,o){return!KLASSISCH&&!(o&&o.flat)&&!!SPRIMG[kind];}

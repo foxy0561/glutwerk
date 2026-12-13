@@ -32,6 +32,7 @@ Stand: Bau-Modus (Raster 12x8, 8 Gegenstände, Abreißen), Tag-Modus (Gäste kom
 - [ ] B6. Mehr Atmosphäre im Büro (Becher wackelt bei Kasimir, Atemnebel bei Eula, Fenster mit Regen).
 
 ## Regeln
+- **Fidel** (Fuchs hinter dem Büro), Umdrehen, Schock-Podest und hinterer Bereich gehören der Aufgabe „Fidel“ (`FIDEL.md`) – hier nicht ändern, nur echte Fehler melden/beheben, die andere Teile kaputt machen.
 - **Admin-Test** (`IST_ADMIN`, `openLadenTest`, `LTEST`, `LADMIN`): Wer im Glutwerk-Admin-Menü angemeldet ist (sessionStorage `glutwerk-admin`, Knopf „🧪 Laden testen“ öffnet `mondschein/?admin=laden` im selben Tab), bekommt einen Test-Laden mit 99 999 €, Admin-Knöpfen (+1000 €, Ruf ±1, Tag beenden, Leeren, Neu), ohne Erfolge und ohne den echten Spielstand zu ändern (Test-Laden liegt in sessionStorage `mondschein-admin-testladen`). Neue Laden-Features müssen auch im Test-Modus laufen; neue Persist-Wege über `persist()` führen. Gern weitere Admin-Knöpfe ergänzen, wenn sie beim Testen helfen.
 - Spielstand `mondschein_save_v1` nur erweitern, nie umbenennen. Lautstärke liegt in `mondschein_lautstaerke`.
 - Foxys Bilder in `img/` (buero, tuer_links, tuer_rechts, westflur, lueftung) nie verändern.

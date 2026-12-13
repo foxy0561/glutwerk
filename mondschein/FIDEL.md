@@ -1,0 +1,34 @@
+# Fidel, der Zauberfuchs – Plan (2× täglich)
+
+Wird von der Aufgabe „Mondschein-Theater: Fidel“ zweimal am Tag gelesen und fortgeschrieben.
+Zuständig für: **Fidel** (Figur, Aussehen, Animationen, Todes-Animation), **seine Mechanik** (Umdrehen, Licht hinten, Schock-Podest, Balance) und **den hinteren Bereich** (Zauberbühne, Vorhang, Lampe, Podest, Atmosphäre).
+Nicht zuständig: andere Animatronics, „Mein Laden“ (→ `VERBESSERUNGEN.md`), Story/Fragmente (→ `PLAN.md`).
+
+## So funktioniert Fidel (Stand 2026-12-13)
+- Code-Abschnitte in `index.html`: `rFidel` (Zeichnung), `HINTER DIR: FIDEL` (`FOXP`, `CURT_OPEN`, `PODEST`, `TURNBTN`, `toggleTurn`, `foxShock`, `updateFox`, `drawBackScene`, `drawPodest`, `drawBack`, `drawTurnBtn`), `drawFoxScare` (eigene Todes-Animation, 2,3 s, Schrei bei 0,75 s).
+- Umdrehen: Taste S / Knopf unten rechts (`G.back`, Überblendung `G.turnA`). Kamera geht nur nach vorne.
+- 6 Stufen `G.fox.pos` 0–5: hinter dem Vorhang → späht → am Vorhang → im Raum → nah → direkt hinter dir; nächste Bewegung = Jumpscare.
+- Bewegt sich nur, wenn man nicht hinsieht. Im Licht beobachtet erstarrt er. Licht hinten fällt zufällig aus (`blTimer`, `blOff`): dann bewegt er sich auch beim Hinsehen und doppelt so schnell. Bei Stromausfall ist hinten immer dunkel.
+- Schock-Podest (X / anklicken): −8 % Strom, 2,2 s Abklingzeit. Ergebnis zufällig, besser je näher: kein Effekt `0.45−0.35·nah`, ganz zurück `0.10+0.55·nah`, sonst halb zurück.
+- KI je Nacht (5. Wert in `NIGHT_AI`): N1 0, N2 2, N3 4, N4 7, N5 10, N6 15; Custom Night 0–20. Steigt ab 2 Uhr wie die anderen.
+- Erfolge: `mt-schock-voll` (Volltreffer aus Stufe 4+), `mt-tod-fidel` (geheim). Einmaliger Hinweis `save.foxHinweis`.
+
+## Fahrplan
+- [ ] F1. Todes-Animation noch besser: Zylinder fliegt vom Kopf, Zauberstab-Funken, Karten wirbeln, kurzer „Tadaa“-Akkord vor dem Schrei, Bildschirm reißt wie ein Vorhang auf.
+- [ ] F2. Fidel lebendiger: atmen, Kopf neigen, Zauberstab bewegen; auf Stufe 4–5 wackelt er nervös. Kleine Pose-Unterschiede je Stufe.
+- [ ] F3. Hinweise ohne Hinsehen: leise Schritte/Kichern hinter dir, Vorhangrascheln, je näher desto lauter (ggf. Stereo-Panning nach links/rechts).
+- [ ] F4. Licht hinten: vor dem Ausfall flackert es kurz (Warnung), Lampe schwingt; danach braucht sie einen Moment, um wieder hell zu werden.
+- [ ] F5. Schock-Rückmeldung: Fidel zuckt, Funken am Fell, kurz Rauch; bei „Kein Effekt“ grinst er und tippt an den Hut. Podest sinkt beim Drücken, Ladebalken als Spule, die sich auflädt.
+- [ ] F6. Hinterer Bereich detailreicher: Zauberkiste, Kaninchen-Plüsch im Hut, Spiegel, alte Plakate „Fidels große Show“, Spinnweben, Staub im Licht.
+- [ ] F7. Balance: Bot-Simulation je Nacht (mit und ohne andere Animatronics), Ziel: Nacht 2 harmlos, Nacht 5 fordernd; Stromkosten fair.
+- [ ] F8. Handy: großer Umdreh-Knopf, Wischen nach unten = umdrehen, Podest gut antippbar.
+- [ ] F9. Eigene Fidel-Variante für Nacht 6/Custom 20: Vorhang-Trick (er verschwindet und taucht an anderer Stufe wieder auf).
+- [ ] F10. Optional: Admin-Test für Fidel (nur mit sessionStorage `glutwerk-admin`): Stufe setzen, Licht aus, KI wählen.
+
+## Ideen-Speicher
+- Zauberspruch-Minispiel: Kartentrick, bei dem man die richtige Karte antippt, statt zu schocken (kostet keinen Strom, ist aber riskant).
+- Fidel stiehlt ab und zu die Lampe vom Schreibtisch (Motten-Mechanik wird schwerer).
+- Spiegel im hinteren Bereich zeigt manchmal, wo Fidel wirklich steht.
+
+## Log
+- 2026-12-13: Fidel eingebaut (Figur, 6 Stufen, Umdrehen, Licht hinten, Schock-Podest, eigene Todes-Animation, Custom Night, Galerie, 2 Erfolge). Getestet: alle Stufen mit/ohne Licht, Schock, Jumpscare, Nächte 1–7 ohne Fehler.

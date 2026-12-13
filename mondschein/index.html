@@ -796,7 +796,9 @@ function drawCams(){
 }
 
 // ================= HUD =================
-const TAPE_MUTE={x:972,y:522,w:108,h:32}; // Anruf stumm schalten (auch per Tippen)
+// Anruf stumm schalten (auch per Tippen). Bei offener Kamera rückt der Anruf nach links, damit er die Kamera-Karte nicht verdeckt.
+const TAPE_MUTE={x:972,y:522,w:108,h:32},TAPE_MUTE_CAM={x:772,y:522,w:108,h:32};
+const tapeCam=()=>G&&G.camAnim>0.5,tapeMute=()=>tapeCam()?TAPE_MUTE_CAM:TAPE_MUTE;
 function drawHUD(){
   const g=G;X=ctx;
   const h=Math.floor(g.t/HOUR);txt((h===0?'12':String(h))+' AM',W-40,50,42,'#fff','right');
@@ -805,8 +807,8 @@ function drawHUD(){
   txt('Verbrauch:',40,668,20,'#fff');
   for(let i=0;i<g.usage;i++){X.fillStyle=i<2?'#3c3':(i<4?'#dc3':'#e33');X.fillRect(180+i*26,656,20,26);}
   if(g.tape&&g.tapeT>2){const i=Math.floor((g.tapeT-2)/4.6);if(i<g.tape.length){
-    X.fillStyle='rgba(0,0,0,.65)';rr(200,560,880,60,8);txt('📞 '+g.tape[i],640,590,18,'#e8e0c8','center');
-    const m=TAPE_MUTE,hm=inR(mx,my,m);X.fillStyle=hm?'rgba(90,60,40,.85)':'rgba(0,0,0,.65)';rr(m.x,m.y,m.w,m.h,6);txt(pointerType==='mouse'&&!IS_TOUCH?'[M] stumm':'✕ stumm',m.x+m.w/2,m.y+m.h/2+1,13,hm?'#fff':'#bbb','center');}}
+    const tc=tapeCam();X.fillStyle='rgba(0,0,0,.65)';rr(tc?40:200,560,tc?840:880,60,8);const bw=tc?840:880,ln2='📞 '+g.tape[i];X.font='bold 18px "Courier New",monospace';const fs=Math.min(18,18*(bw-36)/X.measureText(ln2).width);txt(ln2,tc?460:640,590,fs,'#e8e0c8','center');
+    const m=tapeMute(),hm=inR(mx,my,m);X.fillStyle=hm?'rgba(90,60,40,.85)':'rgba(0,0,0,.65)';rr(m.x,m.y,m.w,m.h,6);txt(pointerType==='mouse'&&!IS_TOUCH?'[M] stumm':'✕ stumm',m.x+m.w/2,m.y+m.h/2+1,13,hm?'#fff':'#bbb','center');}}
   else if(g.tape&&g.tapeT<2){X.fillStyle='rgba(0,0,0,.6)';rr(530,568,220,44,8);txt('📞 Anruf …',640,590,22,'#e8e0c8','center');}
 }
 
@@ -1190,7 +1192,166 @@ const FRAG2=[
     const fl=Math.max(0,1-u/0.7);if(fl>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(255,250,235,${fl})`;ctx.fillRect(0,0,W,H);}
    } },
 ];
-const FRAGS={1:{t:'Eröffnung',thumb:[0,6.2],scenes:FRAG1},2:{t:'Samstagskonzert',thumb:[1,4],scenes:FRAG2}};
+// ---- Fragment 3: Lina bastelt im Werkraum die Mottenlaterne ----
+// Flügel der Laterne (dieselbe Form im Bastel-Bild und an der fertigen Laterne): Vorderflügel + Hinterflügel, sx = Seite
+const WING_F=[58,-14,46,26,0.45],WING_H=[44,22,30,20,-0.35];
+function mothLantern(x,y,s,o={}){X=ctx;const p=o.p??1,lit=o.lit||0,fk=lit*(0.86+0.08*Math.sin(T*17)+0.06*Math.sin(T*7.3));
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  if(lit>0){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(0,0,8,0,0,190);g.addColorStop(0,`rgba(255,180,80,${0.55*fk})`);g.addColorStop(1,'rgba(255,180,80,0)');ctx.fillStyle=g;ctx.fillRect(-190,-190,380,380);ctx.restore();}
+  ctx.strokeStyle='#3a2a1a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-30,-46);ctx.lineTo(0,-68);ctx.lineTo(30,-46);ctx.stroke();   // Drahtbügel
+  if(p>=0.35)for(const sx of[-1,1]){const fl=1-(o.flap||0)*0.25;
+    ctx.fillStyle=lit?`rgb(${205+40*fk|0},${180+30*fk|0},${130+10*fk|0})`:'#cdbb90';ell(sx*WING_F[0]*fl,WING_F[1],WING_F[2]*fl,WING_F[3],sx*WING_F[4]*-1);
+    ctx.fillStyle=lit?'#d8b67a':'#b8a578';ell(sx*WING_H[0]*fl,WING_H[1],WING_H[2]*fl,WING_H[3],sx*WING_H[4]*-1);
+    ctx.fillStyle='rgba(90,64,36,.55)';for(let k=0;k<7;k++){const a=-0.4+k*0.45;ell(sx*(WING_F[0]+Math.cos(a)*40)*fl,WING_F[1]-Math.sin(a)*20,2.4,2.4);}
+    if(p>=0.6){ctx.fillStyle='#3e2a1d';ell(sx*66*fl,-18,12,12);ctx.fillStyle='#c98a3a';ell(sx*66*fl,-18,9,9);ctx.fillStyle='#e8dcc0';ell(sx*66*fl,-18,5.5,5.5);ctx.fillStyle='#120c08';ell(sx*66*fl,-18,2.6,2.6);
+      ctx.fillStyle='#a0622a';ell(sx*46*fl,24,5,5);}}
+  // Papierkörper
+  const bg=ctx.createLinearGradient(-32,0,32,0);
+  if(lit){bg.addColorStop(0,`rgba(255,170,70,${0.7+0.3*fk})`);bg.addColorStop(0.5,`rgba(255,235,170,${0.8+0.2*fk})`);bg.addColorStop(1,`rgba(240,150,60,${0.7+0.3*fk})`);}
+  else{bg.addColorStop(0,'#c8b890');bg.addColorStop(0.45,'#ece0c0');bg.addColorStop(1,'#b8a47c');}
+  ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect?ctx.roundRect(-32,-42,64,84,8):ctx.rect(-32,-42,64,84);ctx.fill();
+  ctx.strokeStyle=lit?'rgba(160,80,20,.45)':'rgba(120,96,60,.5)';ctx.lineWidth=1.2;for(let i=-2;i<=2;i++)ln(i*11,-40,i*11,40);
+  ctx.fillStyle='#5a3a20';rr(-35,-47,70,8,3);rr(-35,39,70,8,3);
+  if(p>=0.9){ctx.save();ctx.rotate(-0.08);txt('LINA',0,4,13,lit?'#7a2a12':'#7a2a22','center','"Comic Sans MS",cursive');ctx.restore();}
+  if(p>=0.8){ctx.strokeStyle='#6a4a2a';ctx.lineWidth=2.2;for(const sx of[-1,1]){ctx.beginPath();ctx.moveTo(sx*8,-47);ctx.quadraticCurveTo(sx*14,-70,sx*30,-80);ctx.stroke();ctx.fillStyle='#c23a2a';ell(sx*30,-80,3.5,3.5);}}
+  ctx.restore();}
+// Schreibtischlampe (Werkraum)
+function deskLamp(x,y,on){X=ctx;ctx.fillStyle='#4a5a46';ell(x,y,36,10);ctx.fillStyle='#5e7058';ell(x,y-4,26,7);
+  ctx.strokeStyle='#5e7058';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x+18,y-86);ctx.lineTo(x-40,y-132);ctx.stroke();ctx.fillStyle='#3a4836';ell(x+18,y-86,6,6);
+  ctx.save();ctx.translate(x-46,y-134);ctx.rotate(-0.55);ctx.fillStyle='#4a6a44';poly([[-34,14],[34,14],[20,-18],[-20,-18]]);ctx.fillStyle='#3a5434';ell(0,-18,20,6);ctx.fillStyle=on?'#fff2c8':'#3a3a30';ell(0,14,32,7);ctx.restore();
+  if(on){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,225,160,${0.1*on})`;ctx.beginPath();ctx.moveTo(x-80,y-130);ctx.lineTo(x-20,y-110);ctx.lineTo(x+40,y+10);ctx.lineTo(x-200,y+10);ctx.fill();
+    const g=ctx.createRadialGradient(x-60,y-110,6,x-90,y+10,260);g.addColorStop(0,`rgba(255,220,150,${0.32*on})`);g.addColorStop(1,'rgba(255,220,150,0)');ctx.fillStyle=g;ctx.fillRect(x-380,y-260,560,420);ctx.restore();}}
+// kleine fertige Laternen der anderen Kinder an der Leine
+function craftLanterns(t,dim){X=ctx;ctx.strokeStyle='#1a120a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(40,66);ctx.quadraticCurveTo(640,116,1240,62);ctx.stroke();
+  const kinds=['#e0b040','#c23a2a','#3a70b0','#e8e0c8','#60a050'];
+  for(let i=0;i<9;i++){const u=(i+0.5)/9,x=40+1200*u,y=66-4*u+100*u*(1-u)+Math.sin(t*1.1+i)*2,c=kinds[i%5];ctx.strokeStyle='#1a120a';ctx.lineWidth=1.5;ln(x,y-6,x,y+10);
+    ctx.save();ctx.translate(x,y+28);ctx.scale(0.85,0.85);ctx.rotate(Math.sin(t*0.9+i*1.7)*0.05);ctx.fillStyle=c;
+    if(i%3===0)starP(0,0,22);else if(i%3===1){ell(0,0,18,22);ctx.fillStyle='#5a3a20';ctx.fillRect(-14,-24,28,5);ctx.fillRect(-14,19,28,5);}else{ell(0,0,22,22);ctx.fillStyle='rgba(20,14,8,.35)';ell(8,-4,16,18);}
+    ctx.fillStyle=`rgba(10,6,3,${dim})`;ctx.fillRect(-26,-28,52,56);ctx.restore();}}
+// der Werkraum (Blick von hinten auf Lina und die Wand)
+function workRoom(t,o={}){X=ctx;const lamp=o.lamp??1;
+  const g=ctx.createLinearGradient(0,0,0,470);g.addColorStop(0,'#2a1d12');g.addColorStop(1,'#4a3422');ctx.fillStyle=g;ctx.fillRect(-100,-100,W+200,580);
+  ctx.strokeStyle='rgba(20,12,6,.35)';ctx.lineWidth=2;for(let i=0;i<14;i++)ln(i*96,0,i*96,470);
+  // Lochwand mit Werkzeug
+  ctx.save();ctx.translate(0,30);ctx.fillStyle='#5a4430';ctx.fillRect(110,160,360,220);ctx.fillStyle='#2e2216';for(let a=0;a<9;a++)for(let b=0;b<5;b++)ell(130+a*40,180+b*42,2.5,2.5);
+  ctx.strokeStyle='#2a2a2a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(170,250,12,0,7);ctx.stroke();ctx.beginPath();ctx.arc(196,250,12,0,7);ctx.stroke();ln(178,240,230,190);ln(188,240,140,190);   // Schere
+  ctx.fillStyle='#c9a227';ctx.fillRect(260,190,14,150);ctx.fillStyle='#7a2a22';ctx.fillRect(310,200,10,110);ctx.fillStyle='#d8c8a0';poly([[305,310],[325,310],[315,340]]);   // Lineal, Pinsel
+  for(let i=0;i<4;i++){ctx.fillStyle=['#c23a2a','#3a70b0','#e0b040','#60a050'][i];rr(360+i*26,300,20,40,4);ctx.fillStyle='#e8e0c8';rr(360+i*26,294,20,8,2);}ctx.restore();   // Farbtöpfe
+  // Fenster: Herbstnacht, fallende Blätter
+  ctx.fillStyle='#141a2c';ctx.fillRect(880,150,250,200);ctx.fillStyle='rgba(230,225,200,.5)';ell(1070,190,16,16);
+  for(let i=0;i<7;i++){const ph=(t*0.12+hash(i+300))%1;ctx.fillStyle=['#a0582a','#c08a3a','#7a3a1a'][i%3];ell(890+hash(i+310)*230+Math.sin(t*1.4+i)*14,150+ph*200,5,3,t*2+i);}
+  ctx.strokeStyle='#2a1a0e';ctx.lineWidth=10;ctx.strokeRect(880,150,250,200);ln(1005,150,1005,350);ln(880,250,1130,250);
+  // Plakat Laternenfest
+  ctx.save();ctx.translate(640,300);ctx.rotate(0.03);ctx.fillStyle='#d8d0b8';ctx.fillRect(-80,-100,160,190);ctx.fillStyle='#1c2440';ctx.fillRect(-70,-60,140,110);
+  ctx.fillStyle='#e0a040';ell(0,0,18,22);ctx.fillStyle='#5a3a20';ctx.fillRect(-14,-24,28,5);ctx.fillRect(-14,19,28,5);ctx.strokeStyle='#5a3a20';ctx.lineWidth=2;ln(0,-24,0,-50);
+  txt('LATERNENFEST',0,-80,15,'#a33','center','Georgia,serif');txt('1993',0,70,18,'#a33','center','Georgia,serif');ctx.restore();
+  craftLanterns(t,0.15);
+  // Tisch
+  ctx.fillStyle='#6a4a2c';ctx.fillRect(-100,470,W+200,70);ctx.fillStyle='#3a2616';ctx.fillRect(-100,540,W+200,260);ctx.fillStyle='#8a6440';ctx.fillRect(-100,468,W+200,5);
+  ctx.fillStyle='#e8dcc0';ctx.save();ctx.translate(380,498);ctx.rotate(-0.1);ctx.fillRect(-60,-14,120,30);ctx.restore();   // Papier
+  ctx.fillStyle='#c23a2a';rr(980,488,50,22,3);ctx.fillStyle='#3a70b0';ctx.fillRect(988,482,6,10);ctx.fillStyle='#e0b040';ctx.fillRect(998,482,6,10);ctx.fillStyle='#60a050';ctx.fillRect(1008,482,6,10);   // Wachsmalstifte
+  ctx.fillStyle='#e8e0c8';rr(300,486,26,26,5);ctx.fillStyle='#8a8a8a';ctx.fillRect(298,480,30,8);   // Kleistertopf
+  deskLamp(860,500,lamp);
+  if(lamp<1){ctx.fillStyle=`rgba(4,2,1,${0.78*(1-lamp)})`;ctx.fillRect(-100,-100,W+200,H+200);}
+}
+// Kinderhand mit Ärmel (weiche Silhouette, Ärmel kommt von unten ins Bild); ang = Richtung zum Arm
+function f3Hand(x,y,ang,flat){X=ctx;ctx.save();ctx.translate(x,y);ctx.rotate(ang);
+  ctx.fillStyle='#3a1c16';poly([[6,-9],[70,-13],[70,13],[6,9]]);ctx.fillStyle='#5a2a20';ctx.fillRect(6,-10,7,20);   // Ärmel mit Bündchen
+  ctx.fillStyle='#b8987a';ell(-2,0,10,8.5);
+  if(flat){for(let f=0;f<4;f++)ell(-12,-6+f*4,5,2.2);ell(0,9,5,2.6,0.6);}
+  else{ell(-9,-6,6,3,0.3);ell(-6,6,6,3.4,-0.4);}
+  ctx.strokeStyle='rgba(255,225,170,.45)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(-2,0,10,Math.PI*0.9,Math.PI*1.6);ctx.stroke();ctx.restore();}
+let f3b=null;
+const snip=(w,b)=>{noise(0.05,{freq:5200,q:2.5,gain:0.13,when:w,dest:b});noise(0.03,{freq:2600,q:3,gain:0.08,when:w+0.04,dest:b});};
+const FRAG3=[
+ { dur:8.5, frag:true, sub:'Herbst 1993. Bald war Laternenfest.',
+   start(){const b=f3b=csBus();csNoise(380,'lowpass',0.05,0.5);if(b){const h=AC.createGain();h.gain.value=0.35;h.connect(b);eulaSong(h,1.2,8.5,0);for(let i=0;i<9;i++)snip(1+i*0.8+rnd(0,0.2),b);}},
+   draw(t,k){X=ctx;camPush(600,420,1.03+k*0.08);workRoom(t);
+    mothLantern(720,440,0.55,{p:0.25});
+    for(let i=0;i<6;i++){const ph=(t*0.35+hash(i+400))%1;if(ph<0.6)continue;const u=(ph-0.6)/0.4;ctx.fillStyle='#e8dcc0';ctx.save();ctx.translate(560+hash(i+410)*160+u*30,470+u*260);ctx.rotate(u*6+i);ctx.fillRect(-6,-3,12,6);ctx.restore();}  // Schnipsel
+    lina(560,730,1.4,{rim:'rgba(255,220,160,0.6)',head:Math.sin(t*0.9)*0.08+(Math.sin(t*6.3)>0.6?0.03:0)});chairBack(560,730,1.4,'#100906','rgba(255,220,160,0.3)');} },
+ { dur:9.5, frag:true,
+   start(){const b=f3b=csBus();csNoise(380,'lowpass',0.04,0.5);if(b){const h=AC.createGain();h.gain.value=0.3;h.connect(b);eulaSong(h,0,9.5,7.3);for(let i=0;i<8;i++)snip(0.4+i*0.42,b);
+     for(let i=0;i<4;i++)noise(0.5,{freq:1600,q:0.7,gain:0.05,when:4.2+i*0.55,dest:b});}},
+   ev:[[6.6,()=>{for(let i=0;i<14;i++)noise(0.06,{freq:3200,q:2,gain:0.09,when:i*0.13,dest:f3b});}]],
+   draw(t,k){X=ctx;camPush(640,380,1+k*0.06);
+    ctx.fillStyle='#6a4a2c';ctx.fillRect(-100,-100,W+200,H+200);ctx.strokeStyle='rgba(40,24,12,.35)';ctx.lineWidth=2;for(let i=0;i<12;i++){ctx.beginPath();ctx.moveTo(-100,i*70+20);ctx.bezierCurveTo(300,i*70+40,900,i*70,1400,i*70+30);ctx.stroke();}
+    const lg=ctx.createRadialGradient(660,360,40,660,360,620);lg.addColorStop(0,'rgba(255,225,160,0.3)');lg.addColorStop(1,'rgba(0,0,0,0.55)');ctx.fillStyle=lg;ctx.fillRect(-100,-100,W+200,H+200);
+    // Kram auf dem Tisch
+    for(let i=0;i<5;i++){ctx.save();ctx.translate(150+i*26,150);ctx.rotate(0.3);ctx.fillStyle=['#c23a2a','#3a70b0','#e0b040','#60a050','#7a2a22'][i];rr(-6,-50,12,100,3);ctx.restore();}
+    ctx.fillStyle='#e8e0c8';ell(1120,190,46,46);ctx.fillStyle='#c8c0a8';ell(1120,190,36,36);
+    ctx.fillStyle='#d8cca8';for(let i=0;i<9;i++){ctx.save();ctx.translate(200+hash(i+500)*900,560+hash(i+510)*90);ctx.rotate(hash(i)*6);ctx.fillRect(-9,-4,18,8);ctx.restore();}
+    // Papierbogen mit dem Flügel
+    ctx.save();ctx.translate(640,370);ctx.rotate(-0.06);
+    ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(-262,-160,530,330);ctx.fillStyle='#e9dfc4';ctx.fillRect(-270,-170,530,330);
+    ctx.translate(-150,0);ctx.scale(2.6,2.6);
+    const cut=clamp(t/3.6,0,1),lift=t>3.6?Math.min(1,(t-3.6)*3):0;
+    const F=[WING_F[0],WING_F[1],WING_F[2],WING_F[3],-WING_F[4]],Hh=[WING_H[0],WING_H[1],WING_H[2],WING_H[3],-WING_H[4]];
+    if(lift){ctx.fillStyle=`rgba(60,40,20,${0.25*lift})`;ell(F[0]+3,F[1]+4,F[2],F[3],F[4]);ell(Hh[0]+3,Hh[1]+4,Hh[2],Hh[3],Hh[4]);}
+    ctx.save();ctx.translate(-lift*1.5,-lift*2);
+    if(lift){ctx.fillStyle='#cdbb90';ell(...F);ctx.fillStyle='#b8a578';ell(...Hh);}
+    // Bleistift-Linie (gestrichelt) und schon geschnittener Teil
+    const seg=(e,a)=>{ctx.beginPath();ctx.ellipse(e[0],e[1],e[2],e[3],e[4],0,Math.PI*2*a);ctx.stroke();};
+    ctx.lineWidth=0.7;ctx.strokeStyle='rgba(70,60,50,.6)';ctx.setLineDash([2,2]);seg(F,1);seg(Hh,1);ctx.setLineDash([]);
+    ctx.lineWidth=1;ctx.strokeStyle='#4a3a28';seg(F,clamp(cut/0.65,0,1));if(cut>0.65)seg(Hh,(cut-0.65)/0.35);
+    // Augenfleck wird gemalt, dann der Name
+    const paint=clamp((t-4.2)/2.2,0,1);
+    if(paint>0){const r=paint;ctx.fillStyle='#3e2a1d';ell(66,-18,12*r,12*r);if(r>0.3){ctx.fillStyle='#c98a3a';ell(66,-18,9*r,9*r);}if(r>0.6){ctx.fillStyle='#e8dcc0';ell(66,-18,5.5*r,5.5*r);}if(r>0.85){ctx.fillStyle='#120c08';ell(66,-18,2.6,2.6);}
+      if(r>0.5){ctx.fillStyle='rgba(90,64,36,.55)';for(let k2=0;k2<7;k2++){if(k2/7>(r-0.5)*2)break;const a=-0.4+k2*0.45;ell(WING_F[0]+Math.cos(a)*40,WING_F[1]-Math.sin(a)*20,2.4,2.4);}}}
+    const nm=clamp((t-6.6)/1.9,0,1),letters='LINA'.slice(0,Math.ceil(nm*4));
+    if(nm>0){ctx.save();ctx.translate(34,22);ctx.rotate(-0.15);txt(letters,0,0,9,'#7a2a22','left','"Comic Sans MS",cursive');ctx.restore();}
+    ctx.restore();
+    // Werkzeug + Hand (Silhouette)
+    let tx,ty,tool;
+    if(t<3.6){const a=cut<0.65?cut/0.65:(cut-0.65)/0.35,e=cut<0.65?F:Hh,ang=Math.PI*2*a,ex=e[2]*Math.cos(ang),ey=e[3]*Math.sin(ang);tx=e[0]+ex*Math.cos(e[4])-ey*Math.sin(e[4]);ty=e[1]+ex*Math.sin(e[4])+ey*Math.cos(e[4]);tool='schere';}
+    else if(t<6.6){const r=clamp((t-4.2)/2.2,0,1);tx=66+Math.cos(t*9)*8*r;ty=-18+Math.sin(t*9)*8*r;tool='pinsel';}
+    else{tx=34+nm*30;ty=22-nm*4+Math.sin(t*20)*1.2;tool='stift';}
+    ctx.save();ctx.translate(tx,ty);
+    if(tool==='schere'){const o=0.25+0.2*Math.abs(Math.sin(t*7.5));ctx.strokeStyle='#8a8a90';ctx.lineWidth=1.6;ctx.save();ctx.rotate(-0.6+o);ln(0,0,22,0);ctx.restore();ctx.save();ctx.rotate(-0.6-o);ln(0,0,22,0);ctx.restore();
+      ctx.strokeStyle='#c23a2a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(26,-10,5,0,7);ctx.stroke();ctx.beginPath();ctx.arc(26,8,5,0,7);ctx.stroke();}
+    else if(tool==='pinsel'){ctx.strokeStyle='#7a2a22';ctx.lineWidth=2.4;ln(2,-2,30,-30);ctx.fillStyle='#c98a3a';ell(1,-1,3,5,-0.8);}
+    else{ctx.fillStyle='#7a2a22';ctx.save();ctx.rotate(-0.7);rr(0,-3,30,6,2);ctx.restore();}
+    const hp=tool==='schere'?[30,0]:tool==='pinsel'?[26,-26]:[22,-18];f3Hand(hp[0],hp[1],0.9+(tool==='schere'?Math.sin(t*7.5)*0.04:0));ctx.restore();
+    // die andere Hand hält das Papier fest
+    f3Hand(-42,44,2.3,true);
+    ctx.restore();
+    // eine echte kleine Motte setzt sich ins Licht
+    if(t>5){const u=clamp((t-5)/2.4,0,1),m=u*u*(3-2*u);tinyMoth(1180-m*190+Math.sin(t*3)*30*(1-m),60+m*170+Math.cos(t*4)*20*(1-m),1.6,m<1?t:0.42+Math.sin(t*0.8)*0.02);}
+   } },
+ { dur:11, frag:true,
+   start(){const b=f3b=csBus();csNoise(380,'lowpass',0.05,0.5);if(b){const h=AC.createGain();h.gain.value=0.3;h.connect(b);eulaSong(h,0,1.8,16.8);}},
+   ev:[[1.9,()=>{noise(0.03,{freq:3000,gain:0.3,dest:f3b});tone(1200,0.03,{gain:0.05,dest:f3b});}],
+       [2.4,()=>{tone(660,3,{gain:0.045,attack:0.8,dest:f3b});tone(990,3,{gain:0.03,attack:1,dest:f3b});tone(1320,2.5,{gain:0.015,attack:1.2,when:0.3,dest:f3b});}],
+       [4.6,()=>{noise(1,{freq:220,type:'lowpass',gain:0.3,attack:0.2,dest:f3b});tone(55,2.2,{gain:0.14,slide:42,attack:0.3,dest:f3b});}],
+       [6.6,()=>{noise(0.08,{freq:4000,gain:0.4,dest:f3b});tone(2600,1.2,{gain:0.05,slide:3400,dest:f3b});}],[7.3,()=>{tone(523,2.4,{type:'triangle',gain:0.06,dest:f3b});tone(392,3,{type:'triangle',gain:0.05,when:0.9,dest:f3b});}]],
+   draw(t,k){X=ctx;
+    if(t<6.6){camPush(600,380,1.05+t*0.02);f3Room(t);return;}
+    const u=t-6.6;camPush(640,360,1+u*0.025);
+    const bg=ctx.createRadialGradient(640,380,60,640,380,760);bg.addColorStop(0,'#4a3420');bg.addColorStop(1,'#120a05');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    ctx.save();ctx.translate(640,350);ctx.rotate(-0.025);
+    ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(-306,-210,628,484);ctx.fillStyle='#e6dcc4';ctx.fillRect(-314,-222,628,478);
+    ctx.save();ctx.beginPath();ctx.rect(-292,-200,584,370);ctx.clip();ctx.translate(0,-200);ctx.scale(0.5,0.5);ctx.translate(-610,-40);f3Room(4.2,true);ctx.restore();
+    txt('Werkraum, November 1993',0,212,22,'#3a3a6a','center','"Comic Sans MS",cursive');
+    ctx.restore();
+    const fl=Math.max(0,1-u/0.7);if(fl>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(255,250,235,${fl})`;ctx.fillRect(0,0,W,H);}
+   } },
+];
+// Szene 3: Lina hebt die fertige Laterne, macht das Licht aus – an der Wand erscheint ein riesiger Mottenschatten
+function f3Room(t,photo){X=ctx;const lamp=t<1.9?1:0,lit=clamp((t-2.4)/0.9,0,1)*(t<2.6?(hash(T*30|0)>0.4?1:0.3):1);
+  workRoom(t,{lamp});
+  const reach=clamp(t/1.6,0,1),r=0.25+0.45*reach*reach*(3-2*reach);
+  const s=1.45,hx=560+(-34-r*40)*s,hy=730+(-118-r*120)*s,tipX=hx+140,tipY=hy-150-reach*20,lx=tipX,ly=tipY+70+Math.sin(T*1.6)*2;
+  if(lit>0){const sh=clamp((t-2.8)/1.6,0,1),flap=t>4.6&&t<5.8?Math.sin((t-4.6)/1.2*Math.PI):0;
+    ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(lx,ly-80,20,lx,ly-80,620);g.addColorStop(0,`rgba(255,170,80,${0.38*lit})`);g.addColorStop(1,'rgba(255,170,80,0)');ctx.fillStyle=g;ctx.fillRect(-100,-100,W+200,600);ctx.restore();
+    if(sh>0){ctx.save();ctx.translate(lx+30,250);ctx.scale(3.3*sh*(1-flap*0.35),3.3*sh);ctx.fillStyle=`rgba(10,5,2,${0.8*sh})`;ctx.shadowColor=`rgba(10,5,2,${0.8*sh})`;ctx.shadowBlur=40;
+      for(const sx of[-1,1]){ell(sx*WING_F[0],WING_F[1],WING_F[2],WING_F[3],-sx*WING_F[4]);ell(sx*WING_H[0],WING_H[1],WING_H[2],WING_H[3],-sx*WING_H[4]);}
+      ell(0,2,12,44);ctx.restore();}}
+  ctx.strokeStyle='#3a2a18';ctx.lineWidth=5;ctx.lineCap='round';ln(hx,hy,tipX,tipY);ctx.lineWidth=1.5;ln(tipX,tipY,lx,ly-48*0.95);
+  mothLantern(lx,ly,0.95,{p:1,lit});
+  lina(560,730,s,{rim:lit?`rgba(255,190,110,${0.5+0.4*lit})`:'rgba(255,220,160,0.6)',reach:r,head:-0.05-clamp((t-4)/1.5,0,1)*0.12});
+  chairBack(560,730,s,'#100906',lit?'rgba(255,190,110,0.35)':'rgba(255,220,160,0.3)');
+  if(photo)tinyMoth(lx+70,ly+40,1.2,0.4);}
+const FRAGS={1:{t:'Eröffnung',thumb:[0,6.2],scenes:FRAG1},2:{t:'Samstagskonzert',thumb:[1,4],scenes:FRAG2},3:{t:'Die Laterne',thumb:[2,4.4],scenes:FRAG3}};
 const MEM_N=5;
 function fragOpen(n){return!!FRAGS[n]&&(save.fragmente.includes(n)||save.night>n||save.beat5);}
 function playFragment(n,onEnd){if(!save.fragmente.includes(n)){save.fragmente.push(n);persist();}
@@ -1418,7 +1579,7 @@ function onClick(x,y,pt){
   case'memories':memClick(x,y);break;
   case'intro':if(sceneT>1.5)startNight(1);break;
   case'play':{const g=G;
-    if(g.tape&&g.tapeT>2&&inR(x,y,TAPE_MUTE)){g.tape=null;SFX.click();return;}
+    if(g.tape&&g.tapeT>2&&inR(x,y,tapeMute())){g.tape=null;SFX.click();return;}
     if(inR(x,y,CAMBAR)){if(pt!=='mouse')toggleCam();return;}
     if(g.camUp){for(const c of CAMS)if(Math.abs(x-c.x)<32&&Math.abs(y-c.y)<14)setCam(c.id);return;}
     const wx=x+g.pan;

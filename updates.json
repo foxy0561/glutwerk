@@ -253,9 +253,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-13T23:23:21+01:00",
-   "n14": 17,
+   "last": "2026-12-13T23:56:13+01:00",
+   "n14": 18,
    "items": [
+    {
+     "d": "2026-12-13",
+     "t": "Motte bewegt Flügel und Kopf einzeln, richtet sich am Licht drohend auf statt zu fliegen"
+    },
     {
      "d": "2026-12-13",
      "t": "Überarbeitete Animatronic-Designs – Motte und Eula jetzt vollständig, Augenleuchten sitzt genau"
@@ -299,10 +303,6 @@
     {
      "d": "2026-12-13",
      "t": "Neue Erinnerung nach Nacht 3 „Die Laterne“ – Lina bastelt ihre Mottenlaterne. Anruf verdeckt die Kamera-Karte nicht mehr (CAM 8 lässt sich wieder antippen)"
-    },
-    {
-     "d": "2026-12-12",
-     "t": "Neue Erinnerung nach Nacht 2 „Samstagskonzert“ – Eula singt, jemand sitzt allein in der ersten Reihe. Anruf jetzt auch auf dem Handy stumm schaltbar"
     }
    ]
   },
@@ -437,5 +437,5 @@
    ]
   }
  },
- "stand": "2026-12-13T22:23+00:00"
+ "stand": "2026-12-13T22:56+00:00"
 }

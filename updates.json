@@ -305,9 +305,13 @@
    ]
   },
   "glutwerk/": {
-   "last": "2026-12-12T14:59:26+01:00",
-   "n14": 9,
+   "last": "2026-12-13T06:44:20+01:00",
+   "n14": 10,
    "items": [
+    {
+     "d": "2026-12-13",
+     "t": "Einstellungen lassen sich jetzt besser mit der Tastatur bedienen (Fokus, Tab, Schalter-Beschriftung) – verbessert"
+    },
     {
      "d": "2026-12-12",
      "t": "Ladebildschirm erscheint nur noch, wenn das Laden wirklich lange dauert (Seitenwechsel erst nach 1,5 s, Spielstart nach 0,9 s)"
@@ -351,10 +355,6 @@
     {
      "d": "2026-11-14",
      "t": "Durchsicht – Handy-Leisten repariert, Updates am Handy einklappbar, UPDATE-Schild und Versionen automatisch"
-    },
-    {
-     "d": "2026-11-13",
-     "t": "Seiten laden sich selbst neu, wenn online eine neuere Version liegt"
     }
    ]
   },
@@ -413,5 +413,5 @@
    ]
   }
  },
- "stand": "2026-12-13T03:19+00:00"
+ "stand": "2026-12-13T05:44+00:00"
 }

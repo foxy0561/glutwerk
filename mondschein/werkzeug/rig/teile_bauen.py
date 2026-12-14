@@ -11,7 +11,7 @@ CFG={'otto':{
   'oberarm_rechts':('armR_o','torso',55,(272,198)),'unterarm_rechts':('armR_u','armR_o',56,(300,302)),'hand_rechts':('handR','armR_u',57,(318,400)),
   'oberschenkel_links':('beinL_o','torso',30,(145,395)),'unterschenkel_links':('beinL_u','beinL_o',28,(145,520)),'fuss_links':('fussL','beinL_u',29,(140,625)),
   'oberschenkel_rechts':('beinR_o','torso',30,(255,395)),'unterschenkel_rechts':('beinR_u','beinR_o',28,(252,520)),'fuss_rechts':('fussR','beinR_u',29,(258,622)),
-  '_schwanz':{'poly':[(0,520),(150,520),(150,700),(0,700)],'piv':(110,600)}}}
+  '_schwanz':{'poly':[(0,520),(150,520),(150,700),(0,700)],'piv':(205,515)}}}
 def bauen(k):
   c=CFG[k];o=np.asarray(Image.open(f'{FIG}/{k}.png').convert('RGBA'));H,W=o.shape[:2];vis=o[...,3]>20
   L={};parts={};U=np.zeros((H,W),bool)
@@ -19,7 +19,11 @@ def bauen(k):
     a=np.asarray(Image.open(f'{HIER}/teile/{k}/{f}.png').convert('RGBA')).copy();a[...,3]=np.where(a[...,3]<8,0,a[...,3])
     L[n]=a;U|=a[...,3]>20;parts[n]={'px':piv[0],'py':piv[1],'par':par,'z':z}
   rest=vis&~U;yy,xx=np.mgrid[0:H,0:W]
-  if '_schwanz' in c:
+  sf=f'{HIER}/teile/{k}/schwanz.png'
+  if os.path.exists(sf):   # Foxys eigener Schwanz
+    a=np.asarray(Image.open(sf).convert('RGBA')).copy();a[...,3]=np.where(a[...,3]<8,0,a[...,3]);L['schwanz']=a
+    S=c.get('_schwanz',{'piv':(W//2,H//2)});parts['schwanz']={'px':S['piv'][0],'py':S['piv'][1],'par':'torso','z':10};rest&=~(a[...,3]>20)
+  elif '_schwanz' in c:
     S=c['_schwanz'];m=Image.new('L',(W,H));ImageDraw.Draw(m).polygon(S['poly'],fill=255);tail=rest&(np.asarray(m)>0)
     lab,nl=ndimage.label(tail);sz=ndimage.sum(tail,lab,range(1,nl+1));tail=lab==(1+int(np.argmax(sz)))
     rest&=~tail

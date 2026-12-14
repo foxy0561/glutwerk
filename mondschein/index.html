@@ -391,6 +391,7 @@ function rigAng(kind,o,jy){const A={},s=(f,p=0)=>Math.sin(T*f+p),act=o.act||0,ar
   if(P.schal)A.schal=[s(1.3,ph)*0.05+act*s(2.4)*0.08-hd*1.5+sc*s(18)*0.05,0,0];
   if(P.barthL){A.barthL=[s(1.7,ph)*0.04+act*s(6)*0.06,0,0];A.barthR=[-s(1.7,ph+1)*0.04-act*s(6,1)*0.06,0,0];}
   if(P.krone)A.krone=[s(0.9,ph+0.4)*0.015,0,0];
+  if(P.hut&&o.hatFly)A.hut=o.hatFly;   // [Drehung, dx, dy] in Bild-Pixeln: Zylinder fliegt weg (Fidels Todes-Animation)
   for(const sd of['L','R']){const out=sd==='L'?1:-1,p=sd==='L'?0:1.7,w=!!P['fluegel'+sd+'_o'];
     const U=w?'fluegel'+sd+'_o':'arm'+sd+'_o',Lw=w?'fluegel'+sd+'_u':'arm'+sd+'_u',Hd='hand'+sd;
     let up=0.03+0.022*s(1.1,p+ph),lo=-(0.05+0.04*s(1.3,p+1+ph)),hn=0.05*s(1.9,p+2+ph);
@@ -542,7 +543,7 @@ function tryMove(a){
   if(nl==='pond1'||nl==='pond3')SFX.splash();
 }
 function attack(id){const g=G;g.attacker=id;g.attackTimer=3;g.lightL=g.lightR=false;}
-function jumpscare(who){scene='scare';sceneT=0;scareWho=who;(window.glutwerkErfolg||function(){})(G.powerOut?'mt-tod-strom':'mt-tod-'+who);stopAmb();stopMusicBox();if(who==='fidel'){G.foxScreamed=false;noise(0.45,{freq:500,q:0.4,gain:0.4});tone(70,0.8,{type:'sawtooth',gain:0.12,slide:40});}else SFX.scream();
+function jumpscare(who){scene='scare';sceneT=0;scareWho=who;(window.glutwerkErfolg||function(){})(G.powerOut?'mt-tod-strom':'mt-tod-'+who);stopAmb();stopMusicBox();if(who==='fidel'){G.foxScreamed=false;G.foxTadaa=false;noise(0.45,{freq:500,q:0.4,gain:0.4});tone(70,0.8,{type:'sawtooth',gain:0.12,slide:40});}else SFX.scream();
   overTip=TIPS[who==='eula'&&G.powerOut?'power':who]||TIPS[who]||'';}
 function powerOut(){const g=G;g.powerOut=true;g.doorL=g.doorR=g.lightL=g.lightR=g.vent=false;g.camUp=false;g.attacker=null;g.motte.active=false;
   g.poTimer=rnd(3,6);g.poStage=0;SFX.powerdown();if(amb){amb.hg.gain.value=0;amb.fg.gain.value=0;amb.lg.gain.value=0;}}
@@ -625,7 +626,7 @@ function updatePlay(dt){
 // und wirkt umso besser, je näher er ist – manchmal aber nur halb oder gar nicht.
 const FOXP=[null,{x:628,y:458,s:0.6},{x:640,y:500,s:0.74},{x:430,y:590,s:1.0},{x:760,y:705,s:1.42},{x:640,y:1090,s:2.2}];
 const CURT_OPEN=[0,0.3,0.85,1,1,1];
-const PODEST={x:1010,y:470,w:160,h:250};
+const PODEST={x:1010,y:405,w:160,h:250};   // endet über dem Umdreh-Knopf, damit Beschriftung und Ladebalken sichtbar bleiben
 const TURNBTN={x:930,y:668,w:320,h:44};
 const SCHOCK_KOSTEN=8;
 function toggleTurn(){const g=G;if(!g||scene!=='play'||g.camUp)return;g.back=!g.back;noise(0.28,{freq:700,q:0.5,gain:0.18});}
@@ -2208,19 +2209,36 @@ function drawScareBg(who){
   ctx.fillStyle=`rgba(0,0,0,${po?0.82:(who==='motte'?0.25:0.45)})`;ctx.fillRect(0,0,W,H);
 }
 // Fidels eigene Todes-Animation: Vorhang fegt übers Bild, Augen im Dunkeln, Zauber-Puff, Spielkarten fliegen, dann der Sprung
-function drawFoxScare(){const t=sceneT;X=ctx;SHADE=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+// Hintergrund wird einmal klein gerechnet und weich hochskaliert (statt ctx.filter in jedem Bild: schneller auf dem Handy, geht auch auf iPhones)
+const foxBg=document.createElement('canvas');foxBg.width=320;foxBg.height=180;foxBg.g=null;
+function foxTear(k,side){   // eine Vorhanghälfte mit gerissener Kante, k=0 geschlossen … 1 ganz weg
+  const e=1-Math.pow(1-k,2.4),dir=side?1:-1,edge=W/2+dir*e*W*0.62;
+  ctx.save();ctx.beginPath();ctx.moveTo(side?W+40:-40,-10);
+  for(let i=0;i<=24;i++){const y=-10+i*(H+20)/24,j=(hash(i*3+side*50)-0.5)*70*(0.4+e);ctx.lineTo(edge+j,y);}
+  ctx.lineTo(side?W+40:-40,H+10);ctx.closePath();ctx.clip();
+  const x0=side?edge-60:edge-W*0.62-60;for(let i=0;i<14;i++){ctx.fillStyle=i%2?'#4a0b12':'#6b131c';ctx.fillRect(x0+i*70,0,72,H);}
+  ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(side?edge-40:edge-30,0,70,H);ctx.restore();
+  ctx.strokeStyle='#d4b040';ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<=24;i++){const y=-10+i*(H+20)/24,j=(hash(i*3+side*50)-0.5)*70*(0.4+e);if(i)ctx.lineTo(edge+j+dir*6,y);else ctx.moveTo(edge+j+dir*6,y);}ctx.globalAlpha=0.5*(1-k);ctx.stroke();ctx.globalAlpha=1;}
+function drawFoxScare(){const t=sceneT;X=ctx;SHADE=false;
+  if(foxBg.g!==G){ctx.save();drawBackScene(false);ctx.restore();foxBg.getContext('2d').drawImage(cv,0,0,foxBg.width,foxBg.height);foxBg.g=G;}
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   const shake=t>0.75?(1-Math.min(1,(t-0.75)/1.4))*28:0,ox=rnd(-shake,shake),oy=rnd(-shake,shake);
-  ctx.save();ctx.translate(ox,oy);ctx.filter='blur(4px)';drawBackScene(false);ctx.filter='none';ctx.restore();
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(foxBg,ox-12,oy-12,W+24,H+24);ctx.restore();
   ctx.fillStyle=`rgba(0,0,0,${t<0.75?0.75:0.45})`;ctx.fillRect(0,0,W,H);
   if(t<0.4){const k=t/0.4,x=-W*1.1+k*W*2.3;for(let i=0;i<14;i++){ctx.fillStyle=i%2?'#4a0b12':'#6b131c';ctx.fillRect(x+i*70,0,72,H);}ctx.fillStyle='#d4b040';ctx.fillRect(x+980,0,10,H);}
   else if(t<0.75){const k=(t-0.4)/0.35;renderEyes(ctx,'fidel',640,360+headY('fidel')*1.4,1.4);
     ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<40;i++){const a=hash(i+5)*7,r=k*(140+hash(i)*260);ctx.fillStyle=`rgba(${180+hash(i+1)*75|0},140,255,${0.7*(1-k)})`;ctx.beginPath();ctx.arc(640+Math.cos(a)*r,330+Math.sin(a)*r,3+hash(i+2)*5,0,7);ctx.fill();}ctx.restore();}
   else{const k=Math.min(1,(t-0.75)/0.22),e=1-Math.pow(1-k,3),s=0.9+e*2.2,cx=640+ox*1.5,cy=360+headY('fidel')*s+oy*1.5+(1-e)*160;
-    const o={jaw:0.55+0.45*Math.abs(Math.sin(t*20)),hollow:true,head:Math.sin(t*26)*0.06};
+    const hq=clamp((t-0.8)/1.0,0,1);   // Zylinder hüpft vom Kopf, dreht sich und fällt rechts aus dem Bild
+    const o={jaw:0.55+0.45*Math.abs(Math.sin(t*20)),hollow:true,head:Math.sin(t*26)*0.06,hatFly:hq>0?[hq*5,hq*620,-520*hq+1400*hq*hq]:null};
     renderAnim(ctx,'fidel',cx,cy,s,o);renderEyes(ctx,'fidel',cx,cy,s,o);
+    if(t>0.8&&t<1.5){const q=(t-0.8)/0.7,hx=cx+10*s,hy=360-34*s;   // Zauberfunken, wo der Hut abspringt
+      ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<26;i++){const a=hash(i+70)*7,r=q*(60+hash(i+71)*240)*Math.min(2,s*0.6),sz=(2+hash(i+72)*4)*(1-q*0.6);
+        ctx.fillStyle=i%3?`rgba(210,160,255,${1-q})`:`rgba(255,215,120,${1-q})`;ctx.beginPath();ctx.arc(hx+Math.cos(a)*r,hy+Math.sin(a)*r+q*q*80,sz,0,7);ctx.fill();}ctx.restore();}
     for(let i=0;i<10;i++){const q=((t-0.75)*1.6+hash(i+30))%1,a=hash(i+31)*Math.PI*2,d=60+q*700,sz=20+q*90;ctx.save();ctx.translate(640+Math.cos(a)*d,360+Math.sin(a)*d*0.7);ctx.rotate(a+q*6);ctx.globalAlpha=Math.min(1,q*3);
       ctx.fillStyle='#f2ede0';ctx.fillRect(-sz/2,-sz*0.7,sz,sz*1.4);ctx.fillStyle=i%2?'#c22':'#111';ctx.font=`bold ${sz*0.6|0}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(['♥','♠','♦','♣'][i%4],0,0);ctx.restore();}
-    if(t<0.82){ctx.fillStyle='rgba(255,255,255,0.85)';ctx.fillRect(0,0,W,H);}
+    if(t<0.8){ctx.fillStyle='rgba(255,255,255,0.7)';ctx.fillRect(0,0,W,H);}
+    if(t<1.1){const k=(t-0.75)/0.35;foxTear(k,0);foxTear(k,1);}   // Bild reißt wie ein Vorhang auf
     ctx.fillStyle=`rgba(110,0,140,${0.12+Math.random()*0.12})`;ctx.fillRect(0,0,W,H);}
   drawNoise(0.08+(t>0.75?Math.random()*0.15:0));ctx.drawImage(vig,0,0);
 }
@@ -2335,7 +2353,9 @@ function update(dt){
   if(scene==='nightcard'&&sceneT>2.9){scene='play';sceneT=0;startAmb();if(G.tape)SFX.ring();}
   else if(scene==='play')updatePlay(dt);
   else if(scene==='cutscene')updateCS(dt);
-  else if(scene==='scare'&&scareWho==='fidel'&&sceneT<2.3){if(sceneT>0.75&&!G.foxScreamed){G.foxScreamed=true;SFX.scream();for(let i=0;i<6;i++)noise(0.08,{freq:4000,q:2,gain:0.2,when:i*0.07});}}
+  else if(scene==='scare'&&scareWho==='fidel'&&sceneT<2.3){
+    if(sceneT>0.4&&!G.foxTadaa){G.foxTadaa=true;tone(392,0.12,{type:'triangle',gain:0.09});for(const[f,d]of[[523,0],[659,6],[770,-14]])tone(f,0.5,{type:'triangle',gain:0.07,when:0.13,slide:f*0.82+d});}   // schiefes „Tadaa!“
+    if(sceneT>0.75&&!G.foxScreamed){G.foxScreamed=true;SFX.scream();noise(0.35,{freq:1400,q:0.7,gain:0.25});for(let i=0;i<6;i++)noise(0.08,{freq:4000,q:2,gain:0.2,when:i*0.07});}}
   else if(scene==='scare'&&sceneT>1.4){scene='over';sceneT=0;}
 }
 function draw(){

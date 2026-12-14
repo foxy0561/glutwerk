@@ -609,7 +609,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
 
 <!-- Erfolge-Fenster -->
 <div class="erf-wrap" id="erfWrap">
-  <div class="erf-win">
+  <div class="erf-win" role="dialog" aria-modal="true" aria-label="Erfolge">
     <button class="erf-x" id="erfX" type="button" title="Schließen" data-en-title="Close">×</button>
     <iframe id="erfFrame" title="Erfolge"></iframe>
   </div>
@@ -1436,6 +1436,15 @@ function closeInfo() {
 $("infoWrap").addEventListener("click", e => { if (e.target === $("infoWrap")) closeInfo(); });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") closeInfo();
+  if (e.key === "Tab" && $("infoWrap").classList.contains("open")) {   // Tab bleibt im Fenster
+    const f = [...$("infoBox").querySelectorAll("button, a[href], input, select, textarea")].filter(x => !x.disabled && x.getClientRects().length > 0);
+    if (f.length) {
+      const first = f[0], last = f[f.length - 1], a = document.activeElement;
+      if (!$("infoBox").contains(a)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+    }
+  }
   const c = e.target.closest && e.target.closest(".card[data-title]");
   if (c && e.target === c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openInfo(findGame(c.dataset.title), c); }
 });
@@ -1461,11 +1470,17 @@ function openErfolge() {
     $("erfFrame").src = "erfolge/?fenster=1";
   }
   else try { $("erfFrame").contentWindow.erfRender && $("erfFrame").contentWindow.erfRender(); } catch (e) {}
+  erfOpener = document.activeElement; $("erfWrap").firstElementChild.setAttribute("aria-label", L("Erfolge", "Achievements"));
   $("erfWrap").classList.add("open"); document.body.style.overflow = "hidden";
+  setTimeout(() => { try { $("erfX").focus({ preventScroll: true }); } catch (e) {} }, 30);
   if (location.hash !== "#erfolge") history.replaceState(null, "", "#erfolge");
 }
+let erfOpener = null;
 function closeErfolge() {
+  const war = $("erfWrap").classList.contains("open");
   $("erfWrap").classList.remove("open"); document.body.style.overflow = "";
+  if (war && erfOpener && erfOpener !== document.body && document.body.contains(erfOpener)) { try { erfOpener.focus({ preventScroll: true }); } catch (e) {} }
+  erfOpener = null;
   if (location.hash === "#erfolge") history.replaceState(null, "", location.pathname + location.search);
   renderGlut(); renderErfCount();
 }

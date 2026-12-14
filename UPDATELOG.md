@@ -1,5 +1,19 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-14 – Schwerpunkt B (Tastatur: Spiel-Übersicht, Erfolge-Fenster)
+- Spiel-Übersicht (`openInfo`): Tab bleibt jetzt im Fenster (vorher wanderte der Fokus nach 2 Tab-Schritten hinter das Fenster). Erfolge-Fenster: Fokus springt auf „Schließen“, kehrt beim Schließen zum Auslöser zurück, Dialog-Rolle + Name (Deutsch/Englisch).
+- Getestet: Startseite 1366 und 390 px, 8× Tab / 3× Umschalt+Tab bleibt im Info-Fenster, Escape gibt Fokus an Karte zurück, Erfolge-Fenster Fokus auf Schließen, keine Konsolenfehler. Karten-Tab nicht geändert.
+- Offen: Tab innerhalb des Erfolge-iframes ist nicht abgefangen (Iframe ist ein eigenes Dokument).
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Neuer Erfolg oder kleine Komfortfunktion für Klarwasser oder Shardfall (C).
+2. Riftward: Menü- und Hauptbildschirm-Texte schrittweise mit lang.js übersetzen (nur Menüs).
+3. Kammerwerk: lang.js einbinden und Texte übersetzen.
+4. Freunde-/Events-Fenster auf Tastatur und Fokus prüfen.
+
 ## 2026-12-13 – Schwerpunkt B (Einstellungen, Tastatur)
 - Einstellungen-Fenster: Fokus springt beim Öffnen auf „Schließen“, Tab bleibt im Fenster (Umschalt+Tab ebenso), nach dem Schließen kehrt der Fokus zum Zahnrad zurück, sichtbarer Fokusrahmen, Schalter/Regler haben Namen für Screenreader (Deutsch/Englisch).
 - Getestet: Startseite und Karten-Tab auf 1366 und 390 px, 30× Tab bleibt im Fenster, Escape schließt, Fokus zurück, keine Konsolenfehler. Startseite hatte keine unbeschrifteten Knöpfe/Links.

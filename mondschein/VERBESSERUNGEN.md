@@ -69,3 +69,8 @@ Stand: Bau-Modus (Raster 12x8, 8 Gegenstände, Abreißen), Tag-Modus (Gäste kom
 - Die mitgelieferten Teile überlappten und hatten Lücken; die Teile wurden deshalb sauber aus den Komplettbildern neu ausgeschnitten.
 - Bewegt wird: Kopf, Ohren, Arme (Oberarm, Unterarm, Hand), Flügel (Eula), Schwanz, Hut, Schal, Krone. Augen und schwarze Augenhöhlen folgen dem Kopf.
 - Parameter: `o.act` (Hover), `o.wave` (Otto winkt), `o.arms` (Arme heben), `o.scare` (Zittern). Bis der Atlas geladen ist, wird das alte Einzelbild gezeigt.
+
+## Hinweis: Einzelteile von Otto, Eula, Kasimir, Fidel (neu gebaut, Dezember 2026)
+- Die Teile (`img/figuren/<name>/rig.webp` + `rig.json`) baut `werkzeug/rig/build.py` aus Foxys Bildern `img/figuren/<name>.png`. Die Bereiche (Arme, Hände, Flügel, Kopf, Ohren, Hut, Krone, Schal, Schwanz) stehen oben in `CFG`. Beine und Füße bewegen sich nicht und bleiben im Körper, damit nichts abgeschnitten wird.
+- Foxys eigene Hand-Teile liegen in `werkzeug/rig/teile/` (`otto_handL.png` usw., gleiche Größe wie das ganze Bild) und werden automatisch benutzt. Nicht verändern.
+- Nach dem Bauen muss `const RIGM=` in `index.html` mit den neuen `rig.json`-Daten ersetzt werden (das Spiel liest die Daten von dort).

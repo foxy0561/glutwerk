@@ -253,9 +253,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-14T02:11:54+01:00",
-   "n14": 21,
+   "last": "2026-12-14T02:26:54+01:00",
+   "n14": 22,
    "items": [
+    {
+     "d": "2026-12-14",
+     "t": "Otto hat jetzt Foxys eigenen Schwanz, der hinter den Beinen hin und her schwingt"
+    },
     {
      "d": "2026-12-14",
      "t": "Otto besteht jetzt aus Foxys eigenen, sauberen Einzelteilen – Kopf, Körper, Arme, Hände, Beine und Füße in der richtigen Reihenfolge"
@@ -299,10 +303,6 @@
     {
      "d": "2026-12-13",
      "t": "Neuer Animatronic Fidel, der Zauberfuchs – dreh dich um (S), halte ihn im Licht und schock ihn am Podest zurück (X). Mit eigener Todes-Animation"
-    },
-    {
-     "d": "2026-12-13",
-     "t": "Im Laden laufen Gäste jetzt um Tische und Pflanzen herum, zugestellte Tische werden rot markiert. Behoben: Essen für gegangene Gäste blieb ewig in der Hand"
     }
    ]
   },
@@ -437,5 +437,5 @@
    ]
   }
  },
- "stand": "2026-12-14T01:12+00:00"
+ "stand": "2026-12-14T01:27+00:00"
 }

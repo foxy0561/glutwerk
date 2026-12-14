@@ -1,0 +1,2 @@
+Foxys Reihenfolge (unten -> oben): Beine/Füße unter dem Körper, Körper, Oberarme über dem Körper, Unterarme über den Oberarmen, Hände über allem, Kopf über dem Körper.
+Otto-Hände liegen schon in glutwerk/mondschein/werkzeug/rig/teile/ (otto_handL/R.png).

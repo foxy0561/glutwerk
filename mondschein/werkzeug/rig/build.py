@@ -152,4 +152,6 @@ def build(k):
   for n,m in masks.items():v[m]=rng.randint(80,255,3)
   pass
   return M
-for k in (sys.argv[1:] or CFG):build(k);print('ok',k)
+for k in (sys.argv[1:] or CFG):
+  if os.path.exists(os.path.join(TEILE,k,'koerper.png')):print(k,'hat Foxys eigene Teile -> teile_bauen.py benutzen');continue
+  build(k);print('ok',k)

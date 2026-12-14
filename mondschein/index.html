@@ -1114,7 +1114,7 @@ function drawCS(){
   const fade=Math.max(0,1-t/0.7,1-(sc.dur-t)/0.7);if(fade>0){ctx.fillStyle=`rgba(0,0,0,${Math.min(1,fade)})`;ctx.fillRect(0,0,W,H);}
   if(sc.sub&&t>0.8&&t<sc.dur-0.5){ctx.globalAlpha=Math.min(1,(t-0.8)*2,(sc.dur-0.5-t)*2);txt(sc.sub,640,H-29,20,'#ece4cf','center');ctx.globalAlpha=1;}
   // Überspringen
-  ctx.globalAlpha=0.55+0.45*Math.min(1,CS.hold*3);txt('Halten: Überspringen',W-80,H-29,14,'#999','right');
+  ctx.globalAlpha=0.55+0.45*Math.min(1,CS.hold*3);txt('Halten: Überspringen',W-80,H-29,IS_TOUCH?19:14,'#999','right');
   ctx.strokeStyle='#555';ctx.lineWidth=3;ctx.beginPath();ctx.arc(W-52,H-29,11,0,7);ctx.stroke();
   ctx.strokeStyle='#e3b341';ctx.beginPath();ctx.arc(W-52,H-29,11,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,CS.hold/0.9));ctx.stroke();ctx.globalAlpha=1;
 }
@@ -1621,7 +1621,179 @@ function f3Room(t,photo){X=ctx;const lamp=t<1.9?1:0,lit=clamp((t-2.4)/0.9,0,1)*(
   lina(560,730,s,{rim:lit?`rgba(255,190,110,${0.5+0.4*lit})`:'rgba(255,220,160,0.6)',reach:r,head:-0.05-clamp((t-4)/1.5,0,1)*0.12});
   chairBack(560,730,s,'#100906',lit?'rgba(255,190,110,0.35)':'rgba(255,220,160,0.3)');
   if(photo)tinyMoth(lx+70,ly+40,1.2,0.4);}
-const FRAGS={1:{t:'Eröffnung',thumb:[0,6.2],scenes:FRAG1},2:{t:'Samstagskonzert',thumb:[1,4],scenes:FRAG2},3:{t:'Die Laterne',thumb:[2,4.4],scenes:FRAG3}};
+// ---- Fragment 4: Laternenfest-Abend, Lina folgt etwas Leuchtendem in den Teichraum ----
+// eigene Laternen-Melodie (4/4, Glockenspiel + Summen), ein Schlag = 0,4 s
+const LSONG_B=0.4;
+const LSONG=[[7,1],[9,1],[7,1],[4,1],[5,1],[7,1],[5,2],[4,1],[5,1],[7,1],[12,1],[11,2],[9,2],[7,1],[9,1],[7,1],[4,1],[2,1],[4,1],[5,2],[7,1],[4,1],[2,1],[0,1],[0,2],[null,2]];
+function laternSong(bus,t0,t1,off,g=1){if(!AC||!bus)return;const tot=LSONG.reduce((a,n)=>a+n[1],0)*LSONG_B;
+  for(let rep=Math.floor(off/tot);rep*tot<off+(t1-t0);rep++){let s=rep*tot;
+    for(const[n,l]of LSONG){const w=s-off+t0,d=l*LSONG_B;s+=d;if(n===null||w<t0-0.01||w>=t1)continue;const f=523*Math.pow(2,n/12);
+      tone(f,0.7,{type:'triangle',gain:0.05*g,when:w,dest:bus});tone(f*2,0.25,{gain:0.014*g,when:w,dest:bus});tone(f/2,d*0.95,{gain:0.03*g,attack:0.08,when:w,dest:bus});}}}
+function glowAt(x,y,r,a,c='255,180,90'){if(a<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,y,2,x,y,r);
+  g.addColorStop(0,`rgba(${c},${0.45*a})`);g.addColorStop(0.35,`rgba(${c},${0.15*a})`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.restore();}
+// einfache Papierlaterne der anderen Kinder (0 Ball, 1 Stern, 2 Mond), Aufhängung bei y-30
+function paperLantern(x,y,s,kind,col,fk){X=ctx;ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle='#2a1a0e';ctx.lineWidth=1.5;ln(0,-30,0,-20);ctx.fillStyle=col;
+  if(kind===1){starP(0,0,24);ctx.fillStyle=`rgba(255,240,190,${0.5*fk})`;starP(0,0,11);}
+  else if(kind===2){ell(0,0,21,21);ctx.fillStyle=`rgba(255,240,190,${0.35*fk})`;ell(-6,0,9,14);ctx.fillStyle='rgba(10,6,4,.6)';ell(9,-5,16,18);}
+  else{ell(0,0,22,19);ctx.fillStyle=`rgba(255,240,190,${0.4*fk})`;ell(-4,-2,12,10);ctx.fillStyle='#4a2a14';ctx.fillRect(-14,-21,28,5);ctx.fillRect(-14,16,28,5);}
+  ctx.restore();}
+// Kind von der Seite (Schattenriss) mit Laternenstab, Blick nach rechts; fx = Blickrichtung (1 rechts, -1 links). Gibt die Aufhängung der Laterne zurück.
+function sideKid(x,y,s,ph,o={}){const wk=o.walk??1,fx=o.fx??1,sw=Math.sin(ph)*wk,bob=Math.abs(Math.cos(ph))*3*wk,up=o.raise||0;
+  const hx=36-up*4,hy=-120-up*24,tx=hx+56,ty=hy-112,swg=Math.sin(ph*0.5+0.6)*0.12*wk+(o.swing||0),lx=tx+Math.sin(swg)*26,ly=ty+Math.cos(swg)*26;
+  const P={x:x+s*fx*lx,y:y+s*(ly-bob)};if(o.dry)return P;
+  X=ctx;const col=o.col||'#0b0705';ctx.save();ctx.translate(x,y);ctx.scale(s*fx,s);ctx.translate(0,-bob);
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineCap='round';ctx.lineWidth=15;
+  for(const k of[1,-1]){const a=sw*0.45*k,fx2=Math.sin(a)*84,fy=-84+Math.cos(a)*84+bob;ctx.beginPath();ctx.moveTo(0,-84);ctx.lineTo(fx2,fy-5);ctx.stroke();ell(fx2+7,fy-4,13,7);}
+  poly([[-27,-76],[29,-76],[20,-148],[10,-166],[-14,-166],[-22,-148]]);ell(3,-194,27,29);ell(27,-190,6,5);
+  if(o.braids){ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-18,-194);ctx.quadraticCurveTo(-36+sw*3,-170,-30+sw*4,-146);ctx.stroke();ctx.fillStyle=o.bow||'#7a2a22';ell(-31,-174,7,5,0.4);ell(-23,-178,7,5,-0.5);ctx.fillStyle=col;}
+  if(o.hat){ctx.fillStyle=o.hat;poly([[-20,-212],[24,-214],[4,-262]]);ctx.fillStyle='#e8e0c8';ell(4,-262,6,6);ctx.fillStyle=col;}
+  ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(4,-150);ctx.quadraticCurveTo(26,-140,hx,hy);ctx.stroke();
+  ctx.strokeStyle='#6a4a2c';ctx.lineWidth=4.5;ln(hx,hy,tx,ty);ctx.strokeStyle='#4a3420';ctx.lineWidth=1.3;ln(tx,ty,lx,ly);
+  if(o.rim){ctx.strokeStyle=o.rim;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(3,-194,27,29,0,-1.3,0.9);ctx.stroke();ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(10,-164);ctx.lineTo(20,-148);ctx.lineTo(23,-122);ctx.stroke();}
+  ctx.restore();return P;}
+const F4K=[0,1,2,3,4,5,6,7,8].map(i=>({kind:i%3,col:['#e0b040','#c23a2a','#3a70b0','#e8e0c8','#60a050'][(i*2)%5],hat:hash(i+600)<0.4?['#8a2a22','#3a5a8a','#b08a2a'][i%3]:null,s:0.84+hash(i+610)*0.14,ph:hash(i+620)*6}));
+const LINA_I=4;
+// ein Kind samt Laterne und Licht (Lina trägt ihre Mottenlaterne)
+function f4Kid(k,x,y,s,ph,o={}){const isL=!!o.lina,fk=(o.lit??1)*(0.85+0.1*Math.sin(T*13+k*3)+0.05*Math.sin(T*7.1+k));
+  const p=sideKid(x,y,s,ph,Object.assign({},o,{dry:true})),ls=isL?0.36*s:0.9*s,cy=p.y+(isL?68:30)*ls;
+  glowAt(p.x,cy,(isL?190:140)*s,fk*(o.glow??1));floorGlow(p.x-(o.fx??1)*20*s,y,150*s,fk*(o.glow??1)*(isL?1:0.75));
+  sideKid(x,y,s,ph,Object.assign({braids:isL},o));
+  if(isL)mothLantern(p.x,cy,ls,{p:1,lit:fk});else paperLantern(p.x,cy,ls,F4K[k%9].kind,F4K[k%9].col,fk);
+  return{x:p.x,y:cy};}
+// Bullauge der Teichraum-Tür (Wasserlicht), a = Helligkeit, warm = Laternenschein von drinnen
+function pondPort(x,y,r,t,a=1,warm=0){X=ctx;ctx.save();ctx.beginPath();ctx.ellipse(x,y,r,r,0,0,7);ctx.clip();
+  ctx.fillStyle=`rgb(${8+16*a+60*warm|0},${14+46*a+30*warm|0},${12+36*a|0})`;ctx.fillRect(x-r,y-r,2*r,2*r);
+  ctx.strokeStyle=`rgba(170,235,200,${0.4*a})`;ctx.lineWidth=2;for(let i=0;i<4;i++){const ph=(t*0.45+i/4)%1;ctx.beginPath();ctx.ellipse(x+Math.sin(i*2.3)*r*0.3,y+r*0.25,r*ph*1.3,r*ph*0.45,0,0,7);ctx.stroke();}
+  ctx.restore();ctx.strokeStyle='#4a4a42';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(x,y,r,r,0,0,7);ctx.stroke();
+  glowAt(x,y,r*3.4,0.5*a,'110,210,160');if(warm>0)glowAt(x,y,r*3,0.6*warm);}
+function crownIcon(x,y,s,col){X=ctx;ctx.fillStyle=col;poly([[x-14*s,y+8*s],[x+14*s,y+8*s],[x+16*s,y-8*s],[x+7*s,y],[x,y-12*s],[x-7*s,y],[x-16*s,y-8*s]]);}
+// der Speisesaal am Laternenfest-Abend (Tür zum Teichraum links)
+const F4DOOR={x:120,y:200,w:180,h:360};
+function festHall(t,o={}){X=ctx;
+  const g=ctx.createLinearGradient(0,0,0,560);g.addColorStop(0,'#1c1216');g.addColorStop(1,'#2e1c14');ctx.fillStyle=g;ctx.fillRect(-300,-100,W+600,660);
+  ctx.fillStyle='#24160e';ctx.fillRect(-300,410,W+600,150);ctx.fillStyle='#3a2416';ctx.fillRect(-300,404,W+600,7);
+  ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=2;for(let i=-3;i<17;i++)ln(i*90,411,i*90,560);
+  for(const wx of[520,820,1120]){ctx.fillStyle='#0b0f20';ctx.fillRect(wx,130,160,210);ctx.fillStyle='rgba(230,225,200,.55)';for(let i=0;i<5;i++)ell(wx+12+hash(i+wx)*136,142+hash(i+wx+5)*120,1.6,1.6);
+    if(wx===1120){ctx.fillStyle='rgba(230,225,200,.6)';ell(wx+52,180,15,15);}
+    ctx.strokeStyle='#2a1a10';ctx.lineWidth=9;ctx.strokeRect(wx,130,160,210);ln(wx+80,130,wx+80,340);ln(wx,235,wx+160,235);}
+  const d=F4DOOR,pa=o.port??1;ctx.fillStyle='#120c0a';ctx.fillRect(d.x-12,d.y-12,d.w+24,d.h+12);ctx.fillStyle='#24302c';ctx.fillRect(d.x,d.y,d.w/2-2,d.h);ctx.fillRect(d.x+d.w/2+2,d.y,d.w/2-2,d.h);
+  ctx.fillStyle='#c9a227';ctx.fillRect(d.x+d.w/2-14,d.y+190,8,30);ctx.fillRect(d.x+d.w/2+6,d.y+190,8,30);
+  ctx.fillStyle='#d8c8a0';rr(d.x+16,d.y-58,d.w-32,32,4);txt('TEICHRAUM',d.x+d.w/2+16,d.y-42,15,'#2a4a3a','center','Georgia,serif');crownIcon(d.x+30,d.y-42,0.75,'#b08a2a');
+  ctx.fillStyle=`rgba(110,210,160,${0.18*pa})`;ctx.fillRect(d.x+4,d.y+d.h-3,d.w-8,3);
+  for(let gi=0;gi<2;gi++){const y0=56+gi*40;ctx.strokeStyle='#1a100a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-300,y0);ctx.quadraticCurveTo(640,y0+130,1580,y0);ctx.stroke();
+    for(let i=0;i<12;i++){const u=(i+0.3+gi*0.5)/12.6,x=-300+1880*u,y=y0+260*u*(1-u)+Math.sin(t*0.9+i+gi)*2;glowAt(x,y+22,46,0.35);paperLantern(x,y+22,0.5,(i+gi)%3,['#e0b040','#c23a2a','#3a70b0','#e8e0c8'][(i+gi)%4],0.5);}}
+  ctx.fillStyle='#1a100b';ctx.fillRect(-300,560,W+600,400);ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=2;for(let i=0;i<6;i++){const y=566+i*i*6;ln(-300,y,W+300,y);}
+  ctx.fillStyle='rgba(4,2,2,0.42)';ctx.fillRect(-300,-100,W+600,H+300);          // Nacht: Saallicht aus, nur Laternen
+  pondPort(d.x+d.w/4,d.y+90,24,t,pa,o.warm||0);pondPort(d.x+d.w*3/4,d.y+90,24,t,pa,o.warm||0);}
+// Lichtfleck auf dem Boden unter einer Laterne (flach gedrückt)
+function floorGlow(x,y,r,a){if(a<=0)return;ctx.save();ctx.translate(x,y);ctx.scale(1,0.22);glowAt(0,0,r,0.8*a);ctx.restore();}
+// das Licht, dem Lina folgt: eine kleine leuchtende Motte
+function lightMoth(x,y,s,t,a=1){if(a<=0)return;glowAt(x,y,80*s,1.1*a,'255,230,170');ctx.save();ctx.globalAlpha=a;tinyMoth(x,y,s,t);ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,240,200,0.7)';ell(x,y+1,3*s,5*s);ctx.restore();}
+// Szene 1 + Foto: der Umzug durch den Saal
+function f4Procession(t,o={}){festHall(t,o);
+  for(let i=0;i<8;i++){const x=-420+i*215+t*44;if(x<-120||x>W+120||(o.photoLina&&Math.abs(x-F4DOOR.x-90)<110))continue;f4Kid(i+2,x,592,0.5+hash(i+640)*0.06,t*5.4+i,{col:'#140b08',glow:0.7,hat:F4K[(i+5)%9].hat});}
+  let lp=null;
+  for(let i=0;i<9;i++){const k=F4K[i],x=-520+i*178+t*62;if(i===LINA_I&&o.noLina)continue;if(x<-160||x>W+160||(o.photoLina&&Math.abs(x-F4DOOR.x-90)<90))continue;
+    const r=f4Kid(i,x,668,k.s*0.92,t*6.2+k.ph,{lina:i===LINA_I,hat:i===LINA_I?null:k.hat,rim:'rgba(255,200,130,0.5)'});if(i===LINA_I)lp=r;}
+  if(o.photoLina){const d=F4DOOR,s=0.3;linaBackLantern(d.x+d.w/2+8,d.y+d.h-2,s,1);
+    linaBack(d.x+d.w/2+8,d.y+d.h-2,s,0,{walk:0,rim:'rgba(255,200,130,0.6)'});lightMoth(d.x+d.w*3/4,d.y+90,0.5,0.4,0.9);}
+  return lp;}
+// Lina von hinten, stehend/gehend, die Laterne am Stab vor sich
+function linaBack(x,y,s,ph,o={}){X=ctx;const col=o.col||'#0b0705',wk=o.walk??1,st=Math.sin(ph)*wk;
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.globalAlpha=o.a??1;ctx.fillStyle=col;ctx.strokeStyle=col;
+  rr(-22,-80+Math.max(0,st)*10,16,80-Math.max(0,st)*10,6);rr(6,-80+Math.max(0,-st)*10,16,80-Math.max(0,-st)*10,6);
+  poly([[-40,-70],[40,-70],[32,-150],[18,-172],[-18,-172],[-32,-150]]);
+  ctx.lineCap='round';ctx.lineWidth=12;ln(-30,-150,-40,-96+st*4);ctx.beginPath();ctx.moveTo(28,-150);ctx.quadraticCurveTo(48,-150,50,-176);ctx.stroke();
+  ctx.save();ctx.translate(0,-204);ctx.rotate(o.head||0);ell(0,0,30,33);ctx.lineWidth=9;
+  for(const sx of[-1,1]){ctx.beginPath();ctx.moveTo(sx*24,6);ctx.quadraticCurveTo(sx*36+st*2,34,sx*30,58);ctx.stroke();ctx.fillStyle=o.bow||'#7a2a22';ell(sx*28-5,20,7,5,0.5*sx);ell(sx*28+5,20,7,5,-0.5*sx);ctx.fillStyle=col;}
+  if(o.rim){ctx.strokeStyle=o.rim;ctx.lineWidth=2.4;ctx.beginPath();ctx.ellipse(0,0,30,33,0,-2.2,-0.9);ctx.stroke();}
+  ctx.restore();ctx.restore();}
+// Linas Laterne am Stab (hinter ihr gezeichnet, weil sie vor ihr leuchtet)
+function linaBackLantern(x,y,s,a=1){X=ctx;const lx=x+s*70,ly=y+s*(-264)+68*0.42*s,fk=a*(0.88+0.08*Math.sin(T*15)+0.04*Math.sin(T*6.7));
+  glowAt(lx,ly,230*s,fk);ctx.save();ctx.globalAlpha=a;ctx.strokeStyle='#3a2414';ctx.lineWidth=4*s;ln(x+s*50,y-s*176,x+s*70,y-s*290);ctx.lineWidth=1.3*s;ln(x+s*70,y-s*290,lx,ly-68*0.42*s);
+  mothLantern(lx,ly,0.42*s,{p:1,lit:fk});ctx.restore();return{x:lx,y:ly};}
+// Flur zum Teichraum (Blick zur Tür). gap 0–1 = rechter Türflügel offen, port = Wasserlicht, warm = Laterne drinnen
+function pondHall(t,o={}){X=ctx;const gap=o.gap||0,pa=o.port??1,warm=o.warm||0,gw=gap*80;
+  ctx.fillStyle='#0c0908';ctx.fillRect(-200,-200,W+400,H+400);
+  const E={x0:470,x1:810,y0:150,y1:470};
+  ctx.fillStyle='#1a1410';poly([[-200,900],[1480,900],[E.x1,E.y1],[E.x0,E.y1]]);
+  ctx.fillStyle='#110d0b';poly([[-200,-200],[1480,-200],[E.x1,E.y0],[E.x0,E.y0]]);
+  ctx.fillStyle='#1c1a16';poly([[-200,-200],[E.x0,E.y0],[E.x0,E.y1],[-200,900]]);poly([[1480,-200],[E.x1,E.y0],[E.x1,E.y1],[1480,900]]);
+  ctx.fillStyle='#16120e';poly([[-200,520],[E.x0,390],[E.x0,E.y1],[-200,900]]);poly([[1480,520],[E.x1,390],[E.x1,E.y1],[1480,900]]);   // Holzverkleidung unten
+  ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=2;for(let i=0;i<9;i++){const u=i/8;ln(E.x0+(E.x1-E.x0)*u,E.y1,-200+1680*u,900);}
+  for(let i=1;i<6;i++){const f=Math.pow(i/6,1.8),yy=E.y1+(900-E.y1)*f,xl=E.x0+(-200-E.x0)*f,xr=E.x1+(1480-E.x1)*f;ln(xl,yy,xr,yy);}
+  ctx.fillStyle='#2a2622';ctx.fillRect(E.x0,E.y0,E.x1-E.x0,E.y1-E.y0);
+  // Bild an der linken Wand (Kasimirs Krone), alte Girlande mit zwei Laternen
+  ctx.fillStyle='#3a2a18';poly([[150,250],[300,290],[300,400],[150,410]]);ctx.fillStyle='#24302c';poly([[162,262],[288,296],[288,392],[162,400]]);crownIcon(226,340,1.3,'#8a7030');
+  ctx.strokeStyle='#14100c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-100,60);ctx.quadraticCurveTo(300,190,E.x0+20,E.y0+20);ctx.stroke();
+  paperLantern(170,148,0.9,0,'#6a5030',0);paperLantern(360,196,0.65,1,'#5a4030',0);
+  // Tür mit zwei Flügeln
+  const D={x:540,y:220,w:200,h:250},cx=D.x+D.w/2;
+  ctx.fillStyle='#0a0807';ctx.fillRect(D.x-10,D.y-10,D.w+20,D.h+10);
+  if(gw>0){ctx.save();ctx.beginPath();ctx.rect(cx,D.y,gw,D.h);ctx.clip();ctx.fillStyle=`rgb(${16+20*pa|0},${40+60*pa|0},${34+44*pa|0})`;ctx.fillRect(cx,D.y,gw,D.h);
+    ctx.strokeStyle=`rgba(190,245,215,${0.45*pa})`;ctx.lineWidth=2;for(let i=0;i<9;i++){const yy=D.y+20+i*26+Math.sin(t*1.7+i)*6;ctx.beginPath();ctx.moveTo(cx,yy);ctx.quadraticCurveTo(cx+gw/2,yy+Math.sin(t*2.4+i*1.3)*8,cx+gw,yy);ctx.stroke();}
+    ctx.restore();glowAt(cx+gw/2,D.y+D.h*0.55,220+gw*2,0.9*pa,'110,210,160');
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(110,210,160,${0.1*pa})`;poly([[cx,E.y1],[cx+gw,E.y1],[cx+gw*5+200,900],[cx-140,900]]);ctx.restore();}
+  ctx.fillStyle='#24302c';ctx.fillRect(D.x,D.y,D.w/2-2,D.h);
+  const rw=D.w/2-gw;if(rw>2){ctx.fillStyle=gap>0?'#1a2420':'#24302c';ctx.fillRect(cx+gw+2,D.y,rw-2,D.h);}
+  pondPort(D.x+D.w/4,D.y+70,22,t,pa,warm);
+  if(rw>8){ctx.save();ctx.translate(cx+gw+rw/2,D.y+70);ctx.scale(Math.max(0.15,rw/(D.w/2)),1);pondPort(0,0,22,t,pa*(gap>0?0.6:1),warm);ctx.restore();}
+  ctx.fillStyle='#c9a227';ctx.fillRect(cx-14,D.y+130,8,28);if(rw>16)ctx.fillRect(cx+gw+6,D.y+130,8,28);
+  ctx.fillStyle=`rgba(130,220,170,${0.55*pa})`;ctx.fillRect(D.x+4,D.y+D.h-3,D.w-8,3);glowAt(cx,D.y+D.h,180,0.35*pa,'110,210,160');
+  ctx.fillStyle='#cfc0a0';rr(cx-70,D.y-46,140,28,4);txt('TEICHRAUM',cx+10,D.y-32,14,'#2a4a3a','center','Georgia,serif');crownIcon(cx-50,D.y-32,0.65,'#9a7a2a');
+  ctx.fillStyle='#14100c';ctx.fillRect(cx-30,40,60,10);ctx.strokeStyle='#14100c';ctx.lineWidth=3;ln(cx,0,cx,40);ctx.fillStyle='#2a2620';ell(cx,58,26,10);   // tote Deckenlampe
+}
+let f4b=null;
+const FRAG4=[
+ { dur:8, frag:true, sub:'Laternenfest, November 1993.',
+   start(){const b=f4b=csBus();csNoise(650,'bandpass',0.035,0.5);if(b){laternSong(b,0.4,8,0);for(let i=0;i<14;i++)noise(0.12,{freq:160,type:'lowpass',gain:0.07,when:0.3+i*0.5+rnd(0,0.1),dest:b});}},
+   draw(t,k){camPush(640,420,1.02+k*0.05);ctx.translate(-k*70,0);f4Procession(t);} },
+ { dur:9, frag:true, sub:'Ein Licht, das zu keinem Kind gehörte.',
+   start(){const b=f4b=csBus();csNoise(650,'bandpass',0.03,0.5);if(b){const h=AC.createGain();h.connect(b);const n=AC.currentTime;h.gain.setValueAtTime(1,n);h.gain.linearRampToValueAtTime(0.25,n+4);h.gain.linearRampToValueAtTime(0.05,n+8);
+     laternSong(h,0,9,7.6);for(let i=0;i<16;i++)tone(rnd(1900,2900),0.5,{gain:0.012,attack:0.05,when:1.8+i*0.42+rnd(0,0.2),dest:b});}},
+   ev:[[3.3,()=>{noise(0.2,{freq:900,q:0.8,gain:0.06,dest:f4b});}],[5.5,()=>{for(let i=0;i<6;i++)noise(0.12,{freq:150,type:'lowpass',gain:0.12,when:i*0.42,dest:f4b});}]],
+   draw(t,k){X=ctx;camPush(420,520,1.32+k*0.06);festHall(t+8);
+    // zwei Kinder ziehen an ihr vorbei weiter, ihr Licht wird kleiner
+    for(let j=0;j<2;j++){const x=300-j*178+t*110;if(x<W+200)f4Kid(j,x,604,0.86,t*6.6+j*2,{hat:F4K[j].hat,rim:'rgba(255,200,130,0.45)',glow:Math.max(0.3,1-t/9)});}
+    // Lina bleibt stehen, das Licht kommt zu ihrer Laterne, sie dreht sich um und folgt ihm zur Tür
+    const st=clamp(t/1.6,0,1),turn=clamp((t-3.3)/0.35,0,1),fx=Math.cos(turn*Math.PI),go=Math.max(0,t-5.5);
+    const lx=480+100*st*(2-st)-go*82,wk=t<1.6?1-st:go>0?Math.min(1,go*2):0,ph=t<1.6?t*6.2:go*6.4;
+    const raise=clamp((t-2.2)/0.8,0,1)*(1-clamp((t-5)/0.6,0,1));
+    const p=f4Kid(LINA_I,lx,620,1,ph,{lina:true,fx:Math.abs(fx)<0.12?0.12*Math.sign(fx||1):fx,walk:wk,raise,rim:'rgba(255,200,130,0.6)'});
+    const d=F4DOOR,px=d.x+d.w*3/4,py=d.y+90;let mx2,my2,ma=clamp((t-1.6)/0.8,0,1);
+    if(t<3){const u=clamp((t-1.6)/1.4,0,1);mx2=820*(1-u)+(p.x+40)*u+Math.sin(t*3)*30*(1-u);my2=250*(1-u)+(p.y-30)*u+Math.cos(t*2.6)*20;}
+    else if(t<4.4){const a=(t-3)*4.2;mx2=p.x+Math.cos(a)*58;my2=p.y-10+Math.sin(a)*32;}
+    else{const u=clamp((t-4.4)/3.6,0,1),m=u*u*(3-2*u),sx=p.x+Math.cos(5.9)*58,sy=p.y-10+Math.sin(5.9)*32;mx2=sx*(1-m)+px*m+Math.sin(t*3.1)*26*(1-m);my2=sy*(1-m)+py*m+Math.cos(t*2.3)*22*(1-m)-Math.sin(m*Math.PI)*60;ma*=1-clamp((t-7.7)/0.5,0,1);}
+    lightMoth(mx2,my2,1.2,t,ma);} },
+ { dur:13, frag:true,
+   start(){const b=f4b=csBus();csNoise(200,'lowpass',0.05,0.5);if(b){const h=AC.createGain();h.gain.value=0.18;h.connect(b);laternSong(h,0,4,16.6,0.8);
+     for(let i=0;i<9;i++)noise(0.14,{freq:150,type:'lowpass',gain:0.2*(1-i/12),when:0.5+i*0.5,dest:b});
+     for(let i=0;i<6;i++)tone(1500+rnd(-200,200),0.14,{gain:0.03,slide:620,when:0.8+i*1.25+rnd(0,0.3),dest:b});}},
+   ev:[[4.2,()=>{tone(170,1.2,{type:'sawtooth',gain:0.04,slide:115,dest:f4b});tone(230,1,{type:'sawtooth',gain:0.03,when:0.25,slide:150,dest:f4b});}],
+       [6.4,()=>{tone(150,1.3,{type:'sawtooth',gain:0.035,slide:110,dest:f4b});}],[7.6,()=>{noise(0.5,{freq:160,type:'lowpass',gain:0.45,dest:f4b});tone(58,0.6,{gain:0.12,slide:40,dest:f4b});}],
+       [8,()=>{tone(220,0.9,{gain:0.05,slide:60,dest:f4b});}],
+       [8.6,()=>{noise(0.08,{freq:4000,gain:0.4,dest:f4b});tone(2600,1.2,{gain:0.05,slide:3400,dest:f4b});}],[9.3,()=>{tone(523,2.4,{type:'triangle',gain:0.06,dest:f4b});tone(392,3,{type:'triangle',gain:0.05,when:0.9,dest:f4b});}]],
+   draw(t,k){X=ctx;
+    if(t<8.6){camPush(640,380,1+t*0.012);
+      const gap=t<4.2?0.12:t<5.2?0.12+0.78*clamp(t-4.2,0,1):t<6.4?0.9:0.9*(1-clamp((t-6.4)/1.2,0,1));
+      const warm=t>6.6&&t<8?clamp((t-6.6)*2,0,1)*(t>7.6?(hash(T*20|0)>0.35?1:0.3):1):0,pa=t<8?1:1-clamp((t-8)/0.35,0,1);
+      pondHall(t,{gap,port:pa,warm});
+      const u=clamp((t-0.4)/4.6,0,1),sc=1/(1/1.25*(1-u)+1/0.5*u),y=470+(712-470)*(sc-0.5)/0.75,step=clamp((t-5.2)/0.8,0,1);
+      const x=600+(650-600)*u+step*28,a=1-clamp((t-5.6)/0.7,0,1);
+      if(a>0){linaBackLantern(x,y,sc,a);linaBack(x,y,sc,(t-0.4)*6.4,{walk:u<1?1:0,a,rim:`rgba(160,230,190,${0.55*a})`,head:Math.sin(t*1.3)*0.04});}
+      if(t<3.4){const v=clamp(t/3.2,0,1),m=v*v*(3-2*v);lightMoth(480*(1-m)+680*m+Math.sin(t*3)*30*(1-m),200*(1-m)+330*m+Math.cos(t*2.4)*24*(1-m),1.4*(1-m)+0.5*m,t,1-clamp((t-3)/0.4,0,1));}
+      return;}
+    const u=t-8.6;camPush(640,360,1+u*0.025);
+    const bg=ctx.createRadialGradient(640,380,60,640,380,760);bg.addColorStop(0,'#4a3420');bg.addColorStop(1,'#120a05');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    ctx.save();ctx.translate(640,350);ctx.rotate(0.028);
+    ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(-306,-210,628,484);ctx.fillStyle='#e6dcc4';ctx.fillRect(-314,-222,628,478);
+    ctx.save();ctx.beginPath();ctx.rect(-292,-200,584,370);ctx.clip();ctx.translate(0,-200);ctx.scale(0.5,0.5);ctx.translate(-560,-20);f4Procession(0.4,{noLina:true,photoLina:true});ctx.restore();
+    txt('Laternenfest, November 1993',0,212,22,'#3a3a6a','center','"Comic Sans MS",cursive');
+    ctx.restore();
+    const fl=Math.max(0,1-u/0.7);if(fl>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(255,250,235,${fl})`;ctx.fillRect(0,0,W,H);}
+   } },
+];
+const FRAGS={1:{t:'Eröffnung',thumb:[0,6.2],scenes:FRAG1},2:{t:'Samstagskonzert',thumb:[1,4],scenes:FRAG2},3:{t:'Die Laterne',thumb:[2,4.4],scenes:FRAG3},4:{t:'Laternenfest',thumb:[1,3.9],scenes:FRAG4}};
 const MEM_N=5;
 function fragOpen(n){return!!FRAGS[n]&&(save.fragmente.includes(n)||save.night>n||save.beat5);}
 function playFragment(n,onEnd){if(!save.fragmente.includes(n)){save.fragmente.push(n);persist();}
@@ -1639,12 +1811,14 @@ function makeThumb(n){const[si,tt]=n===0?[3,4.2]:FRAGS[n].thumb,list=n===0?INTRO
   ctx.save();ctx.setTransform(1,0,0,1,0,0);X=ctx;SHADE=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);sc.draw(tt,tt/sc.dur);ctx.restore();X=ctx;SHADE=false;if(n>0)fragFx(tt);
   const c=document.createElement('canvas');c.width=420;c.height=236;c.getContext('2d').drawImage(cv,0,0,c.width,c.height);thumbs[n]=c;}
 const memRect=n=>({x:38+n*204,y:270,w:164,h:92});
+let memShake=null; // gesperrte Erinnerung angetippt: kurz wackeln + Hinweis
 function drawMemories(){
   for(let n=0;n<=MEM_N;n++)if(memOpen(n)&&!thumbs[n])makeThumb(n);
   X=ctx;SHADE=false;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0d0a07';ctx.fillRect(0,0,W,H);drawNoise(0.05);
   txt('ERINNERUNGEN',640,110,46,'#e8dcc0','center');
   for(let n=0;n<=MEM_N;n++){const r=memRect(n),open=memOpen(n),h=open&&inR(mx,my,r);
-    ctx.save();ctx.translate(r.x+r.w/2,r.y+r.h/2);ctx.rotate((hash(n+1)-0.5)*0.08);if(h)ctx.scale(1.06,1.06);
+    const sk=memShake&&memShake.n===n?Math.max(0,1-(T-memShake.t)/0.5):0;
+    ctx.save();ctx.translate(r.x+r.w/2+Math.sin(T*60)*7*sk,r.y+r.h/2);ctx.rotate((hash(n+1)-0.5)*0.08);if(h)ctx.scale(1.06,1.06);
     ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(-r.w/2-4,-r.h/2-4,r.w+22,r.h+50);
     ctx.fillStyle=open?(n===0?'#e6e2d8':'#d9ccb0'):'#2a2520';ctx.fillRect(-r.w/2-10,-r.h/2-10,r.w+20,r.h+52);
     if(open)ctx.drawImage(thumbs[n],-r.w/2,-r.h/2,r.w,r.h);
@@ -1652,12 +1826,13 @@ function drawMemories(){
     txt(open?memTitle(n):'???',0,r.h/2+21,15,open?'#3a2a18':'#6a6055','center','Georgia,serif');
     if(n>0&&open&&!save.fragmente.includes(n)){X.fillStyle='#c23a2a';rr(r.w/2-44,-r.h/2-18,56,24,5);txt('NEU',r.w/2-16,-r.h/2-6,14,'#fff','center');}
     ctx.restore();
-    txt(n===0?'Heute':open?'Nacht '+n:(FRAGS[n]?'Überlebe Nacht '+n:'Bald …'),r.x+r.w/2,r.y+r.h+78,14,'#8a8070','center');}
-  txt('Jede überlebte Nacht bringt eine Erinnerung zurück.',640,590,16,'#6f665a','center');
+    txt(n===0?'Heute':open?'Nacht '+n:(FRAGS[n]?'Überlebe Nacht '+n:'Bald …'),r.x+r.w/2,r.y+r.h+78,IS_TOUCH?19:14,sk>0?'#e3b341':'#8a8070','center');}
+  txt('Jede überlebte Nacht bringt eine Erinnerung zurück.',640,590,IS_TOUCH?21:16,'#6f665a','center');
   const b=CUST_BTNS.back;X.fillStyle=inR(mx,my,b)?'#3a2a1a':'#221a12';rr(b.x,b.y,b.w,b.h,6);txt('← Menü',b.x+b.w/2,b.y+b.h/2,18,'#fff','center');
 }
 function memClick(x,y){for(let n=0;n<=MEM_N;n++)if(memOpen(n)&&inR(x,y,memRect(n))){
     if(n===0)playCutscene(INTRO,()=>{scene='memories';});else playFragment(n,()=>{scene='memories';});return;}
+  for(let n=1;n<=MEM_N;n++)if(!memOpen(n)&&inR(x,y,memRect(n))){memShake={n,t:T};SFX.dead();return;}
   if(inR(x,y,CUST_BTNS.back))scene='menu';}
 
 // ================= OPTIONEN =================

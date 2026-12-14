@@ -63,3 +63,9 @@ Stand: Bau-Modus (Raster 12x8, 8 Gegenstände, Abreißen), Tag-Modus (Gäste kom
 ## Hinweis: Motte in Ebenen (Dezember 2026)
 - Die Motte wird aus Ebenen in `img/figuren/motte/` gezeichnet (`fluegel_links`, `fluegel_rechts`, `koerper`, `koerper_vorne`, `kopf`), gebaut aus Foxys Bild `img/figuren/motte.png`. Diese Dateien nicht von Hand ändern.
 - Steuerung in `rMotteRig(o,…)`: `o.spread` (0–1, Flügel drohend aufspreizen), `o.wing` (Atem-Phase), `o.mhead` (Kopfneigung). Die Motte fliegt nicht mehr, sie richtet sich am Licht auf und spreizt die Flügel.
+
+## Figuren in Einzelteilen (Kasimir, Eula, Fidel, Otto)
+- Alle vier Figuren sind jetzt wie die Motte aus Einzelteilen aufgebaut (`img/figuren/<name>/rig.webp` + `rig.json`, Atlas mit Teilen und Drehpunkten). Gezeichnet wird in `rRig` (index.html), die Bewegung steht in `rigAng`.
+- Die mitgelieferten Teile überlappten und hatten Lücken; die Teile wurden deshalb sauber aus den Komplettbildern neu ausgeschnitten.
+- Bewegt wird: Kopf, Ohren, Arme (Oberarm, Unterarm, Hand), Flügel (Eula), Schwanz, Hut, Schal, Krone. Augen und schwarze Augenhöhlen folgen dem Kopf.
+- Parameter: `o.act` (Hover), `o.wave` (Otto winkt), `o.arms` (Arme heben), `o.scare` (Zittern). Bis der Atlas geladen ist, wird das alte Einzelbild gezeigt.

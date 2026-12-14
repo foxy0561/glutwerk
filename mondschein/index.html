@@ -375,7 +375,49 @@ function rMotteRig(o,w,h,jy){const k=w/483,sp=Math.max(0,Math.min(1,o.spread||0)
   X.fillStyle=g;X.fillRect(150,340,182,184);X.globalCompositeOperation='source-over';SHADE=pS;
   X.translate(241,250);X.rotate((o.mhead||0)+Math.sin(T*0.9)*0.02);X.translate(-241,-250+jy/k);X.drawImage(MRIG.kopf,0,0);
   X.restore();}
+const RIGM={"kasi":{"W":359,"H":763,"parts":{"torso":{"x":28,"y":197,"w":304,"h":363,"ax":0,"ay":0,"px":180,"py":330,"par":null,"z":40},"kopf":{"x":67,"y":33,"w":243,"h":170,"ax":306,"ay":0,"px":180,"py":198,"par":"torso","z":60},"beinL_o":{"x":77,"y":432,"w":117,"h":150,"ax":551,"ay":0,"px":128,"py":448,"par":"torso","z":30},"beinR_o":{"x":186,"y":432,"w":119,"h":150,"ax":670,"ay":0,"px":232,"py":448,"par":"torso","z":30},"handL":{"x":0,"y":408,"w":87,"h":142,"ax":791,"ay":0,"px":42,"py":412,"par":"armL_u","z":57},"handR":{"x":279,"y":408,"w":80,"h":142,"ax":880,"ay":0,"px":322,"py":412,"par":"armR_u","z":57},"armL_o":{"x":20,"y":199,"w":88,"h":128,"ax":0,"ay":365,"px":88,"py":222,"par":"torso","z":55},"armR_o":{"x":252,"y":202,"w":77,"h":125,"ax":90,"ay":365,"px":270,"py":222,"par":"torso","z":55},"fussL":{"x":22,"y":653,"w":172,"h":110,"ax":169,"ay":365,"px":132,"py":657,"par":"beinL_u","z":32},"fussR":{"x":186,"y":653,"w":160,"h":110,"ax":343,"ay":365,"px":234,"py":657,"par":"beinR_u","z":32},"armL_u":{"x":0,"y":318,"w":85,"h":98,"ax":505,"ay":365,"px":66,"py":322,"par":"armL_o","z":56},"armR_u":{"x":279,"y":318,"w":80,"h":98,"ax":592,"ay":365,"px":296,"py":322,"par":"armR_o","z":56},"beinL_u":{"x":75,"y":574,"w":119,"h":87,"ax":674,"ay":365,"px":130,"py":570,"par":"beinL_o","z":31},"beinR_u":{"x":186,"y":574,"w":94,"h":87,"ax":795,"ay":365,"px":232,"py":570,"par":"beinR_o","z":31},"krone":{"x":161,"y":0,"w":84,"h":79,"ax":891,"ay":365,"px":202,"py":68,"par":"kopf","z":62},"kragen":{"x":101,"y":195,"w":159,"h":55,"ax":0,"ay":495,"px":180,"py":215,"par":"torso","z":50}}},"eula":{"W":347,"H":784,"parts":{"torso":{"x":93,"y":129,"w":215,"h":303,"ax":0,"ay":0,"px":173,"py":380,"par":null,"z":40},"fluegelR_u":{"x":236,"y":396,"w":110,"h":277,"ax":217,"ay":0,"px":285,"py":400,"par":"fluegelR_o","z":56},"fluegelL_u":{"x":0,"y":396,"w":113,"h":235,"ax":329,"ay":0,"px":70,"py":400,"par":"fluegelL_o","z":56},"fluegelL_o":{"x":13,"y":203,"w":100,"h":201,"ax":444,"ay":0,"px":105,"py":235,"par":"torso","z":55},"fluegelR_o":{"x":236,"y":203,"w":111,"h":201,"ax":546,"ay":0,"px":242,"py":235,"par":"torso","z":55},"kopf":{"x":68,"y":26,"w":237,"h":186,"ax":659,"ay":0,"px":173,"py":205,"par":"torso","z":60},"beinL_o":{"x":105,"y":426,"w":72,"h":148,"ax":898,"ay":0,"px":138,"py":440,"par":"torso","z":30},"beinR_o":{"x":169,"y":426,"w":75,"h":148,"ax":0,"ay":305,"px":208,"py":440,"par":"torso","z":30},"fussL":{"x":41,"y":664,"w":136,"h":120,"ax":77,"ay":305,"px":135,"py":668,"par":"beinL_u","z":32},"fussR":{"x":169,"y":664,"w":164,"h":120,"ax":215,"ay":305,"px":210,"py":668,"par":"beinR_u","z":32},"beinL_u":{"x":108,"y":566,"w":69,"h":106,"ax":381,"ay":305,"px":135,"py":575,"par":"beinL_o","z":31},"beinR_u":{"x":169,"y":566,"w":75,"h":106,"ax":452,"ay":305,"px":210,"py":575,"par":"beinR_o","z":31},"ohrL":{"x":71,"y":0,"w":58,"h":77,"ax":529,"ay":305,"px":112,"py":66,"par":"kopf","z":59},"ohrR":{"x":228,"y":0,"w":72,"h":77,"ax":589,"ay":305,"px":238,"py":66,"par":"kopf","z":59},"kragen":{"x":106,"y":203,"w":138,"h":70,"ax":663,"ay":305,"px":173,"py":225,"par":"torso","z":50}}},"fidel":{"W":311,"H":825,"parts":{"torso":{"x":18,"y":234,"w":242,"h":268,"ax":0,"ay":0,"px":160,"py":380,"par":null,"z":40},"schwanz":{"x":0,"y":496,"w":102,"h":229,"ax":244,"ay":0,"px":100,"py":540,"par":"torso","z":10},"beinL_o":{"x":94,"y":446,"w":93,"h":150,"ax":348,"ay":0,"px":135,"py":462,"par":"torso","z":30},"beinR_o":{"x":179,"y":446,"w":69,"h":150,"ax":443,"ay":0,"px":225,"py":462,"par":"torso","z":30},"kopf":{"x":55,"y":92,"w":230,"h":149,"ax":514,"ay":0,"px":160,"py":236,"par":"torso","z":60},"ohrL":{"x":55,"y":0,"w":62,"h":130,"ax":746,"ay":0,"px":112,"py":115,"par":"kopf","z":59},"ohrR":{"x":202,"y":0,"w":99,"h":130,"ax":810,"ay":0,"px":208,"py":115,"par":"kopf","z":59},"handL":{"x":32,"y":451,"w":77,"h":126,"ax":911,"ay":0,"px":70,"py":455,"par":"armL_u","z":57},"fussL":{"x":36,"y":700,"w":117,"h":125,"ax":0,"ay":270,"px":125,"py":704,"par":"beinL_u","z":32},"fussR":{"x":160,"y":700,"w":150,"h":124,"ax":119,"ay":270,"px":215,"py":704,"par":"beinR_u","z":32},"beinL_u":{"x":86,"y":588,"w":78,"h":120,"ax":271,"ay":270,"px":130,"py":596,"par":"beinL_o","z":31},"beinR_u":{"x":156,"y":588,"w":82,"h":120,"ax":351,"ay":270,"px":225,"py":596,"par":"beinR_o","z":31},"armL_u":{"x":20,"y":343,"w":89,"h":117,"ax":435,"ay":270,"px":76,"py":348,"par":"armL_o","z":56},"armR_u":{"x":240,"y":343,"w":70,"h":116,"ax":526,"ay":270,"px":262,"py":348,"par":"armR_o","z":56},"handR":{"x":240,"y":451,"w":71,"h":115,"ax":598,"ay":270,"px":268,"py":455,"par":"armR_u","z":57},"armL_o":{"x":50,"y":240,"w":59,"h":111,"ax":671,"ay":270,"px":85,"py":262,"par":"torso","z":55},"armR_o":{"x":240,"y":241,"w":52,"h":110,"ax":732,"ay":270,"px":262,"py":262,"par":"torso","z":55},"hut":{"x":84,"y":0,"w":149,"h":100,"ax":786,"ay":270,"px":155,"py":92,"par":"kopf","z":62},"kragen":{"x":101,"y":232,"w":119,"h":63,"ax":0,"ay":397,"px":160,"py":250,"par":"torso","z":50}}},"otto":{"W":359,"H":728,"parts":{"torso":{"x":60,"y":162,"w":238,"h":340,"ax":0,"ay":0,"px":190,"py":370,"par":null,"z":40},"kopf":{"x":66,"y":0,"w":254,"h":168,"ax":240,"ay":0,"px":190,"py":160,"par":"torso","z":60},"beinL_o":{"x":91,"y":388,"w":108,"h":143,"ax":496,"ay":0,"px":140,"py":400,"par":"torso","z":30},"beinR_o":{"x":191,"y":388,"w":117,"h":143,"ax":606,"ay":0,"px":250,"py":400,"par":"torso","z":30},"armR_o":{"x":254,"y":181,"w":85,"h":142,"ax":725,"ay":0,"px":280,"py":205,"par":"torso","z":55},"armL_o":{"x":64,"y":182,"w":76,"h":141,"ax":812,"ay":0,"px":106,"py":205,"par":"torso","z":55},"schal":{"x":191,"y":198,"w":80,"h":129,"ax":890,"ay":0,"px":232,"py":205,"par":"torso","z":58},"schwanz":{"x":0,"y":552,"w":94,"h":121,"ax":0,"ay":342,"px":95,"py":560,"par":"torso","z":10},"beinL_u":{"x":86,"y":523,"w":113,"h":121,"ax":96,"ay":342,"px":140,"py":532,"par":"beinL_o","z":31},"beinR_u":{"x":191,"y":523,"w":112,"h":121,"ax":211,"ay":342,"px":250,"py":532,"par":"beinR_o","z":31},"handR":{"x":279,"y":401,"w":80,"h":99,"ax":325,"ay":342,"px":314,"py":405,"par":"armR_u","z":57},"armL_u":{"x":41,"y":314,"w":72,"h":95,"ax":407,"ay":342,"px":94,"py":318,"par":"armL_o","z":56},"armR_u":{"x":279,"y":314,"w":80,"h":95,"ax":481,"ay":342,"px":296,"py":318,"par":"armR_o","z":56},"handL":{"x":40,"y":401,"w":75,"h":94,"ax":563,"ay":342,"px":78,"py":405,"par":"armL_u","z":57},"fussL":{"x":36,"y":636,"w":143,"h":92,"ax":640,"ay":342,"px":140,"py":640,"par":"beinL_u","z":32},"fussR":{"x":198,"y":636,"w":140,"h":92,"ax":785,"ay":342,"px":250,"py":640,"par":"beinR_u","z":32},"ohrL":{"x":73,"y":37,"w":44,"h":63,"ax":927,"ay":342,"px":100,"py":85,"par":"kopf","z":59},"ohrR":{"x":236,"y":17,"w":47,"h":56,"ax":973,"ay":342,"px":262,"py":60,"par":"kopf","z":59},"kragen":{"x":128,"y":159,"w":139,"h":51,"ax":0,"ay":465,"px":190,"py":180,"par":"torso","z":50}}}};
+// Eula, Fidel, Kasimir und Otto in Einzelteilen (Atlas img/figuren/<name>/rig.webp): Arme, Hände, Kopf, Ohren, Flügel, Schwanz bewegen sich einzeln
+const RIGIMG={};for(const k in RIGM){const im=new Image();im.onload=()=>{RIGIMG[k]=im;};im.src='img/figuren/'+k+'/rig.webp';}
+function rigAng(kind,o,jy){const A={},s=(f,p=0)=>Math.sin(T*f+p),act=o.act||0,ar=o.arms||0,ph=o.ph||0,sc=o.scare||0;
+  const P=RIGM[kind].parts,k=1;
+  A.torso=[0,0,s(2.1,ph)*1.1];
+  const hd=s(0.9,ph)*0.022+act*s(3,ph)*0.03+(o.look||0)*0.025;
+  A.kopf=[hd,0,(jy||0)];
+  const tw=(f,p)=>Math.max(0,Math.sin(T*f+p))**14;   // kurzes Zucken
+  if(P.ohrL)A.ohrL=[-0.02*s(0.8,1+ph)-tw(0.43,ph)*0.22-act*s(5,1)*0.04,0,0];
+  if(P.ohrR)A.ohrR=[0.02*s(0.8,2+ph)+tw(0.37,2+ph)*0.22+act*s(5,2)*0.04,0,0];
+  if(P.schwanz)A.schwanz=[s(0.8,ph)*0.035+act*s(2.6)*0.05,0,0];
+  if(P.hut)A.hut=[s(0.9,ph)*0.012-act*Math.max(0,s(2.4))*0.1,0,-act*Math.max(0,s(2.4))*9];
+  if(P.schal)A.schal=[s(1.3,ph)*0.05+act*s(2.4)*0.08-hd*1.5+sc*s(18)*0.05,0,0];
+  if(P.barthL){A.barthL=[s(1.7,ph)*0.04+act*s(6)*0.06,0,0];A.barthR=[-s(1.7,ph+1)*0.04-act*s(6,1)*0.06,0,0];}
+  if(P.krone)A.krone=[s(0.9,ph+0.4)*0.015,0,0];
+  for(const sd of['L','R']){const out=sd==='L'?1:-1,p=sd==='L'?0:1.7,w=!!P['fluegel'+sd+'_o'];
+    const U=w?'fluegel'+sd+'_o':'arm'+sd+'_o',Lw=w?'fluegel'+sd+'_u':'arm'+sd+'_u',Hd='hand'+sd;
+    let up=0.03+0.022*s(1.1,p+ph),lo=-(0.05+0.04*s(1.3,p+1+ph)),hn=0.05*s(1.9,p+2+ph);
+    if(w){up=0.03+0.02*s(1.0,p+ph)+act*(0.07+0.07*s(2.3,p));lo=0.03*s(1.4,p+.5+ph)+act*0.22*s(3.4,p);}
+    else{up+=act*0.12;lo-=act*(0.10+0.06*s(2,p));hn+=act*0.15*s(3.5,p);}
+    up+=ar*(w?0.4:0.75);lo+=ar*(w?0.2:-0.35);hn+=ar*0.25*s(22,p)+sc*s(26,p)*0.05;
+    // Besondere Gesten
+    if(kind==='otto'&&sd==='R'){const wv=o.wave||0;if(wv>0){up=0.12+wv*0.85+0.05*s(5);lo=wv*(1.55+0.3*s(7));hn=wv*0.5*s(7,1.2);}}
+    if(kind==='kasi'){hn+=0.1*s(1.6,p)+act*0.25*Math.max(0,s(3,p));}   // Finger kneten
+    if(kind==='fidel'&&sd==='L'){up*=0.3;lo*=0.3;hn*=0.2;}   // linke Hand liegt vor dem Schwanz
+    A[U]=[out*up,0,0];A[Lw]=[out*lo,0,0];if(P[Hd])A[Hd]=[out*hn,0,0];
+    const lg='bein'+sd;if(P[lg+'_o']){A[lg+'_o']=[out*0.008*s(0.9,p),0,0];A[lg+'_u']=[0,0,0];}}
+  return A;}
+function rigChain(M,key,A){const ch=[];for(let q=key;q;q=M.parts[q].par)ch.push(q);
+  for(let i=ch.length-1;i>=0;i--){const q=M.parts[ch[i]],a=A[ch[i]];if(a){X.translate(q.px+(a[1]||0),q.py+(a[2]||0));X.rotate(a[0]||0);X.translate(-q.px,-q.py);}}}
+function rRig(kind,o,w,h,jy){const M=RIGM[kind],img=RIGIMG[kind],k=w/M.W,A=rigAng(kind,o,jy/k);
+  X.save();X.translate(-w/2,-h);X.scale(k,k);
+  const keys=Object.keys(M.parts).sort((a,b)=>M.parts[a].z-M.parts[b].z);
+  for(const key of keys){const p=M.parts[key];X.save();rigChain(M,key,A);X.drawImage(img,p.ax,p.ay,p.w,p.h,p.x,p.y,p.w,p.h);X.restore();}
+  X.restore();}
+// Setzt X so, dass Zeichnen im Rig-Bild-Koordinatensystem mit der Kopfbewegung mitgeht (für Augen)
+function rigHeadSpace(kind,o,w,h,jy){const M=RIGM[kind],k=w/M.W;X.translate(-w/2,-h);X.scale(k,k);rigChain(M,'kopf',rigAng(kind,o,jy/k));return M;}
 function rSprite(kind,o){const im=SPRIMG[kind],{w,h}=sprDims(kind),sp=SPR[kind];
+  if(RIGIMG[kind]&&RIGM[kind]){const jy=(o.jaw||0)>0.1?Math.sin(T*40)*o.jaw*3:0,br=1+Math.sin(T*2.1+w)*0.006;
+    X.save();X.scale(1,br);rRig(kind,o,w,h,jy);
+    if(o.hollow){X.save();const M=rigHeadSpace(kind,o,w,h,jy);X.fillStyle='rgba(0,0,0,0.88)';for(const[u,v]of sp.e){X.beginPath();X.arc(u*M.W,v*M.H,sp.r*M.W,0,7);X.fill();}X.restore();}
+    X.restore();return;}
   if(kind==='motte'&&MRIG_N.every(n=>MRIG[n])){const jy=(o.jaw||0)>0.1?Math.sin(T*40)*o.jaw*3:0,br=1+Math.sin(T*2.1)*0.008;
     X.save();X.scale(1,br);rMotteRig(o,w,h,jy);
     if(o.hollow){const px=(241/483-0.5)*w,py=-(1-250/820)*h;X.translate(px,py);X.rotate((o.mhead||0)+Math.sin(T*0.9)*0.02);X.translate(-px,-py);X.fillStyle='rgba(0,0,0,0.88)';for(const[u,v]of sp.e){X.beginPath();X.arc((u-0.5)*w,-(1-v)*h+jy,sp.r*w,0,7);X.fill();}}
@@ -388,6 +430,9 @@ function renderAnim(c,kind,x,y,s,o={}){const P=X,pS=SHADE,pO=OUTLINE;X=c;SHADE=!
   X.save();X.translate(x,y);X.scale(s,s);if(o.tilt)X.rotate(o.tilt);if(useSpr(kind,o)){if(o.head)X.rotate(o.head*0.5);rSprite(kind,o);}else RENDER[kind](o);X.restore();X=P;SHADE=pS;OUTLINE=pO;}
 function renderEyes(c,kind,x,y,s,o={}){
   if(useSpr(kind,o)){const sp=SPR[kind],{w,h}=sprDims(kind),P=X,pS=SHADE;X=c;SHADE=false;X.save();X.translate(x,y);X.scale(s,s);if(o.tilt)X.rotate(o.tilt);if(o.head)X.rotate(o.head*0.5);
+    if(RIGIMG[kind]&&RIGM[kind]){const jy=(o.jaw||0)>0.1?Math.sin(T*40)*o.jaw*3:0,M=rigHeadSpace(kind,o,w,h,jy),col=EYES[kind].c,rr=sp.r*M.W;
+      X.shadowColor=col;X.shadowBlur=30;X.fillStyle=col;for(const[u,v]of sp.e)ell(u*M.W,v*M.H,rr*0.6,rr*0.6);
+      X.shadowBlur=0;X.fillStyle='#fff';for(const[u,v]of sp.e)ell(u*M.W,v*M.H,rr*0.22,rr*0.22);X.restore();X=P;SHADE=pS;return;}
     if(kind==='motte'){const px=(241/483-0.5)*w,py=-(1-250/820)*h;X.translate(px,py);X.rotate((o.mhead||0)+Math.sin(T*0.9)*0.02);X.translate(-px,-py);}
     const col=EYES[kind].c,rr2=sp.r*w;X.shadowColor=col;X.shadowBlur=30;X.fillStyle=col;for(const[u,v]of sp.e)ell((u-0.5)*w,-(1-v)*h,rr2*0.6,rr2*0.6);
     X.shadowBlur=0;X.fillStyle='#fff';for(const[u,v]of sp.e)ell((u-0.5)*w,-(1-v)*h,rr2*0.22,rr2*0.22);X.restore();X=P;SHADE=pS;return;}
@@ -2011,7 +2056,7 @@ function drawScare(){
   ctx.save();ctx.translate(ox,oy);const bz=1+Math.min(1,t/0.3)*0.1;ctx.translate(640,360);ctx.scale(bz,bz);ctx.translate(-640,-360);drawScareBg(who);ctx.restore();
   const k=Math.min(1,t/0.2),e=1-Math.pow(1-k,3);
   const hy=headY(who),s=0.8+e*2.1,cx=640+ox*1.6,cy=360+hy*s+oy*1.6+(1-e)*140;
-  const o={jaw:0.5+0.5*Math.abs(Math.sin(t*18)),hollow:true,flap:t*8,spread:Math.min(1,t*4),wing:t*3,mhead:Math.sin(t*22)*0.04*(1-Math.min(1,t)),tilt:Math.sin(t*30)*0.04*(1-Math.min(1,t))};
+  const o={jaw:0.5+0.5*Math.abs(Math.sin(t*18)),hollow:true,arms:Math.min(1,t*5),act:1,scare:1,flap:t*8,spread:Math.min(1,t*4),wing:t*3,mhead:Math.sin(t*22)*0.04*(1-Math.min(1,t)),tilt:Math.sin(t*30)*0.04*(1-Math.min(1,t))};
   renderAnim(ctx,who,cx,cy,s,o);renderEyes(ctx,who,cx,cy,s,o);
   if(t<0.07){ctx.fillStyle='rgba(255,255,255,0.85)';ctx.fillRect(0,0,W,H);}
   ctx.fillStyle=`rgba(150,0,0,${0.1+Math.random()*0.12})`;ctx.fillRect(0,0,W,H);
@@ -2082,7 +2127,8 @@ function drawExtras(){X=ctx;SHADE=false;ctx.fillStyle='#0a0808';ctx.fillRect(0,0
     if(id==='kasi'){const cr=Math.max(0,Math.sin(T*(hov?5:1.6)+ph));y-=cr*4;o.jaw=hov?cr*0.7:0;}
     if(id==='motte'){o.flap=T*(hov?9:3)+ph;o.wing=T*1.4+ph;o.spread=hov?0.5+0.5*Math.sin(T*2.2)**2:0;o.mhead=Math.sin(T*0.8+ph)*0.06;if(KLASSISCH)y-=Math.sin(T*1.5+ph)*8+10;}
     if(id==='fidel'){o.head=Math.sin(T*0.9+ph)*0.08+(hov?Math.sin(T*3)*0.06:0);o.look=Math.sin(T*0.6+ph);o.jaw=hov?0.25:0;}
-    if(ac>0){o.jaw=Math.max(o.jaw||0,0.4+0.5*Math.abs(Math.sin(act*14)));o.tilt=(o.tilt||0)+Math.sin(act*30)*0.05*ac;o.bright=0.95+0.05*ac;}
+    o.ph=ph;o.act=hov?1:0;if(id==='otto')o.wave=hov?1:Math.max(0,Math.min(1,Math.sin(T*0.33+ph)*3-1.7));
+    if(ac>0){o.jaw=Math.max(o.jaw||0,0.4+0.5*Math.abs(Math.sin(act*14)));o.tilt=(o.tilt||0)+Math.sin(act*30)*0.05*ac;o.bright=0.95+0.05*ac;o.arms=ac*0.55;}
     if(lock){o.glowEyes=Math.sin(T*0.9+ph)>-0.85;}
     drawAnim(id,x,y,s,o);
     // Show-Effekte

@@ -1,5 +1,19 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-15 – Schwerpunkt B (Tastatur: Freunde, Adventskalender)
+- Freunde- und Adventskalender-Fenster: Tab bleibt im Fenster (Umschalt+Tab ebenso), Fokus kehrt beim Schließen zum Knopf zurück, Kalender setzt den Fokus beim Öffnen auf „Schließen“, Fenster haben einen Namen für Screenreader.
+- Getestet: Karten-Tab auf 1366 und 390 px, 25× Tab / 5× Umschalt+Tab bleibt im Fenster, Escape schließt, Fokus zurück, keine Skriptfehler (Supabase im Container gesperrt).
+- Offen: Tab innerhalb des Erfolge-iframes ist nicht abgefangen.
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Neuer Erfolg oder kleine Komfortfunktion für Klarwasser oder Shardfall (C).
+2. Riftward: Menü- und Hauptbildschirm-Texte schrittweise mit lang.js übersetzen.
+3. Kammerwerk: lang.js einbinden und Texte übersetzen.
+4. Melden-Fenster (`melden.js`) und Konto-Nachrichten-Fenster auf Tastatur/Fokus prüfen.
+
 ## 2026-12-14 – Schwerpunkt B (Tastatur: Spiel-Übersicht, Erfolge-Fenster)
 - Spiel-Übersicht (`openInfo`): Tab bleibt jetzt im Fenster (vorher wanderte der Fokus nach 2 Tab-Schritten hinter das Fenster). Erfolge-Fenster: Fokus springt auf „Schließen“, kehrt beim Schließen zum Auslöser zurück, Dialog-Rolle + Name (Deutsch/Englisch).
 - Getestet: Startseite 1366 und 390 px, 8× Tab / 3× Umschalt+Tab bleibt im Info-Fenster, Escape gibt Fokus an Karte zurück, Erfolge-Fenster Fokus auf Schließen, keine Konsolenfehler. Karten-Tab nicht geändert.

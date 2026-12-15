@@ -239,12 +239,22 @@ html.gw-calm .ev-door.jetzt .front{animation:none}
     const t = [p.glut ? `${p.glut}× ${L("Glut-Pack", "Glut Pack")}` : "", p.inferno ? `${p.inferno}× ${L("Inferno-Pack", "Inferno Pack")}` : ""].filter(Boolean).join(" · ");
     return `<div class="ev-pack"><span>🎁 ${L("Deine Event-Packs", "Your event packs")}: <b>${t}</b></span><a href="${BASE}karten/">${L("Im Karten-Tab öffnen", "Open in Cards tab")}</a></div>`;
   }
-  function schliessen() { if (!wrap) return; wrap.remove(); wrap = null; document.removeEventListener("keydown", escTaste); dotUpdate(); }
-  const escTaste = e => { if (e.key === "Escape") schliessen(); };
+  let vorherFokus = null;
+  const FOK = "button:not([disabled]),input:not([disabled]),a[href]";
+  function schliessen() { if (!wrap) return; wrap.remove(); wrap = null; document.removeEventListener("keydown", escTaste); dotUpdate(); try { if (vorherFokus && vorherFokus.focus && document.contains(vorherFokus)) vorherFokus.focus({ preventScroll: true }); } catch (e) {} vorherFokus = null; }
+  const escTaste = e => {
+    if (e.key === "Escape") { schliessen(); return; }
+    if (e.key !== "Tab" || !wrap) return;
+    const l = [...wrap.querySelectorAll(FOK)].filter(x => x.offsetParent !== null); if (!l.length) return;
+    const f = l[0], z = l[l.length - 1];
+    if (!wrap.contains(document.activeElement)) { e.preventDefault(); f.focus(); }
+    else if (e.shiftKey && document.activeElement === f) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); f.focus(); }
+  };
   function oeffnen() {
     const c = aktuell(); if (!c || wrap) return;
-    const { ev, a } = c; themaCss();
-    wrap = document.createElement("div"); wrap.className = "ev-wrap"; wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-modal", "true");
+    const { ev, a } = c; themaCss(); vorherFokus = document.activeElement;
+    wrap = document.createElement("div"); wrap.className = "ev-wrap"; wrap.setAttribute("aria-label", L(ev.kalenderName[0], ev.kalenderName[1])); wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-modal", "true");
     wrap.innerHTML = `<div class="ev">
       <div class="ev-head"><h2>🎄 ${esc(L(ev.kalenderName[0], ev.kalenderName[1]))}</h2><button class="ev-x" aria-label="${L("Schließen", "Close")}">✕</button></div>
       <div class="ev-sub"></div>
@@ -259,6 +269,7 @@ html.gw-calm .ev-door.jetzt .front{animation:none}
     wrap.querySelector(".ev-x").onclick = schliessen;
     wrap.addEventListener("mousedown", e => { if (e.target === wrap) schliessen(); });
     document.addEventListener("keydown", escTaste);
+    setTimeout(() => { const x = wrap && wrap.querySelector(".ev-x"); if (x) x.focus({ preventScroll: true }); }, 30);
     wrap.querySelector(".ev-grid").addEventListener("click", e => {
       const b = e.target.closest(".ev-door"); if (!b) return;
       const n = +b.dataset.n, s = zustand(ev, a), msg = wrap.querySelector(".ev-msg");

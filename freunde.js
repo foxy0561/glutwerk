@@ -122,9 +122,20 @@
     </div>`;
     document.body.appendChild(wrap);
     const input = wrap.querySelector("#frName"), go = wrap.querySelector(".fr-go");
-    const zu = () => { wrap.remove(); wrap = null; document.removeEventListener("keydown", esc2); badge(); };
-    const esc2 = e => { if (e.key === "Escape") zu(); };
+    const vorher = document.activeElement;
+    const FOK = "button:not([disabled]),input:not([disabled]),a[href]";
+    const tabFalle = e => {
+      if (e.key !== "Tab" || !wrap) return;
+      const l = [...wrap.querySelectorAll(FOK)].filter(x => x.offsetParent !== null); if (!l.length) return;
+      const f = l[0], z = l[l.length - 1];
+      if (!wrap.contains(document.activeElement)) { e.preventDefault(); f.focus(); }
+      else if (e.shiftKey && document.activeElement === f) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); f.focus(); }
+    };
+    const zu = () => { if (!wrap) return; wrap.remove(); wrap = null; document.removeEventListener("keydown", esc2); badge(); try { if (vorher && vorher.focus && document.contains(vorher)) vorher.focus({ preventScroll: true }); } catch (e) {} };
+    const esc2 = e => { if (e.key === "Escape") zu(); else tabFalle(e); };
     document.addEventListener("keydown", esc2);
+    wrap.setAttribute("aria-label", L("Freunde", "Friends"));
     wrap.querySelector(".fr-x").onclick = zu;
     wrap.addEventListener("mousedown", e => { if (e.target === wrap) zu(); });
 

@@ -253,9 +253,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-15T12:14:31+01:00",
-   "n14": 28,
+   "last": "2026-12-15T13:57:42+01:00",
+   "n14": 29,
    "items": [
+    {
+     "d": "2026-12-15",
+     "t": "Im eigenen Laden stehen jetzt Otto, Eula und Kasimir auf der Bühne und spielen Shows"
+    },
     {
      "d": "2026-12-15",
      "t": "Fidel ist jetzt zu hören – hinter dir raschelt der Vorhang, Schritte kommen näher, er kichert und atmet (in Stereo); der Schock-Knopf wird nicht mehr vom Anruf verdeckt"
@@ -299,10 +303,6 @@
     {
      "d": "2026-12-13",
      "t": "Motte bewegt Flügel und Kopf einzeln, richtet sich am Licht drohend auf statt zu fliegen"
-    },
-    {
-     "d": "2026-12-13",
-     "t": "Überarbeitete Animatronic-Designs – Motte und Eula jetzt vollständig, Augenleuchten sitzt genau"
     }
    ]
   },
@@ -437,5 +437,5 @@
    ]
   }
  },
- "stand": "2026-12-15T11:14+00:00"
+ "stand": "2026-12-15T12:57+00:00"
 }

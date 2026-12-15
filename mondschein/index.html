@@ -649,11 +649,28 @@ function updateFox(dt){const g=G,f=g.fox;
   else if(g.blOff>0){g.blOff-=dt;if(g.blOff<=0){g.backLight=true;SFX.zap();}}
   else{g.blTimer-=dt;if(g.blTimer<=0){g.backLight=false;g.blOff=rnd(2.5,4.5);g.blTimer=Math.max(8,rnd(14,30)-g.night*1.2);tone(90,0.4,{type:'square',gain:0.06});noise(0.15,{freq:2500,gain:0.15});}}
   const watching=g.back&&g.turnA>0.9;
+  if(!g.back&&f.pos>=1){f.snd=(f.snd??rnd(2,5))-dt;if(f.snd<=0){f.snd=rnd(6,10)-f.pos*0.9;foxSound();}}
   f.timer+=dt;if(f.timer<(g.backLight?f.iv:f.iv*0.45))return;f.timer=0;
   if(watching&&g.backLight)return;
   if(Math.floor(Math.random()*20)+1>f.ai)return;
   if(f.pos>=5){jumpscare('fidel');return;}
   f.pos++;f.jump=0.2;f.pose=Math.random();if(watching)SFX.zap();else if(f.pos>=3)creak();else if(Math.random()<0.5)tone(180,0.6,{type:'sawtooth',gain:0.03,slide:140});
+}
+// Hinweise ohne Hinsehen: Vorhang raschelt (Stufe 1–2), leise Schritte (3–4), Atmen (5), ab und zu ein Kichern.
+// Je näher, desto lauter; Stereo von hinten (was hinten links steht, hörst du nach vorn gedreht rechts).
+let foxPanN=null;
+function foxPanTo(x){if(!AC)return null;if(!foxPanN){try{foxPanN=AC.createStereoPanner();foxPanN.connect(master);}catch(e){foxPanN=master;}}
+  if(foxPanN.pan)foxPanN.pan.setTargetAtTime(clamp(-(x-640)/640,-1,1)*0.75,AC.currentTime,0.05);return foxPanN;}
+function foxGiggle(d,v,low){const b=low?300:560;
+  for(let i=0;i<4;i++)tone(b-i*b*0.05+rnd(-12,12),0.09,{type:'triangle',gain:0.04*v,attack:0.02,slide:b*0.82,when:i*0.13,dest:d});
+  noise(0.55,{freq:1800,q:0.6,gain:0.03*v,attack:0.05,dest:d});}
+function foxSound(){const f=G.fox,p=f.pos,d=foxPanTo((FOXP[p]||{x:640}).x),v=0.45+p*0.12;if(!d)return;
+  if(p<=2){for(let i=0;i<5;i++)noise(0.22,{freq:rnd(1300,2600),q:0.8,gain:0.07*v,attack:0.06,when:i*0.09+rnd(0,0.05),dest:d});
+    if(p===2&&Math.random()<0.35)foxGiggle(d,v*0.6,false);}
+  else if(p<=4){const n=p===3?2:3;for(let i=0;i<n;i++){noise(0.16,{freq:140,type:'lowpass',gain:0.32*v,when:i*0.55+rnd(0,0.06),dest:d});noise(0.05,{freq:2400,q:2,gain:0.03*v,when:i*0.55+0.02,dest:d});}
+    if(Math.random()<0.4)foxGiggle(d,v,p===4);}
+  else{noise(1.1,{freq:380,type:'lowpass',gain:0.22,attack:0.45,dest:d});noise(0.9,{freq:320,type:'lowpass',gain:0.16,attack:0.3,when:1.4,dest:d});
+    if(Math.random()<0.3)foxGiggle(d,1,true);}
 }
 // Fidel lebt: jede Bewegung bekommt eine neue Pose (f.pose), je Stufe eine andere Haltung; ab Stufe 4 wird er nervös und zuckt
 function foxPose(lit){const g=G,f=g.fox,p=g.shockFx>0?g.shockAt:f.pos,q=f.pose??0.3,sd=q<0.5?-1:1,
@@ -1081,7 +1098,8 @@ function drawCams(){
 // ================= HUD =================
 // Anruf stumm schalten (auch per Tippen). Bei offener Kamera rückt der Anruf nach links, damit er die Kamera-Karte nicht verdeckt.
 const TAPE_MUTE={x:972,y:522,w:108,h:32},TAPE_MUTE_CAM={x:772,y:522,w:108,h:32};
-const tapeCam=()=>G&&G.camAnim>0.5,tapeMute=()=>tapeCam()?TAPE_MUTE_CAM:TAPE_MUTE;
+const tapeCam=()=>G&&(G.camAnim>0.5||G.turnA>0.5),   // auch in der Rückansicht links, damit nichts über dem Schock-Podest liegt
+tapeMute=()=>tapeCam()?TAPE_MUTE_CAM:TAPE_MUTE;
 function drawHUD(){
   const g=G;X=ctx;
   const h=Math.floor(g.t/HOUR);txt((h===0?'12':String(h))+' AM',W-40,50,42,'#fff','right');

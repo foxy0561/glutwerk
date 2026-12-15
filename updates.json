@@ -1,9 +1,13 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-14T04:18:48+01:00",
-   "n14": 16,
+   "last": "2026-12-15T04:18:47+01:00",
+   "n14": 17,
    "items": [
+    {
+     "d": "2026-12-15",
+     "t": "Flugameise"
+    },
     {
      "d": "2026-12-14",
      "t": "Kristallfalter, Eisturm"
@@ -47,10 +51,6 @@
     {
      "d": "2026-12-06",
      "t": "Reparaturdrohne und Regenerator (Riftward), Kartentext 'Beim Ausspielen' nur mit vorhandenen Werten"
-    },
-    {
-     "d": "2026-12-06",
-     "t": "Weggelegte Karte fliegt jetzt vor dem Stapel nach unten statt dahinter"
     }
    ]
   },
@@ -437,5 +437,5 @@
    ]
   }
  },
- "stand": "2026-12-14T19:14+00:00"
+ "stand": "2026-12-15T03:18+00:00"
 }

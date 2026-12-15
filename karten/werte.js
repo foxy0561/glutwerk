@@ -134,6 +134,7 @@ window.WERTE = {
   "treiberameise": { t: "wesen", hp: 6, atk: [["Ansturm", 3, 2, "alle"], ["Schwarm", 5, 6]] },
   "spinne":        { t: "wesen", hp: 5, atk: [["Netz", 2, 1, "frost"], ["Giftbiss", 3, 4]] },
   "blattlausfarm": { t: "zauber", kosten: 1, heileSpieler: 4 },
+  "flugameise":    { t: "wesen", hp: 2, flink: true, atk: [["Zwicken", 1, 1], ["Sturzflug", 2, 3]] },
   "ameisenwinter": { t: "ort", kosten: 2, ort: "winter" },
 
   /* ---------------- Drako ---------------- */
@@ -323,7 +324,7 @@ window.STARTERDECK = [
 
 /* Decks des Computers (eins wird zufällig gewählt) */
 window.GEGNER_DECKS = [
-  { name: "Ameisenvolk", deck: ["waldameise", "waldameise", "ernteameise", "ernteameise", "blattschneider", "spinne", "honigtopf", "koenigin", "treiberameise", "gruenling", "waechterameise", "kraeuter", "blattlausfarm", "pilzgarten", "funke", "funke", "gw-zahnrad", "heiltrank", "rivalen", "muenze"] },
+  { name: "Ameisenvolk", deck: ["waldameise", "waldameise", "ernteameise", "ernteameise", "blattschneider", "spinne", "honigtopf", "koenigin", "treiberameise", "flugameise", "waechterameise", "kraeuter", "blattlausfarm", "pilzgarten", "funke", "funke", "gw-zahnrad", "heiltrank", "rivalen", "muenze"] },
   { name: "Turmwacht", deck: ["bolzenturm", "wartungsturm", "kanone-sf", "zielturm", "frostkristall", "frostkristall", "blitzspule", "moerser", "leuchtfeuer", "schildtraeger", "saeureturm", "flammenwerfer", "kristallkern", "energiekugel", "reparaturdrohne", "feueratem", "eisturm", "laserschranke", "saeurebecken", "burg"] },
   { name: "Nebelwald", deck: ["spinne", "blattschneider", "golem", "drako", "rissbestie", "gw-lehrling", "kiko", "ernteameise", "waldameise", "phantom", "gw-sicherung", "gifttrank", "gifttrank", "bombe", "pfotentrank", "grimoire", "fuchsschild", "umhang", "uralter-baum", "heiltrank"] },
   { name: "Letzter Dreh", deck: ["ld-automat", "ld-glaeubiger", "ld-augen", "ld-augen", "ld-schatten", "ld-schatten", "ld-kassierer", "ld-777", "ld-schaedel", "ld-joker", "ld-risiko", "ld-risiko", "ld-strom", "ld-licht", "ld-telefon", "ld-messer", "ld-gewitter", "ld-zahltag", "ld-hebel", "ld-zelle"] },

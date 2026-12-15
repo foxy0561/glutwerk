@@ -1,3 +1,8 @@
+## 2026-12-15
+- Neu (gesamt 199): **Flugameise** (Ameisenbau, common, flinkes Wesen, 2 Leben, Zwicken 1/1, Sturzflug 2/3; Ameisenbau 12 → 13). Flinke Ameisen fehlten bisher; eigenes SVG (Hochzeitsflug über der Wiese), EN-Text in en.js (Angriffe waren schon übersetzt).
+- Computer-Deck „Ameisenvolk“: Grünling → Flugameise. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 304:294 bzw. 301:299. Karten-Screenshot PC geprüft, keine Konsolenfehler.
+- Nur 1 Karte: keine zweite Idee, die sauber ohne neue Mechanik passte. Keine Karten überarbeitet (Grafik der Flugameise ist okay, Ameise etwas klein – ggf. später größer).
+
 ## 2026-12-14
 - Neu (gesamt 198): **Kristallfalter** (Drako, common, flinkes Wesen, 2 Leben, Flügelschlag 1/1, Funkelstaub 2/2 mit Frost; Drako 11 → 12) und **Eisturm** (Riftward, common, 4 Leben, Eissplitter 1/1, Kältestoß 3/3 mit Frost; Riftward 11 → 12). Beide Sets gehörten zu den dünnsten; eigene SVGs, EN-Texte in en.js (inkl. Angriffe; „Flügelschlag“ gab es schon).
 - Computer-Decks: „Drachenfeuer“ Drachenei → Kristallfalter, „Turmwacht“ Rissfänger → Eisturm. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 319:278 bzw. 309:291. Screenshots PC geprüft, keine Konsolenfehler.
@@ -58,7 +63,7 @@
 5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.
 
 ## Grafik geprüft (bisher)
-Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm (neu). Als Nächstes: Ameisenbau-, Drako- und Shardfall-Karten.
+Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise (neu). Als Nächstes: Ameisenbau-, Drako- und Shardfall-Karten.
 
 ## Offene Probleme
 - Keine bekannten.

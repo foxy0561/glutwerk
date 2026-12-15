@@ -28,6 +28,7 @@ window.CARDS_EN = {
   "bodenknopf": ["Floor Button", "Put something on it. Anything."],
   "glaskaefig": ["Glass Cage", "You can see the exit. You can't reach it."],
   "katapult": ["Catapult", "Stand still for a moment. Then fly."],
+  "flugameise": ["Flying Ant", "Once a year, the whole colony takes off."],
   "eisturm": ["Ice Tower", "Whatever it hits stays put."],
   "kristallfalter": ["Crystal Moth", "Its wings sparkle. Its dust freezes."],
   "zielturm": ["Sniper Tower", "It waits. Then it hits."],

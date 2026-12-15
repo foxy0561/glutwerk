@@ -253,9 +253,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-14T20:14:20+01:00",
-   "n14": 26,
+   "last": "2026-12-15T10:44:36+01:00",
+   "n14": 27,
    "items": [
+    {
+     "d": "2026-12-15",
+     "t": "Neue Erinnerung „Henriks Lampe“ nach Nacht 5 und Erfolg „Das ganze Bild“"
+    },
     {
      "d": "2026-12-14",
      "t": "Fidel legt jetzt den Kopf schief, wechselt nach jeder Bewegung die Haltung und zittert nervös, wenn er dir ganz nah ist"
@@ -299,10 +303,6 @@
     {
      "d": "2026-12-13",
      "t": "Neue, gruseligere Designs für alle Animatronics (in den Optionen auf „Klassisch“ umschaltbar). Fidel ganz nah wird nicht mehr abgeschnitten"
-    },
-    {
-     "d": "2026-12-13",
-     "t": "Grafik verbessert – gruselige Ersatzköpfe in der Werkstatt, Schatten in der Küche, ruhigerer Speisesaal, durchsichtigere Kamera-Karte, Fidels Schwanz repariert"
     }
    ]
   },
@@ -437,5 +437,5 @@
    ]
   }
  },
- "stand": "2026-12-15T05:42+00:00"
+ "stand": "2026-12-15T09:44+00:00"
 }

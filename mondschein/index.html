@@ -500,7 +500,7 @@ function newNight(n,ai){
     attacker:null,attackTimer:0,powerOut:false,poTimer:0,poStage:0,
     camGlitch:0,halluc:0,hallucCool:rnd(30,70),flash:0,
     tape:TAPES[n]||null,tapeT:0,lastHour:0,soundT:0,lightFlick:1,
-    fox:{ai:ai[4]||0,pos:0,timer:0,iv:5.8,jump:0},back:false,turnA:0,backLight:true,blTimer:rnd(15,30),blOff:0,shockCD:0,shockFx:0,shockRes:'',shockResT:0,shockAt:0,foxHintT:0};
+    fox:{ai:ai[4]||0,pos:0,timer:0,iv:5.8,jump:0},back:false,turnA:0,backLight:true,blTimer:rnd(15,30),blOff:0,blWarm:0,blWarned:false,shockCD:0,shockFx:0,shockRes:'',shockResT:0,shockAt:0,foxHintT:0};
 }
 function locOf(id){return PATHS[id][G.anims[id].pos];}
 function camOf(loc){if(!loc)return null;if(loc.startsWith('pond'))return'pond';if(loc.endsWith('door'))return null;return loc;}
@@ -646,8 +646,10 @@ function updateFox(dt){const g=G,f=g.fox;
   if(g.foxHintT>0)g.foxHintT-=dt;
   if(f.ai<=0)return;
   if(g.powerOut)g.backLight=false;
-  else if(g.blOff>0){g.blOff-=dt;if(g.blOff<=0){g.backLight=true;SFX.zap();}}
-  else{g.blTimer-=dt;if(g.blTimer<=0){g.backLight=false;g.blOff=rnd(2.5,4.5);g.blTimer=Math.max(8,rnd(14,30)-g.night*1.2);tone(90,0.4,{type:'square',gain:0.06});noise(0.15,{freq:2500,gain:0.15});}}
+  else if(g.blOff>0){g.blOff-=dt;if(g.blOff<=0){g.backLight=true;g.blWarm=BL_WARM;SFX.zap();}}
+  else{g.blTimer-=dt;if(!g.blWarned&&g.blTimer<BL_WARN){g.blWarned=true;lampBuzz();}
+    if(g.blTimer<=0){g.blWarned=false;g.backLight=false;g.blOff=rnd(2.5,4.5);g.blTimer=Math.max(8,rnd(14,30)-g.night*1.2);tone(90,0.4,{type:'square',gain:0.06});noise(0.15,{freq:2500,gain:0.15});}}
+  g.blWarm=Math.max(0,(g.blWarm||0)-dt);
   const watching=g.back&&g.turnA>0.9;
   if(!g.back&&f.pos>=1){f.snd=(f.snd??rnd(2,5))-dt;if(f.snd<=0){f.snd=rnd(6,10)-f.pos*0.9;foxSound();}}
   f.timer+=dt;if(f.timer<(g.backLight?f.iv:f.iv*0.45))return;f.timer=0;
@@ -656,6 +658,16 @@ function updateFox(dt){const g=G,f=g.fox;
   if(f.pos>=5){jumpscare('fidel');return;}
   f.pos++;f.jump=0.2;f.pose=Math.random();if(watching)SFX.zap();else if(f.pos>=3)creak();else if(Math.random()<0.5)tone(180,0.6,{type:'sawtooth',gain:0.03,slide:140});
 }
+// Licht hinten: flackert BL_WARN s vor dem Ausfall (Warnung, nur Optik + Knistern – Mechanik unverändert),
+// danach glimmt es BL_WARM s lang wieder an. backLampK() = sichtbare Helligkeit 0–1.
+const BL_WARN=1.3,BL_WARM=0.9;
+function backLampK(){const g=G;if(!g.backLight||g.powerOut)return 0;
+  if(g.fox.ai>0&&g.blOff<=0&&g.blTimer<BL_WARN){const u=1-g.blTimer/BL_WARN;return hash(Math.floor(T*15)+7)<0.25+0.5*u?0.18:1;}
+  if(g.blWarm>0){const w=g.blWarm/BL_WARM;return(hash(Math.floor(T*20)+3)<w*0.5?0.25:1)*(1-w*0.6);}
+  return 1;}
+function lampBuzz(){const d=foxPanTo(640);if(!d)return;const v=G.back?1:0.55;
+  tone(100,1.1,{type:'square',gain:0.025*v,attack:0.3,dest:d});
+  for(let i=0;i<5;i++)noise(0.05,{freq:rnd(2600,4200),q:1.5,gain:0.06*v,when:0.15+i*rnd(0.12,0.24),dest:d});}
 // Hinweise ohne Hinsehen: Vorhang raschelt (Stufe 1–2), leise Schritte (3–4), Atmen (5), ab und zu ein Kichern.
 // Je näher, desto lauter; Stereo von hinten (was hinten links steht, hörst du nach vorn gedreht rechts).
 let foxPanN=null;
@@ -716,9 +728,11 @@ function drawBackScene(withFox){
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(side?x0:x0+cw-5,N.y,5,N.h);}
   ctx.fillStyle='#5c0f16';ctx.fillRect(N.x,N.y,N.w,18);for(let i=0;i<7;i++){ctx.fillStyle='#6b131c';ell(N.x+19+i*39,N.y+18,19,8);}
   ctx.fillStyle='#3a2414';ctx.fillRect(N.x-6,N.y+N.h-6,N.w+12,10);
-  // Wandlampe über der Nische = „Licht hinten“
-  SHADE=true;ctx.fillStyle='#555';rr(N.x+N.w/2-6,N.y-106,12,22,3);ctx.fillStyle='#2f5f3c';poly([[N.x+N.w/2-26,N.y-86],[N.x+N.w/2+26,N.y-86],[N.x+N.w/2+16,N.y-104],[N.x+N.w/2-16,N.y-104]]);SHADE=false;
-  ctx.fillStyle=lit?'#ffe9b0':'#3a3a30';ell(N.x+N.w/2,N.y-84,10,4);
+  // Hängelampe über der Nische = „Licht hinten“: pendelt leicht (beim Flackern unruhiger), Helligkeit lk aus backLampK()
+  const lk=lit?backLampK():0,lx0=N.x+N.w/2,sw=Math.sin(T*1.25)*0.05+(lit&&lk<1?Math.sin(T*11)*0.02:0);
+  ctx.save();ctx.translate(lx0,0);ctx.rotate(sw);ctx.strokeStyle='#15110e';ctx.lineWidth=2;ln(0,0,0,N.y-104);
+  SHADE=true;ctx.fillStyle='#555';rr(-6,N.y-106,12,22,3);ctx.fillStyle='#2f5f3c';poly([[-26,N.y-86],[26,N.y-86],[16,N.y-104],[-16,N.y-104]]);SHADE=false;
+  ctx.fillStyle=lk>0.5?'#ffe9b0':lk>0?'#9a8c66':'#3a3a30';ell(0,N.y-84,10,4);ctx.restore();
   // Aktenschrank links mit Kassetten-Karton
   SHADE=true;ctx.fillStyle='#3e4a44';rr(140,236,150,224,4);for(let i=0;i<3;i++){ctx.fillStyle='#4c5a52';rr(150,248+i*70,130,60,3);ctx.fillStyle='#9aa0a6';rr(195,272+i*70,40,8,3);}
   ctx.fillStyle='#8a6a40';rr(160,196,100,42,3);SHADE=false;txt('KASSETTEN',210,218,11,'#2a1a0a','center');
@@ -737,9 +751,16 @@ function drawBackScene(withFox){
   // Stuhllehne (du sitzt davor)
   SHADE=true;ctx.fillStyle='#14100e';rr(80,560,250,200,40);ctx.fillStyle='#1e1814';rr(100,580,210,170,30);SHADE=false;
   // Licht / Dunkelheit
-  const lx=N.x+N.w/2,ly=N.y-84;
-  if(lit){ctx.fillStyle='rgba(0,0,0,0.28)';ctx.fillRect(0,0,W,H);ctx.save();ctx.globalCompositeOperation='lighter';const lg=ctx.createRadialGradient(lx,ly,10,lx,ly+260,560);
-    lg.addColorStop(0,'rgba(255,220,160,0.26)');lg.addColorStop(1,'rgba(255,220,160,0)');ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);ctx.restore();}
+  const ly=N.y-84,lx=lx0+Math.sin(sw)*ly;
+  if(lit){ctx.fillStyle=`rgba(0,0,0,${0.28+(1-lk)*0.5})`;ctx.fillRect(0,0,W,H);ctx.save();ctx.globalCompositeOperation='lighter';const lg=ctx.createRadialGradient(lx,ly,10,lx+sw*500,ly+260,560);
+    lg.addColorStop(0,`rgba(255,220,160,${0.26*lk})`);lg.addColorStop(1,'rgba(255,220,160,0)');ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);
+    // Lichtkegel mit Staub, schwingt mit der Lampe
+    ctx.translate(lx0,0);ctx.rotate(sw);const cy0=ly+2,cy1=N.y+N.h,cg=ctx.createLinearGradient(0,cy0,0,cy1);
+    cg.addColorStop(0,`rgba(255,226,170,${0.13*lk})`);cg.addColorStop(1,'rgba(255,226,170,0)');ctx.fillStyle=cg;poly([[-20,cy0],[20,cy0],[150,cy1],[-150,cy1]]);
+    ctx.fillStyle=`rgba(255,236,200,${0.35*lk})`;for(let i=0;i<16;i++){const q=(hash(i+90)+T*0.012*(0.5+hash(i+91)))%1,yy=cy0+20+q*(cy1-cy0-30),ww=20+(yy-cy0)*0.4;
+      ctx.beginPath();ctx.arc((hash(i+92)*2-1)*ww+Math.sin(T*0.6+i)*6,yy,0.9+hash(i+93)*1.1,0,7);ctx.fill();}
+    const hg=ctx.createRadialGradient(0,ly,0,0,ly,40);hg.addColorStop(0,`rgba(255,230,170,${0.45*lk})`);hg.addColorStop(1,'rgba(255,230,170,0)');ctx.fillStyle=hg;ctx.fillRect(-40,ly-40,80,80);
+    ctx.restore();}
   else{ctx.fillStyle='rgba(0,0,0,0.9)';ctx.fillRect(0,0,W,H);if(withFox&&pos>=1&&(pos>=2||Math.sin(T*5)>0))drawFox(false,true);}
 }
 

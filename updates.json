@@ -189,9 +189,13 @@
    ]
   },
   "klarwasser/": {
-   "last": "2026-11-11T00:00:38+01:00",
-   "n14": 0,
+   "last": "2026-12-16T06:42:20+01:00",
+   "n14": 1,
    "items": [
+    {
+     "d": "2026-12-16",
+     "t": "3 neue Erfolge – Grüner Daumen, Klares Wasser und Futtermeister neu"
+    },
     {
      "d": "2026-11-11",
      "t": "v1.1 · Neues Aquarium-Spiel auf Glutwerk"
@@ -437,5 +441,5 @@
    ]
   }
  },
- "stand": "2026-12-16T03:19+00:00"
+ "stand": "2026-12-16T05:42+00:00"
 }

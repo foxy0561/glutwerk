@@ -1147,13 +1147,13 @@ const rainLoop=v=>csNoise(2600,'bandpass',v,0.4);
 function thunder(){noise(3,{freq:110,type:'lowpass',gain:1,attack:0.05});noise(1.4,{freq:500,type:'lowpass',gain:0.35,when:0.15});}
 function creak(){tone(180,1.1,{type:'sawtooth',gain:0.06,slide:120});tone(240,0.9,{type:'sawtooth',gain:0.04,when:0.2,slide:160});}
 function scribble(){for(let i=0;i<9;i++)noise(0.07,{freq:3500,q:2,gain:0.12,when:i*0.09});}
-function playCutscene(list,onEnd){initAudio();if(!G)newNight(1,[0,0,0,0]);stopAmb();CS={list,i:0,t:0,onEnd,hold:0,fired:{}};scene='cutscene';sceneT=0;csStartScene();}
+function playCutscene(list,onEnd){initAudio();if(!G)newNight(1,[0,0,0,0]);stopAmb();csSkipped=false;CS={list,i:0,t:0,onEnd,hold:0,fired:{}};scene='cutscene';sceneT=0;csStartScene();}
 function csStartScene(){csAudioReset();const sc=CS.list[CS.i];CS.t=0;CS.fired={};if(sc.start)sc.start();}
 function csEnd(){csAudioReset();const f=CS.onEnd;CS=null;f&&f();}
 function updateCS(dt){
   const sc=CS.list[CS.i];CS.t+=dt;
   for(const[i,[at,fn]]of(sc.ev||[]).entries())if(CS.t>=at&&!CS.fired[i]){CS.fired[i]=1;fn();}
-  if(pDown||csKey){CS.hold+=dt;if(CS.hold>0.9){csEnd();return;}}else CS.hold=Math.max(0,CS.hold-dt*2);
+  if(pDown||csKey){CS.hold+=dt;if(CS.hold>0.9){csSkipped=true;csEnd();return;}}else CS.hold=Math.max(0,CS.hold-dt*2);
   if(CS.t>=sc.dur){CS.i++;if(CS.i>=CS.list.length){csEnd();return;}csStartScene();}
 }
 function drawCS(){
@@ -1979,7 +1979,123 @@ function playFragment(n,onEnd){if(!save.fragmente.includes(n)){save.fragmente.pu
 // nach einer geschafften Nacht: erst das neue Fragment, dann weiter
 function afterWin(){const n=G.night;
   const next=()=>{if(n<5)startNight(n+1);else if(n===5){scene='ending';sceneT=0;}else scene='menu';};
-  if(n<=5&&FRAGS[n]&&!save.fragmente.includes(n))playFragment(n,next);else next();}
+  if(n<=5&&FRAGS[n]&&!save.fragmente.includes(n))playFragment(n,()=>{if(n===5)playEnding(next);else next();});
+  else if(n===5)playEnding(next);else next();}
+// ================= ENDE: Die Laterne kommt nach Hause =================
+// Nach Nacht 5: 06:00, die Laterne unter dem Schreibtisch, du trägst sie zum Teich, eine Motte fliegt hinein, sie leuchtet.
+// Heute (kein Sepia). Ganz angesehen (ohne Überspringen) → save.endeGanz + geheimer Erfolg „Heimgeleuchtet“.
+let eb=null;
+const E1L={x:872,y:688};   // die Laterne liegt im Fußraum vor dem Lüftungsgitter (Bürokoordinaten)
+// Arm von unten (Silhouette), Hand bei (hx,hy)
+function endArm(x0,y0,hx,hy,w=30,rim=null){X=ctx;ctx.save();ctx.lineCap='round';ctx.strokeStyle='#0a0807';ctx.lineWidth=w;
+  const mx=(x0+hx)/2+w*0.8,my=(y0+hy)/2+w*0.5;ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo(mx,my,hx,hy);ctx.stroke();
+  const q=0.45,sx=(1-q)*(1-q)*x0+2*q*(1-q)*mx+q*q*hx,sy=(1-q)*(1-q)*y0+2*q*(1-q)*my+q*q*hy;ctx.lineWidth=w*1.55;ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(x0+(x0-sx),y0+(y0-sy));ctx.lineTo(sx,sy);ctx.stroke();   // Jackenärmel
+  ctx.fillStyle='#0a0807';ell(hx,hy,w*0.62,w*0.55);
+  if(rim){ctx.strokeStyle=rim;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0-w*0.5,y0);ctx.quadraticCurveTo(mx-w*0.5,my-w*0.3,hx-w*0.5,hy);ctx.stroke();}ctx.restore();}
+// der Teichraum (Seerosenteich, Kasimirs Felsen hinten). glow = Laternenlicht 0–1
+const EPOND={x:640,y:530,rx:560,ry:118};
+function pondRoom(t,glow){X=ctx;
+  const g=ctx.createLinearGradient(0,0,0,430);g.addColorStop(0,'#050908');g.addColorStop(1,'#0f1a16');ctx.fillStyle=g;ctx.fillRect(-200,-200,W+400,H+400);
+  // Kachelwand mit Bögen
+  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=2;for(let y=40;y<420;y+=34)ln(-100,y,W+100,y);for(let y=40;y<420;y+=34)for(let x=((y/34)%2)*30-100;x<W+100;x+=60)ln(x,y,x,y+34);
+  for(const ax of[200,640,1080]){ctx.fillStyle='#08100d';ctx.beginPath();ctx.moveTo(ax-110,420);ctx.lineTo(ax-110,200);ctx.arc(ax,200,110,Math.PI,0);ctx.lineTo(ax+110,420);ctx.fill();}
+  // Kasimirs Thron-Felsen
+  ctx.fillStyle='#141c18';ell(640,430,170,46);ctx.fillStyle='#1c2621';ell(640,420,140,34);
+  drawAnim('kasi',640,428,0.42,{bright:0.22+0.5*glow,shadow:false});
+  // Steinrand + Wasser
+  ctx.fillStyle='#1c201c';ell(EPOND.x,EPOND.y+14,EPOND.rx+44,EPOND.ry+40);ctx.fillStyle='#2a2e28';ell(EPOND.x,EPOND.y,EPOND.rx+30,EPOND.ry+26);
+  ctx.save();ctx.beginPath();ctx.ellipse(EPOND.x,EPOND.y,EPOND.rx,EPOND.ry,0,0,7);ctx.clip();
+  const wg=ctx.createLinearGradient(0,EPOND.y-EPOND.ry,0,EPOND.y+EPOND.ry);wg.addColorStop(0,'#0a1c18');wg.addColorStop(1,'#0e2a22');ctx.fillStyle=wg;ctx.fillRect(0,EPOND.y-EPOND.ry,W,EPOND.ry*2);
+  ctx.fillStyle='rgba(20,40,30,.7)';ell(640,EPOND.y-EPOND.ry+8,190,20);   // Spiegelung des Felsens
+  for(const[px,py,r]of[[260,520,34],[330,580,26],[980,500,30],[1060,560,38],[470,470,22],[830,600,24]]){ctx.fillStyle=`rgb(${22+30*glow|0},${52+40*glow|0},${30+16*glow|0})`;ctx.beginPath();ctx.ellipse(px,py,r,r*0.32,0,0.35,Math.PI*2);ctx.lineTo(px,py);ctx.fill();}
+  ctx.strokeStyle=`rgba(150,230,190,${0.12+0.15*glow})`;ctx.lineWidth=1.5;for(let i=0;i<7;i++){const ph=(t*0.25+i/7)%1;ctx.globalAlpha=1-ph;ctx.beginPath();ctx.ellipse(220+hash(i+900)*840,470+hash(i+910)*110,10+ph*70,(10+ph*70)*0.22,0,0,7);ctx.stroke();}ctx.globalAlpha=1;
+  ctx.restore();
+  glowAt(640,300,520,0.25+0.2*Math.sin(t*0.7),'60,140,110');}
+const f6Rise=[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>({x:300+hash(i+950)*680,d:hash(i+960)*3.6,sp:50+hash(i+970)*60,s:0.35+hash(i+980)*0.3}));
+const ENDE=[
+ { dur:9, sub:'06:00 Uhr. Du lebst.', subAt:1.2, subTo:5.4,
+   start(){const b=eb=csBus();csNoise(320,'lowpass',0.04,0.6);if(b){for(let i=0;i<6;i++){tone(880,1.8,{gain:0.1,when:0.5+i*0.6,dest:b});tone(1320,1.3,{gain:0.035,when:0.5+i*0.6,dest:b});}
+     for(let i=0;i<5;i++)tone(150,1.6,{type:'triangle',gain:0.035,attack:0.4,when:4.4+i*0.9,dest:b});}},
+   ev:[[7.3,()=>{noise(0.25,{freq:1400,q:0.9,gain:0.08,dest:eb});}]],
+   draw(t,k){const u=clamp((t-3.4)/3.6,0,1),m=u*u*(3-2*u),sw=1100+(480-1100)*m,sx=300+(632-300)*m,sy=100+(450-100)*m;
+    officeZoom(sx,sy,sw,()=>{f5Dark(0.5-0.1*Math.min(1,t/3));
+      // Monitor zeigt 06:00
+      ctx.fillStyle='rgba(30,90,50,0.55)';ctx.fillRect(574,344,172,104);const bl=t<3.6||Math.sin(T*6)>0;
+      if(bl)txt('06:00',660,384,44,'#8dffb0','center');txt('AM',660,422,16,'#5ad88a','center');glowAt(660,396,260,0.6,'80,220,130');
+      // Lichtschein unter dem Tisch
+      const pulse=0.32+0.18*Math.sin(t*2.2),lift=clamp((t-7.6)/1,0,1);
+      glowAt(E1L.x,E1L.y-10,170,pulse*(0.4+0.6*m));
+      ctx.save();ctx.translate(E1L.x,E1L.y-lift*60);ctx.rotate(0.9*(1-lift)-0.05);mothLantern(0,0,0.42,{p:1,lit:pulse});ctx.restore();
+      if(t>6.4){const r=clamp((t-6.4)/1.1,0,1),re=r*r*(3-2*r);endArm(1040,800,1040+(E1L.x+4-1040)*re,800+(E1L.y-36-800)*re-lift*60,24,'rgba(255,190,110,0.3)');}
+    });} },
+ { dur:9.5,
+   start(){const b=eb=csBus();csNoise(200,'lowpass',0.05,0.5);if(b){for(let i=0;i<14;i++)noise(0.16,{freq:140,type:'lowpass',gain:0.16,when:0.4+i*0.55+rnd(0,0.06),dest:b});
+     for(let i=0;i<5;i++)tone(2000+rnd(-200,300),0.06,{gain:0.015,when:2+i*1.1,dest:b});}},
+   ev:[[4,()=>{tone(170,1.6,{type:'sawtooth',gain:0.035,slide:110,dest:eb});tone(230,1.3,{type:'sawtooth',gain:0.025,when:0.3,slide:150,dest:eb});}],
+       [6.6,()=>{noise(1.6,{freq:700,q:0.5,gain:0.05,attack:0.6,dest:eb});}]],
+   draw(t,k){X=ctx;const bob=Math.abs(Math.sin(t*2.9))*7,sway=Math.sin(t*1.45)*5;
+    ctx.save();camPush(640,330,1+k*0.42);ctx.translate(sway,bob);
+    const gap=clamp((t-4)/2.4,0,1),ge=gap*gap*(3-2*gap);pondHall(t,{gap:0.05+ge*0.85,port:1,warm:0.25+0.35*k});
+    glowAt(860,600,520,0.5+0.2*k);ctx.restore();
+    // Hand mit der Laterne (fest vor dir)
+    const sw2=Math.sin(t*2.9)*0.09,hx=900+sway*0.6,hy=470+bob*0.6,s=0.95,lit=0.3+0.35*k;
+    endArm(1150,780,hx,hy,34,'rgba(255,190,110,0.28)');
+    ctx.save();ctx.translate(hx,hy+8);ctx.rotate(sw2);ctx.strokeStyle='#3a2414';ctx.lineWidth=2;ln(0,0,0,6);mothLantern(0,6+68*s,s,{p:1,lit});ctx.restore();
+    ctx.fillStyle='#0a0807';ell(hx,hy,20,18);
+   } },
+ { dur:15, sub:'Sie hat ihr Licht gefunden.', subAt:9.6, subTo:14.2,
+   start(){const b=eb=csBus();csNoise(500,'bandpass',0.03,0.5);csNoise(160,'lowpass',0.04,0.6);if(b){
+     for(let i=0;i<9;i++)tone(1700+rnd(-300,300),0.4,{gain:0.01,attack:0.05,when:4+i*0.36,dest:b});
+     const h=AC.createGain();h.gain.value=0;h.connect(b);const n=AC.currentTime;h.gain.setValueAtTime(0,n+7.2);h.gain.linearRampToValueAtTime(0.9,n+8.4);laternSong(h,7.2,15,0,0.9);}},
+   ev:[[2.6,()=>{SFX.splash();tone(220,0.6,{gain:0.04,slide:150,dest:eb});}],
+       [7.1,()=>{noise(0.08,{freq:4000,gain:0.25,dest:eb});tone(523,2.6,{type:'triangle',gain:0.07,dest:eb});tone(784,2.2,{type:'triangle',gain:0.04,when:0.15,dest:eb});}],
+       [10.2,()=>{tone(392,3,{type:'triangle',gain:0.05,dest:eb});tone(110,3,{gain:0.04,attack:1,dest:eb});}]],
+   draw(t,k){X=ctx;camPush(640,470,1.08-k*0.06);
+    const lit=t<7.1?0.18+0.06*Math.sin(t*3):Math.min(1.25,0.18+(t-7.1)*2.2)-(t>7.6?Math.min(0.25,(t-7.6)*0.5):0),gl=clamp((t-7.1)/1.4,0,1);
+    pondRoom(t,gl);
+    // Henriks Lampe am anderen Ufer: erscheint, wenn die Laterne leuchtet
+    const ha=clamp((t-10.2)/1.6,0,1);if(ha>0){ctx.save();ctx.globalAlpha=ha;stormLamp(1050,448,0.5,ha);ctx.restore();}
+    // die Laterne: von Händen aufs Wasser gesetzt, dann treibt sie
+    const down=clamp(t/2.6,0,1),de=down*down*(3-2*down),fl=t>2.6?Math.sin(t*1.6)*3:0;
+    const lx=640+Math.sin(t*0.4)*6,ly=760+(560-760)*de+fl+(t>2.6?-clamp((t-2.6)/5,0,1)*28:0),s=0.62-0.1*clamp((t-2.6)/5,0,1);
+    // Spiegelung
+    if(t>2.4){ctx.save();ctx.beginPath();ctx.ellipse(EPOND.x,EPOND.y,EPOND.rx,EPOND.ry,0,0,7);ctx.clip();ctx.globalAlpha=0.28;ctx.translate(lx,ly+46*s*2);ctx.scale(1,-0.7);mothLantern(0,0,s,{p:1,lit});ctx.restore();
+      floorGlow(lx,ly+40*s,260+200*gl,0.4+0.8*gl);}
+    mothLantern(lx,ly,s,{p:1,lit});
+    if(t<4){const r=t<2.8?1:1-clamp((t-2.8)/1.2,0,1),ry=ly+(1-r)*240;endArm(360,860,lx-64*s,ry,32,'rgba(255,190,110,0.25)');endArm(920,860,lx+64*s,ry,32,'rgba(255,190,110,0.25)');}
+    // das Licht kommt und fliegt hinein
+    if(t>3.6&&t<7.2){const u=clamp((t-3.6)/3.5,0,1),m=u*u*(3-2*u),a=(1-m)*5.2,rad=(1-m)*240;
+      lightMoth(lx+Math.cos(a+t)*rad,ly-30-120*(1-m)+Math.sin(a*1.3+t)*rad*0.35,1.1-0.5*m,t,Math.min(1,(t-3.6)*2));}
+    if(t>7.1&&t<7.6){glowAt(lx,ly,600,(7.6-t)*3,'255,240,200');}
+    // kleine Lichter steigen auf
+    if(t>8.4)for(const r of f6Rise){const tt=t-8.4-r.d;if(tt<0)continue;lightMoth(r.x+Math.sin(tt*1.7+r.d*4)*30,520-tt*r.sp,r.s,tt+r.d,Math.min(1,tt*1.5)*Math.max(0,1-tt/6.5));}
+   } },
+ { dur:9,
+   start(){const b=eb=csBus();csNoise(260,'lowpass',0.03,0.5);if(b){for(let i=0;i<10;i++){const w=1.6+i*0.6+rnd(0,0.3),f=rnd(2600,3600);tone(f,0.08,{gain:0.02,slide:f*1.25,when:w,dest:b});tone(f*1.1,0.06,{gain:0.015,slide:f*0.9,when:w+0.1,dest:b});}
+     tone(196,6,{type:'triangle',gain:0.03,attack:2,when:1,dest:b});tone(294,5,{type:'triangle',gain:0.02,attack:2,when:2.4,dest:b});}},
+   ev:[[2.2,()=>{SFX.zap();}],[3.6,()=>{noise(0.3,{freq:3000,q:1,gain:0.04,dest:eb});}]],
+   draw(t,k){X=ctx;camPush(640,380,1.04-k*0.04);
+    const sk=ctx.createLinearGradient(0,0,0,560);sk.addColorStop(0,'#141a34');sk.addColorStop(0.55,'#5a3a52');sk.addColorStop(1,`rgb(${200+30*k|0},${120+30*k|0},${80+10*k|0})`);ctx.fillStyle=sk;ctx.fillRect(-100,-100,W+200,H+200);
+    glowAt(900,560,520,0.6+0.5*k,'255,170,100');
+    ctx.fillStyle='rgba(240,236,220,0.35)';ell(260,110,18,18);
+    // Häuser im Gegenlicht + Fassade
+    ctx.fillStyle='#1a1218';for(let i=0;i<9;i++){const hw=110+hash(i+990)*80,hx=-60+i*170,hh=150+hash(i+995)*120;ctx.fillRect(hx,550-hh,hw,hh);}
+    ctx.fillStyle='#241818';ctx.fillRect(220,150,840,400);
+    for(const wx of[280,420,860,1000]){ctx.fillStyle='#0d0909';ctx.fillRect(wx-40,300,80,110);ctx.fillStyle='#3a2a20';ctx.save();ctx.translate(wx,355);ctx.rotate(0.3);ctx.fillRect(-55,-8,110,14);ctx.rotate(-0.6);ctx.fillRect(-55,-8,110,14);ctx.restore();}
+    ctx.fillStyle='#0a0706';ctx.beginPath();ctx.moveTo(560,550);ctx.lineTo(560,380);ctx.arc(640,380,80,Math.PI,0);ctx.lineTo(720,550);ctx.fill();
+    // Schild: geht Buchstabe für Buchstabe aus
+    ctx.fillStyle='#140e0c';ctx.fillRect(300,180,680,96);const word='MONDSCHEIN-THEATER';
+    for(let i=0;i<word.length;i++){const off=t>2.2+((i*7)%word.length)*0.09||(i===4&&Math.sin(T*13)>0.2);ctx.save();ctx.font='bold 46px "Courier New",monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+      if(!off){ctx.shadowColor='#ffb347';ctx.shadowBlur=22;ctx.fillStyle='#ffd27a';}else ctx.fillStyle='#3a2c24';ctx.fillText(word[i],330+i*36.5,228);ctx.restore();}
+    ctx.fillStyle='#0b0a0e';ctx.fillRect(-100,550,W+200,300);
+    ctx.save();ctx.globalAlpha=0.25;ctx.fillStyle=`rgb(220,140,100)`;ctx.fillRect(-100,560,W+200,6);ctx.restore();
+    for(let i=0;i<6;i++){ctx.fillStyle='rgba(255,170,110,.08)';ctx.fillRect(300+hash(i+30)*680,590+i*20,80+hash(i+31)*140,3);}
+    // ein Licht fliegt in den Morgen
+    const u=clamp((t-3.4)/5,0,1);lightMoth(640+u*360+Math.sin(t*2.2)*30,300-u*230+Math.cos(t*1.7)*16,0.8-0.5*u,t,Math.min(1,(t-3.4)*2)*(1-u*0.7));
+   } },
+];
+let csSkipped=false;
+function playEnding(onEnd){playCutscene(ENDE,()=>{if(!csSkipped){if(!save.endeGanz){save.endeGanz=true;persist();}(window.glutwerkErfolg||function(){})('mt-ende');}onEnd&&onEnd();});}
 // ---- Galerie „Erinnerungen“ ----
 const thumbs={};
 // Einträge der Galerie: 0 = Intro „Wie alles begann“, 1–5 = Fragmente
@@ -1989,6 +2105,7 @@ function makeThumb(n){const[si,tt]=n===0?[3,4.2]:FRAGS[n].thumb,list=n===0?INTRO
   ctx.save();ctx.setTransform(1,0,0,1,0,0);X=ctx;SHADE=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);sc.draw(tt,tt/sc.dur);ctx.restore();X=ctx;SHADE=false;if(n>0)fragFx(tt);
   const c=document.createElement('canvas');c.width=420;c.height=236;c.getContext('2d').drawImage(cv,0,0,c.width,c.height);thumbs[n]=c;}
 const memRect=n=>({x:38+n*204,y:270,w:164,h:92});
+const MEM_END={x:530,y:625,w:220,h:52},endOpen=()=>!!(save.beat5||save.endeGanz);
 let memShake=null; // gesperrte Erinnerung angetippt: kurz wackeln + Hinweis
 function drawMemories(){
   for(let n=0;n<=MEM_N;n++)if(memOpen(n)&&!thumbs[n])makeThumb(n);
@@ -2006,12 +2123,14 @@ function drawMemories(){
     ctx.restore();
     txt(n===0?'Heute':open?'Nacht '+n:(FRAGS[n]?'Überlebe Nacht '+n:'Bald …'),r.x+r.w/2,r.y+r.h+78,IS_TOUCH?19:14,sk>0?'#e3b341':'#8a8070','center');}
   const alle=[1,2,3,4,5].every(i=>save.fragmente.includes(i));
+  if(endOpen()){const b=MEM_END,h=inR(mx,my,b);X.fillStyle=h?'#3a2a1a':'#221a12';rr(b.x,b.y,b.w,b.h,8);ctx.save();ctx.translate(b.x+34,b.y+b.h/2+4);mothLantern(0,0,0.26,{p:1,lit:h?1:0.6});ctx.restore();txt('Das Ende',b.x+b.w/2+18,b.y+b.h/2,IS_TOUCH?22:18,h?'#f0d890':'#d8ccb0','center','Georgia,serif');}
   txt(alle?'Alle Erinnerungen gefunden … fast alle.':'Jede überlebte Nacht bringt eine Erinnerung zurück.',640,590,IS_TOUCH?21:16,'#6f665a','center');
   const b=CUST_BTNS.back;X.fillStyle=inR(mx,my,b)?'#3a2a1a':'#221a12';rr(b.x,b.y,b.w,b.h,6);txt('← Menü',b.x+b.w/2,b.y+b.h/2,18,'#fff','center');
 }
 function memClick(x,y){for(let n=0;n<=MEM_N;n++)if(memOpen(n)&&inR(x,y,memRect(n))){
     if(n===0)playCutscene(INTRO,()=>{scene='memories';});else playFragment(n,()=>{scene='memories';});return;}
   for(let n=1;n<=MEM_N;n++)if(!memOpen(n)&&inR(x,y,memRect(n))){memShake={n,t:T};SFX.dead();return;}
+  if(endOpen()&&inR(x,y,MEM_END)){playEnding(()=>{scene='memories';});return;}
   if(inR(x,y,CUST_BTNS.back))scene='menu';}
 
 // ================= OPTIONEN =================
@@ -2459,7 +2578,7 @@ function drawIntro(){
   const L=['Das Mondschein-Theater (geschlossen seit 1993)','wird geräumt. Wir suchen eine Nachtwache,','00:00 bis 06:00 Uhr, fünf Nächte.','','Bezahlung: 120 € pro Woche.','Haftung für Personenschäden ausgeschlossen.','','Bitte die Animatronics NICHT berühren.'];
   L.forEach((s,i)=>txt(s,0,-80+i*32,20,'#222','center','Georgia,serif'));
   ctx.restore();
-  if(sceneT>1.5)txt('Klicken zum Starten',640,665,20,'#aaa','center');
+  if(sceneT>1.5)txt(IS_TOUCH?'Tippen zum Starten':'Klicken zum Starten',640,665,IS_TOUCH?24:20,'#aaa','center');
 }
 function drawNightCard(){
   X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
@@ -2557,13 +2676,14 @@ function drawWin(){
   ctx.save();ctx.beginPath();ctx.rect(400,270,480,120);ctx.clip();
   txt('5 AM',640,330-roll*120,84,'#fff','center');txt('6 AM',640,450-roll*120,84,'#fff','center');ctx.restore();
   if(t>2){txt(G.night===5?'Du hast die letzte Nacht überlebt.':'Schicht überstanden!',640,460,26,'#ccc','center');}
-  if(t>3)txt('Klicken zum Weitermachen',640,620,18,'#888','center');
+  if(t>3)txt(IS_TOUCH?'Tippen zum Weitermachen':'Klicken zum Weitermachen',640,620,IS_TOUCH?23:18,'#888','center');
 }
-const ENDING=['06:00 Uhr. Fünf Nächte. Du lebst.','Als du deine Sachen packst, liegt unter dem Schreibtisch','eine alte Papierlaterne. Sie leuchtet noch.','','Irgendwo im Theater summt jemand ein Lied.','','★ Nacht 6 und Custom Night freigeschaltet'];
-function drawEnding(){X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-  ctx.save();ctx.shadowColor='#fa4';ctx.shadowBlur=40;ctx.fillStyle='#e8903a';ell(640,150,40,48);ctx.restore();
-  ENDING.forEach((s,i)=>{if(sceneT>1+i*1.2)txt(s,640,260+i*44,i===6?24:22,i===6?'#e3b341':'#ddd','center');});
-  if(sceneT>10)txt('Klicken für das Menü',640,660,18,'#888','center');}
+const ENDING=['Fünf Nächte überlebt.','Irgendwo im Theater summt jemand ein Lied.','★ Nacht 6 und Custom Night freigeschaltet'];
+function drawEnding(){X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);drawNoise(0.04);
+  const a=Math.min(1,sceneT/1.2);ctx.save();ctx.globalAlpha=a;mothLantern(640,190+Math.sin(T*1.3)*5,0.95,{p:1,lit:0.9});ctx.restore();
+  ENDING.forEach((s,i)=>{const ap=clamp((sceneT-1-i*0.9)*2,0,1);if(ap>0){ctx.globalAlpha=ap;txt(s,640,360+i*56,i===2?26:23,i===2?'#e3b341':i===1?'#9a917f':'#e8e0cc','center');ctx.globalAlpha=1;}});
+  if(sceneT>ENDING_CLICK)txt(IS_TOUCH?'Tippen für das Menü':'Klicken für das Menü',640,640,IS_TOUCH?22:18,'#888','center');}
+const ENDING_CLICK=3.8;
 function customRects(){return[0,1,2,3,4].map(i=>({minus:{x:55+i*245,y:480,w:50,h:50},plus:{x:195+i*245,y:480,w:50,h:50}}));}
 const CUST_BTNS={start:{x:520,y:590,w:240,h:56},all:{x:820,y:600,w:160,h:40},back:{x:40,y:40,w:120,h:40}};
 function drawCustom(){X=ctx;ctx.fillStyle='#0a0808';ctx.fillRect(0,0,W,H);txt('CUSTOM NIGHT',640,80,44,'#e8e0c8','center');
@@ -2626,7 +2746,7 @@ function drawExtras(){X=ctx;SHADE=false;ctx.fillStyle='#0a0808';ctx.fillRect(0,0
     txt(lock?'???':NAMES[id],cx,480,24,'#fff','center');
     if(!lock)BIOS[id].forEach((s2,j)=>txt(s2,cx,525+j*30,12,'#aaa','center'));else txt('Überlebe weiter …',cx,525,14,'#777','center');
     ctx.restore();});
-  txt(IS_TOUCH?'Antippen für eine Reaktion':'Drüberfahren und anklicken für eine Reaktion',640,680,14,'#665','center');
+  txt(IS_TOUCH?'Antippen für eine Reaktion':'Drüberfahren und anklicken für eine Reaktion',640,680,IS_TOUCH?19:14,'#665','center');
   const b=CUST_BTNS.back;X.fillStyle=inR(mx,my,b)?'#3a2a1a':'#221a12';rr(b.x,b.y,b.w,b.h,6);txt('← Menü',b.x+b.w/2,b.y+b.h/2,18,'#fff','center');
 }
 function drawPause(){drawPlay();ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(0,0,W,H);txt('PAUSE',640,280,60,'#fff','center');
@@ -2686,7 +2806,7 @@ function onClick(x,y,pt){
   case'pause':{if(inR(x,y,PAUSE_OPT)){openOptions('pause');break;}if(inR(x,y+120,OVER_BTNS[0]))scene='play';else if(inR(x,y+120,OVER_BTNS[1])){stopAmb();stopMusicBox();scene='menu';}break;}
   case'over':if(sceneT>0.8){if(inR(x,y,OVER_BTNS[0]))startNight(G.night,G.ai);else if(inR(x,y,OVER_BTNS[1]))scene='menu';}break;
   case'win':if(sceneT>3)afterWin();break;
-  case'ending':if(sceneT>10)scene='menu';break;
+  case'ending':if(sceneT>ENDING_CLICK)scene='menu';break;
   case'custom':{const R=customRects(),max=[20,20,20,5,20];
     R.forEach((r,i)=>{if(inR(x,y,r.minus))customAI[i]=Math.max(0,customAI[i]-1);if(inR(x,y,r.plus))customAI[i]=Math.min(max[i],customAI[i]+1);});
     if(inR(x,y,CUST_BTNS.all))customAI=[20,20,20,5,20];

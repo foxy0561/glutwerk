@@ -1,3 +1,8 @@
+## 2026-12-16
+- Neu (gesamt 201): **Das Türchen** (Glutwerk, common, Zauber 1 Energie: heile 2, ziehe 1; passend zum Adventskalender, Glutwerk 11 → 12) und **Drachenjunges** (Drako, common, 4 Leben, Funkenhusten 1/1, Feuerstoß 3/3; Drako 12 → 13). Eigene SVGs, EN-Texte inkl. Angriffe in en.js.
+- Computer-Decks: „Ameisenvolk“ 2. Funke → Türchen, „Drachenfeuer“ 2. Grünling → Drachenjunges. Sim 600 Spiele: 0 Fehler, Siege 303:296. Karten-Screenshots PC + Handy ohne Konsolenfehler.
+- Grafik geprüft (keine Änderung nötig): Waldameise, Ernteameise, Blattschneider, Ameisenkönigin, Treiberameise, Honigtopf, Spinne. Keine Karten überarbeitet.
+
 ## 2026-12-15
 - Neu (gesamt 199): **Flugameise** (Ameisenbau, common, flinkes Wesen, 2 Leben, Zwicken 1/1, Sturzflug 2/3; Ameisenbau 12 → 13). Flinke Ameisen fehlten bisher; eigenes SVG (Hochzeitsflug über der Wiese), EN-Text in en.js (Angriffe waren schon übersetzt).
 - Computer-Deck „Ameisenvolk“: Grünling → Flugameise. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 304:294 bzw. 301:299. Karten-Screenshot PC geprüft, keine Konsolenfehler.
@@ -55,7 +60,7 @@
 ## 2026-12-06
 - Riftward 4 → 6 Karten: Reparaturdrohne, Regenerator.
 
-## Ideen für kommende Tage
+## Ideen für kommende Tage (Stand 12-16: Riftward 12, Kammerwerk 12, Mondschein 12, Ameisenbau 13)
 1. Riftward (12): Gott-Turm (legendär) oder Eisturm mit neuer Mechanik; Taverne als Ort (braucht neuen Ort-Effekt).
 2. Glutwerk-Set (11): Ort „Die Esse“ (neuer Ort-Effekt nötig) oder Karte zu Erfolgen/Wochenbonus; Computer-Deck mit Glutwerk-Karten.
 3. Drako (11): Drachentempel als Ort, Lavasäule; Kammerwerk (12): Lift (Zauber), Energiekugel.
@@ -63,7 +68,7 @@
 5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.
 
 ## Grafik geprüft (bisher)
-Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise (neu). Als Nächstes: Ameisenbau-, Drako- und Shardfall-Karten.
+Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges (neu). Als Nächstes: Drako- und Shardfall-Karten.
 
 ## Offene Probleme
 - Keine bekannten.

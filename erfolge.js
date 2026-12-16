@@ -140,6 +140,9 @@
     { id: "kw-vier", spiel: "klarwasser", stufe: "schwer", name: "Fischzimmer", desc: "Habe 4 Becken.", name_en: "Fish Room", desc_en: "Own 4 tanks.", check: () => (kw().tanks || []).length >= 4 },
     { id: "kw-besucher", spiel: "klarwasser", stufe: "mittel", name: "Schaufenster", desc: "Verdiene 1000 € durch Besucher.", name_en: "Showroom", desc_en: "Earn €1000 from visitors.", check: () => ((kw().st || {}).earned || 0) >= 1000 },
     { id: "kw-ziele", spiel: "klarwasser", stufe: "legendaer", name: "Aquarianer", desc: "Schaff alle 13 Ziele.", name_en: "Aquarist", desc_en: "Complete all 13 goals.", check: () => (kw().q || 0) >= 13 },
+    { id: "kw-garten", spiel: "klarwasser", stufe: "mittel", name: "Grüner Daumen", desc: "Setz insgesamt 15 Pflanzen ein.", name_en: "Green Thumb", desc_en: "Plant 15 plants in total.", check: () => ((kw().st || {}).planted || 0) >= 15 },
+    { id: "kw-wasser", spiel: "klarwasser", stufe: "mittel", name: "Klares Wasser", desc: "Mach 10 Wasserwechsel.", name_en: "Crystal Clear", desc_en: "Do 10 water changes.", check: () => ((kw().st || {}).wc || 0) >= 10 },
+    { id: "kw-futter", spiel: "klarwasser", stufe: "schwer", name: "Futtermeister", desc: "Füttere deine Fische 100-mal.", name_en: "Feeding Master", desc_en: "Feed your fish 100 times.", check: () => ((kw().st || {}).fed || 0) >= 100 },
     { id: "kw-tod", spiel: "klarwasser", stufe: "leicht", geheim: true, name: "Bauch nach oben", desc: "Verlier einen Fisch.", name_en: "Belly Up", desc_en: "Lose a fish." },
 
     // ---------- Drako (liest den Spielstand) ----------

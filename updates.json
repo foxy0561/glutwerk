@@ -257,9 +257,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-16T10:43:42+01:00",
-   "n14": 31,
+   "last": "2026-12-16T12:17:15+01:00",
+   "n14": 32,
    "items": [
+    {
+     "d": "2026-12-16",
+     "t": "Fidel zuckt beim Schock und raucht danach – und wenn der Schock nicht wirkt, grinst er und tippt an seinen Zylinder"
+    },
     {
      "d": "2026-12-16",
      "t": "Neues Ende – bring Linas Laterne nach Hause"
@@ -303,10 +307,6 @@
     {
      "d": "2026-12-14",
      "t": "Otto besteht jetzt aus Foxys eigenen, sauberen Einzelteilen – Kopf, Körper, Arme, Hände, Beine und Füße in der richtigen Reihenfolge"
-    },
-    {
-     "d": "2026-12-14",
-     "t": "Einzelteile von Otto, Eula, Kasimir und Fidel sauber neu geschnitten – keine Beinstücke mehr an den Händen, Beine nicht mehr abgeschnitten, Foxys eigene Hände für Otto und Kasimir"
     }
    ]
   },
@@ -441,5 +441,5 @@
    ]
   }
  },
- "stand": "2026-12-16T09:43+00:00"
+ "stand": "2026-12-16T11:17+00:00"
 }

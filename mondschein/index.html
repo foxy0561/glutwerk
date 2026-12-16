@@ -764,6 +764,7 @@ function drawBackScene(withFox){
   // Sicherungskasten
   SHADE=true;ctx.fillStyle='#5a5e64';rr(1170,220,86,120,4);SHADE=false;ctx.fillStyle='#e3c33a';ctx.beginPath();ctx.moveTo(1213,250);ctx.lineTo(1200,276);ctx.lineTo(1212,276);ctx.lineTo(1206,300);ctx.lineTo(1226,268);ctx.lineTo(1214,268);ctx.closePath();ctx.fill();
   ctx.strokeStyle='#222';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(1213,340);ctx.quadraticCurveTo(1200,400,1150,460);ctx.stroke();
+  backProps(lit);
   // Lichtkegel: steht Fidel vor der Nische (Stufe 2+), liegt der Kegel HINTER ihm (vorher leuchtete er milchig über ihn)
   const lk=lit?backLampK():0,ly=N.y-84,ov=0.28+(1-lk)*0.5,coneFirst=lit&&withFox&&pos>=2;
   if(coneFirst)backCone(lx0,sw,ly,lk/(1-ov));
@@ -780,6 +781,44 @@ function drawBackScene(withFox){
   else{ctx.fillStyle='rgba(0,0,0,0.9)';ctx.fillRect(0,0,W,H);if(withFox&&pos>=1&&(pos>=2||Math.sin(T*5)>0))drawFox(false,true);}
 }
 
+// F6: Kleinkram hinten – altes Plakat, Spiegel, Zauberkiste mit Zylinder + Plüsch-Kaninchen, Spinnweben, kleine Spinne am Faden
+function webAt(cx,cy,a0,a1,R){ctx.save();ctx.strokeStyle='rgba(215,215,225,0.16)';ctx.lineWidth=1;const n=5,pts=[];
+  for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/(n-1),r=R*(0.8+0.2*hash(i+cx));pts.push([Math.cos(a),Math.sin(a),r]);ln(cx,cy,cx+Math.cos(a)*r,cy+Math.sin(a)*r);}
+  for(let k=1;k<=4;k++){const q=k/4.6;ctx.beginPath();for(let i=0;i<n;i++){const[c,s,r]=pts[i],x=cx+c*r*q,y=cy+s*r*q;
+    if(!i)ctx.moveTo(x,y);else{const[c0,s0,r0]=pts[i-1],mx2=cx+(c0*r0*q+x-cx)/2*0.86,my2=cy+(s0*r0*q+y-cy)/2*0.86;ctx.quadraticCurveTo(mx2,my2,x,y);}}ctx.stroke();}
+  ctx.restore();}
+function backProps(lit){const N=NISCHE;
+  // Altes, verblasstes Plakat links (eine Ecke abgerissen)
+  ctx.save();ctx.translate(68,236);ctx.rotate(-0.07);paper(92,124,'#b9ab8a');
+  ctx.fillStyle='#2c2420';poly([[46,-62],[46,-36],[24,-62]]);
+  ctx.fillStyle='#2a2440';ell(0,-6,22,22);ctx.fillStyle='#b9ab8a';ell(9,-11,19,19);   // Mondsichel
+  ctx.fillStyle='#6a5a8a';for(const[a,b]of[[-24,-34],[22,14],[-20,22]]){ctx.beginPath();ctx.arc(a,b,2.2,0,7);ctx.fill();}
+  txt('ZAUBER',0,-44,12,'#4a2a3a','center','Georgia,serif');txt('ABEND',0,34,12,'#4a2a3a','center','Georgia,serif');tape(-30,-60,-0.5);ctx.restore();
+  // Spiegel (oval, Goldrahmen, Sprung im Glas); spiegelt schwach das Lampenlicht
+  const mx0=1078,my0=288;SHADE=true;ctx.fillStyle='#6a4e22';ell(mx0,my0,36,62);SHADE=false;ctx.fillStyle='#a3812e';ell(mx0,my0,31,57);
+  const mg=ctx.createLinearGradient(mx0-28,my0-54,mx0+28,my0+54);mg.addColorStop(0,'#3a4450');mg.addColorStop(0.5,'#1c2128');mg.addColorStop(1,'#101318');ctx.fillStyle=mg;ell(mx0,my0,27,53);
+  ctx.fillStyle='rgba(120,30,40,0.25)';ell(mx0-8,my0+18,12,26);                       // roter Vorhang spiegelt sich
+  if(lit){const k=backLampK(),sx=mx0-10+Math.sin(T*1.25)*5;const rg=ctx.createRadialGradient(sx,my0-26,0,sx,my0-26,16);rg.addColorStop(0,`rgba(255,230,170,${0.5*k})`);rg.addColorStop(1,'rgba(255,230,170,0)');ctx.fillStyle=rg;ctx.fillRect(sx-16,my0-42,32,32);}
+  ctx.strokeStyle='rgba(255,255,255,0.22)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(mx0+14,my0-44);ctx.lineTo(mx0+3,my0-14);ctx.lineTo(mx0+10,my0+6);ctx.lineTo(mx0-6,my0+38);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.10)';poly([[mx0-20,my0-30],[mx0-12,my0-44],[mx0-16,my0+10],[mx0-22,my0+4]]);
+  // Zauberkiste unter dem Plakat (Deckel einen Spalt offen, eine Karte hängt heraus)
+  const bx=838,by=392,bw=112,bh=70;ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(bx+bw/2,by+bh+2,bw*0.6,8,0,0,7);ctx.fill();
+  SHADE=true;ctx.fillStyle='#3b2350';rr(bx,by,bw,bh,3);SHADE=false;ctx.fillStyle='#0a060c';ctx.fillRect(bx+4,by-3,bw-8,5);
+  SHADE=true;ctx.fillStyle='#4a2c62';rr(bx-3,by-14,bw+6,12,3);SHADE=false;
+  ctx.fillStyle='#d4b040';for(const[a,b]of[[bx,by],[bx+bw-10,by],[bx,by+bh-10],[bx+bw-10,by+bh-10]])ctx.fillRect(a,b,10,10);ctx.fillRect(bx+bw/2-6,by+2,12,9);
+  ctx.fillStyle='rgba(212,176,64,.75)';for(const[a,b,r]of[[bx+30,by+38,6],[bx+78,by+30,4],[bx+64,by+52,3]]){ctx.beginPath();for(let i=0;i<10;i++){const ang=i*Math.PI/5-Math.PI/2,rr2=i%2?r*0.45:r;ctx.lineTo(a+Math.cos(ang)*rr2,b+Math.sin(ang)*rr2);}ctx.fill();}
+  ctx.save();ctx.translate(bx+18,by+2);ctx.rotate(0.35);ctx.fillStyle='#e8e0d0';ctx.fillRect(-7,-2,14,20);ctx.fillStyle='#a02028';ctx.beginPath();ctx.arc(0,10,3,0,7);ctx.fill();ctx.restore();
+  // Zylinder auf dem Deckel, ein Plüsch-Kaninchen schaut heraus (ein Ohr umgeknickt)
+  const hx=bx+bw/2+12,hy=by-14;ctx.fillStyle='#d2c9bb';ctx.save();ctx.translate(hx-7,hy-40);ctx.rotate(-0.15);ell(0,-12,5,15);ctx.restore();
+  ctx.save();ctx.translate(hx+6,hy-42);ctx.rotate(0.5);ell(0,-6,5,10);ctx.translate(0,-14);ctx.rotate(0.9);ell(0,-5,4.5,8);ctx.restore();
+  ctx.fillStyle='#c9bfb0';ell(hx,hy-34,13,10);ctx.fillStyle='#111';ctx.beginPath();ctx.arc(hx+5,hy-35,1.8,0,7);ctx.fill();ctx.strokeStyle='#2a1a1a';ctx.lineWidth=1.2;ln(hx-7,hy-37,hx-3,hy-33);ln(hx-7,hy-33,hx-3,hy-37);   // ein Knopfauge fehlt, mit X vernäht
+  ctx.fillStyle='#c48a90';ell(hx,hy-30,2,1.4);
+  SHADE=true;ctx.fillStyle='#1d1a1e';rr(hx-17,hy-30,34,28,2);SHADE=false;ctx.fillStyle='#6b131c';ctx.fillRect(hx-17,hy-10,34,5);ctx.fillStyle='#1d1a1e';ell(hx,hy-2,26,5);
+  // Spinnweben in den Ecken der Nische und am Spiegel, kleine Spinne seilt sich ab (lebendig, sehr langsam)
+  webAt(N.x-20,N.y-22,0.05,1.5,58);webAt(N.x+N.w+20,N.y-22,Math.PI-1.5,Math.PI-0.05,46);webAt(mx0+30,my0-50,-Math.PI/2-0.9,-0.2,30);
+  const spx=N.x+N.w-34,spy=N.y-22+26+18*(0.5+0.5*Math.sin(T*0.35));ctx.strokeStyle='rgba(215,215,225,0.25)';ctx.lineWidth=1;ln(spx,N.y-22,spx,spy);
+  ctx.fillStyle='#0c0a0a';ell(spx,spy+2,3,3.6);ctx.strokeStyle='#0c0a0a';ctx.lineWidth=1;for(const d of[-1,1])for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(spx,spy+1+i*1.5);ctx.lineTo(spx+d*6,spy-2+i*3);ctx.lineTo(spx+d*7.5,spy+2+i*3);ctx.stroke();}
+}
 // Lichtkegel mit Staub, schwingt mit der Lampe (k = Helligkeit, vor der Abdunklung gezeichnet entsprechend höher)
 function backCone(lx0,sw,ly,k){const N=NISCHE;ctx.save();ctx.globalCompositeOperation='lighter';
   ctx.translate(lx0,0);ctx.rotate(sw);const cy0=ly+2,cy1=N.y+N.h,cg=ctx.createLinearGradient(0,cy0,0,cy1);
@@ -820,7 +859,8 @@ function drawBack(){const g=G,f=g.fox;drawBackScene(true);drawPodest();
     ctx.restore();}
   drawFoxSmoke(g.backLight&&!g.powerOut);
   if(f.jump>0){ctx.fillStyle=`rgba(255,255,255,${f.jump*0.6})`;ctx.fillRect(0,0,W,H);}
-  if(g.shockResT>0){ctx.globalAlpha=Math.min(1,g.shockResT*2);ctx.font='bold 30px "Courier New",monospace';const tw=ctx.measureText(g.shockRes).width+40;ctx.fillStyle='rgba(0,0,0,.6)';rr(640-tw/2,166,tw,46,10);txt(g.shockRes,640,190,30,g.shockRes==='Volltreffer!'?'#7cf':g.shockRes==='Kein Effekt!'?'#f77':'#fd6','center');ctx.globalAlpha=1;}
+  // Ergebnis-Schild über dem Podest (vorher mittig – verdeckte Fidels Kopf und sein Hut-Tippen auf Stufe 1–2)
+  if(g.shockResT>0){ctx.globalAlpha=Math.min(1,g.shockResT*2);ctx.font='bold 26px "Courier New",monospace';const tw=ctx.measureText(g.shockRes).width+36,sx=PODEST.x+PODEST.w/2;ctx.fillStyle='rgba(0,0,0,.65)';rr(sx-tw/2,328,tw,42,10);txt(g.shockRes,sx,350,26,g.shockRes==='Volltreffer!'?'#7cf':g.shockRes==='Kein Effekt!'?'#f77':'#fd6','center');ctx.globalAlpha=1;}
   drawNoise(0.04);ctx.drawImage(vig,0,0);
 }
 function drawTurnBtn(){const g=G;if(g.camUp||g.camAnim>0.05)return;const r=TURNBTN,h=inR(mx,my,r);X=ctx;

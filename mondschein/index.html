@@ -2223,7 +2223,7 @@ function lWahl(kind){const k=lKarte();let sum=0;for(const x of k)sum+=kind&&x.wk
   for(const x of k){r-=kind&&x.wk?x.wk:x.w;if(r<=0)return x.id;}return k[0].id;}
 const spE=id=>(SP[id]||SP.pizza).e;
 // Bühnen-Figuren (A5): stehen auf der ersten Bühne, bringen Spaß/Stil und spielen ab und zu eine Show
-// (wartende Gäste werden geduldiger und geben Trinkgeld). Nachts … mal sehen (A6).
+// (wartende Gäste werden geduldiger und geben Trinkgeld). Nachts laufen sie herum (Nachtschicht, A6).
 const FIGUREN=[
   {id:'otto',n:'Otto',p:400,spass:6,stil:0},
   {id:'eula',n:'Eula',p:550,spass:3,stil:6},
@@ -2252,6 +2252,8 @@ function ladenSave(){if(!save.laden||typeof save.laden!=='object')save.laden={};
   l.karteAus=Array.isArray(l.karteAus)?l.karteAus.filter(id=>l.karte.includes(id)):[];if(l.karteAus.length>=l.karte.length)l.karteAus=[];
   // Bühnen-Figuren (neu, alte Spielstände: keine)
   l.figuren=Array.isArray(l.figuren)?l.figuren.filter(id=>FIG[id]):[];l.figurenAus=Array.isArray(l.figurenAus)?l.figurenAus.filter(id=>l.figuren.includes(id)):[];
+  // Nachtschicht (neu): überlebte Nächte, Erwischt-Zähler, offene Nacht
+  l.naechte=+l.naechte||0;l.nachtFang=+l.nachtFang||0;if(l.nachtOffen&&typeof l.nachtOffen!=='object')delete l.nachtOffen;
   return l;}
 // ---- Admin-Test (nur nach Login im Glutwerk-Admin-Menü im selben Tab) ----
 // Eigener Test-Laden mit viel Geld; der echte Spielstand und die Erfolge bleiben unberührt.
@@ -2264,13 +2266,17 @@ function openLadenTest(){if(!IST_ADMIN)return;
 function ladenTestEnd(){if(!LTEST)return;try{sessionStorage.setItem(LTEST_KEY,JSON.stringify(save.laden));}catch(e){}
   save.laden=echtLaden;LTEST=false;if(echtErfolg)window.glutwerkErfolg=echtErfolg;echtErfolg=null;}
 const LADMIN=[{t:'+1000 €',f:()=>{save.laden.geld+=1000;}},{t:'Ruf +1',f:()=>{save.laden.ruf=Math.min(5,save.laden.ruf+1);}},{t:'Ruf −1',f:()=>{save.laden.ruf=Math.max(0,save.laden.ruf-1);}},
-  {t:'Tag beenden',f:()=>{if(L.mode==='tag'){L.t=TAG_DAUER+30;L.guests=[];}}},{t:'Leeren',f:()=>{save.laden.items=[];L.guests=[];}},{t:'Neu',f:()=>{save.laden={geld:99999,tag:1,items:[],bedient:0,ruf:3};ladenSave();openLaden();}}];
-const lAdminRect=i=>({x:180+i*104,y:672,w:98,h:34});
+  {t:'Tag beenden',f:()=>{if(L.mode==='tag'){L.t=TAG_DAUER+30;L.guests=[];}}},{t:'Leeren',f:()=>{save.laden.items=[];L.guests=[];}},{t:'Neu',f:()=>{save.laden={geld:99999,tag:1,items:[],bedient:0,ruf:3};ladenSave();openLaden();}},
+  {t:'🌙 Nacht',f:()=>{if(!lFigAktiv().length){lMsg('Keine Figur auf der Bühne.');return;}save.laden.nachtOffen={e:L.einnahmen||0};L.mode='nstart';L.nT=1;}},
+  {t:'⏩ 6 Uhr',f:()=>{if(L.mode==='nacht')L.nt=NACHT_DAUER-0.5;}}];
+const lAdminRect=i=>({x:40+i*88,y:672,w:84,h:34});
 function drawLadenAdmin(){if(!LTEST)return;X=ctx;
   X.fillStyle='#7a1fa8';rr(180,8,190,26,6);txt('🧪 ADMIN-TEST',275,21,14,'#fff','center');
-  LADMIN.forEach((b,i)=>{const r=lAdminRect(i);X.fillStyle=inR(mx,my,r)?'#5a2a7a':'#3a1a52';rr(r.x,r.y,r.w,r.h,6);txt(b.t,r.x+r.w/2,r.y+r.h/2,13,'#fff','center');});}
+  LADMIN.forEach((b,i)=>{const r=lAdminRect(i);X.fillStyle=inR(mx,my,r)?'#5a2a7a':'#3a1a52';rr(r.x,r.y,r.w,r.h,6);txt(b.t,r.x+r.w/2,r.y+r.h/2,12,'#fff','center');});}
 function ladenAdminClick(x,y){if(!LTEST||!L)return false;for(let i=0;i<LADMIN.length;i++)if(inR(x,y,lAdminRect(i))){LADMIN[i].f();SFX.click();return true;}return false;}
-function openLaden(){ladenSave();L={mode:'bau',tab:'bau',sel:-1,rot:0,held:null,hr:0,guests:[],koch:[],fertig:[],carry:null,t:0,spawn:2,einnahmen:0,served:0,lost:0,msg:'',msgT:0,muenzT:0};scene='laden';}
+function openLaden(){ladenSave();L={mode:'bau',tab:'bau',sel:-1,rot:0,held:null,hr:0,guests:[],koch:[],fertig:[],carry:null,t:0,spawn:2,einnahmen:0,served:0,lost:0,msg:'',msgT:0,muenzT:0};scene='laden';
+  // offene Nachtschicht vom letzten Mal (Laden mittendrin verlassen)
+  if(save.laden.nachtOffen){if(lFigAktiv().length){L.mode='nstart';L.nT=0;L.einnahmen=save.laden.nachtOffen.e||0;}else{delete save.laden.nachtOffen;persist();}}}
 function lMsg(m){L.msg=m;L.msgT=2.6;}
 function lTab(t){L.tab=t;L.sel=-1;L.held=null;}
 // Speisekarte: Gericht kaufen oder an-/ausschalten
@@ -2371,7 +2377,10 @@ function lLeave(g,angry){g.state='geht';g.angry=angry;
   L.koch=L.koch.filter(k=>k.g!==g);L.fertig=L.fertig.filter(x=>x!==g);if(L.carry===g){L.carry=null;if(angry)lMsg('Der Gast ist gegangen.');}
   if(angry){L.lost++;tone(220,0.3,{type:'square',gain:0.05,slide:150});}}
 function updateLaden(dt){
-  if(!L)return;L.msgT=Math.max(0,L.msgT-dt);if(L.mode!=='tag')return;
+  if(!L)return;L.msgT=Math.max(0,L.msgT-dt);
+  if(lNachtModus()){lUpdateNacht(dt);return;}
+  if(L.mode==='nstart'||L.mode==='nbericht'){L.nT=(L.nT||0)+dt;return;}
+  if(L.mode!=='tag')return;
   const st=lStats(),ruf=save.laden.ruf;L.t+=dt;
   if(L.t<TAG_DAUER){L.spawn-=dt;if(L.spawn<=0){L.spawn=Math.max(2.2,7-ruf*0.9-st.spass*0.08)*rnd(0.7,1.3);lSpawnGuest();}}
   // Spielautomaten bringen Münzen, solange Gäste da sind
@@ -2394,14 +2403,16 @@ function updateLaden(dt){
   L.guests=L.guests.filter(g=>!g.gone);
   if(L.t>=TAG_DAUER&&(L.guests.length===0||L.t>TAG_DAUER+25)){
     const d=clamp((L.served-L.lost*1.5)/8+st.stil*0.02,-1,1);save.laden.ruf=clamp(Math.round((save.laden.ruf+d)*10)/10,0,5);
-    L.rufDelta=d;save.laden.tag++;persist();L.mode='bericht';(window.glutwerkErfolg||function(){})('mt-laden');}
+    L.rufDelta=d;save.laden.tag++;if(lFigAktiv().length)save.laden.nachtOffen={e:L.einnahmen};persist();L.mode='bericht';(window.glutwerkErfolg||function(){})('mt-laden');}
 }
+function lBerichtWeiter(){if(save.laden.nachtOffen&&lFigAktiv().length){L.mode='nstart';L.nT=0;}else{delete save.laden.nachtOffen;L.mode='bau';}}
 function ladenClick(x,y){
   if(!L)return;
   const back={x:40,y:30,w:120,h:40};
   if(ladenAdminClick(x,y))return;
-  if(inR(x,y,back)){persist();ladenTestEnd();L=null;scene='menu';return;}
-  if(L.mode==='bericht'){if(inR(x,y,{x:540,y:470,w:200,h:56})){L.mode='bau';}return;}
+  if(!lNachtModus()&&inR(x,y,back)){persist();ladenTestEnd();L=null;scene='menu';return;}
+  if(L.mode==='bericht'){if(inR(x,y,{x:540,y:470,w:200,h:56}))lBerichtWeiter();return;}
+  if(L.mode==='nstart'||L.mode==='nbericht'||lNachtModus()){nachtClick(x,y);return;}
   if(L.mode==='bau'){
     if(inR(x,y,LNAME_R)){lNameDialog();return;}
     for(const j of[0,1,2])if(inR(x,y,lTabRect(j))){lTab(LTABS[j][1]);SFX.click();return;}
@@ -2437,6 +2448,132 @@ function ladenClick(x,y){
   const st=lStats(),[cx,cy]=lCell(x,y),it=lItemAt(cx,cy);
   if(it&&it.id==='theke'){if(L.carry){lMsg('Du trägst schon etwas.');return;}const f=L.fertig.shift();if(f){L.carry=f;SFX.click();}else lMsg('Noch nichts fertig.');}
 }
+// ---- Nachtschicht im eigenen Laden (A6) ----
+// Nach einem Tag mit Figuren auf der Bühne: 6 Stunden (je 12 s) im dunklen Laden. Die Figuren laufen Feld für Feld
+// zum Eingang oder zum Personaleingang (rechte Wand). Die Kamera (Lichtkreis) hält Figuren an, Türen halten sie draußen,
+// beides kostet Strom. Wer bis 6 Uhr durchhält, behält die Einnahmen (+ Nachtzuschlag), sonst ist die Hälfte weg.
+// Offene Nacht steht in save.laden.nachtOffen (wer den Laden verlässt, beginnt beim nächsten Öffnen mit der Nacht).
+const NACHT_DAUER=72,NSPOT=115;
+const NFIG={otto:{iv:[2.8,4],att:3.6},eula:{iv:[2.4,3.4],att:3.2},kasi:{iv:[2,2.9],att:2.5}};
+const lNachtModus=()=>!!L&&(L.mode==='nacht'||L.mode==='nscare');
+// Personaleingang: Zeile an der rechten Wand (erste freie Zelle in Spalte 11), -1 = zugestellt
+function lPersonalReihe(){const g=lGrid();for(const r of[3,4,2,5,1,6,0])if(!g[r*LG.c+LG.c-1])return r;return -1;}
+// Breitensuche von start zu einer der Zielzellen; Liste der Zellen oder null
+function nWeg(start,ziele,grid){const prev=new Int16Array(LG.c*LG.r).fill(-2),q=[start],zs=new Set(ziele);prev[start]=-1;
+  for(let h=0;h<q.length;h++){const i=q[h];if(zs.has(i)){const out=[];for(let j=i;j>=0;j=prev[j])out.unshift(j);return out;}
+    const x=i%LG.c,y=(i/LG.c)|0;for(const[dx,dy]of[[0,1],[-1,0],[1,0],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=LG.c||ny>=LG.r)continue;const j=ny*LG.c+nx;if(grid[j]||prev[j]!==-2)continue;prev[j]=i;q.push(j);}}
+  return null;}
+// Weg einer Figur von der Bühne zu einer Tür als Punkte (Pixel); ist alles zugestellt, läuft sie einfach drüber
+function nRoute(p,tuer,pr){const b=lBuehne(),grid=lGrid(),[w,h]=b?lDim(b):[1,1];
+  const ziele=tuer==='E'?LTUER.map(([x,y])=>y*LG.c+x):[pr*LG.c+LG.c-1];
+  const rand=[];if(b)for(let y=b.y-1;y<=b.y+h;y++)for(let x=b.x-1;x<=b.x+w;x++){if(x<0||y<0||x>=LG.c||y>=LG.r)continue;if(x>=b.x&&x<b.x+w&&y>=b.y&&y<b.y+h)continue;if(!grid[y*LG.c+x])rand.push(y*LG.c+x);}
+  rand.sort((a,c)=>Math.hypot(lCellPt(a).x-p.x,lCellPt(a).y-p.y)-Math.hypot(lCellPt(c).x-p.x,lCellPt(c).y-p.y));
+  let cells=null;for(const s of rand){cells=nWeg(s,ziele,grid);if(cells)break;}
+  if(!cells){const[cx,cy]=lCell(p.x,p.y-10);cells=nWeg(clamp(cy,0,LG.r-1)*LG.c+clamp(cx,0,LG.c-1),ziele,new Uint8Array(LG.c*LG.r))||[];}
+  const pts=[{x:p.x,y:p.y}].concat(cells.map(i=>{const q=lCellPt(i);return{x:q.x,y:q.y+20};}));
+  const e=pts[pts.length-1];if(tuer==='E')pts.push({x:e.x,y:e.y+26});else pts.push({x:e.x+24,y:e.y});return pts;}
+function nTuerWahl(){return L.nPR>=0&&Math.random()<0.5?'P':'E';}
+function lStartNacht(){const l=save.laden,ps=lFigPos();
+  if(!ps.length){delete l.nachtOffen;persist();L.mode='bau';return;}
+  if(l.nachtOffen&&!L.einnahmen)L.einnahmen=l.nachtOffen.e||0;
+  const pr=lPersonalReihe(),hart=Math.max(0.78,1-(l.naechte||0)*0.03);
+  Object.assign(L,{mode:'nacht',nt:0,nT:0,strom:100,nTuer:{E:false,P:false},nCam:false,nSpot:{x:lPx(6),y:lPy(4)},nPR:pr,nAus:-1,nWho:null,nErg:null,guests:[],carry:null,sel:-1,held:null});
+  L.nFig=ps.map((p,i)=>{const f={id:p.f.id,s:0.17,start:{x:p.x,y:p.y},routes:{E:nRoute(p,'E',pr)},seed:i*2.3,hart};if(pr>=0)f.routes.P=nRoute(p,'P',pr);
+    nFigReset(f,6+i*4+rnd(0,3));return f;});
+  SFX.door();tone(110,1.2,{type:'sawtooth',gain:0.05,slide:70});}
+function nFigReset(f,wait){f.door=nTuerWahl();f.pts=f.routes[f.door]||f.routes.E;f.pi=0;f.x=f.start.x;f.y=f.start.y;f.fx=f.x;f.fy=f.y;f.gl=1;f.st='buehne';f.wait=wait;f.att=0;f.bang=false;}
+function nGesehen(f){return L.nCam&&Math.hypot(f.x-L.nSpot.x,f.y-30-L.nSpot.y)<NSPOT;}
+function nTuer(t){if(L.mode!=='nacht'||L.strom<=0)return;if(t==='P'&&L.nPR<0)return;L.nTuer[t]=!L.nTuer[t];SFX.door();}
+function nCam(on){if(L.mode!=='nacht')return;if(L.strom<=0){SFX.dead();return;}L.nCam=on===undefined?!L.nCam:on;SFX.camSwitch();}
+function nGefangen(id){if(L.mode!=='nacht')return;L.mode='nscare';L.nWho=id;L.nT=0;SFX.scream();}
+function nEnde(ok){const l=save.laden,e=L.einnahmen||0,n=L.nFig.length;delete l.nachtOffen;
+  if(ok){const bonus=20*n;l.geld+=bonus;l.naechte=(l.naechte||0)+1;L.nErg={ok,bonus};SFX.chime();
+    (window.glutwerkErfolg||function(){})('mt-laden-nacht');if(l.naechte>=5)(window.glutwerkErfolg||function(){})('mt-laden-nacht5');}
+  else{const v=Math.min(l.geld,Math.floor(e/2));l.geld-=v;l.nachtFang=(l.nachtFang||0)+1;L.nErg={ok,verlust:v,who:L.nWho};
+    (window.glutwerkErfolg||function(){})('mt-laden-erwischt');}
+  persist();L.mode='nbericht';L.nT=0;}
+function lUpdateNacht(dt){
+  if(L.mode==='nscare'){L.nT+=dt;if(L.nT>1.8)nEnde(false);return;}
+  L.nt+=dt;if(L.nt>=NACHT_DAUER){nEnde(true);return;}
+  // Maus: Lichtkreis folgt dem Zeiger, solange die Kamera an ist
+  if(L.nCam&&pointerType==='mouse'&&mx>=LG.x&&my>=LG.y&&mx<lPx(LG.c)&&my<lPy(LG.r)){L.nSpot.x=mx;L.nSpot.y=my;}
+  if(L.strom>0){L.strom=Math.max(0,L.strom-dt*(0.4+1.3*((L.nTuer.E?1:0)+(L.nTuer.P?1:0))+(L.nCam?0.4:0)));
+    if(L.strom<=0){L.nTuer.E=L.nTuer.P=false;L.nCam=false;L.nAus=rnd(4,8);tone(180,1.4,{type:'sawtooth',gain:0.08,slide:40});}}
+  if(L.nAus>0){L.nAus-=dt;if(L.nAus<=0){const f=L.nFig[Math.floor(Math.random()*L.nFig.length)];if(f)nGefangen(f.id);}return;}
+  for(const f of L.nFig){const nf=NFIG[f.id]||NFIG.otto;
+    if(f.gl<1){f.gl=Math.min(1,f.gl+dt/0.45);const p=f.pts[f.pi];f.x=f.fx+(p.x-f.fx)*f.gl;f.y=f.fy+(p.y-f.fy)*f.gl;}
+    // an der Tür: ist sie zu, hämmert die Figur noch kurz dagegen (Tür muss zu bleiben) und geht dann zurück
+    if(f.st==='tuer'){f.att-=dt;if(f.att<=0){if(!L.nTuer[f.door]){nGefangen(f.id);return;}SFX.bang();if(!f.bang){f.bang=true;f.att=rnd(1.5,3.5);}else nFigReset(f,rnd(3,6));}continue;}
+    if(nGesehen(f))continue;   // im Licht bleibt sie stehen
+    f.wait-=dt;if(f.wait>0||f.gl<1)continue;
+    f.fx=f.x;f.fy=f.y;f.pi++;f.gl=0;f.st='laeuft';f.wait=rnd(nf.iv[0],nf.iv[1])*f.hart;
+    const rest=f.pts.length-1-f.pi;SFX.steps(clamp(0.5-rest*0.04,0.08,0.5));
+    if(rest<=0){f.st='tuer';f.att=nf.att;SFX.knock();}}
+}
+function nBtnRect(i){return{x:880,y:196+i*92,w:360,h:80};}
+const N_LOS={x:540,y:470,w:200,h:56};
+function nachtClick(x,y){
+  if(L.mode==='nstart'){if(inR(x,y,N_LOS)&&L.nT>0.3)lStartNacht();return;}
+  if(L.mode==='nbericht'){if(inR(x,y,N_LOS)&&L.nT>0.6)L.mode='bau';return;}
+  if(L.mode!=='nacht')return;
+  if(inR(x,y,nBtnRect(0))){nTuer('E');return;}
+  if(inR(x,y,nBtnRect(1))){nTuer('P');return;}
+  if(inR(x,y,nBtnRect(2))){nCam();return;}
+  if(x>=LG.x&&y>=LG.y&&x<lPx(LG.c)&&y<lPy(LG.r)){L.nSpot.x=x;L.nSpot.y=y;if(!L.nCam)nCam(true);}
+}
+function nStreifen(x,y,w,h){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle='#2a2a2a';ctx.fillRect(x,y,w,h);ctx.fillStyle='#d8b030';
+  for(let i=-h;i<w+h;i+=16){ctx.beginPath();ctx.moveTo(x+i,y+h);ctx.lineTo(x+i+8,y+h);ctx.lineTo(x+i+8+h,y);ctx.lineTo(x+i+h,y);ctx.fill();}ctx.restore();}
+function drawNacht(){X=ctx;const bx=LG.x-14,by=LG.y-14,bw=LG.c*LG.s+28,bh=LG.r*LG.s+28;
+  const figs=[...L.nFig].sort((a,b)=>a.y-b.y);
+  for(const f of figs)drawAnim(f.id,f.x,f.y,f.s,{shadow:false,act:f.st==='laeuft'&&f.gl<1?1:0,ph:f.seed});
+  // Dunkelheit mit Lichtkreis der Kamera
+  ctx.save();ctx.fillStyle='rgba(3,3,10,0.95)';ctx.beginPath();ctx.rect(bx,by,bw,bh+46);
+  if(L.nCam){ctx.moveTo(L.nSpot.x+NSPOT,L.nSpot.y);ctx.arc(L.nSpot.x,L.nSpot.y,NSPOT,0,Math.PI*2,true);}
+  ctx.fill('evenodd');
+  if(L.nCam){const g=ctx.createRadialGradient(L.nSpot.x,L.nSpot.y,NSPOT*0.55,L.nSpot.x,L.nSpot.y,NSPOT);g.addColorStop(0,'rgba(3,3,10,0)');g.addColorStop(1,'rgba(3,3,10,0.9)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(L.nSpot.x,L.nSpot.y,NSPOT,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(120,255,170,0.07)';ctx.beginPath();ctx.arc(L.nSpot.x,L.nSpot.y,NSPOT,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(150,255,190,0.35)';ctx.lineWidth=2;ctx.stroke();
+    if(Math.sin(T*5)>0){ctx.fillStyle='#e33';ell(L.nSpot.x-NSPOT*0.62,L.nSpot.y-NSPOT*0.62,5,5);}}
+  ctx.restore();
+  // Augen: an der Tür immer, sonst nur ab und zu (oder alle, wenn der Strom weg ist)
+  for(const f of figs){const an=f.st==='tuer'||L.nAus>0||Math.sin(T*1.6+f.seed*3)>0.92;if(!an||nGesehen(f))continue;
+    if(f.st==='tuer'){const hx=f.x,hy=f.y-headY(f.id)*f.s,a=0.22+0.12*Math.sin(T*6),g=ctx.createRadialGradient(hx,hy,2,hx,hy,34);g.addColorStop(0,`rgba(255,80,60,${a})`);g.addColorStop(1,'rgba(255,80,60,0)');ctx.fillStyle=g;ctx.fillRect(hx-34,hy-34,68,68);}
+    renderEyes(ctx,f.id,f.x,f.y,f.s,{});}
+  // Türen (Notlicht): Eingang unten, Personaleingang rechts
+  const ex=lPx(5),ey=lPy(LG.r)-6;if(L.nTuer.E)nStreifen(ex,ey,LG.s*2,18);else{ctx.strokeStyle='rgba(120,200,140,.35)';ctx.lineWidth=2;ctx.strokeRect(ex+1,ey+1,LG.s*2-2,16);}
+  if(L.nPR>=0){const px=lPx(LG.c)-4,py=lPy(L.nPR)+6;if(L.nTuer.P)nStreifen(px,py,18,LG.s-12);else{ctx.strokeStyle='rgba(120,200,140,.35)';ctx.lineWidth=2;ctx.strokeRect(px+1,py+1,16,LG.s-14);}}
+  if(L.nAus>0){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(bx,by,bw,bh);}
+}
+function drawNachtLeiste(){X=ctx;const s=save.laden,st=Math.floor(L.nt/12);
+  txt('🌙 NACHTSCHICHT',880,118,19,'#9ab');txt((st===0?12:st)+' AM',1240,116,30,'#e8e0ff','right');
+  ctx.fillStyle='#222';ctx.fillRect(880,146,360,14);ctx.fillStyle=L.strom>30?'#5c5':L.strom>12?'#dc3':'#e33';ctx.fillRect(880,146,360*L.strom/100,14);
+  txt('🔋 '+Math.ceil(L.strom)+' %',880,178,16,L.strom>12?'#ccc':'#f88');
+  const da=t=>L.nFig.some(f=>f.st==='tuer'&&f.door===t);
+  [['E','🚪 Eingang','A'],['P','🚪 Personal','D'],['C','📷 Kamera',IS_TOUCH?'':'Leertaste']].forEach(([t,n,k],i)=>{const r=nBtnRect(i),off=t==='P'&&L.nPR<0;
+    const on=t==='C'?L.nCam:L.nTuer[t],warn=t!=='C'&&da(t)&&!on;
+    X.fillStyle=off?'#121212':on?(t==='C'?'#1a3a2a':'#4a3a10'):(inR(mx,my,r)?'#2a2a34':'#1a1a22');rr(r.x,r.y,r.w,r.h,10);
+    if(warn&&Math.sin(T*10)>-0.3){ctx.strokeStyle='#e33';ctx.lineWidth=4;ctx.strokeRect(r.x+2,r.y+2,r.w-4,r.h-4);}
+    txt(n,r.x+18,r.y+r.h/2-(k?8:0),IS_TOUCH?24:22,off?'#555':'#eee');if(k&&!off)txt(k,r.x+18,r.y+r.h/2+20,13,'#889');
+    if(!off)txt(t==='C'?(on?'AN':'AUS'):(on?'ZU':'OFFEN'),r.x+r.w-18,r.y+r.h/2,22,on?(t==='C'?'#7e9':'#e3b341'):'#889','right');
+    if(t!=='C'&&da(t))txt('👀',r.x+r.w-110,r.y+r.h/2,24,'#fff','center');});
+  if(L.nAus>0)txt('Strom weg …',1060,500,22,'#f66','center');}
+function drawNachtFenster(){X=ctx;const s=save.laden;
+  if(L.mode==='nscare'){const t=L.nT,who=L.nWho,sh=(1-Math.min(1,t/1.3))*22,ox=rnd(-sh,sh),oy=rnd(-sh,sh);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+    const k=Math.min(1,t/0.2),e=1-Math.pow(1-k,3),hy=headY(who),sc=0.8+e*2.1,cx=640+ox*1.6,cy=360+hy*sc+oy*1.6+(1-e)*140,o={jaw:0.5+0.5*Math.abs(Math.sin(t*18)),hollow:true,arms:Math.min(1,t*5),act:1,scare:1};
+    renderAnim(ctx,who,cx,cy,sc,o);renderEyes(ctx,who,cx,cy,sc,o);if(t<0.07){ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(0,0,W,H);}
+    ctx.fillStyle=`rgba(150,0,0,${0.1+Math.random()*0.12})`;ctx.fillRect(0,0,W,H);return;}
+  ctx.fillStyle='rgba(0,0,0,.82)';ctx.fillRect(0,0,W,H);
+  for(const p of lFigPos())if(Math.sin(T*1.3+p.x)>-0.85)renderEyes(ctx,p.f.id,p.x,p.y,p.s,{});
+  X.fillStyle='#14121c';rr(400,150,480,390,12);
+  if(L.mode==='nstart'){txt('🌙 Nachtschicht',640,200,34,'#d8d4ff','center');
+    [['👀','Augen an der Tür? Tür zu!'],['📷','Im Licht bleiben sie stehen'],['🔋','Strom reicht nicht für alles'],['⏰','Bis 6 Uhr durchhalten']].forEach(([i,a],j)=>{const y=262+j*46;txt(i,455,y,26,'#fff','center');txt(a,485,y,IS_TOUCH?20:18,'#ddd');});
+    if(!IS_TOUCH)txt('A / D = Türen · Leertaste = Kamera',640,440,13,'#778','center');}
+  else{const r=L.nErg||{ok:true,bonus:0};
+    if(r.ok){txt('06:00 – geschafft!',640,205,32,'#9e9','center');txt('Einnahmen bleiben: '+(L.einnahmen||0)+' €',640,275,20,'#e3b341','center');txt('+'+r.bonus+' € Nachtzuschlag',640,315,20,'#cfc','center');
+      const ns=(L.nFig||[]).map(f=>f.id);ns.forEach((id,i)=>drawAnim(id,640+(i-(ns.length-1)/2)*70,452,0.2,{shadow:false,bright:0.5,tilt:Math.sin(T*1.5+i)*0.03}));}
+    else{txt('Erwischt!',640,205,36,'#e44','center');txt((FIG[r.who]||{n:''}).n,640,250,20,'#bbb','center');txt('−'+r.verlust+' €',640,310,28,'#f88','center');txt('Die Hälfte der Einnahmen ist weg.',640,355,15,'#998','center');}}
+  const b=N_LOS;X.fillStyle=inR(mx,my,b)?'#2e2a44':'#201c30';rr(b.x,b.y,b.w,b.h,8);txt(L.mode==='nstart'?'Los!':'Weiter',640,498,20,'#fff','center');}
 // Ruf als Sterne, halbe Sterne werden halb gefüllt gezeichnet
 function lSterne(ruf,x,y,sz){X=ctx;X.font=`bold ${sz}px "Courier New",monospace`;const sw=X.measureText('★').width;
   for(let i=0;i<5;i++){const f=clamp(ruf-i,0,1),px=x+i*sw;txt('☆',px,y,sz,'#e3b341');
@@ -2508,10 +2645,10 @@ function drawLaden(){
     L.fertig.slice(0,fz).forEach((g,i)=>{const fx=quer?tx+16+i*22:tx+LG.s/2,fy=quer?ty+38:ty+30+i*22;ctx.fillStyle='#eee';ell(fx,fy,9,6);txt(spE(g.essen),fx,fy-4,12,'#000','center');});
     if(L.fertig.length>fz){const fx=quer?tx+16+fz*22:tx+LG.s/2,fy=quer?ty+36:ty+30+fz*22;ctx.fillStyle='#e3b341';ell(fx,fy,11,9);txt('+'+(L.fertig.length-fz),fx,fy,11,'#1a1208','center');}
     if(L.fertig.length&&Math.sin(T*6)>0){ctx.strokeStyle='#e3b341';ctx.lineWidth=3;ctx.strokeRect(tx+2,ty+2,tw*LG.s-4,th*LG.s-4);}}
-  lDrawFiguren();
+  if(lNachtModus())drawNacht();else lDrawFiguren();
   for(const g of [...L.guests].sort((a,b)=>a.y-b.y))lDrawGuest(g);
   // Kopfzeile
-  const back={x:40,y:30,w:120,h:40};X.fillStyle=inR(mx,my,back)?'#3a2a1a':'#221a12';rr(back.x,back.y,back.w,back.h,6);txt('← Menü',100,50,16,'#fff','center');
+  const back={x:40,y:30,w:120,h:40};if(!lNachtModus()){X.fillStyle=inR(mx,my,back)?'#3a2a1a':'#221a12';rr(back.x,back.y,back.w,back.h,6);txt('← Menü',100,50,16,'#fff','center');}
   {const nm=s.name||'MEIN LADEN',big=nm.length>14?22:30;
     if(L.mode==='bau'){X.fillStyle=inR(mx,my,LNAME_R)?'#2e2418':'rgba(0,0,0,0)';rr(LNAME_R.x,LNAME_R.y,LNAME_R.w,LNAME_R.h,8);}
     txt(nm,440,50,big,'#e8dcc0','center');if(L.mode==='bau'){X.font=`bold ${big}px "Courier New",monospace`;txt('✏️',440+X.measureText(nm).width/2+22,50,18,'#e8dcc0','center');}}
@@ -2551,11 +2688,12 @@ function drawLaden(){
     if(hint)txt(hint,880,578,13,'#bba');
     {const er=lErreichbar().length;txt(er<st.plaetze?`Plätze ${er}/${st.plaetze} · Spaß ${st.spass} · Stil ${st.stil}`:`Plätze ${st.plaetze} · Spaß ${st.spass} · Stil ${st.stil}`,880,612,15,er<st.plaetze?'#e88':'#aa9');}
     const ob={x:880,y:640,w:360,h:56};X.fillStyle=inR(mx,my,ob)?'#3a5a2a':'#2a4a1e';rr(ob.x,ob.y,ob.w,ob.h,8);txt('Laden öffnen ▶',ob.x+ob.w/2,ob.y+28,22,'#fff','center');}
+  else if(L.mode==='nacht')drawNachtLeiste();
   else if(L.mode==='tag'){txt('GEÖFFNET',880,118,20,'#7c7');
     ctx.fillStyle='#222';ctx.fillRect(880,140,360,10);ctx.fillStyle='#e3b341';ctx.fillRect(880,140,360*Math.min(1,L.t/TAG_DAUER),10);
     txt(L.t<TAG_DAUER?'Bis Ladenschluss: '+Math.ceil(TAG_DAUER-L.t)+' s':'Letzte Gäste …',880,170,15,'#aaa');
     txt('Einnahmen: '+L.einnahmen+' €',880,215,18,'#e3b341');txt('Bedient: '+L.served,880,245,18,'#cfc');txt('Verärgert: '+L.lost,880,275,18,'#f99');lKarte().forEach((k,i)=>txt(k.e,892+i*34,305,22,'#000','center'));
-    const tips=['1. Gast mit ! anklicken = Bestellung','2. Fertiges an der Theke abholen','3. Zum Gast bringen und anklicken'];tips.forEach((t,i)=>txt(t,880,340+i*30,15,'#bba'));
+    const tips=['1. Gast mit ! anklicken = Bestellung','2. Fertiges an der Theke abholen','3. Zum Gast bringen und anklicken'];tips.forEach((t,i)=>txt(t,880,340+i*30,IS_TOUCH?17:15,'#bba'));
     if(L.carry){const k=SP[L.carry.essen]||SP.pizza;txt('Du trägst: '+k.e+' '+k.n,880,450,17,'#e3b341');}
     if(lFigAktiv().length&&L.t<TAG_DAUER){const sh=L.show>0;X.fillStyle=sh?'#4a2a10':'#1c1612';rr(880,490,360,40,8);
       txt(sh?'🎭 SHOW! ♪':'🎭 '+Math.ceil(L.showT)+' s',1060,510,18,sh?'#ffe0a0':'#bba','center');}}
@@ -2568,7 +2706,8 @@ function drawLaden(){
     txt('Bedient: '+L.served+'   Verärgert: '+L.lost,640,320,20,'#ddd','center');
     txt('Ruf '+(L.rufDelta>0.04?'steigt':L.rufDelta<-0.04?'sinkt':'bleibt')+': '+s.ruf.toFixed(1)+' / 5',640,365,20,L.rufDelta>0.04?'#7c7':L.rufDelta<-0.04?'#f88':'#ccc','center');
     txt('Mehr Spaß und Stil = mehr Gäste und Trinkgeld',640,410,14,'#998','center');
-    const b={x:540,y:470,w:200,h:56};X.fillStyle=inR(mx,my,b)?'#3a2a1a':'#2a1e12';rr(b.x,b.y,b.w,b.h,8);txt('Weiter',640,498,20,'#fff','center');}
+    const b={x:540,y:470,w:200,h:56},nb=!!(s.nachtOffen&&lFigAktiv().length);X.fillStyle=inR(mx,my,b)?(nb?'#2e2a44':'#3a2a1a'):(nb?'#201c30':'#2a1e12');rr(b.x,b.y,b.w,b.h,8);txt(nb?'🌙 Weiter':'Weiter',640,498,20,'#fff','center');}
+  if(L.mode==='nstart'||L.mode==='nbericht'||L.mode==='nscare')drawNachtFenster();
   drawLadenAdmin();
 }
 
@@ -2860,8 +2999,10 @@ addEventListener('keydown',e=>{
     else if(!g.camUp){if(k==='a')toggleDoor('L');else if(k==='d')toggleDoor('R');else if(k==='q')toggleLight('L');else if(k==='e')toggleLight('R');else if(k==='w')toggleVent();else if(k==='f')lampOff();}
   }else if(scene==='pause'&&(k==='escape'||k==='p'))scene='play';
   else if(scene==='options'&&k==='escape')scene=optReturn;
-  else if(scene==='laden'&&k==='escape'){if(L&&L.mode==='bau'&&L.held)L.held=null;else if(L&&L.mode==='bau'&&L.sel!==-1)L.sel=-1;else if(L&&L.mode!=='tag'){persist();ladenTestEnd();L=null;scene='menu';}}
-  else if(scene==='laden'&&(k==='enter'||k===' ')&&L&&L.mode==='bericht'){e.preventDefault();L.mode='bau';}
+  else if(scene==='laden'&&L&&L.mode==='nacht'&&(k==='a'||k==='d'||k===' ')){e.preventDefault();if(k===' ')nCam();else nTuer(k==='a'?'E':'P');}
+  else if(scene==='laden'&&k==='escape'){if(L&&L.mode==='bau'&&L.held)L.held=null;else if(L&&L.mode==='bau'&&L.sel!==-1)L.sel=-1;else if(L&&L.mode!=='tag'&&!lNachtModus()){persist();ladenTestEnd();L=null;scene='menu';}}
+  else if(scene==='laden'&&(k==='enter'||k===' ')&&L&&L.mode==='bericht'){e.preventDefault();lBerichtWeiter();}
+  else if(scene==='laden'&&(k==='enter'||k===' ')&&L&&(L.mode==='nstart'||L.mode==='nbericht')){e.preventDefault();nachtClick(N_LOS.x+5,N_LOS.y+5);}
   else if(scene==='laden'&&k==='r'&&L&&L.mode==='bau'){if(!lDreh()){const[cx,cy]=lCell(mx,my),it=lItemAt(cx,cy);if(it)lDrehItem(it);}}
   else if((scene==='memories'||scene==='extras'||scene==='custom')&&k==='escape')scene='menu';
   // Weiter mit Enter/Leertaste statt nur per Klick

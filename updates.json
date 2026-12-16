@@ -1,9 +1,13 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-15T04:18:47+01:00",
-   "n14": 17,
+   "last": "2026-12-16T04:18:54+01:00",
+   "n14": 18,
    "items": [
+    {
+     "d": "2026-12-16",
+     "t": "Das Türchen, Drachenjunges"
+    },
     {
      "d": "2026-12-15",
      "t": "Flugameise"
@@ -47,10 +51,6 @@
     {
      "d": "2026-12-07",
      "t": "Glutwerk-Set +2 (Foxys Nachricht, Das Zahnrad)"
-    },
-    {
-     "d": "2026-12-06",
-     "t": "Reparaturdrohne und Regenerator (Riftward), Kartentext 'Beim Ausspielen' nur mit vorhandenen Werten"
     }
    ]
   },
@@ -437,5 +437,5 @@
    ]
   }
  },
- "stand": "2026-12-15T19:15+00:00"
+ "stand": "2026-12-16T03:19+00:00"
 }

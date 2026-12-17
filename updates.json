@@ -257,9 +257,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-17T10:44:46+01:00",
-   "n14": 35,
+   "last": "2026-12-17T12:18:48+01:00",
+   "n14": 36,
    "items": [
+    {
+     "d": "2026-12-17",
+     "t": "Fidel ist fairer – er schleicht langsamer heran und der Schock kostet weniger Strom; der Anruf verdeckt ihn nicht mehr"
+    },
     {
      "d": "2026-12-17",
      "t": "Geheime Erinnerung nach Nacht 6 – Henriks letzte Schicht"
@@ -303,10 +307,6 @@
     {
      "d": "2026-12-14",
      "t": "Mein Laden hat jetzt eine Speisekarte – kauf Eis und Kuchen dazu und schalte Gerichte an oder aus"
-    },
-    {
-     "d": "2026-12-14",
-     "t": "Fidel verliert bei seinem Angriff jetzt den Zylinder, der Bildschirm reißt wie ein Vorhang auf, Schock-Podest wieder lesbar"
     }
    ]
   },
@@ -441,5 +441,5 @@
    ]
   }
  },
- "stand": "2026-12-17T09:44+00:00"
+ "stand": "2026-12-17T11:19+00:00"
 }

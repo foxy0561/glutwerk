@@ -2371,6 +2371,22 @@ const FIGUREN=[
 ];
 const FIG=Object.fromEntries(FIGUREN.map(f=>[f.id,f]));
 const SHOW_ABSTAND=24,SHOW_DAUER=5;
+// Personal (A7): Kellner nimmt Bestellungen auf und bringt Fertiges (läuft mit Wegsuche), Koch kocht schneller.
+// p = Einstellen (einmal), lohn = wird am Feierabend bezahlt (nur wer eingeschaltet ist).
+const PERSONAL=[
+  {id:'kellner',n:'Kellner',p:200,lohn:40,info:'Nimmt auf, serviert'},
+  {id:'koch',n:'Koch',p:120,lohn:25,info:'Kocht 40 % schneller'},
+];
+const PER=Object.fromEntries(PERSONAL.map(p=>[p.id,p]));
+const KELLNER_TEMPO=200,KOCH_F=0.6;
+function lPersAktiv(){const l=save.laden;return PERSONAL.filter(p=>l.personal.includes(p.id)&&!l.personalAus.includes(p.id));}
+const lHat=id=>lPersAktiv().some(p=>p.id===id);
+const lKochF=()=>lHat('koch')?KOCH_F:1;
+function lPerson(p){const l=save.laden;
+  if(!l.personal.includes(p.id)){if(l.geld<p.p){lMsg('Nicht genug Geld.');SFX.dead();return;}
+    l.geld-=p.p;l.personal.push(p.id);persist();SFX.door();tone(659,0.12,{gain:0.06});tone(988,0.2,{gain:0.06,when:0.1});
+    (window.glutwerkErfolg||function(){})('mt-laden-personal');return;}
+  const i=l.personalAus.indexOf(p.id);if(i>=0)l.personalAus.splice(i,1);else l.personalAus.push(p.id);persist();SFX.click();}
 function lBuehne(){return save.laden.items.find(it=>it.id==='buehne')||null;}
 // Figuren, die gerade auf der Bühne stehen (gekauft, nicht ausgeschaltet, Bühne vorhanden)
 function lFigAktiv(){const l=save.laden;if(!lBuehne())return[];return FIGUREN.filter(f=>l.figuren.includes(f.id)&&!l.figurenAus.includes(f.id));}
@@ -2394,6 +2410,8 @@ function ladenSave(){if(!save.laden||typeof save.laden!=='object')save.laden={};
   l.figuren=Array.isArray(l.figuren)?l.figuren.filter(id=>FIG[id]):[];l.figurenAus=Array.isArray(l.figurenAus)?l.figurenAus.filter(id=>l.figuren.includes(id)):[];
   // Nachtschicht (neu): überlebte Nächte, Erwischt-Zähler, offene Nacht
   l.naechte=+l.naechte||0;l.nachtFang=+l.nachtFang||0;if(l.nachtOffen&&typeof l.nachtOffen!=='object')delete l.nachtOffen;
+  // Personal (neu, alte Spielstände: niemand)
+  l.personal=Array.isArray(l.personal)?l.personal.filter(id=>PER[id]):[];l.personalAus=Array.isArray(l.personalAus)?l.personalAus.filter(id=>l.personal.includes(id)):[];
   return l;}
 // ---- Admin-Test (nur nach Login im Glutwerk-Admin-Menü im selben Tab) ----
 // Eigener Test-Laden mit viel Geld; der echte Spielstand und die Erfolge bleiben unberührt.
@@ -2475,7 +2493,46 @@ function lStartTag(){const st=lStats();
   if(!st.theke){lMsg('Du brauchst zuerst eine Theke.');return;}
   if(!st.plaetze){lMsg('Stell mindestens einen Tisch auf.');return;}
   if(!lErreichbar().length){lMsg('Kein Tisch ist vom Eingang aus erreichbar.');SFX.dead();return;}
-  Object.assign(L,{mode:'tag',t:0,guests:[],koch:[],fertig:[],carry:null,spawn:1.5,einnahmen:0,served:0,lost:0,muenzT:0,sel:-1,showT:SHOW_ABSTAND*0.6,show:0,shows:0});SFX.chime&&tone(880,0.4,{gain:0.08});}
+  Object.assign(L,{mode:'tag',t:0,guests:[],koch:[],fertig:[],carry:null,spawn:1.5,einnahmen:0,served:0,lost:0,muenzT:0,sel:-1,showT:SHOW_ABSTAND*0.6,show:0,shows:0,lohn:0,kel:null});
+  if(lHat('kellner')){const h=lKelHeim();L.kel={x:h.x,y:h.y,path:[],pi:0,job:null,tray:[],t:0,pause:0,served:0};}
+  SFX.chime&&tone(880,0.4,{gain:0.08});}
+// ---- Kellner (A7) ----
+// Zellen neben einem Gegenstand, die vom Eingang aus erreichbar sind
+function lNachbarn(it,prev){const[w,h]=lDim(it),out=[];
+  for(let y=it.y-1;y<=it.y+h;y++)for(let x=it.x-1;x<=it.x+w;x++){if(x<0||y<0||x>=LG.c||y>=LG.r)continue;if(x>=it.x&&x<it.x+w&&y>=it.y&&y<it.y+h)continue;
+    if((x<it.x||x>=it.x+w)&&(y<it.y||y>=it.y+h))continue;if(prev[y*LG.c+x]!==-2)out.push(y*LG.c+x);}return out;}
+// Platz des Kellners, wenn er nichts zu tun hat: neben der Theke (sonst am Eingang)
+function lKelHeim(){const t=lStats().theke,prev=lBFS(lGrid());if(t){const n=lNachbarn(t,prev);if(n.length)return lCellPt(n[0]);}return{x:lPx(6),y:lPy(7)+LG.s/2};}
+// Weg des Kellners von seiner Position zu einer der Zielzellen (Punkte, abgekürzt wo frei)
+function lKelWeg(k,ziele){const grid=lGrid();let[cx,cy]=lCell(k.x,k.y);cx=clamp(cx,0,LG.c-1);cy=clamp(cy,0,LG.r-1);
+  const cells=ziele.length?nWeg(cy*LG.c+cx,ziele,grid):null;if(!cells)return null;
+  const pts=cells.map(lCellPt),out=[];let cur={x:k.x,y:k.y},i=-1;
+  while(i<pts.length-1){let j=pts.length-1;while(j>i+1&&!lSicht(grid,cur,pts[j]))j--;out.push(pts[j]);cur=pts[j];i=j;}
+  return out;}
+function lKelZiel(k,job){const prev=lBFS(lGrid());let ziele=[];
+  if(job.typ==='theke'||job.typ==='heim'){const t=lStats().theke;if(t)ziele=lNachbarn(t,prev);}
+  else{const c=lSeatCell(job.g.seat,prev);if(c>=0)ziele=[c];}
+  const p=lKelWeg(k,ziele);if(!p)return false;
+  if(job.g){const e=p.length?p[p.length-1]:{x:k.x,y:k.y},dx=job.g.seat.x-e.x,dy=job.g.seat.y-e.y,d=Math.hypot(dx,dy)||1;p.push({x:e.x+dx/d*16,y:e.y+dy/d*16});}
+  if(job.g)job.g.kelZiel=true;k.job=job;k.path=p;k.pi=0;return true;}
+function lKelUpdate(k,dt){k.t+=dt;if(k.pause>0){k.pause-=dt;return;}
+  const j=k.job;
+  // Auftrag noch gültig? (Gast inzwischen bedient, gegangen oder vom Spieler übernommen)
+  if(j&&j.typ==='auf'&&j.g.state!=='ruft'){j.g.kelZiel=false;k.job=null;}
+  if(j&&j.typ==='bring'&&(j.g.state==='geht'||!k.tray.includes(j.g))){k.job=null;}
+  if(!k.job){
+    if(k.tray.length){for(const g of k.tray.slice().sort((a,b)=>Math.hypot(a.x-k.x,a.y-k.y)-Math.hypot(b.x-k.x,b.y-k.y)))if(lKelZiel(k,{typ:'bring',g}))break;}
+    else if(L.fertig.length)lKelZiel(k,{typ:'theke'});
+    else{const gs=L.guests.filter(g=>g.state==='ruft'&&!g.kelZiel).sort((a,b)=>Math.hypot(a.x-k.x,a.y-k.y)-Math.hypot(b.x-k.x,b.y-k.y));
+      let ok=false;for(const g of gs)if(lKelZiel(k,{typ:'auf',g})){ok=true;break;}
+      if(!ok){const h=lKelHeim();if(Math.hypot(h.x-k.x,h.y-k.y)>4)lKelZiel(k,{typ:'heim'});}}
+    if(!k.job)return;}
+  if(!lFollow(k,dt*KELLNER_TEMPO/130))return;
+  const g=k.job.g,typ=k.job.typ;k.job=null;if(g)g.kelZiel=false;
+  if(typ==='theke'){while(k.tray.length<2&&L.fertig.length)k.tray.push(L.fertig.shift());if(k.tray.length){k.pause=0.3;tone(880,0.06,{gain:0.04});}}
+  else if(typ==='auf'&&g.state==='ruft'){g.state='wartet';const kz=(SP[g.essen]||SP.pizza).koch*lKochF();L.koch.push({g,t:kz,max:kz});k.pause=0.5;tone(700,0.06,{gain:0.04});}
+  else if(typ==='bring'&&k.tray.includes(g)&&g.state==='wartet'){k.tray.splice(k.tray.indexOf(g),1);g.state='isst';g.pat=4;k.pause=0.3;k.served++;tone(990,0.06,{gain:0.04});
+    if(k.served===15)(window.glutwerkErfolg||function(){})('mt-laden-team');}}
 function lSeats(){const s=[];for(const it of save.laden.items)if(it.id==='tisch'){const cx=lPx(it.x)+LG.s/2,cy=lPy(it.y)+LG.s/2;s.push({key:it.x+'_'+it.y+'_0',x:cx-24,y:cy+4,tx:cx,ty:cy,c:it.x,r:it.y,side:0},{key:it.x+'_'+it.y+'_1',x:cx+24,y:cy+4,tx:cx,ty:cy,c:it.x,r:it.y,side:1});}return s;}
 // ---- Wegsuche (A3): Gäste laufen auf dem Raster um Sachen herum (Breitensuche ab dem Eingang) ----
 function lGrid(){const g=new Uint8Array(LG.c*LG.r);
@@ -2515,6 +2572,7 @@ function lLeave(g,angry){g.state='geht';g.angry=angry;
   const back=(g.path&&g.path.length>1)?g.path.slice(0,-1).reverse():[];back.push({x:lPx(6),y:lPy(8)+30});g.path=back;g.pi=0;
   // was noch für diesen Gast kocht oder bereitsteht, wird weggeworfen (sonst trägt man es ewig herum)
   L.koch=L.koch.filter(k=>k.g!==g);L.fertig=L.fertig.filter(x=>x!==g);if(L.carry===g){L.carry=null;if(angry)lMsg('Der Gast ist gegangen.');}
+  if(L.kel){const i=L.kel.tray.indexOf(g);if(i>=0)L.kel.tray.splice(i,1);if(L.kel.job&&L.kel.job.g===g)L.kel.job=null;}g.kelZiel=false;
   if(angry){L.lost++;tone(220,0.3,{type:'square',gain:0.05,slide:150});}}
 function updateLaden(dt){
   if(!L)return;L.msgT=Math.max(0,L.msgT-dt);
@@ -2541,9 +2599,13 @@ function updateLaden(dt){
     else if(g.state==='isst'){g.pat-=dt;if(g.pat<=0){const bonus=Math.round(st.spass*0.6+g.mood*6),sum=(SP[g.essen]||SP.pizza).preis+bonus;L.einnahmen+=sum;save.laden.geld+=sum;L.served++;save.laden.bedient++;g.pay=sum;g.payT=1.4;lLeave(g,false);tone(1568,0.12,{type:'square',gain:0.05});tone(2093,0.15,{type:'square',gain:0.05,when:0.08});}}
     else if(g.state==='geht'){g.payT=(g.payT||0)-dt;if(lFollow(g,dt))g.gone=true;}}
   L.guests=L.guests.filter(g=>!g.gone);
+  if(L.kel)lKelUpdate(L.kel,dt);
   if(L.t>=TAG_DAUER&&(L.guests.length===0||L.t>TAG_DAUER+25)){
     const d=clamp((L.served-L.lost*1.5)/8+st.stil*0.02,-1,1);save.laden.ruf=clamp(Math.round((save.laden.ruf+d)*10)/10,0,5);
-    L.rufDelta=d;save.laden.tag++;if(lFigAktiv().length)save.laden.nachtOffen={e:L.einnahmen};persist();L.mode='bericht';(window.glutwerkErfolg||function(){})('mt-laden');}
+    L.rufDelta=d;save.laden.tag++;
+    // Lohn für eingeschaltetes Personal (nie mehr, als da ist)
+    {const lohn=lPersAktiv().reduce((a,p)=>a+p.lohn,0);L.lohn=Math.min(save.laden.geld,lohn);save.laden.geld-=L.lohn;}
+    if(lFigAktiv().length)save.laden.nachtOffen={e:L.einnahmen};persist();L.mode='bericht';(window.glutwerkErfolg||function(){})('mt-laden');}
 }
 function lBerichtWeiter(){if(save.laden.nachtOffen&&lFigAktiv().length){L.mode='nstart';L.nT=0;}else{delete save.laden.nachtOffen;L.mode='bau';}}
 function ladenClick(x,y){
@@ -2555,10 +2617,11 @@ function ladenClick(x,y){
   if(L.mode==='nstart'||L.mode==='nbericht'||lNachtModus()){nachtClick(x,y);return;}
   if(L.mode==='bau'){
     if(inR(x,y,LNAME_R)){lNameDialog();return;}
-    for(const j of[0,1,2])if(inR(x,y,lTabRect(j))){lTab(LTABS[j][1]);SFX.click();return;}
+    for(let j=0;j<LTABS.length;j++)if(inR(x,y,lTabRect(j))){lTab(LTABS[j][1]);SFX.click();return;}
     if(inR(x,y,{x:880,y:640,w:360,h:56})){L.held=null;lStartTag();return;}
     if(L.tab==='karte'){SPEISEN.forEach((k,i)=>{if(inR(x,y,lKatRect(i)))lSpeise(k);});return;}
     if(L.tab==='buehne'){FIGUREN.forEach((f,i)=>{if(inR(x,y,lFigRect(i)))lFigur(f);});return;}
+    if(L.tab==='team'){PERSONAL.forEach((p,i)=>{if(inR(x,y,lFigRect(i)))lPerson(p);});return;}
     let hit=false;
     KATALOG.forEach((k,i)=>{if(inR(x,y,lKatRect(i))){hit=true;L.held=null;L.sel=L.sel===i?-1:i;}});
     if(inR(x,y,lToolRect(0))){lTool('move');return;}
@@ -2582,7 +2645,7 @@ function ladenClick(x,y){
   // Tag-Modus: Gast anklicken / Theke anklicken
   const g=L.guests.find(g=>g.state!=='geht'&&Math.hypot(g.x-x,g.y-14-y)<26);
   if(g){
-    if(g.state==='ruft'){g.state='wartet';const kz=(SP[g.essen]||SP.pizza).koch;L.koch.push({g,t:kz,max:kz});SFX.click();return;}
+    if(g.state==='ruft'){g.state='wartet';const kz=(SP[g.essen]||SP.pizza).koch*lKochF();L.koch.push({g,t:kz,max:kz});SFX.click();return;}
     if(L.carry===g){L.carry=null;g.state='isst';g.pat=4;SFX.click();return;}
     if(L.carry){lMsg('Das ist nicht die Bestellung von diesem Gast.');return;}}
   const st=lStats(),[cx,cy]=lCell(x,y),it=lItemAt(cx,cy);
@@ -2617,7 +2680,7 @@ function lStartNacht(){const l=save.laden,ps=lFigPos();
   if(!ps.length){delete l.nachtOffen;persist();L.mode='bau';return;}
   if(l.nachtOffen&&!L.einnahmen)L.einnahmen=l.nachtOffen.e||0;
   const pr=lPersonalReihe(),hart=Math.max(0.78,1-(l.naechte||0)*0.03);
-  Object.assign(L,{mode:'nacht',nt:0,nT:0,strom:100,nTuer:{E:false,P:false},nCam:false,nSpot:{x:lPx(6),y:lPy(4)},nPR:pr,nAus:-1,nWho:null,nErg:null,guests:[],carry:null,sel:-1,held:null});
+  Object.assign(L,{mode:'nacht',nt:0,nT:0,strom:100,nTuer:{E:false,P:false},nCam:false,nSpot:{x:lPx(6),y:lPy(4)},nPR:pr,nAus:-1,nWho:null,nErg:null,guests:[],carry:null,sel:-1,held:null,kel:null});
   L.nFig=ps.map((p,i)=>{const f={id:p.f.id,s:0.17,start:{x:p.x,y:p.y},routes:{E:nRoute(p,'E',pr)},seed:i*2.3,hart};if(pr>=0)f.routes.P=nRoute(p,'P',pr);
     nFigReset(f,6+i*4+rnd(0,3));return f;});
   SFX.door();tone(110,1.2,{type:'sawtooth',gain:0.05,slide:70});}
@@ -2720,8 +2783,8 @@ function lSterne(ruf,x,y,sz){X=ctx;X.font=`bold ${sz}px "Courier New",monospace`
     if(f>=0.75)txt('★',px,y,sz,'#e3b341');else if(f>=0.25){ctx.save();ctx.beginPath();ctx.rect(px,y-sz,sw/2,sz*2);ctx.clip();txt('★',px,y,sz,'#e3b341');ctx.restore();}}}
 function lKatRect(i){return{x:880,y:140+i*46,w:360,h:40};}
 function lToolRect(j){return{x:880+j*122,y:140+KATALOG.length*46,w:116,h:40};}
-function lTabRect(j){return{x:880+j*122,y:92,w:116,h:38};}
-const LTABS=[['🔨 Bauen','bau'],['🍽️ Karte','karte'],['🎭 Bühne','buehne']];
+function lTabRect(j){return{x:880+j*91,y:92,w:87,h:38};}
+const LTABS=[['🔨 Bauen','bau'],['🍽️ Karte','karte'],['🎭 Bühne','buehne'],['👥 Team','team']];
 function lFigRect(i){return{x:880,y:140+i*92,w:360,h:84};}
 const LNAME_R={x:230,y:26,w:420,h:48};
 // ---- Zeichnen ----
@@ -2751,6 +2814,25 @@ function lDrawGuest(g){X=ctx;const b=g.state==='kommt'||g.state==='geht'?Math.ab
     if(g.state==='ruft')txt('!',bx,by,20,'#c22','center');else txt(spE(g.essen),bx,by,16,'#000','center');
     ctx.fillStyle='#222';ctx.fillRect(bx-18,by+22,36,4);ctx.fillStyle=g.mood>0.5?'#5c5':g.mood>0.25?'#dc3':'#e33';ctx.fillRect(bx-18,by+22,36*g.mood,4);}
 }
+// Personal zeichnen: Kellner (schwarze Weste, Fliege, Tablett) und Koch (weiße Mütze) – b = Hüpfen beim Laufen
+function lDrawKellner(x,y,s,b,essen){X=ctx;ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,12,14,5,0,0,7);ctx.fill();
+  SHADE=true;ctx.fillStyle='#f2efe8';ell(0,-2-b,13,14);ctx.fillStyle='#1c1a22';ell(-8,-2-b,6,13);ell(8,-2-b,6,13);ctx.fillStyle='#e8c4a0';ell(0,-22-b,9,9);SHADE=false;
+  ctx.fillStyle='#3a2a20';ell(0,-28-b,9,4);ctx.fillStyle='#c22';poly([[-6,-14-b],[0,-11-b],[-6,-8-b]]);poly([[6,-14-b],[0,-11-b],[6,-8-b]]);
+  ctx.fillStyle='#bbb';ell(16,-12-b,11,3);(Array.isArray(essen)?essen:essen?[essen]:[]).forEach((e,i)=>txt(spE(e),16+i*9,-20-b-i*6,16,'#000','center'));ctx.restore();}
+function lDrawKoch(x,y,s,b){X=ctx;ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,12,14,5,0,0,7);ctx.fill();
+  SHADE=true;ctx.fillStyle='#f4f2ec';ell(0,-2-b,14,14);ctx.fillStyle='#e8c4a0';ell(0,-22-b,9,9);
+  ctx.fillStyle='#fff';rr(-7,-38-b,14,10,2);ell(-5,-40-b,6,6);ell(5,-40-b,6,6);ell(0,-43-b,6,6);SHADE=false;
+  ctx.fillStyle='#c84a3a';ctx.fillRect(-9,-10-b,18,3);ctx.restore();}
+// Koch steht am Herd der Theke (Herd-Position dreht sich mit der Theke)
+function lKochPos(t){const k=KAT.theke,[cw,ch]=lDim(t),a=(t.r||0)*Math.PI/2,lx=k.w*LG.s/2-27,ly=-k.h*LG.s/2+30;
+  return{x:lPx(t.x)+cw*LG.s/2+lx*Math.cos(a)-ly*Math.sin(a),y:lPy(t.y)+ch*LG.s/2+lx*Math.sin(a)+ly*Math.cos(a)};}
+function lDrawPersonal(st){if(!st.theke||(L.mode!=='bau'&&L.mode!=='tag'))return;
+  if(lHat('koch')){const p=lKochPos(st.theke),b=L.mode==='tag'&&L.koch.length?Math.abs(Math.sin(T*8))*2:0;lDrawKoch(p.x,p.y-4,0.8,b);
+    if(b&&Math.sin(T*3)>0)txt('♨',p.x+12,p.y-34,14,'#ddd','center');}
+  if(lHat('kellner')){if(L.mode==='tag'&&L.kel){const k=L.kel,lauf=k.job&&k.pause<=0;lDrawKellner(k.x,k.y,0.9,lauf?Math.abs(Math.sin(k.t*11))*3:0,k.tray.map(g=>g.essen));}
+    else if(L.mode==='bau'){const h=lKelHeim();lDrawKellner(h.x,h.y,0.9,0,null);}}}
 function lDrawFiguren(){const ps=lFigPos();if(!ps.length)return;const show=L.mode==='tag'&&L.show>0;X=ctx;
   if(show){const b=lBuehne(),[w,h]=lDim(b),a=Math.min(1,L.show,SHOW_DAUER-L.show)*0.35;ctx.save();ctx.globalCompositeOperation='lighter';
     for(const p of ps){const g=ctx.createRadialGradient(p.x,p.y-30,4,p.x,p.y-30,70);g.addColorStop(0,`rgba(255,220,140,${a})`);g.addColorStop(1,'rgba(255,200,120,0)');ctx.fillStyle=g;ctx.fillRect(p.x-70,p.y-100,140,140);}ctx.restore();}
@@ -2786,6 +2868,7 @@ function drawLaden(){
     if(L.fertig.length>fz){const fx=quer?tx+16+fz*22:tx+LG.s/2,fy=quer?ty+36:ty+30+fz*22;ctx.fillStyle='#e3b341';ell(fx,fy,11,9);txt('+'+(L.fertig.length-fz),fx,fy,11,'#1a1208','center');}
     if(L.fertig.length&&Math.sin(T*6)>0){ctx.strokeStyle='#e3b341';ctx.lineWidth=3;ctx.strokeRect(tx+2,ty+2,tw*LG.s-4,th*LG.s-4);}}
   if(lNachtModus())drawNacht();else lDrawFiguren();
+  lDrawPersonal(st);
   for(const g of [...L.guests].sort((a,b)=>a.y-b.y))lDrawGuest(g);
   // Kopfzeile
   const back={x:40,y:30,w:120,h:40};if(!lNachtModus()){X.fillStyle=inR(mx,my,back)?'#3a2a1a':'#221a12';rr(back.x,back.y,back.w,back.h,6);txt('← Menü',100,50,16,'#fff','center');}
@@ -2808,6 +2891,15 @@ function drawLaden(){
       else{const px=r.x+r.w-64,py=r.y+r.h/2-10;X.fillStyle=an?'#2f6a2a':'#3a2a2a';rr(px,py,50,20,10);X.fillStyle=an?'#bfe8b0':'#887';ell(an?px+40:px+10,py+10,7,7);}});
     if(!hatB){X.fillStyle='rgba(120,30,30,.35)';rr(880,430,360,44,8);txt('🎭 Erst eine Bühne bauen',1060,452,16,'#f0c0b0','center');}
     {txt(`Spaß ${st.spass} · Stil ${st.stil}`,880,612,15,'#aa9');}
+    const ob={x:880,y:640,w:360,h:56};X.fillStyle=inR(mx,my,ob)?'#3a5a2a':'#2a4a1e';rr(ob.x,ob.y,ob.w,ob.h,8);txt('Laden öffnen ▶',ob.x+ob.w/2,ob.y+28,22,'#fff','center');}
+  if(L.mode==='bau'&&L.tab==='team'){
+    PERSONAL.forEach((p,i)=>{const r=lFigRect(i),hat=s.personal.includes(p.id),an=hat&&!s.personalAus.includes(p.id),can=s.geld>=p.p;
+      X.fillStyle=inR(mx,my,r)?'#2e2418':'#1c1612';rr(r.x,r.y,r.w,r.h,8);ctx.save();if(hat&&!an)ctx.globalAlpha=0.45;
+      const b=inR(mx,my,r)?Math.abs(Math.sin(T*8))*3:0;if(p.id==='koch')lDrawKoch(r.x+48,r.y+58,1.25,b);else lDrawKellner(r.x+44,r.y+58,1.25,b,'pizza');
+      txt(p.n,r.x+96,r.y+20,20,hat||can?'#fff':'#777');txt(p.info,r.x+96,r.y+44,IS_TOUCH?15:14,'#bba');txt('Lohn '+p.lohn+' € / Tag',r.x+96,r.y+66,IS_TOUCH?15:13,'#d9a070');ctx.restore();
+      if(!hat)txt(p.p+' €',r.x+r.w-14,r.y+r.h/2,18,can?'#e3b341':'#a55','right');
+      else{const px=r.x+r.w-64,py=r.y+r.h/2-10;X.fillStyle=an?'#2f6a2a':'#3a2a2a';rr(px,py,50,20,10);X.fillStyle=an?'#bfe8b0':'#887';ell(an?px+40:px+10,py+10,7,7);}});
+    {const lohn=lPersAktiv().reduce((a,p)=>a+p.lohn,0);if(lohn)txt('Lohn heute: '+lohn+' €',880,612,15,'#d9a070');}
     const ob={x:880,y:640,w:360,h:56};X.fillStyle=inR(mx,my,ob)?'#3a5a2a':'#2a4a1e';rr(ob.x,ob.y,ob.w,ob.h,8);txt('Laden öffnen ▶',ob.x+ob.w/2,ob.y+28,22,'#fff','center');}
   if(L.mode==='bau'&&L.tab==='karte'){
     SPEISEN.forEach((k,i)=>{const r=lKatRect(i),hat=s.karte.includes(k.id),an=hat&&!s.karteAus.includes(k.id),can=s.geld>=k.p;
@@ -2833,7 +2925,7 @@ function drawLaden(){
     ctx.fillStyle='#222';ctx.fillRect(880,140,360,10);ctx.fillStyle='#e3b341';ctx.fillRect(880,140,360*Math.min(1,L.t/TAG_DAUER),10);
     txt(L.t<TAG_DAUER?'Bis Ladenschluss: '+Math.ceil(TAG_DAUER-L.t)+' s':'Letzte Gäste …',880,170,15,'#aaa');
     txt('Einnahmen: '+L.einnahmen+' €',880,215,18,'#e3b341');txt('Bedient: '+L.served,880,245,18,'#cfc');txt('Verärgert: '+L.lost,880,275,18,'#f99');lKarte().forEach((k,i)=>txt(k.e,892+i*34,305,22,'#000','center'));
-    const tips=['1. Gast mit ! anklicken = Bestellung','2. Fertiges an der Theke abholen','3. Zum Gast bringen und anklicken'];tips.forEach((t,i)=>txt(t,880,340+i*30,IS_TOUCH?17:15,'#bba'));
+    const tips=IS_TOUCH?['1. Gast mit ! antippen = Bestellung','2. Fertiges an der Theke abholen','3. Zum Gast bringen, antippen']:['1. Gast mit ! anklicken = Bestellung','2. Fertiges an der Theke abholen','3. Zum Gast bringen und anklicken'];tips.forEach((t,i)=>txt(t,880,340+i*30,IS_TOUCH?17:15,'#bba'));
     if(L.carry){const k=SP[L.carry.essen]||SP.pizza;txt('Du trägst: '+k.e+' '+k.n,880,450,17,'#e3b341');}
     if(lFigAktiv().length&&L.t<TAG_DAUER){const sh=L.show>0;X.fillStyle=sh?'#4a2a10':'#1c1612';rr(880,490,360,40,8);
       txt(sh?'🎭 SHOW! ♪':'🎭 '+Math.ceil(L.showT)+' s',1060,510,18,sh?'#ffe0a0':'#bba','center');}}
@@ -2845,7 +2937,7 @@ function drawLaden(){
     txt('Feierabend!',640,215,34,'#e8dcc0','center');txt('Einnahmen: '+L.einnahmen+' €',640,280,22,'#e3b341','center');
     txt('Bedient: '+L.served+'   Verärgert: '+L.lost,640,320,20,'#ddd','center');
     txt('Ruf '+(L.rufDelta>0.04?'steigt':L.rufDelta<-0.04?'sinkt':'bleibt')+': '+s.ruf.toFixed(1)+' / 5',640,365,20,L.rufDelta>0.04?'#7c7':L.rufDelta<-0.04?'#f88':'#ccc','center');
-    txt('Mehr Spaß und Stil = mehr Gäste und Trinkgeld',640,410,14,'#998','center');
+    if(L.lohn)txt('Lohn: −'+L.lohn+' €',640,410,20,'#e8a070','center');else txt('Mehr Spaß und Stil = mehr Gäste und Trinkgeld',640,410,14,'#998','center');
     const b={x:540,y:470,w:200,h:56},nb=!!(s.nachtOffen&&lFigAktiv().length);X.fillStyle=inR(mx,my,b)?(nb?'#2e2a44':'#3a2a1a'):(nb?'#201c30':'#2a1e12');rr(b.x,b.y,b.w,b.h,8);txt(nb?'🌙 Weiter':'Weiter',640,498,20,'#fff','center');}
   if(L.mode==='nstart'||L.mode==='nbericht'||L.mode==='nscare')drawNachtFenster();
   drawLadenAdmin();

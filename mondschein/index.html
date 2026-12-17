@@ -500,7 +500,7 @@ function newNight(n,ai){
     attacker:null,attackTimer:0,powerOut:false,poTimer:0,poStage:0,
     camGlitch:0,halluc:0,hallucCool:rnd(30,70),flash:0,
     tape:TAPES[n]||null,tapeT:0,lastHour:0,soundT:0,lightFlick:1,
-    fox:{ai:ai[4]||0,pos:0,timer:0,iv:5.8,jump:0},back:false,turnA:0,backLight:true,blTimer:rnd(15,30),blOff:0,blWarm:0,blWarned:false,shockCD:0,shockFx:0,shockRes:'',shockResT:0,shockAt:0,foxHintT:0};
+    fox:{ai:ai[4]||0,pos:0,timer:0,iv:14,jump:0},back:false,turnA:0,backLight:true,blTimer:rnd(15,30),blOff:0,blWarm:0,blWarned:false,shockCD:0,shockFx:0,shockRes:'',shockResT:0,shockAt:0,foxHintT:0};
 }
 function locOf(id){return PATHS[id][G.anims[id].pos];}
 function camOf(loc){if(!loc)return null;if(loc.startsWith('pond'))return'pond';if(loc.endsWith('door'))return null;return loc;}
@@ -628,7 +628,7 @@ const FOXP=[null,{x:628,y:458,s:0.6},{x:640,y:500,s:0.74},{x:430,y:590,s:1.0},{x
 const CURT_OPEN=[0,0.3,0.85,1,1,1];
 const PODEST={x:1010,y:405,w:160,h:250};   // endet über dem Umdreh-Knopf, damit Beschriftung und Ladebalken sichtbar bleiben
 const TURNBTN={x:930,y:668,w:320,h:44};
-const SCHOCK_KOSTEN=8;
+const SCHOCK_KOSTEN=7;   // Balance 2026-12-17 (FIDEL.md F7): Takt 14 s + 7 % → Nacht 2 harmlos, Nacht 5 fordernd
 function toggleTurn(){const g=G;if(!g||scene!=='play'||g.camUp)return;g.back=!g.back;noise(0.28,{freq:700,q:0.5,gain:0.18});}
 function foxShock(){const g=G,f=g.fox;if(!g.back||g.turnA<0.9||g.powerOut||g.shockCD>0){SFX.dead();return;}
   g.power=Math.max(0,g.power-SCHOCK_KOSTEN);g.shockCD=2.2;g.shockFx=0.6;g.flash=0.08;
@@ -1188,9 +1188,10 @@ function drawCams(){
 
 // ================= HUD =================
 // Anruf stumm schalten (auch per Tippen). Bei offener Kamera rückt der Anruf nach links, damit er die Kamera-Karte nicht verdeckt.
-const TAPE_MUTE={x:972,y:522,w:108,h:32},TAPE_MUTE_CAM={x:772,y:522,w:108,h:32};
+const TAPE_MUTE={x:972,y:522,w:108,h:32},TAPE_MUTE_CAM={x:772,y:522,w:108,h:32},TAPE_MUTE_BACK={x:40,y:560,w:108,h:32};
 const tapeCam=()=>G&&(G.camAnim>0.5||G.turnA>0.5),   // auch in der Rückansicht links, damit nichts über dem Schock-Podest liegt
-tapeMute=()=>tapeCam()?TAPE_MUTE_CAM:TAPE_MUTE;
+tapeBack=()=>G&&G.turnA>0.5,   // Rückansicht: Untertitel unten zwischen Strom-Anzeige und Umdreh-Knopf, „stumm“ links am Rand – nicht über Fidel
+tapeMute=()=>tapeBack()?TAPE_MUTE_BACK:tapeCam()?TAPE_MUTE_CAM:TAPE_MUTE;
 function drawHUD(){
   const g=G;X=ctx;
   const h=Math.floor(g.t/HOUR);txt((h===0?'12':String(h))+' AM',W-40,50,42,'#fff','right');
@@ -1199,9 +1200,9 @@ function drawHUD(){
   txt('Verbrauch:',40,668,20,'#fff');
   for(let i=0;i<g.usage;i++){X.fillStyle=i<2?'#3c3':(i<4?'#dc3':'#e33');X.fillRect(180+i*26,656,20,26);}
   if(g.tape&&g.tapeT>2){const i=Math.floor((g.tapeT-2)/4.6);if(i<g.tape.length){
-    const tc=tapeCam();X.fillStyle='rgba(0,0,0,.65)';rr(tc?40:200,560,tc?840:880,60,8);const bw=tc?840:880,ln2='📞 '+g.tape[i];X.font='bold 18px "Courier New",monospace';const fs=Math.min(18,18*(bw-36)/X.measureText(ln2).width);txt(ln2,tc?460:640,590,fs,'#e8e0c8','center');
+    const tc=tapeCam(),tb=tapeBack(),bx=tb?330:tc?40:200,by=tb?650:560,bw=tb?585:tc?840:880,bh=tb?50:60;X.fillStyle=tb?'rgba(0,0,0,.5)':'rgba(0,0,0,.65)';rr(bx,by,bw,bh,8);const ln2='📞 '+g.tape[i];X.font='bold 18px "Courier New",monospace';const fs=Math.min(18,18*(bw-36)/X.measureText(ln2).width);txt(ln2,bx+bw/2,by+bh/2,fs,'#e8e0c8','center');
     const m=tapeMute(),hm=inR(mx,my,m);X.fillStyle=hm?'rgba(90,60,40,.85)':'rgba(0,0,0,.65)';rr(m.x,m.y,m.w,m.h,6);txt(pointerType==='mouse'&&!IS_TOUCH?'[M] stumm':'✕ stumm',m.x+m.w/2,m.y+m.h/2+1,13,hm?'#fff':'#bbb','center');}}
-  else if(g.tape&&g.tapeT<2){X.fillStyle='rgba(0,0,0,.6)';rr(530,568,220,44,8);txt('📞 Anruf …',640,590,22,'#e8e0c8','center');}
+  else if(g.tape&&g.tapeT<2){const tb=tapeBack(),ay=tb?653:568;X.fillStyle='rgba(0,0,0,.6)';rr(tb?513:530,ay,220,44,8);txt('📞 Anruf …',tb?623:640,ay+22,22,'#e8e0c8','center');}
 }
 
 // ================= CUTSCENES =================

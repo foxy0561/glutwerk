@@ -333,9 +333,13 @@
    ]
   },
   "glutwerk/": {
-   "last": "2026-12-15T06:42:09+01:00",
-   "n14": 15,
+   "last": "2026-12-17T06:42:21+01:00",
+   "n14": 16,
    "items": [
+    {
+     "d": "2026-12-17",
+     "t": "Melden-Fenster mit der Tastatur besser bedienbar (Tab bleibt im Fenster, Fokus kehrt zurück)"
+    },
     {
      "d": "2026-12-15",
      "t": "Freunde- und Adventskalender-Fenster per Tastatur besser bedienbar (Tab bleibt im Fenster, Fokus kehrt zurück) verbessert"
@@ -379,10 +383,6 @@
     {
      "d": "2026-12-11",
      "t": "Wochenbonus neu (7 Tage in Folge = +500 Glut extra), Tagesbonus-Fenster zeigt den Weg dorthin, neuer Erfolg 'Drei Wochen Glut'"
-    },
-    {
-     "d": "2026-12-09",
-     "t": "Namen sind jetzt einmalig (Prüfung im Browser und in der Datenbank, Fenster bei vergebenem Namen)"
     }
    ]
   },
@@ -441,5 +441,5 @@
    ]
   }
  },
- "stand": "2026-12-17T03:20+00:00"
+ "stand": "2026-12-17T05:42+00:00"
 }

@@ -1,5 +1,19 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-17 – Schwerpunkt B (Tastatur: Melden-Fenster)
+- Melden-Fenster (`melden.js`): Tab/Umschalt+Tab bleibt im Fenster, Fokus kehrt beim Schließen zum Melden-Knopf zurück, nach dem Senden springt der Fokus auf „Weiterspielen“, Fenster hat einen Namen für Screenreader (Deutsch/Englisch).
+- Getestet: Karten-Tab und Startseite auf 1366 und 390 px, 8× Tab / 8× Umschalt+Tab bleibt im Fenster, Escape schließt, Fokus zurück, keine Skriptfehler. Senden selbst nicht testbar (Supabase im Container gesperrt).
+- Offen: Konto-Nachrichten-Fenster (`konto.js`) noch nicht auf Fokus geprüft.
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Shardfall: kleine Komfortfunktion oder Erfolg (C).
+2. Riftward: Menü- und Hauptbildschirm-Texte schrittweise mit lang.js übersetzen.
+3. Kammerwerk: lang.js einbinden und Texte übersetzen.
+4. Konto-Nachrichten-Fenster (`konto.js`) und Willkommens-Fenster (`profil.js`) auf Tastatur/Fokus prüfen.
+
 ## 2026-12-16 – Schwerpunkt C (Klarwasser-Erfolge)
 - Klarwasser: 3 neue Erfolge in `erfolge.js` (Grüner Daumen, 15 Pflanzen, mittel; Klares Wasser, 10 Wasserwechsel, mittel; Futtermeister, 100× füttern, schwer), lesen nur vorhandene Werte aus `klarwasser-v1` (`st.planted/wc/fed`), Spielcode und Speicherformat unverändert; mit `name_en`/`desc_en`.
 - Getestet: Erfolge-Seite auf 1366 und 390 px mit gesetztem Spielstand: richtige Erfolge freigeschaltet (+210 Glut), nicht erreichter bleibt zu, keine Skriptfehler.

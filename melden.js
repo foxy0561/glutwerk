@@ -46,7 +46,7 @@
 `;
   function cssAn() { if (document.getElementById("mld-css")) return; const s = document.createElement("style"); s.id = "mld-css"; s.textContent = css; document.head.appendChild(s); }
 
-  let kind = "Bug", ort = "Glutwerk", wrap = null, fab = null;
+  let kind = "Bug", ort = "Glutwerk", wrap = null, fab = null, vorher = null;
   const $ = s => wrap.querySelector(s);
 
   function seitenOrt() {
@@ -64,7 +64,18 @@
     wrap.innerHTML = '<div class="mld"></div>';
     document.body.appendChild(wrap);
     wrap.addEventListener("click", e => { if (e.target === wrap) schliessen(); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape" && wrap.classList.contains("open")) schliessen(); });
+    document.addEventListener("keydown", e => {
+      if (!wrap.classList.contains("open")) return;
+      if (e.key === "Escape") { schliessen(); return; }
+      if (e.key === "Tab") {   // Tab bleibt im Fenster
+        const f = [...wrap.querySelectorAll("button, textarea, a[href], input")].filter(x => !x.disabled && x.getClientRects().length > 0);
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (!wrap.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
   }
   function formular() {
     wrap.firstChild.innerHTML = `<h3 class="mld-titel"></h3>
@@ -93,10 +104,18 @@
   function oeffnen(o) {
     if (!wrap) bauen();
     ort = o || seitenOrt();
+    vorher = document.activeElement;
+    wrap.setAttribute("aria-label", L("Fehler oder Idee melden", "Report a bug or idea"));
     formular(); wrap.classList.add("open");
     setTimeout(() => { const t = $(".mld-text"); t && t.focus(); }, 50);
   }
-  function schliessen() { wrap && wrap.classList.remove("open"); }
+  function schliessen() {
+    if (!wrap) return;
+    const warOffen = wrap.classList.contains("open");
+    wrap.classList.remove("open");
+    try { if (warOffen && vorher && vorher.focus && document.contains(vorher)) vorher.focus({ preventScroll: true }); } catch (e) {}
+    vorher = null;
+  }
 
   function senden() {
     const text = $(".mld-text").value.trim(), hint = $(".mld-hint");
@@ -121,7 +140,7 @@
       wrap.firstChild.innerHTML = `<div class="mld-done"><div class="big">${kind === "Lob" ? "❤️" : kind === "Idee" ? "💡" : "🛠️"}</div><h3>${esc(L("Danke!", "Thank you!"))}</h3>
         <p style="margin:6px 0 20px">${esc(L("Deine Nachricht ist angekommen.", "Your message arrived."))}</p>
         <div class="mld-act" style="justify-content:center"><button type="button" class="go" id="mldZu">${esc(L("Weiterspielen", "Keep playing"))}</button></div></div>`;
-      wrap.querySelector("#mldZu").onclick = schliessen;
+      wrap.querySelector("#mldZu").onclick = schliessen; wrap.querySelector("#mldZu").focus({ preventScroll: true });
     }).catch(() => {
       zurueck(); hint.classList.add("bad");
       hint.textContent = L("Senden hat nicht geklappt. Bist du online? Versuch es gleich nochmal.", "Sending failed. Are you online? Try again in a moment.");

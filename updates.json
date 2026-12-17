@@ -257,9 +257,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-17T12:18:48+01:00",
-   "n14": 36,
+   "last": "2026-12-17T14:00:00+01:00",
+   "n14": 37,
    "items": [
+    {
+     "d": "2026-12-17",
+     "t": "Im eigenen Laden kannst du jetzt einen Kellner und einen Koch einstellen"
+    },
     {
      "d": "2026-12-17",
      "t": "Fidel ist fairer – er schleicht langsamer heran und der Schock kostet weniger Strom; der Anruf verdeckt ihn nicht mehr"
@@ -303,10 +307,6 @@
     {
      "d": "2026-12-14",
      "t": "Fidel legt jetzt den Kopf schief, wechselt nach jeder Bewegung die Haltung und zittert nervös, wenn er dir ganz nah ist"
-    },
-    {
-     "d": "2026-12-14",
-     "t": "Mein Laden hat jetzt eine Speisekarte – kauf Eis und Kuchen dazu und schalte Gerichte an oder aus"
     }
    ]
   },
@@ -441,5 +441,5 @@
    ]
   }
  },
- "stand": "2026-12-17T11:19+00:00"
+ "stand": "2026-12-17T13:00+00:00"
 }

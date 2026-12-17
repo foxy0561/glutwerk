@@ -1,9 +1,13 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-16T04:18:54+01:00",
-   "n14": 18,
+   "last": "2026-12-17T04:20:27+01:00",
+   "n14": 19,
    "items": [
+    {
+     "d": "2026-12-17",
+     "t": "Wartungsbot, Der Wochenbonus"
+    },
     {
      "d": "2026-12-16",
      "t": "Das Türchen, Drachenjunges"
@@ -47,10 +51,6 @@
     {
      "d": "2026-12-08",
      "t": "Riftward +2 (Säureturm, Flammenwerfer)"
-    },
-    {
-     "d": "2026-12-07",
-     "t": "Glutwerk-Set +2 (Foxys Nachricht, Das Zahnrad)"
     }
    ]
   },
@@ -441,5 +441,5 @@
    ]
   }
  },
- "stand": "2026-12-16T19:17+00:00"
+ "stand": "2026-12-17T03:20+00:00"
 }

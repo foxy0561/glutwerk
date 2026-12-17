@@ -1,3 +1,8 @@
+## 2026-12-17
+- Neu (gesamt 203): **Wartungsbot** (Kammerwerk, common, Wesen, 3 Leben, Schraubenschlag 1/1, Stromstoß 2/2 mit Frost; Kammerwerk 12 → 13) und **Der Wochenbonus** (Glutwerk, rare, Zauber 3 Energie: heile 3, ziehe 2; passend zum Wochenbonus in daily.js; Glutwerk 12 → 13). Eigene SVGs, EN-Texte inkl. Angriffe in en.js. Kammerwerk hatte kaum Wesen.
+- Computer-Decks: „Turmwacht“ Leuchtfeuer → Wartungsbot, „Nebelwald“ Heiltrank → Wochenbonus. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 321:279 bzw. 288:309. Screenshots PC + Handy ohne Konsolenfehler.
+- Keine Karten überarbeitet (Zeit für Neues; Grafik der neuen Karten geprüft).
+
 ## 2026-12-16
 - Neu (gesamt 201): **Das Türchen** (Glutwerk, common, Zauber 1 Energie: heile 2, ziehe 1; passend zum Adventskalender, Glutwerk 11 → 12) und **Drachenjunges** (Drako, common, 4 Leben, Funkenhusten 1/1, Feuerstoß 3/3; Drako 12 → 13). Eigene SVGs, EN-Texte inkl. Angriffe in en.js.
 - Computer-Decks: „Ameisenvolk“ 2. Funke → Türchen, „Drachenfeuer“ 2. Grünling → Drachenjunges. Sim 600 Spiele: 0 Fehler, Siege 303:296. Karten-Screenshots PC + Handy ohne Konsolenfehler.
@@ -68,7 +73,7 @@
 5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.
 
 ## Grafik geprüft (bisher)
-Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges (neu). Als Nächstes: Drako- und Shardfall-Karten.
+Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus (neu). Als Nächstes: Drako- und Shardfall-Karten.
 
 ## Offene Probleme
 - Keine bekannten.

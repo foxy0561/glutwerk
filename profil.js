@@ -195,6 +195,61 @@
        <rect x="10" y="46" width="44" height="7" rx="2" fill="#e0a519" stroke="#a8740a" stroke-width="1.4"/>
        <circle cx="32" cy="38" r="3.6" fill="#e5484d"/><circle cx="19" cy="41" r="2.4" fill="#4dc3ff"/><circle cx="45" cy="41" r="2.4" fill="#5bd17a"/>
        <circle cx="8" cy="20" r="2.4" fill="#fff3b0"/><circle cx="56" cy="20" r="2.4" fill="#fff3b0"/><circle cx="32" cy="14" r="2.4" fill="#fff3b0"/>` },
+    { id: "flamme-an", de: "Lebendige Flamme", en: "Living flame", preis: 3500, anim: 1, svg:
+      `<circle cx="32" cy="32" r="32" fill="#1c0d08"/>
+       <circle class="an-pulse" cx="32" cy="40" r="22" fill="#ff6a2b" opacity=".22"/>
+       <path class="an-flk" d="M32 6c2 12 17 18 17 34a17 17 0 0 1-34 0c0-7 4-12 8-16 0 6 3 9 6 9-2-9-2-17 3-27z" fill="#ff7a24"/>
+       <path class="an-flk2" d="M32 28c1 8 9 10 9 18a9 9 0 0 1-18 0c0-5 5-8 9-18z" fill="#ffe28a"/>
+       <circle class="an-up" cx="22" cy="30" r="1.6" fill="#ffd27a"/><circle class="an-up d2" cx="44" cy="34" r="1.3" fill="#ffd27a"/><circle class="an-up d3" cx="38" cy="22" r="1.2" fill="#fff0b0"/>` },
+    { id: "eule-an", de: "Blinzelnde Eule", en: "Blinking owl", preis: 3500, anim: 1, svg:
+      `<circle cx="32" cy="32" r="32" fill="#1a1f3a"/>
+       <circle cx="12" cy="14" r="1.2" fill="#fff" class="an-twk"/><circle cx="54" cy="12" r="1.2" fill="#fff" class="an-twk d2"/><circle cx="52" cy="50" r="1" fill="#fff" class="an-twk d3"/>
+       <path d="M13 11l10 8h18l10-8v20c0 14-8 24-19 24S13 45 13 31z" fill="#8a5a33"/>
+       <ellipse cx="32" cy="44" rx="11" ry="9" fill="#dcb88e"/>
+       <circle cx="24" cy="28" r="8.5" fill="#f6ead4"/><circle cx="40" cy="28" r="8.5" fill="#f6ead4"/>
+       <g class="an-blink"><circle cx="24" cy="28" r="5" fill="#ffc93a"/><circle cx="24" cy="28" r="2.4" fill="#1a0f05"/></g>
+       <g class="an-blink"><circle cx="40" cy="28" r="5" fill="#ffc93a"/><circle cx="40" cy="28" r="2.4" fill="#1a0f05"/></g>
+       <path d="M29 34h6l-3 6z" fill="#ff8a1f"/>` },
+    { id: "geist-an", de: "Schwebender Geist", en: "Floating ghost", preis: 4000, anim: 1, svg:
+      `<circle cx="32" cy="32" r="32" fill="#1b1535"/>
+       <ellipse class="an-shadow" cx="32" cy="58" rx="12" ry="2.4" fill="#000" opacity=".35"/>
+       <g class="an-bob"><path d="M14 54V30a18 18 0 0 1 36 0v24l-6-5-6 5-6-5-6 5-6-5z" fill="#f1f4ff"/>
+       <g class="an-blink"><ellipse cx="25" cy="30" rx="3.2" ry="4.4" fill="#1b1535"/><ellipse cx="39" cy="30" rx="3.2" ry="4.4" fill="#1b1535"/></g>
+       <ellipse cx="32" cy="41" rx="3" ry="3.6" fill="#1b1535"/><circle cx="22" cy="37" r="2.4" fill="#ffb3c8" opacity=".7"/><circle cx="42" cy="37" r="2.4" fill="#ffb3c8" opacity=".7"/></g>` },
+    { id: "kristall-an", de: "Funkelkristall", en: "Sparkle crystal", preis: 4500, anim: 1, svg:
+      `<circle cx="32" cy="32" r="32" fill="#111833"/>
+       <circle class="an-pulse" cx="32" cy="32" r="22" fill="#5aa9ff" opacity=".2"/>
+       <g class="an-bob"><path d="M32 7 18 22l14 8z" fill="#9fd0ff"/><path d="M32 7l14 15-14 8z" fill="#5aa9ff"/>
+       <path d="M18 22l14 8-10 20z" fill="#7a6bff"/><path d="M46 22 32 30l10 20z" fill="#4a54d8"/>
+       <path d="M32 30 22 50l10 8 10-8z" fill="#a78bff"/></g>
+       <path class="an-twk" d="M12 14l1.6 4.2 4.2 1.6-4.2 1.6L12 26l-1.6-4.6L6 19.8l4.4-1.6z" fill="#fff"/>
+       <path class="an-twk d2" d="M52 40l1.3 3.4 3.4 1.3-3.4 1.3L52 49l-1.3-3-3.4-1.3 3.4-1.3z" fill="#fff"/>
+       <path class="an-twk d3" d="M50 12l1 2.6 2.6 1-2.6 1L50 19l-1-2.4-2.6-1 2.6-1z" fill="#cfe6ff"/>` },
+    { id: "planet-an", de: "Kreisender Mond", en: "Orbiting moon", preis: 5000, anim: 1, svg:
+      `<circle cx="32" cy="32" r="32" fill="#0d1130"/>
+       <circle cx="10" cy="12" r="1.2" fill="#fff" class="an-twk"/><circle cx="54" cy="52" r="1.4" fill="#fff" class="an-twk d2"/><circle cx="52" cy="10" r="1" fill="#fff" class="an-twk d3"/>
+       <circle cx="32" cy="32" r="14" fill="#ff9a4a"/><path d="M19 27c8 3 17 3 25-1M18 37c9 3 19 3 28-1" stroke="#d9672a" stroke-width="3" fill="none" opacity=".7"/>
+       <g class="an-orbit"><circle cx="32" cy="6" r="4.2" fill="#e8ecf6"/><circle cx="33.4" cy="5" r="1.2" fill="#b8c0d2"/></g>` },
+    { id: "mond-an", de: "Sternenhimmel", en: "Starry sky", preis: 3000, anim: 1, svg:
+      `<circle cx="32" cy="32" r="32" fill="#0d1230"/>
+       <g class="an-bob"><path d="M40 10a22 22 0 1 0 14 34A18 18 0 0 1 40 10z" fill="#f3e7b0"/><circle cx="26" cy="30" r="3" fill="#d8c880" opacity=".7"/><circle cx="33" cy="42" r="2" fill="#d8c880" opacity=".7"/></g>
+       <path class="an-twk" d="M50 14l1.2 3 3 1.2-3 1.2L50 22l-1.2-3.6-3-1.2 3-1.2z" fill="#fff"/><path class="an-twk d2" d="M12 12l.9 2.2 2.2.9-2.2.9L12 18l-.9-2-2.2-.9 2.2-.9z" fill="#fff"/>
+       <circle class="an-twk d3" cx="54" cy="40" r="1.3" fill="#fff"/><circle class="an-twk" cx="10" cy="46" r="1.1" fill="#fff"/><circle class="an-twk d2" cx="22" cy="54" r="1" fill="#fff"/>` },
+    { id: "drache-an", de: "Feuerdrache", en: "Fire dragon", preis: 6000, anim: 1, svg:
+      `<circle cx="32" cy="32" r="32" fill="#2a0f12"/>
+       <path d="M16 6l8 14M48 6l-8 14" stroke="#e8d9b0" stroke-width="4" stroke-linecap="round"/>
+       <path d="M11 24c0-8 9-12 21-12s21 4 21 12c0 10-4 14-6 22-2 6-8 10-15 10s-13-4-15-10c-2-8-6-12-6-22z" fill="#3fae5a"/>
+       <path d="M22 44c3-4 17-4 20 0l-2 8H24z" fill="#8fe39a"/>
+       <path d="M15 24l8 6-9 4zM49 24l-8 6 9 4z" fill="#2a7d41"/>
+       <g class="an-glow"><ellipse cx="25" cy="28" rx="3.6" ry="2.8" fill="#ffd54a"/><ellipse cx="39" cy="28" rx="3.6" ry="2.8" fill="#ffd54a"/></g><path d="M25 25.6v4.8M39 25.6v4.8" stroke="#111" stroke-width="1.6"/>
+       <circle cx="29" cy="46" r="1.3" fill="#1d5a2d"/><circle cx="35" cy="46" r="1.3" fill="#1d5a2d"/>
+       <circle class="an-up" cx="28" cy="43" r="2.4" fill="#cfd6df" opacity=".8"/><circle class="an-up d2" cx="36" cy="43" r="2.4" fill="#cfd6df" opacity=".8"/>` },
+    { id: "sieben-an", de: "Jackpot-Sieben", en: "Jackpot seven", preis: 6000, anim: 1, svg:
+      `<circle cx="32" cy="32" r="32" fill="#4a0b18"/>
+       <g class="an-spin"><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M12 52l6-6M46 18l6-6" stroke="#ffcf5a" stroke-width="2.4" stroke-linecap="round" opacity=".55"/></g>
+       <circle cx="32" cy="32" r="25" fill="none" stroke="#ffcf5a" stroke-width="3"/>
+       <g class="an-pop"><path d="M19 18h27v5L34 47h-8l11-23H19z" fill="#ffd24a" stroke="#a8740a" stroke-width="1.5" stroke-linejoin="round"/></g>
+       <path class="an-twk" d="M50 12l1.5 3.5L55 17l-3.5 1.5L50 22l-1.5-3.5L45 17l3.5-1.5z" fill="#fff3b0"/><path class="an-twk d2" d="M12 46l1.1 2.6 2.6 1.1-2.6 1.1L12 54l-1.1-2.6-2.6-1.1 2.6-1.1z" fill="#fff3b0"/>` },
   ];
   const avById = id => AVATARS.find(a => a.id === id);
   /* Käufliche Profilbilder (mit preis) kommen aus dem Glut-Shop; nur besessene tauchen in der Auswahl auf */
@@ -210,6 +265,7 @@
   function setAvatar(id) { if (avById(id) && avBesitz(avById(id))) store(AV_KEY, id); }
   function avatarHTML(id, size, cls) {
     const a = avById(id || getAvatar()) || AVATARS[0];
+    if (a.anim) addCss();
     return `<span class="gw-av ${cls || ""}" style="width:${size || 32}px;height:${size || 32}px" title="${a[window.EN ? "en" : "de"]}"><svg viewBox="0 0 64 64" aria-hidden="true">${a.svg}</svg></span>`;
   }
 
@@ -228,6 +284,21 @@
   const css = `
 .gw-av{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;flex-shrink:0;vertical-align:middle;background:#12151d}
 .gw-av svg{width:100%;height:100%;display:block}
+.gw-av svg [class^=an-],.gw-av svg [class*=" an-"]{transform-box:fill-box;transform-origin:center}
+.an-flk{animation:anFlk 1.3s ease-in-out infinite;transform-origin:50% 100%!important}.an-flk2{animation:anFlk 0.9s ease-in-out infinite reverse;transform-origin:50% 100%!important}
+@keyframes anFlk{0%,100%{transform:scale(1,1) skewX(0)}30%{transform:scale(.94,1.07) skewX(3deg)}65%{transform:scale(1.04,.95) skewX(-3deg)}}
+.an-pulse{animation:anPulse 2.4s ease-in-out infinite}@keyframes anPulse{50%{transform:scale(1.18);opacity:.4}}
+.an-up{animation:anUp 2.6s ease-out infinite}.an-up.d2{animation-delay:.9s}.an-up.d3{animation-delay:1.7s}@keyframes anUp{0%{transform:translateY(8px);opacity:0}25%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+.an-blink{animation:anBlink 4.2s infinite;transform-origin:50% 50%!important}@keyframes anBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.an-bob{animation:anBob 3s ease-in-out infinite}@keyframes anBob{50%{transform:translateY(-3px)}}
+.an-shadow{animation:anSh 3s ease-in-out infinite}@keyframes anSh{50%{transform:scale(.8);opacity:.2}}
+.an-twk{animation:anTwk 2.2s ease-in-out infinite}.an-twk.d2{animation-delay:.7s}.an-twk.d3{animation-delay:1.4s}@keyframes anTwk{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.an-orbit{animation:anSpin 5s linear infinite;transform-origin:32px 32px!important;transform-box:view-box!important}
+.an-spin{animation:anSpin 12s linear infinite;transform-origin:32px 32px!important;transform-box:view-box!important}@keyframes anSpin{to{transform:rotate(360deg)}}
+.an-glow{animation:anGlow 2.2s ease-in-out infinite}@keyframes anGlow{50%{filter:brightness(1.7) drop-shadow(0 0 2px #ffb000)}}
+.an-pop{animation:anPop 2.4s ease-in-out infinite}@keyframes anPop{0%,100%{transform:scale(1)}45%{transform:scale(1.1)}}
+html.gw-calm .gw-av svg *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.gw-av svg *{animation:none!important}}
 .gw-picks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:4px 0 16px}
 .gw-pick{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px 6px;border-radius:12px;background:rgba(255,255,255,.04);border:2px solid transparent;cursor:pointer;color:#8a93a8;font:600 11px Inter,system-ui,sans-serif;transition:transform .15s,border-color .15s,background .15s}
 .gw-pick .gw-av{width:100%!important;height:auto!important;max-width:56px;aspect-ratio:1}

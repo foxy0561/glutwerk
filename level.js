@@ -11,6 +11,8 @@
      glutwerk-duell-siege, glutwerk-erfolge und glutwerk-event-stats ändern, und rechnet Statistik und XP.
    - Spielzeit: Die oberste Seite (Glutwerk oder ein Spiel direkt) zählt alle 10 s, wenn der Tab sichtbar ist und in den
      letzten 2,5 Minuten etwas angeklickt/getippt wurde. Welches Spiel läuft, steht im Player-iframe oder im Pfad.
+   - Level und Jahresrückblick sind getrennte Dinge: Das Level (⭐) ist immer da, der Rückblick (📊) nur vom 15. Dez bis 31. Jan.
+   - Level (eine Zahl) wird zusätzlich an den Server gemeldet (glutwerk_level_sync), damit Freunde es sehen (Rangliste in freunde.js).
    - Wird von erfolge.js nachgeladen (also in jedem Spiel) und auf den Tab-Seiten direkt eingebunden (nach events.js, erfolge.js).
    Einen Knopf ⭐ gibt es nur auf Seiten mit Zahnrad (#geBtn).
    ========================================================= */
@@ -54,6 +56,48 @@
   const titelVon = lv => { let t = TITEL[0]; TITEL.forEach(x => { if (lv >= x[0]) t = x; }); return L(t[1], t[2]); };
   const belohnung = lv => ({ glut: 20 + 5 * lv, glutPack: lv % 5 === 0 ? 1 : 0, inferno: lv % 10 === 0 ? 1 : 0 });
   const XP = { leicht: 30, mittel: 70, schwer: 150, legendaer: 350, pack: 12, karte: 3, duell: 30, tuerchen: 10, tag: 25, erstesSpiel: 40, minute: 2, tagesMinuten: 120 };
+  /* Doppel-XP: Samstag und Sonntag */
+  const faktor = () => { const d = heute().getDay(); return d === 0 || d === 6 ? 2 : 1; };
+  /* Tagesaufgaben: jeden Tag 3 aus diesem Pool, für alle gleich (nach Datum gemischt) */
+  const QUESTS = [
+    { id: "min", t: "zeit", n: [10, 15, 20], xp: 40, de: "Spiele {n} Minuten", en: "Play for {n} minutes" },
+    { id: "spiele", t: "spiele", n: [2], xp: 50, de: "Spiele {n} verschiedene Spiele", en: "Play {n} different games" },
+    { id: "packs", t: "pk", n: [1, 2], xp: 40, de: "Öffne {n} Kartenpack(s)", en: "Open {n} card pack(s)" },
+    { id: "duell", t: "du", n: [1], xp: 60, de: "Gewinne ein Kartenduell", en: "Win a card duel" },
+    { id: "erfolg", t: "er", n: [1], xp: 60, de: "Schalte einen Erfolg frei", en: "Unlock an achievement" },
+    { id: "karten", t: "nk", n: [2, 3], xp: 40, de: "Entdecke {n} neue Karten", en: "Discover {n} new cards" },
+    { id: "glut", t: "gs", n: [100, 200], xp: 40, de: "Sammle {n} Glut", en: "Earn {n} Glut" },
+  ];
+  const QBONUS = 60;
+  const hash = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  function tagesaufgaben(d) {
+    let seed = hash("glutwerk-" + d); const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+    const pool = QUESTS.slice(), out = [];
+    while (out.length < 3 && pool.length) { const q = pool.splice(Math.floor(rnd() * pool.length), 1)[0]; out.push({ id: q.id, n: q.n[Math.floor(rnd() * q.n.length)], p: 0, done: 0 }); }
+    return out;
+  }
+  const questDef = id => QUESTS.find(q => q.id === id);
+  const questText = q => { const d = questDef(q.id); return (L(d.de, d.en)).replace("{n}", q.n); };
+  function dqHeute(l) {
+    const d = datum();
+    if (!l.dq || l.dq.d !== d) { l.dq = { d, q: tagesaufgaben(d), g: [], bonus: 0 }; lvlSave(l); }
+    return l.dq;
+  }
+  /* Fortschritt melden: typ = zeit | spiele | pk | du | er | nk | gs */
+  function quest(typ, n) {
+    const l = ensure(), dq = dqHeute(l); let xp = 0, fertig = [];
+    dq.q.forEach(q => {
+      const def = questDef(q.id); if (!def || def.t !== typ || q.done) return;
+      q.p = Math.min(q.n, q.p + n);
+      if (q.p >= q.n) { q.done = 1; xp += def.xp; fertig.push(q); }
+    });
+    if (!fertig.length) { if (n) lvlSave(l); return; }
+    let bonus = 0;
+    if (!dq.bonus && dq.q.every(q => q.done)) { dq.bonus = 1; bonus = QBONUS; }
+    lvlSave(l);
+    kleineMeldung("📋 " + L("Tagesaufgabe geschafft", "Daily task done"), fertig.map(questText).join(" · "), `+${xp + bonus} XP${bonus ? " · " + L("alle drei!", "all three!") : ""}`);
+    addXp(xp + bonus, null, true);
+  }
   const tierXp = id => { const e = (window.ERFOLGE || []).find(x => x.id === id); return XP[e && e.stufe] || XP.mittel; };
 
   /* ---------- Speicher ---------- */
@@ -89,8 +133,9 @@
   }
 
   /* ---------- XP geben, Level-Aufstieg ---------- */
-  function addXp(n, s) {
+  function addXp(n, s, roh) {
     if (!(n > 0)) return;
+    if (!roh) n = Math.round(n * faktor());   // Wochenende: doppelt
     const l = ensure(), sj = s || stats();
     yr(sj).xp += n;
     l.xp += n;
@@ -114,6 +159,7 @@
     localStorage.setItem("glutwerk-glut", String((+get("glutwerk-glut") || 0) + glut));   // zählt als gesammelte Glut
     if (typeof window.renderGlut === "function") { try { window.renderGlut("bump"); } catch (e) {} }
     toast(liste[liste.length - 1], glut, gp, inf);
+    setTimeout(syncLevel, 3000);
     try { if (window.__sfx) window.__sfx("rare"); } catch (e) {}
   }
 
@@ -122,6 +168,7 @@
     "glutwerk-glut": (alt, neu) => {
       const d = (+neu || 0) - (+alt || 0); if (!d) return;
       const s = stats(), y = yr(s); if (d > 0) y.gs += d; else y.ga += -d; statsSave(s);
+      if (d > 0) quest("gs", d);
     },
     "glutwerk-cards": (alt, neu) => {
       ensure();
@@ -130,16 +177,18 @@
       const dp = Math.max(0, (b.packs | 0) - (a.packs | 0)), dk = Math.max(0, cnt(b) - cnt(a));
       if (!dp && !dk) return;
       const s = stats(), y = yr(s); y.pk += dp; y.nk += dk; addXp(dp * XP.pack + dk * XP.karte, s);
+      if (dp) quest("pk", dp); if (dk) quest("nk", dk);
     },
     "glutwerk-duell-siege": (alt, neu) => {
       ensure(); const d = (+neu || 0) - (+alt || 0); if (d <= 0) return;
-      const s = stats(); yr(s).du += d; addXp(d * XP.duell, s);
+      const s = stats(); yr(s).du += d; addXp(d * XP.duell, s); quest("du", d);
     },
     "glutwerk-erfolge": (alt, neu) => {
       ensure();
       let a = {}, b = {}; try { a = JSON.parse(alt || "{}") || {}; b = JSON.parse(neu || "{}") || {}; } catch (e) { return; }
-      let xp = 0; Object.keys(b).forEach(id => { if (!a[id]) xp += tierXp(id); });
+      let xp = 0, nEr = 0; Object.keys(b).forEach(id => { if (!a[id]) { xp += tierXp(id); nEr++; } });
       if (xp) addXp(xp);
+      if (nEr) quest("er", nEr);
     },
     "glutwerk-event-stats": (alt, neu) => {
       ensure();
@@ -197,6 +246,7 @@
     const aktiv = Date.now() - lastAct < 150000 || document.activeElement && document.activeElement.tagName === "IFRAME" && Date.now() - lastAct < 600000;
     if (!aktiv) return;
     const s = stats(), y = yr(s);
+    { const l0 = ensure(), dq0 = dqHeute(l0); if (!dq0.g.includes(gid)) { dq0.g.push(gid); lvlSave(l0); quest("spiele", 1); } }
     y.zeit[gid] = (y.zeit[gid] || 0) + 10;
     if (!gestartet && Date.now() - curSeit >= 5000) {
       gestartet = true;
@@ -207,10 +257,11 @@
     }
     acc += 10;
     if (acc >= 60) {
-      acc = 0;
-      const l = ensure(), d = datum();
+      acc = 0; statsSave(s); quest("zeit", 1);
+      const l = ensure(), d = datum(), s2 = stats();
       if (l.dz.d !== d) l.dz = { d, m: 0 };
-      if (l.dz.m < XP.tagesMinuten) { l.dz.m++; lvlSave(l); addXp(XP.minute, s); return; }
+      if (l.dz.m < XP.tagesMinuten) { l.dz.m++; lvlSave(l); addXp(XP.minute, s2); return; }
+      return;
     }
     statsSave(s);
   }
@@ -250,6 +301,14 @@
 .lv-g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) auto;gap:8px;align-items:center;font-size:13.5px;margin-bottom:5px}.lv-g .t{height:9px;border-radius:5px;background:#242a38;overflow:hidden}.lv-g .t i{display:block;height:100%;background:linear-gradient(90deg,#ff6a2b,#ffb347)}.lv-g em{font-style:normal;color:#aeb6c6;white-space:nowrap}.lv-g span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lv-note{font-size:12.5px;color:#8d96a8;margin-top:10px;line-height:1.5}
 .lv-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}.lv-act select,.lv-act button{padding:9px 14px;border-radius:10px;border:1px solid #2a3040;background:#1a1f2b;color:#e8ebf2;font:700 13.5px Inter,system-ui,sans-serif;cursor:pointer}
+.lv-toast.lv-qm{top:92px}
+.lv-chip{margin-left:6px;padding:1px 7px;border-radius:8px;background:linear-gradient(135deg,#ff6a2b,#ffb347);color:#1a0f08;font:800 11px/16px Inter,system-ui,sans-serif;white-space:nowrap}
+.lv-dx{padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.04);font-size:13.5px;color:#aeb6c6;margin-bottom:4px}.lv-dx.on{background:linear-gradient(135deg,rgba(255,106,43,.28),rgba(255,179,71,.12));color:#ffe3bd;border:1px solid rgba(255,179,71,.5)}
+.lv-q{padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.04);margin-bottom:6px}.lv-q.ok{opacity:.65}.lv-qt{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}.lv-qt b{color:#ffb347;white-space:nowrap}
+.lv-q .lv-bar{height:7px;margin-top:6px}
+.lv-banner{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(255,106,43,.2),rgba(255,179,71,.08));border:1px solid rgba(255,179,71,.45)}
+.lv-banner b{display:block;font-size:16px}.lv-banner small{display:block;color:#c3c9d6;font-size:13px;margin-top:2px}
+.lv-banner button{padding:9px 16px;border-radius:10px;border:0;background:linear-gradient(135deg,#ff6a2b,#ffb347);color:#1a0f08;font:800 14px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.lv-toast{transition:none}}`;
     document.head.appendChild(s);
   }
@@ -265,54 +324,97 @@
     setTimeout(() => { el.classList.remove("on"); setTimeout(() => el.remove(), 600); }, 4800);
   }
 
+  function kleineMeldung(titel, text, rechts) {
+    if (!document.body) return;
+    css();
+    const el = document.createElement("div");
+    el.className = "lv-toast lv-qm";
+    el.innerHTML = `<div class="n" style="font-size:22px">📋</div><div><small>${esc(titel)}</small><b style="font-size:14px">${esc(text)}</b><span>${esc(rechts || "")}</span></div>`;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+    setTimeout(() => { el.classList.remove("on"); setTimeout(() => el.remove(), 600); }, 3800);
+  }
+
   /* ---------- Fenster ---------- */
   const fmtZeit = s => { const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)} ${L("Std", "h")} ${m % 60} ${L("Min", "min")}` : `${m} ${L("Min", "min")}`; };
   const zahl = n => Math.round(n).toLocaleString(LANGNOW === "en" ? "en-US" : "de-DE");
-  let wrap = null, tab = "level", jahrSicht = jahr();
+  let wrap = null, rwrap = null, jahrSicht = null;
+  const lokDatum = t => new Date(t).toLocaleDateString(LANGNOW === "en" ? "en-GB" : "de-DE");
 
+  /* ===== Fenster 1: Level (eigenständig, immer da) ===== */
   function levelHtml() {
-    const l = ensure(), von = xpFor(l.lv), bis = l.lv >= MAXLV ? von : xpFor(l.lv + 1), p = l.lv >= MAXLV ? 100 : Math.round(((l.xp - von) / (bis - von)) * 100);
-    const nb = belohnung(l.lv + 1);
+    const l = ensure(), dq = dqHeute(l), von = xpFor(l.lv), bis = l.lv >= MAXLV ? von : xpFor(l.lv + 1), p = l.lv >= MAXLV ? 100 : Math.round(((l.xp - von) / (bis - von)) * 100);
+    const nb = belohnung(l.lv + 1), f = faktor();
     const wege = [
       [L("Erfolg: leicht / mittel", "Achievement: easy / medium"), `${XP.leicht} / ${XP.mittel}`], [L("Erfolg: schwer / legendär", "Achievement: hard / legendary"), `${XP.schwer} / ${XP.legendaer}`],
       [L("Kartenpack geöffnet", "Card pack opened"), XP.pack], [L("Neue Karte entdeckt", "New card discovered"), XP.karte], [L("Kartenduell gewonnen", "Card duel won"), XP.duell],
       [L("Adventstürchen", "Advent door"), XP.tuerchen], [L("Neuer Tag auf Glutwerk (+ Serie)", "New day on Glutwerk (+ streak)"), `${XP.tag}+`],
       [L("Ein Spiel zum ersten Mal spielen", "Play a game for the first time"), XP.erstesSpiel], [L("Pro Minute Spielzeit (bis 2 Std am Tag)", "Per minute played (up to 2 h a day)"), XP.minute],
     ];
-    const log = (l.log || []).slice(-5).reverse().map(x => `<div class="lv-row"><span>${esc(L("Level", "Level"))} ${x.lv} · ${esc(titelVon(x.lv))}</span><b>${new Date(x.t).toLocaleDateString(LANGNOW === "en" ? "en-GB" : "de-DE")}</b></div>`).join("");
+    const log = (l.log || []).slice(-5).reverse().map(x => `<div class="lv-row"><span>${esc(L("Level", "Level"))} ${x.lv} · ${esc(titelVon(x.lv))}</span><b>${lokDatum(x.t)}</b></div>`).join("");
+    const aufg = dq.q.map(q => { const d = questDef(q.id), pr = Math.round(q.p / q.n * 100); return `<div class="lv-q${q.done ? " ok" : ""}"><div class="lv-qt"><span>${q.done ? "✅" : "⬜"} ${esc(questText(q))}</span><b>+${d.xp} XP</b></div><div class="lv-bar"><i style="width:${pr}%"></i></div></div>`; }).join("");
+    const alle = dq.q.every(q => q.done);
     return `<div class="lv-big"><div class="lv-ring" style="--p:${p}"><span>${l.lv}</span></div><div style="flex:1;min-width:0"><b>${esc(titelVon(l.lv))}</b><small>${zahl(l.xp)} XP${l.lv >= MAXLV ? ` · ${esc(L("Höchstes Level!", "Max level!"))}` : ` · ${esc(L("noch", "another"))} ${zahl(bis - l.xp)} XP ${esc(L(`bis Level ${l.lv + 1}`, `to level ${l.lv + 1}`))}`}</small><div class="lv-bar"><i style="width:${p}%"></i></div></div></div>
-      ${l.lv < MAXLV ? `<div class="lv-row"><span>${esc(L(`Belohnung für Level ${l.lv + 1}`, `Reward for level ${l.lv + 1}`))}</span><b>+${nb.glut} Glut${nb.glutPack ? " · 1 " + esc(L("Glut-Pack", "Glut pack")) : ""}${nb.inferno ? " · 1 Inferno-Pack" : ""}</b></div>` : ""}
+      <div class="lv-dx${f > 1 ? " on" : ""}">${f > 1 ? `🔥 <b>${esc(L("Doppel-XP-Wochenende!", "Double XP weekend!"))}</b> ${esc(L("Heute bekommst du doppelt so viel XP.", "You get twice the XP today."))}` : `⚡ ${esc(L("Samstag und Sonntag gibt es doppelte XP.", "Double XP on Saturdays and Sundays."))}`}</div>
+      <div class="lv-sec">${esc(L("Tagesaufgaben", "Daily tasks"))} · ${dq.q.filter(q => q.done).length}/3</div>${aufg}
+      <div class="lv-row" style="margin-top:6px"><span>${alle ? "🎉 " : ""}${esc(L("Bonus, wenn alle drei geschafft sind", "Bonus for completing all three"))}</span><b>${dq.bonus ? "✅ " : ""}+${QBONUS} XP</b></div>
+      ${l.lv < MAXLV ? `<div class="lv-sec">${esc(L("Nächste Belohnung", "Next reward"))}</div><div class="lv-row"><span>${esc(L(`Level ${l.lv + 1}`, `Level ${l.lv + 1}`))}</span><b>+${nb.glut} Glut${nb.glutPack ? " · 1 " + esc(L("Glut-Pack", "Glut pack")) : ""}${nb.inferno ? " · 1 Inferno-Pack" : ""}</b></div>` : ""}
       <div class="lv-sec">${esc(L("So bekommst du XP", "How to earn XP"))}</div><div class="lv-list">${wege.map(w => `<div class="lv-row"><span>${w[0]}</span><b>${w[1]} XP</b></div>`).join("")}</div>
       ${log ? `<div class="lv-sec">${esc(L("Zuletzt aufgestiegen", "Recent level-ups"))}</div><div class="lv-list">${log}</div>` : ""}
-      <div class="lv-note">${esc(L("Alle fünf Level gibt es ein Glut-Pack als Geschenk, alle zehn Level zusätzlich ein Inferno-Pack. Die Packs öffnest du im Karten-Shop in der Zeile „Geschenk-Packs“.", "Every five levels you get a Glut pack as a gift, every ten levels an extra Inferno pack. Open them in the card shop in the “Gift packs” row."))}${l.retro ? " " + esc(L("Deine bisherigen Erfolge, Packs, Karten und Duelle wurden als Start-XP angerechnet.", "Your earlier achievements, packs, cards and duels were counted as starting XP.")) : ""}</div>`;
+      <div class="lv-note">${esc(L("Das Level ist unabhängig vom Kartensammeln: Du kannst es auch nur durch Spielen steigern. Alle fünf Level gibt es ein Glut-Pack, alle zehn zusätzlich ein Inferno-Pack (Karten-Shop, Zeile „Geschenk-Packs“). Dein Level sehen deine Freunde.", "The level is independent of collecting cards: you can raise it just by playing. Every five levels you get a Glut pack, every ten an extra Inferno pack (card shop, “Gift packs” row). Your friends can see your level."))}${l.retro ? " " + esc(L("Deine bisherigen Erfolge, Packs, Karten und Duelle wurden als Start-XP angerechnet.", "Your earlier achievements, packs, cards and duels were counted as starting XP.")) : ""}</div>`;
+  }
+  function modal(cls, titel, body) {
+    css();
+    const w = document.createElement("div");
+    w.className = "lv-w"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
+    w.innerHTML = `<div class="lv-c"><div class="lv-h"><h2>${titel}</h2><button class="lv-x" type="button" aria-label="${esc(L("Schließen", "Close"))}">✕</button></div><div class="lv-body"></div></div>`;
+    document.body.appendChild(w);
+    const zu = () => { document.removeEventListener("keydown", onKey, true); w.remove(); if (cls === "l") wrap = null; else rwrap = null; };
+    const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); zu(); } };
+    document.addEventListener("keydown", onKey, true);
+    w.querySelector(".lv-x").onclick = zu;
+    w.addEventListener("mousedown", e => { if (e.target === w) zu(); });
+    return w;
+  }
+  const renderLevel = () => { if (wrap) wrap.querySelector(".lv-body").innerHTML = levelHtml(); };
+  function open() {
+    if (wrap) return;
+    ensure();
+    wrap = modal("l", "⭐ " + esc(L("Level", "Level")));
+    renderLevel();
   }
 
+  /* ===== Fenster 2: Jahresrückblick (nur 15. Dez bis 31. Jan) ===== */
+  function rbJahr() {   // welches Jahr gerade zurückgeblickt werden kann, sonst null
+    const d = heute(), m = d.getMonth() + 1;
+    if (m === 12 && d.getDate() >= 15) return String(d.getFullYear());
+    if (m === 1) return String(d.getFullYear() - 1);
+    return null;
+  }
   function rueckblick(y) {
     const s = stats(), j = s.j[y] || {};
     const zeit = j.zeit || {}, start = j.start || {};
     const gesamt = Object.values(zeit).reduce((a, b) => a + b, 0);
     const top = Object.entries(zeit).sort((a, b) => b[1] - a[1]).slice(0, 6);
     const er = Object.entries(jget("glutwerk-erfolge", {}) || {}).filter(([, t]) => new Date(t).getFullYear() === +y);
-    const gelegt = er.length;
     const schwer = er.filter(([id]) => { const e = (window.ERFOLGE || []).find(x => x.id === id); return e && (e.stufe === "schwer" || e.stufe === "legendaer"); }).length;
-    const spiele = Object.keys(start).length;
     const st = jget("glutwerk-glut-state", {}) || {};
-    return { j, zeit, start, gesamt, top, gelegt, schwer, spiele, serie: st.streak | 0, tage: (j.tage || []).length, seit: s.seit };
+    return { j, zeit, start, gesamt, top, gelegt: er.length, schwer, spiele: Object.keys(start).length, serie: st.streak | 0, tage: (j.tage || []).length, seit: s.seit };
   }
   function rueckblickHtml() {
-    const s = stats(), jahre = [...new Set([...Object.keys(s.j), jahr()])].sort().reverse();
-    if (!jahre.includes(jahrSicht)) jahrSicht = jahre[0];
+    const s = stats(), erlaubt = rbJahr(), jahre = [...new Set([...Object.keys(s.j), erlaubt].filter(Boolean))].sort().reverse();
+    if (!jahre.includes(jahrSicht)) jahrSicht = erlaubt || jahre[0];
     const r = rueckblick(jahrSicht), j = r.j, max = r.top.length ? r.top[0][1] : 1;
     const leer = !r.gesamt && !(j.gs || j.pk || j.du || r.gelegt || j.td);
     const sel = `<select id="lvYear" aria-label="${esc(L("Jahr", "Year"))}">${jahre.map(y => `<option${y === jahrSicht ? " selected" : ""}>${y}</option>`).join("")}</select>`;
     const kopf = r.top.length ? `<div class="lv-hero"><small>${esc(L("Dein Spiel des Jahres", "Your game of the year"))} ${jahrSicht}</small><b>${esc(spielName(r.top[0][0]))}</b><span>${esc(fmtZeit(r.top[0][1]))} · ${r.start[r.top[0][0]] || 1}× ${esc(L("gestartet", "started"))}</span></div>` : "";
     const tile = (v, t) => `<div class="lv-t"><b>${v}</b><span>${esc(t)}</span></div>`;
     return `<div class="lv-act" style="margin:0 0 12px"><b style="font-size:17px;flex:1">${esc(L(`Dein ${jahrSicht} auf Glutwerk`, `Your ${jahrSicht} on Glutwerk`))}</b>${sel}</div>
-      ${leer ? `<div class="lv-note" style="font-size:14px;margin:18px 0">${esc(L("Für dieses Jahr gibt es noch keine Zahlen. Spiel ein bisschen, öffne Packs oder knack Erfolge, dann füllt sich dein Rückblick.", "There are no numbers for this year yet. Play a bit, open packs or unlock achievements and your recap fills up."))}</div>` : kopf + `
+      ${leer ? `<div class="lv-note" style="font-size:14px;margin:18px 0">${esc(L("Für dieses Jahr gibt es keine Zahlen.", "There are no numbers for this year."))}</div>` : kopf + `
       <div class="lv-tiles">${tile(r.gesamt ? fmtZeit(r.gesamt) : "–", L("Spielzeit", "Time played"))}${tile(zahl(j.gs || 0), L("Glut gesammelt", "Glut earned"))}${tile(zahl(j.ga || 0), L("Glut ausgegeben", "Glut spent"))}${tile(zahl(j.pk || 0), L("Packs geöffnet", "Packs opened"))}${tile(zahl(j.nk || 0), L("Neue Karten", "New cards"))}${tile(zahl(r.gelegt) + (r.schwer ? ` <small style="font-size:13px;color:#aeb6c6">(${r.schwer}★)</small>` : ""), L("Erfolge freigeschaltet", "Achievements unlocked"))}${tile(zahl(j.du || 0), L("Duelle gewonnen", "Duels won"))}${tile(zahl(r.tage), L("Tage auf Glutwerk", "Days on Glutwerk"))}${tile(zahl(r.spiele), L("Spiele gespielt", "Games played"))}${tile(zahl(j.td || 0), L("Türchen geöffnet", "Doors opened"))}${tile(zahl(j.xp || 0), L("XP gesammelt", "XP earned"))}${tile(r.serie, L("Tage Serie gerade", "Day streak right now"))}</div>
       ${r.top.length ? `<div class="lv-sec">${esc(L("Deine meistgespielten Spiele", "Your most played games"))}</div>${r.top.map(([id, sek]) => `<div class="lv-g"><span>${esc(spielName(id))}</span><div class="t"><i style="width:${Math.max(3, Math.round(sek / max * 100))}%"></i></div><em>${esc(fmtZeit(sek))}</em></div>`).join("")}` : ""}`}
-      <div class="lv-note">${esc(L(`Gezählt wird seit ${s.seit}. Alles bleibt auf deinem Gerät. Die Spielzeit zählt nur, solange der Tab offen ist und du etwas tust.`, `Counting since ${s.seit}. Everything stays on your device. Play time only counts while the tab is open and you are active.`))}</div>
-      <div class="lv-act"><button id="lvCopy" type="button">📋 ${esc(L("Zusammenfassung kopieren", "Copy summary"))}</button><span id="lvCopied" class="lv-note" style="margin:0"></span></div>`;
+      <div class="lv-note">${esc(L(`Gezählt wird seit ${s.seit}. Alles bleibt auf deinem Gerät. Die Spielzeit zählt nur, solange der Tab offen ist und du etwas tust. Den Rückblick gibt es nur rund um den Jahreswechsel (15. Dezember bis 31. Januar).`, `Counting since ${s.seit}. Everything stays on your device. Play time only counts while the tab is open and you are active. The recap is only available around New Year (15 December to 31 January).`))}</div>
+      ${leer ? "" : `<div class="lv-act"><button id="lvImg" type="button">🖼️ ${esc(L("Als Bild speichern / teilen", "Save / share as image"))}</button><button id="lvCopy" type="button">📋 ${esc(L("Text kopieren", "Copy text"))}</button><span id="lvCopied" class="lv-note" style="margin:0"></span></div><canvas id="lvPrev" style="display:none;width:100%;max-width:300px;border-radius:12px;margin-top:12px"></canvas>`}`;
   }
   function zusammenfassung() {
     const r = rueckblick(jahrSicht), j = r.j, l = ensure();
@@ -321,57 +423,114 @@
     zeilen.push(`⏱️ ${L("Spielzeit", "Time played")}: ${fmtZeit(r.gesamt)}`, `🔥 ${L("Glut gesammelt", "Glut earned")}: ${zahl(j.gs || 0)}`, `🃏 ${L("Packs geöffnet", "Packs opened")}: ${zahl(j.pk || 0)}`, `🏆 ${L("Erfolge", "Achievements")}: ${r.gelegt}`, `📅 ${L("Tage auf Glutwerk", "Days on Glutwerk")}: ${r.tage}`);
     return zeilen.join("\n");
   }
-  function render() {
-    if (!wrap) return;
-    const c = wrap.querySelector(".lv-body");
-    c.innerHTML = tab === "level" ? levelHtml() : rueckblickHtml();
-    wrap.querySelectorAll(".lv-tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
-    const sel = wrap.querySelector("#lvYear"); if (sel) sel.onchange = () => { jahrSicht = sel.value; render(); };
-    const cp = wrap.querySelector("#lvCopy");
-    if (cp) cp.onclick = async () => {
-      const t = zusammenfassung(), m = wrap.querySelector("#lvCopied");
-      try { await navigator.clipboard.writeText(t); m.textContent = L("Kopiert!", "Copied!"); } catch (e) { m.textContent = L("Kopieren geht hier nicht.", "Copying isn't possible here."); }
+  /* Teil-Bild (1080×1350) zum Speichern oder Teilen */
+  function bildZeichnen(cv) {
+    const W = 1080, H = 1350, r = rueckblick(jahrSicht), j = r.j, l = ensure();
+    cv.width = W; cv.height = H;
+    const c = cv.getContext("2d"), F = "Inter, system-ui, -apple-system, Segoe UI, sans-serif";
+    const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#1b0f0a"); g.addColorStop(.5, "#12151d"); g.addColorStop(1, "#2a1308"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const rg = c.createRadialGradient(W * .8, 120, 20, W * .8, 120, 520); rg.addColorStop(0, "rgba(255,140,60,.35)"); rg.addColorStop(1, "rgba(255,140,60,0)"); c.fillStyle = rg; c.fillRect(0, 0, W, H);
+    const txt = (t, x, y, sz, col, w, al) => { c.font = `${w || 700} ${sz}px ${F}`; c.fillStyle = col; c.textAlign = al || "left"; c.fillText(t, x, y); };
+    const rr = (x, y, w, h, rad, fill, stroke) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, rad) : c.rect(x, y, w, h); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.stroke(); } };
+    txt("GLUTWERK", 70, 110, 38, "#ffb347", 900); txt(L("JAHRESRÜCKBLICK", "YEAR RECAP"), W - 70, 110, 28, "#aeb6c6", 800, "right");
+    txt(String(jahrSicht), 70, 270, 150, "#ffffff", 900);
+    const name = (window.GlutwerkProfil && GlutwerkProfil.getName && GlutwerkProfil.getName()) || "";
+    if (name) txt(name, 74, 330, 40, "#ffb347", 800);
+    rr(W - 70 - 230, 200, 230, 150, 28, "rgba(255,179,71,.14)", "rgba(255,179,71,.6)");
+    txt("LEVEL", W - 70 - 115, 245, 24, "#ffb347", 800, "center"); txt(String(l.lv), W - 70 - 115, 322, 78, "#ffffff", 900, "center");
+    if (r.top[0]) {
+      rr(70, 400, W - 140, 200, 30, "rgba(255,106,43,.16)", "rgba(255,179,71,.5)");
+      txt(L("SPIEL DES JAHRES", "GAME OF THE YEAR"), 110, 460, 26, "#ffb347", 800);
+      let nm = spielName(r.top[0][0]); c.font = `900 66px ${F}`; while (c.measureText(nm).width > W - 220 && nm.length > 6) nm = nm.slice(0, -2); if (nm !== spielName(r.top[0][0])) nm += "…";
+      txt(nm, 110, 540, 66, "#fff", 900); txt(`${fmtZeit(r.top[0][1])} · ${r.start[r.top[0][0]] || 1}× ${L("gestartet", "started")}`, 110, 585, 30, "#c3c9d6", 600);
+    }
+    const kach = [[r.gesamt ? fmtZeit(r.gesamt) : "–", L("Spielzeit", "Time played")], [zahl(j.gs || 0), L("Glut gesammelt", "Glut earned")], [zahl(j.pk || 0), L("Packs geöffnet", "Packs opened")], [zahl(r.gelegt), L("Erfolge", "Achievements")], [zahl(j.du || 0), L("Duelle gewonnen", "Duels won")], [zahl(r.tage), L("Tage dabei", "Days played")]];
+    kach.forEach((k, i) => { const x = 70 + (i % 3) * 313, y = 640 + Math.floor(i / 3) * 175; rr(x, y, 290, 150, 24, "rgba(255,255,255,.05)", "rgba(255,255,255,.1)"); txt(k[0], x + 24, y + 78, k[0].length > 8 ? 40 : 52, "#ffb347", 900); txt(k[1], x + 24, y + 120, 25, "#aeb6c6", 600); });
+    const tp = r.top.slice(0, 3), mx = tp.length ? tp[0][1] : 1;
+    txt(L("MEISTGESPIELT", "MOST PLAYED"), 70, 1040, 26, "#8d96a8", 800);
+    tp.forEach(([id, sek], i) => { const y = 1075 + i * 62; txt(spielName(id).slice(0, 26), 70, y + 30, 28, "#e8ebf2", 700); rr(400, y + 8, 440, 26, 13, "#242a38"); rr(400, y + 8, Math.max(26, 440 * sek / mx), 26, 13, "#ff8a3b"); txt(fmtZeit(sek), W - 70, y + 30, 26, "#c3c9d6", 700, "right"); });
+    txt("foxy0561.github.io/glutwerk", W / 2, H - 50, 26, "#6e788c", 700, "center");
+  }
+  function renderRb() {
+    if (!rwrap) return;
+    const c = rwrap.querySelector(".lv-body"); c.innerHTML = rueckblickHtml();
+    const sel = c.querySelector("#lvYear"); if (sel) sel.onchange = () => { jahrSicht = sel.value; renderRb(); };
+    const cp = c.querySelector("#lvCopy");
+    if (cp) cp.onclick = async () => { const m = c.querySelector("#lvCopied"); try { await navigator.clipboard.writeText(zusammenfassung()); m.textContent = L("Kopiert!", "Copied!"); } catch (e) { m.textContent = L("Kopieren geht hier nicht.", "Copying isn't possible here."); } };
+    const im = c.querySelector("#lvImg");
+    if (im) im.onclick = async () => {
+      const cv = c.querySelector("#lvPrev"), m = c.querySelector("#lvCopied");
+      bildZeichnen(cv); cv.style.display = "block";
+      cv.toBlob(async b => {
+        if (!b) { m.textContent = L("Das Bild konnte nicht erstellt werden.", "The image could not be created."); return; }
+        const f = new File([b], `glutwerk-${jahrSicht}.png`, { type: "image/png" });
+        try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: L(`Mein ${jahrSicht} auf Glutwerk`, `My ${jahrSicht} on Glutwerk`) }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+        const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        m.textContent = L("Bild gespeichert.", "Image saved.");
+      }, "image/png");
     };
   }
-  function open(welcher) {
-    if (wrap) return;
-    css();
-    ensure();
-    if (welcher) tab = welcher;
-    wrap = document.createElement("div");
-    wrap.className = "lv-w"; wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-modal", "true");
-    wrap.innerHTML = `<div class="lv-c"><div class="lv-h"><h2>⭐ ${esc(L("Level & Rückblick", "Level & recap"))}</h2><button class="lv-x" type="button" aria-label="${esc(L("Schließen", "Close"))}">✕</button></div>
-      <div class="lv-tabs"><button type="button" data-t="level">${esc(L("Level", "Level"))}</button><button type="button" data-t="rueck">${esc(L("Jahresrückblick", "Year recap"))}</button></div><div class="lv-body"></div></div>`;
-    document.body.appendChild(wrap);
-    const zu = () => { document.removeEventListener("keydown", onKey, true); if (wrap) wrap.remove(); wrap = null; };
-    const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); zu(); } };
-    document.addEventListener("keydown", onKey, true);
-    wrap.querySelector(".lv-x").onclick = zu;
-    wrap.addEventListener("mousedown", e => { if (e.target === wrap) zu(); });
-    wrap.querySelectorAll(".lv-tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
-    render();
+  function openRueckblick() {
+    if (rwrap || !rbJahr()) return;
+    ensure(); jahrSicht = rbJahr();
+    rwrap = modal("r", "📊 " + esc(L("Jahresrückblick", "Year recap")));
+    renderRb();
   }
-  window.addEventListener("storage", e => { if (e.key === "glutwerk-level" || e.key === "glutwerk-stats") { badge(); if (wrap) render(); } });
-  window.addEventListener("glutwerk-level", () => { if (wrap) render(); });
+  window.addEventListener("storage", e => { if (e.key === "glutwerk-level" || e.key === "glutwerk-stats") { badge(); renderLevel(); } });
+  window.addEventListener("glutwerk-level", () => renderLevel());
 
-  /* ---------- Knopf in der Kopfleiste ---------- */
+  /* ---------- Level an den Server melden (nur die Zahl; Freunde sehen sie in der Rangliste) ---------- */
+  const DB_URL = "https://fqidanxjcwdpjdtngimu.supabase.co", DB_KEY = "sb_publishable_BSiWVUEtRP2hE6RL77pI8Q_J57eHlaj";
+  function syncLevel() {
+    if (!TOP) return;
+    const dev = get("glutwerk-device"); if (!/^[0-9a-f-]{36}$/i.test(dev || "")) return;
+    try {
+      fetch(`${DB_URL}/rest/v1/rpc/glutwerk_level_sync`, { method: "POST", headers: { "Content-Type": "application/json", apikey: DB_KEY, Authorization: "Bearer " + DB_KEY }, body: JSON.stringify({ p_device: dev, p_lv: ensure().lv }), keepalive: true }).catch(() => {});
+    } catch (e) {}
+  }
+  { let done = false; const einmal = () => { if (done) return; done = true; setTimeout(syncLevel, 6000); }; if (TOP) { try { if (!sessionStorage.getItem("glutwerk-lvsync")) { sessionStorage.setItem("glutwerk-lvsync", "1"); einmal(); } } catch (e) { einmal(); } } }
+
+  /* ---------- Knöpfe, Namens-Chip, Banner ---------- */
   let zahlEl = null;
-  function badge() { if (zahlEl) zahlEl.textContent = ensure().lv; }
+  function badge() {
+    const lv = ensure().lv;
+    if (zahlEl) zahlEl.textContent = lv;
+    const ch = document.getElementById("lvChip"); if (ch) ch.textContent = "Lv " + lv;
+  }
   function knopf() {
-    if (document.getElementById("lvBtn")) return;
     const ge = document.getElementById("geBtn"); if (!ge || !ge.parentNode) return;   // nur auf Seiten mit Zahnrad
     css();
-    const b = document.createElement("button");
-    b.id = "lvBtn"; b.type = "button"; b.className = "lv-btn";
-    b.title = L("Level & Rückblick", "Level & recap"); b.setAttribute("aria-label", b.title);
-    b.innerHTML = `⭐<i>${ensure().lv}</i>`;
-    zahlEl = b.querySelector("i");
-    b.onclick = () => open();
     const vor = document.getElementById("evBtn") || document.getElementById("frBtn") || ge;
-    vor.parentNode.insertBefore(b, vor);
+    if (!document.getElementById("lvBtn")) {
+      const b = document.createElement("button");
+      b.id = "lvBtn"; b.type = "button"; b.className = "lv-btn";
+      b.title = L("Level", "Level"); b.setAttribute("aria-label", b.title);
+      b.innerHTML = `⭐<i>${ensure().lv}</i>`;
+      zahlEl = b.querySelector("i");
+      b.onclick = () => open();
+      vor.parentNode.insertBefore(b, vor);
+    }
+    if (rbJahr() && !document.getElementById("rbBtn")) {
+      const b = document.createElement("button");
+      b.id = "rbBtn"; b.type = "button"; b.className = "lv-btn"; b.textContent = "📊";
+      b.title = L("Jahresrückblick", "Year recap"); b.setAttribute("aria-label", b.title);
+      b.onclick = () => openRueckblick();
+      document.getElementById("lvBtn").parentNode.insertBefore(b, document.getElementById("lvBtn"));
+    }
+    /* Level neben dem Namen (Startseite) */
+    const nb = document.getElementById("nameBtn");
+    if (nb && !document.getElementById("lvChip")) { const ch = document.createElement("span"); ch.id = "lvChip"; ch.className = "lv-chip"; ch.textContent = "Lv " + ensure().lv; nb.appendChild(ch); }
+    /* Banner zum Rückblick (Startseite) */
+    const ev = document.getElementById("evBanner");
+    if (ev && rbJahr() && !document.getElementById("rbBanner")) {
+      const bn = document.createElement("div"); bn.id = "rbBanner"; bn.className = "lv-banner";
+      bn.innerHTML = `<span style="font-size:30px">📊</span><div style="flex:1;min-width:0"><b>${esc(L(`Dein ${rbJahr()} auf Glutwerk`, `Your ${rbJahr()} on Glutwerk`))}</b><small>${esc(L("Spielzeit, Lieblingsspiel, Glut, Packs und mehr. Nur bis Ende Januar.", "Play time, favourite game, Glut, packs and more. Only until the end of January."))}</small></div><button type="button">${esc(L("Ansehen", "View"))}</button>`;
+      bn.querySelector("button").onclick = () => openRueckblick();
+      ev.parentNode.insertBefore(bn, ev.nextSibling);
+    }
   }
   const start = () => { knopf(); setTimeout(knopf, 600); setTimeout(knopf, 2000); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 
-  window.GlutwerkLevel = { open, xpFor, lvOf, state: () => ensure(), addXp: n => addXp(n), SPIELE };
+  window.GlutwerkLevel = { open, openRueckblick, faktor, quest, xpFor, lvOf, state: () => ensure(), addXp: n => addXp(n), SPIELE };
 })();

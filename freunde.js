@@ -64,6 +64,7 @@
 .fr h3{margin:14px 0 6px;font:700 12px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:1.2px;color:#8a93a8}
 .fr-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);margin-bottom:6px}
 .fr-row .nm{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-lv{flex:none;padding:1px 7px;border-radius:8px;background:linear-gradient(135deg,#ff6a2b,#ffb347);color:#1a0f08;font:800 11px/16px Inter,system-ui,sans-serif}.fr-rk{width:26px;text-align:center;font-weight:800}.fr-row.me{border-color:rgba(255,179,71,.55);background:rgba(255,179,71,.08)}
 .fr-on{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3a4256;flex:none}
 .fr-on.on{background:#3ddc97;box-shadow:0 0 8px #3ddc97}
 .fr-b{padding:6px 10px;border-radius:8px;border:1px solid #2a3040;background:rgba(255,255,255,.05);color:#e8ebf2;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
@@ -91,6 +92,16 @@
   const sektion = (titel, arr, zeile, leer) => (arr.length || leer)
     ? `<h3>${titel}${arr.length ? " · " + arr.length : ""}</h3>` + (arr.length ? arr.map(zeile).join("") : `<div class="fr-leer">${leer}</div>`) : "";
 
+  const lvChip = n => n.lv ? `<span class="fr-lv" title="${L("Level", "Level")} ${n.lv}">Lv ${n.lv}</span>` : "";
+  const nachLevel = arr => arr.slice().sort((a, b) => (b.lv || 0) - (a.lv || 0) || String(a.name).localeCompare(b.name));
+  function rangliste(d) {
+    const alle = d.freunde.filter(f => f.lv);
+    const ich = d.ich && d.ich.lv ? d.ich : (window.GlutwerkLevel ? { name: L("Du", "You"), avatar: null, lv: GlutwerkLevel.state().lv } : null);
+    if (!ich || !alle.length) return "";
+    const liste = nachLevel(alle.concat([Object.assign({}, ich, { ich: 1 })])).slice(0, 10);
+    const med = ["🥇", "🥈", "🥉"];
+    return `<h3>🏆 ${L("Level-Rangliste", "Level leaderboard")}</h3>` + liste.map((n, i) => `<div class="fr-row${n.ich ? " me" : ""}"><span class="fr-rk">${med[i] || i + 1}</span>${n.avatar != null ? av(n) : ""}<span class="nm">${esc(n.ich ? L("Du", "You") : n.name)}</span><span class="fr-lv">Lv ${n.lv}</span></div>`).join("");
+  }
   function render() {
     if (!wrap) return;
     const d = daten || { freunde: [], eingehend: [], gesendet: [], blockiert: [] };
@@ -98,9 +109,10 @@
     wrap.querySelector(".fr-list").innerHTML =
       sektion(L("Anfragen an dich", "Requests to you"), d.eingehend, n =>
         `<div class="fr-row">${av(n)}<span class="nm">${esc(n.name)}</span><button class="fr-b ok" data-a="annehmen" ${nm(n)}>✓ ${L("Annehmen", "Accept")}</button><button class="fr-b" data-a="ablehnen" ${nm(n)}>${L("Ablehnen", "Decline")}</button><button class="fr-b bad" data-a="blockieren" data-arm="1" ${nm(n)} title="${L("Blockieren", "Block")}">🚫</button></div>`) +
-      sektion(L("Deine Freunde", "Your friends"), d.freunde, n =>
-        `<div class="fr-row">${av(n)}<span class="nm">${esc(n.name)}</span><span class="fr-on ${n.online ? "on" : ""}" title="${n.online ? L("gerade online", "online now") : L("offline", "offline")}"></span><button class="fr-b bad" data-a="entfernen" data-arm="1" ${nm(n)}>${L("Entfernen", "Remove")}</button><button class="fr-b bad" data-a="blockieren" data-arm="1" ${nm(n)} title="${L("Blockieren", "Block")}">🚫</button></div>`,
+      sektion(L("Deine Freunde", "Your friends"), nachLevel(d.freunde), n =>
+        `<div class="fr-row">${av(n)}<span class="nm">${esc(n.name)}</span>${lvChip(n)}<span class="fr-on ${n.online ? "on" : ""}" title="${n.online ? L("gerade online", "online now") : L("offline", "offline")}"></span><button class="fr-b bad" data-a="entfernen" data-arm="1" ${nm(n)}>${L("Entfernen", "Remove")}</button><button class="fr-b bad" data-a="blockieren" data-arm="1" ${nm(n)} title="${L("Blockieren", "Block")}">🚫</button></div>`,
         L("Noch keine Freunde. Gib oben den genauen Namen einer Person ein.", "No friends yet. Enter someone's exact name above.")) +
+      rangliste(d) +
       sektion(L("Gesendet", "Sent"), d.gesendet, n =>
         `<div class="fr-row">${av(n)}<span class="nm">${esc(n.name)}</span><span class="fr-leer">${L("wartet …", "waiting …")}</span><button class="fr-b" data-a="zurueckziehen" ${nm(n)}>${L("Zurückziehen", "Withdraw")}</button></div>`) +
       sektion(L("Blockiert", "Blocked"), d.blockiert, n =>
@@ -118,7 +130,7 @@
       <div class="fr-add"><input id="frName" maxlength="20" autocomplete="off" spellcheck="false" placeholder="${L("Name der Person", "Person's name")}"><button class="fr-go">${L("Hinzufügen", "Add")}</button></div>
       <div class="fr-msg" role="status"></div>
       <div class="fr-list">${window.GlutwerkLaden ? GlutwerkLaden.zeile(L("Lade Freunde …", "Loading friends …")) : ""}</div>
-      <div class="fr-hint">${L("Der andere muss deine Anfrage annehmen. Wer dich blockiert, bekommt von dir nichts mehr mit. Es gibt keinen Chat: Freunde sehen nur Namen, Bild und ob du gerade online bist.", "The other person has to accept your request. Someone who blocks you won't hear from you any more. There's no chat: friends only see your name, picture and whether you're online.")}</div>
+      <div class="fr-hint">${L("Der andere muss deine Anfrage annehmen. Wer dich blockiert, bekommt von dir nichts mehr mit. Es gibt keinen Chat: Freunde sehen nur Namen, Bild, Level und ob du gerade online bist.", "The other person has to accept your request. Someone who blocks you won't hear from you any more. There's no chat: friends only see your name, picture, level and whether you're online.")}</div>
     </div>`;
     document.body.appendChild(wrap);
     const input = wrap.querySelector("#frName"), go = wrap.querySelector(".fr-go");

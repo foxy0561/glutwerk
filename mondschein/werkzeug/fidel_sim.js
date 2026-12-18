@@ -2,7 +2,7 @@
 // Start: Server mit 'python3 -m http.server 8765' im Ordner über dem Repo, dann z. B.:
 // node mondschein/werkzeug/fidel_sim.js '[{"name":"N5","n":5,"others":1,"C":15,"S":4,"look":1.5,"minP":0,"runs":40}]'
 // Felder: n Nacht, ai (optional) KI-Liste, others=1 perfekte Abwehr gegen die anderen, C Sekunden zwischen Blicken nach hinten,
-// look Blickdauer, S schocken ab Stufe, iv/cost/reset zum Ausprobieren anderer Werte (Takt, Schock-Kosten, Timer beim Hinsehen).
+// look Blickdauer, S schocken ab Stufe (versteckt = kein Schock), noTrick=1 schaltet den Vorhang-Trick (F9) aus, iv/cost/reset zum Ausprobieren anderer Werte (Takt, Schock-Kosten, Timer beim Hinsehen).
 const {chromium}=require('playwright');
 (async()=>{
   const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
@@ -13,7 +13,7 @@ const {chromium}=require('playwright');
     for(const c of cfg.cases){
       let wins=0,shocks=0,pw=0,dead={},lookT=0,runs=c.runs||40;
       for(let r=0;r<runs;r++){
-        startNight(c.n,c.ai);scene='play';if(c.iv)G.fox.iv=c.iv;if(c.blMul)G.blMul=c.blMul;let next=c.C*Math.random(),lookEnd=-1,sh=0;
+        startNight(c.n,c.ai);scene='play';if(c.iv)G.fox.iv=c.iv;if(c.blMul)G.blMul=c.blMul;if(c.noTrick)G.fox.trick=false;let next=c.C*Math.random(),lookEnd=-1,sh=0;
         while(scene==='play'){
           const g=G;
           // perfekte Abwehr gegen die anderen (falls an)
@@ -25,7 +25,7 @@ const {chromium}=require('playwright');
           if(c.C>0){
             if(!g.back&&g.t>=next){g.back=true;lookEnd=g.t+c.look;}
             if(g.back){lookT+=0.03;
-              if(g.turnA>=0.9&&g.fox.pos>=c.S&&g.shockCD<=0&&!g.powerOut&&g.power>c.minP){{const p0=G.power;foxShock();if(c.cost!=null&&G.power<p0)G.power=Math.min(100,G.power+(p0-G.power)-c.cost);}sh++;lookEnd=Math.max(lookEnd,g.t+0.4);}
+              if(g.turnA>=0.9&&!g.fox.hid&&g.fox.pos>=c.S&&g.shockCD<=0&&!g.powerOut&&g.power>c.minP){{const p0=G.power;foxShock();if(c.cost!=null&&G.power<p0)G.power=Math.min(100,G.power+(p0-G.power)-c.cost);}sh++;lookEnd=Math.max(lookEnd,g.t+0.4);}
               if(g.t>=lookEnd&&g.shockCD<=1.6){g.back=false;next=g.t+c.C*(0.7+0.6*Math.random());}
             }
           }

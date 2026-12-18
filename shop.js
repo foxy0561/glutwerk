@@ -92,7 +92,10 @@
     if (w.erfolge) return w.erfolge.map(id => { const e = E_LISTE().find(x => x.id === id); return e ? (window.Erfolge && Erfolge.nameOf ? Erfolge.nameOf(e) : e.name) : id; }).join(" + ");
     return w.legendaer >= 999 ? L("Alle legendären Erfolge", "All legendary achievements") : L(`${w.legendaer} legendäre Erfolge`, `${w.legendaer} legendary achievements`);
   };
+  /* Käufliche Profilbilder kommen aus profil.js (AVATARS mit preis) */
+  const BILDER = ((window.GlutwerkProfil && GlutwerkProfil.AVATARS) || []).filter(a => a.preis).map(a => ({ id: "a-" + a.id, avId: a.id, de: a.de, en: a.en, preis: a.preis }));
   const KATS = [
+    { k: "bild", de: "Profilbilder", en: "Profile pictures", liste: BILDER },
     { k: "rahmen", de: "Profilbild-Rahmen", en: "Profile frames", liste: RAHMEN },
     { k: "farbe", de: "Namensfarben", en: "Name colours", liste: FARBEN },
     { k: "titel", de: "Titel", en: "Titles", liste: TITEL },
@@ -156,11 +159,19 @@
     const w = ware(id), s = st();
     if (!w || !w.preis || frei(s, w) || !evAktiv(w) || glutGet() < preisVon(w)) return false;
     glutSet(glutGet() - preisVon(w));
-    s.own.push(id); s.eq[w.kat] = id; save(s);
+    s.own.push(id); if (w.kat !== "bild") s.eq[w.kat] = id; save(s);
+    if (w.kat === "bild") setzeBild(w);
     sammler(); erfolgRahmen(); wende(); sync(); event(); return true;
+  }
+  function setzeBild(w) {
+    const P = window.GlutwerkProfil; if (!P) return;
+    P.setAvatar(w.avId);
+    const el = document.getElementById("nameAv"); if (el) el.innerHTML = P.avatarHTML(null, 26);
+    wende(); event();
   }
   function ausruesten(id) {
     const w = ware(id), s = st(); if (!w || !frei(s, w)) return;
+    if (w.kat === "bild") { setzeBild(w); return; }
     if (s.eq[w.kat] === id) delete s.eq[w.kat]; else s.eq[w.kat] = id;
     save(s); wende(); sync(); event();
   }
@@ -325,13 +336,14 @@
   /* ---------- Fenster ---------- */
   let wrap = null, tab = "shop", arm = null;
   function vorschau(w) {
+    if (w.kat === "bild") return window.GlutwerkProfil ? GlutwerkProfil.avatarHTML(w.avId, 48, "") : "";
     if (w.kat === "rahmen") return `<div class="pv-av ${"sh-f-" + w.id}">🦊</div>`;
     if (w.kat === "farbe") return `<span class="sh-c-${w.id}">${esc(L("Dein Name", "Your name"))}</span>`;
     return `<span style="padding:2px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.25);font-size:13px">${esc(name(w))}</span>`;
   }
   let probe = {};
   function itemHtml(w, s) {
-    const hat = frei(s, w), an = s.eq[w.kat] === w.id, pr = preisVon(w), halb = pr !== w.preis;
+    const hat = frei(s, w), an = w.kat === "bild" ? (window.GlutwerkProfil && GlutwerkProfil.getAvatar() === w.avId) : s.eq[w.kat] === w.id, pr = preisVon(w), halb = pr !== w.preis;
     let knopf;
     if (hat) knopf = `<button class="sh-go ${an ? "ok" : "alt"}" data-eq="${w.id}">${an ? "✓ " + esc(L("Ausgerüstet", "Equipped")) : esc(L("Ausrüsten", "Equip"))}</button>`;
     else if (w.sammler) knopf = `<button class="sh-go alt" disabled>👑 ${esc(L("Alle Shop-Rahmen sammeln", "Collect all shop frames"))}</button>`;
@@ -347,7 +359,8 @@
     const s = st(), P = window.GlutwerkProfil, e = Object.assign({}, s.eq);
     ["rahmen", "farbe", "titel"].forEach(k => { if (probe[k]) e[k] = probe[k]; });
     const n = (P && P.getName && P.getName()) || L("Dein Name", "Your name");
-    const av = P ? P.avatarHTML(P.getAvatar(), 48, e.rahmen ? "sh-f-" + e.rahmen : "") : "";
+    const pb = probe.bild && ware(probe.bild);
+    const av = P ? P.avatarHTML(pb ? pb.avId : P.getAvatar(), 48, e.rahmen ? "sh-f-" + e.rahmen : "") : "";
     const ti = e.titel && ware(e.titel);
     const an = Object.keys(probe).length;
     return `<div class="sh-prev">${av}<div style="flex:1;min-width:0"><span class="nm${e.farbe ? " sh-c-" + e.farbe : ""}">${esc(n)}</span>${ti ? ` <span style="font:700 11px Inter,sans-serif;padding:1px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.25)">${esc(name(ti))}</span>` : ""}<small>${esc(an ? L("Vorschau: So sähst du aus.", "Preview: this is how you'd look.") : L("Tippe bei einem Stück auf „Anprobieren“, um es an dir zu sehen.", "Tap “Try on” on any item to see it on you."))}</small></div>${an ? `<button class="sh-go alt" style="width:auto;padding:8px 12px" data-tryoff="1">${esc(L("Zurücksetzen", "Reset"))}</button>` : ""}</div>`;
@@ -367,7 +380,7 @@
   }
   function zufall() {
     const s = st();
-    KATS.forEach(k => { const l = ALLE.filter(x => x.kat === k.k && frei(s, x)); if (l.length) s.eq[k.k] = l[Math.floor(Math.random() * l.length)].id; });
+    KATS.filter(k => k.k !== "bild").forEach(k => { const l = ALLE.filter(x => x.kat === k.k && frei(s, x)); if (l.length) s.eq[k.k] = l[Math.floor(Math.random() * l.length)].id; });
     save(s); wende(); sync(); event();
   }
   function belohnungText(b) {

@@ -119,16 +119,95 @@
        <circle cx="32" cy="20" r="6.5" fill="#b9562a"/>
        <circle cx="29.5" cy="19" r="1.6" fill="#fff"/><circle cx="34.5" cy="19" r="1.6" fill="#fff"/>
        <circle cx="29.7" cy="19.2" r=".7" fill="#1a0a04"/><circle cx="34.3" cy="19.2" r=".7" fill="#1a0a04"/>` },
+    { id: "mond", de: "Mondnacht", en: "Moon night", preis: 1000, svg:
+      `<circle cx="32" cy="32" r="32" fill="#0d1230"/>
+       <path d="M40 10a22 22 0 1 0 14 34A18 18 0 0 1 40 10z" fill="#f3e7b0"/>
+       <circle cx="26" cy="30" r="3" fill="#d8c880" opacity=".7"/><circle cx="33" cy="42" r="2" fill="#d8c880" opacity=".7"/>
+       <path d="M50 14l1.2 3 3 1.2-3 1.2L50 22l-1.2-3.6-3-1.2 3-1.2zM12 12l.9 2.2 2.2.9-2.2.9L12 18l-.9-2-2.2-.9 2.2-.9z" fill="#fff"/>` },
+    { id: "pilz", de: "Pilz", en: "Mushroom", preis: 1000, svg:
+      `<circle cx="32" cy="32" r="32" fill="#15301f"/>
+       <path d="M25 38h14l2 14H23z" fill="#f3e3c6"/>
+       <path d="M8 38C8 20 20 10 32 10s24 10 24 28z" fill="#e5484d"/>
+       <circle cx="22" cy="26" r="4.5" fill="#fff"/><circle cx="38" cy="20" r="3.6" fill="#fff"/><circle cx="44" cy="31" r="3.2" fill="#fff"/><circle cx="30" cy="33" r="2.6" fill="#fff"/>
+       <circle cx="28.5" cy="45" r="1.3" fill="#2a1a0a"/><circle cx="35.5" cy="45" r="1.3" fill="#2a1a0a"/>` },
+    { id: "geist", de: "Geist", en: "Ghost", preis: 1200, svg:
+      `<circle cx="32" cy="32" r="32" fill="#1b1535"/>
+       <path d="M14 56V30a18 18 0 0 1 36 0v26l-6-5-6 5-6-5-6 5-6-5z" fill="#f1f4ff"/>
+       <ellipse cx="25" cy="30" rx="3.2" ry="4.4" fill="#1b1535"/><ellipse cx="39" cy="30" rx="3.2" ry="4.4" fill="#1b1535"/>
+       <ellipse cx="32" cy="41" rx="3" ry="3.6" fill="#1b1535"/><circle cx="22" cy="37" r="2.4" fill="#ffb3c8" opacity=".7"/><circle cx="42" cy="37" r="2.4" fill="#ffb3c8" opacity=".7"/>` },
+    { id: "eule", de: "Eule", en: "Owl", preis: 1500, svg:
+      `<circle cx="32" cy="32" r="32" fill="#1a1f3a"/>
+       <path d="M13 11l10 8h18l10-8v20c0 14-8 24-19 24S13 45 13 31z" fill="#8a5a33"/>
+       <ellipse cx="32" cy="44" rx="11" ry="9" fill="#dcb88e"/>
+       <circle cx="24" cy="28" r="8.5" fill="#f6ead4"/><circle cx="40" cy="28" r="8.5" fill="#f6ead4"/>
+       <circle cx="24" cy="28" r="5" fill="#ffc93a"/><circle cx="40" cy="28" r="5" fill="#ffc93a"/>
+       <circle cx="24" cy="28" r="2.4" fill="#1a0f05"/><circle cx="40" cy="28" r="2.4" fill="#1a0f05"/>
+       <path d="M29 34h6l-3 6z" fill="#ff8a1f"/>` },
+    { id: "katze", de: "Katze", en: "Cat", preis: 1500, svg:
+      `<circle cx="32" cy="32" r="32" fill="#2b2140"/>
+       <path d="M11 9l13 11h16L53 9v24c0 12-9 20-21 20S11 45 11 33z" fill="#a4acbd"/>
+       <path d="M15 14l7 7-7 4zM49 14l-7 7 7 4z" fill="#f2a6b8"/>
+       <ellipse cx="24" cy="31" rx="3.4" ry="4.2" fill="#9be37a"/><ellipse cx="40" cy="31" rx="3.4" ry="4.2" fill="#9be37a"/>
+       <ellipse cx="24" cy="31" rx="1.2" ry="3.6" fill="#111"/><ellipse cx="40" cy="31" rx="1.2" ry="3.6" fill="#111"/>
+       <path d="M29.5 39h5l-2.5 3z" fill="#f2a6b8"/><path d="M32 42v2q-3 3-6 1M32 44q3 3 6 1" stroke="#555" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+       <path d="M8 37l11 2M8 42l11-1.5M56 37l-11 2M56 42l-11-1.5" stroke="#e8ecf6" stroke-width="1.3" stroke-linecap="round"/>` },
+    { id: "roboter", de: "Roboter", en: "Robot", preis: 1800, svg:
+      `<circle cx="32" cy="32" r="32" fill="#10202c"/>
+       <path d="M32 6v8" stroke="#8fa6b8" stroke-width="2.4"/><circle cx="32" cy="6" r="3" fill="#ff5a4a"/>
+       <rect x="12" y="14" width="40" height="34" rx="8" fill="#9db4c6"/><rect x="16" y="19" width="32" height="20" rx="5" fill="#122a3a"/>
+       <circle cx="25" cy="29" r="4.4" fill="#4de1ff"/><circle cx="39" cy="29" r="4.4" fill="#4de1ff"/><circle cx="25" cy="29" r="1.6" fill="#fff"/><circle cx="39" cy="29" r="1.6" fill="#fff"/>
+       <path d="M22 43h20" stroke="#586f82" stroke-width="2.4" stroke-dasharray="3 2.5"/><rect x="7" y="26" width="5" height="12" rx="2" fill="#6f8799"/><rect x="52" y="26" width="5" height="12" rx="2" fill="#6f8799"/>` },
+    { id: "rakete", de: "Rakete", en: "Rocket", preis: 1800, svg:
+      `<circle cx="32" cy="32" r="32" fill="#0c1030"/>
+       <circle cx="12" cy="14" r="1.3" fill="#fff"/><circle cx="52" cy="20" r="1.6" fill="#fff"/><circle cx="48" cy="50" r="1.2" fill="#fff"/><circle cx="14" cy="46" r="1.4" fill="#fff"/>
+       <path d="M32 6c9 7 11 20 8 32H24C21 26 23 13 32 6z" fill="#e9eef7"/>
+       <path d="M24 30 14 42l10-3zM40 30l10 12-10-3z" fill="#e5484d"/><circle cx="32" cy="23" r="5" fill="#4dc3ff"/><circle cx="32" cy="23" r="5" fill="none" stroke="#9db4c6" stroke-width="1.6"/>
+       <path d="M26 40h12l-6 16z" fill="#ff9a2b"/><path d="M29 40h6l-3 9z" fill="#ffe28a"/>` },
+    { id: "wolf", de: "Wolf", en: "Wolf", preis: 2000, svg:
+      `<circle cx="32" cy="32" r="32" fill="#18222e"/>
+       <path d="M10 8l14 12h16L54 8l3 24c0 12-11 22-25 22S7 44 7 32z" fill="#7d8a9b"/>
+       <path d="M14 14l6 7-7 4zM50 14l-6 7 7 4z" fill="#3b4552"/>
+       <path d="M18 38c5-2 9 0 14 6 5-6 9-8 14-6-3 10-8 16-14 16s-11-6-14-16z" fill="#dfe6ee"/>
+       <ellipse cx="24" cy="30" rx="3" ry="2.4" fill="#ffd54a"/><ellipse cx="40" cy="30" rx="3" ry="2.4" fill="#ffd54a"/><circle cx="24" cy="30" r="1.2" fill="#111"/><circle cx="40" cy="30" r="1.2" fill="#111"/>
+       <path d="M29 44h6l-3 4z" fill="#1a1f27"/>` },
+    { id: "schaedel", de: "Totenkopf", en: "Skull", preis: 2000, svg:
+      `<circle cx="32" cy="32" r="32" fill="#1c1622"/>
+       <path d="M12 30c0-12 9-20 20-20s20 8 20 20c0 7-3 11-8 14v8H20v-8c-5-3-8-7-8-14z" fill="#ece8dc"/>
+       <ellipse cx="24" cy="31" rx="5.5" ry="6.2" fill="#1c1622"/><ellipse cx="40" cy="31" rx="5.5" ry="6.2" fill="#1c1622"/>
+       <circle cx="24" cy="31" r="1.6" fill="#ff5a4a"/><circle cx="40" cy="31" r="1.6" fill="#ff5a4a"/>
+       <path d="M32 38l-3 6h6z" fill="#1c1622"/><path d="M24 52v-5M29 52v-5M35 52v-5M40 52v-5" stroke="#1c1622" stroke-width="1.6"/>` },
+    { id: "planet", de: "Ringplanet", en: "Ringed planet", preis: 2200, svg:
+      `<circle cx="32" cy="32" r="32" fill="#0d1130"/>
+       <circle cx="10" cy="12" r="1.2" fill="#fff"/><circle cx="54" cy="52" r="1.4" fill="#fff"/><circle cx="52" cy="10" r="1" fill="#fff"/>
+       <circle cx="32" cy="32" r="15" fill="#ff9a4a"/><path d="M19 26c8 3 18 3 26-1M18 36c9 3 19 3 28-1" stroke="#d9672a" stroke-width="3" fill="none" opacity=".7"/>
+       <ellipse cx="32" cy="34" rx="28" ry="8" fill="none" stroke="#ffe0a8" stroke-width="3" transform="rotate(-18 32 34)" stroke-dasharray="46 20"/>` },
+    { id: "drache", de: "Drache", en: "Dragon", preis: 2500, svg:
+      `<circle cx="32" cy="32" r="32" fill="#2a0f12"/>
+       <path d="M16 6l8 14M48 6l-8 14" stroke="#e8d9b0" stroke-width="4" stroke-linecap="round"/>
+       <path d="M11 24c0-8 9-12 21-12s21 4 21 12c0 10-4 14-6 22-2 6-8 10-15 10s-13-4-15-10c-2-8-6-12-6-22z" fill="#3fae5a"/>
+       <path d="M22 44c3-4 17-4 20 0l-2 8H24z" fill="#8fe39a"/>
+       <path d="M15 24l8 6-9 4zM49 24l-8 6 9 4z" fill="#2a7d41"/>
+       <ellipse cx="25" cy="28" rx="3.6" ry="2.8" fill="#ffd54a"/><ellipse cx="39" cy="28" rx="3.6" ry="2.8" fill="#ffd54a"/><path d="M25 25.6v4.8M39 25.6v4.8" stroke="#111" stroke-width="1.6"/>
+       <circle cx="29" cy="46" r="1.3" fill="#1d5a2d"/><circle cx="35" cy="46" r="1.3" fill="#1d5a2d"/>` },
+    { id: "krone", de: "Goldkrone", en: "Gold crown", preis: 3000, svg:
+      `<circle cx="32" cy="32" r="32" fill="#2a1250"/>
+       <path d="M10 46 8 20l13 11 11-17 11 17 13-11-2 26z" fill="#ffc93a" stroke="#a8740a" stroke-width="1.6" stroke-linejoin="round"/>
+       <rect x="10" y="46" width="44" height="7" rx="2" fill="#e0a519" stroke="#a8740a" stroke-width="1.4"/>
+       <circle cx="32" cy="38" r="3.6" fill="#e5484d"/><circle cx="19" cy="41" r="2.4" fill="#4dc3ff"/><circle cx="45" cy="41" r="2.4" fill="#5bd17a"/>
+       <circle cx="8" cy="20" r="2.4" fill="#fff3b0"/><circle cx="56" cy="20" r="2.4" fill="#fff3b0"/><circle cx="32" cy="14" r="2.4" fill="#fff3b0"/>` },
   ];
   const avById = id => AVATARS.find(a => a.id === id);
+  /* Käufliche Profilbilder (mit preis) kommen aus dem Glut-Shop; nur besessene tauchen in der Auswahl auf */
+  const avBesitz = a => { if (!a || !a.preis) return true; try { return ((JSON.parse(localStorage.getItem("glutwerk-shop") || "{}") || {}).own || []).includes("a-" + a.id); } catch (e) { return false; } };
+  const avFrei = () => AVATARS.filter(a => !a.preis);
   const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   /* Wer schon einen Namen, aber noch kein Bild gewählt hat, bekommt eines passend zum Namen */
   function getAvatar() {
     const a = store(AV_KEY);
     if (avById(a)) return a;
-    return AVATARS[hash(getName() || "glutwerk") % AVATARS.length].id;
+    return avFrei()[hash(getName() || "glutwerk") % avFrei().length].id;
   }
-  function setAvatar(id) { if (avById(id)) store(AV_KEY, id); }
+  function setAvatar(id) { if (avById(id) && avBesitz(avById(id))) store(AV_KEY, id); }
   function avatarHTML(id, size, cls) {
     const a = avById(id || getAvatar()) || AVATARS[0];
     return `<span class="gw-av ${cls || ""}" style="width:${size || 32}px;height:${size || 32}px" title="${a[window.EN ? "en" : "de"]}"><svg viewBox="0 0 64 64" aria-hidden="true">${a.svg}</svg></span>`;
@@ -138,7 +217,7 @@
   function picker(el, current, onChange) {
     let sel = avById(current) ? current : getAvatar();
     function draw() {
-      el.innerHTML = AVATARS.map(a => `<button type="button" class="gw-pick${a.id === sel ? " on" : ""}" data-id="${a.id}" aria-pressed="${a.id === sel}" aria-label="${a[window.EN ? "en" : "de"]}">${avatarHTML(a.id, 56)}<span>${a[window.EN ? "en" : "de"]}</span></button>`).join("");
+      el.innerHTML = AVATARS.filter(avBesitz).map(a => `<button type="button" class="gw-pick${a.id === sel ? " on" : ""}" data-id="${a.id}" aria-pressed="${a.id === sel}" aria-label="${a[window.EN ? "en" : "de"]}">${avatarHTML(a.id, 56)}<span>${a[window.EN ? "en" : "de"]}</span></button>`).join("");
     }
     el.classList.add("gw-picks");
     el.onclick = e => { const b = e.target.closest(".gw-pick"); if (!b) return; sel = b.dataset.id; draw(); onChange && onChange(sel); };
@@ -210,7 +289,7 @@
       <div class="gw-gift">🎁 ${L("Zum Start schenken wir dir Glut für deine ersten Kartenpacks.", "To start you off, here's some Glut for your first card packs.")}</div>
     </div>`;
     document.body.appendChild(w);
-    const pk = picker(w.querySelector("#gwPicks"), AVATARS[Math.floor(Math.random() * AVATARS.length)].id);
+    const pk = picker(w.querySelector("#gwPicks"), avFrei()[Math.floor(Math.random() * avFrei().length)].id);
     const input = w.querySelector("#gwName"), go = w.querySelector("#gwGo");
     const err = w.querySelector("#gwErr");
     input.addEventListener("input", () => { go.disabled = !cleanName(input.value); err.textContent = ""; });

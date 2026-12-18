@@ -28,7 +28,8 @@
     "td_audio", "td_display", "rd_music_track", "rd_music_muted", "thyrv-lang", "mondschein_lautstaerke", "mondschein_figurstil"];
   const IDB_NAMES = ["chronicles_of_the_forgotten"];
 
-  const isOwn = k => PREFIXES.some(p => String(k).startsWith(p));
+  const ACC = "glutwerk-acc";   // Konten-Verwaltung (Liste + Zwischenspeicher): nie in Sicherung, nie beim Zurücksetzen
+  const isOwn = k => PREFIXES.some(p => String(k).startsWith(p)) && !String(k).startsWith(ACC);
   function ownKeys() { const r = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (isOwn(k)) r.push(k); } } catch (e) {} return r; }
   function rpc(fn, body) {
     return fetch(`${DB_URL}/rest/v1/rpc/${fn}`, {
@@ -84,6 +85,12 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
 .ge-danger p{font-size:13px;color:#c3c9d6;line-height:1.5;margin-bottom:8px}
 .ge-cw{position:fixed;inset:0;z-index:450;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,2,6,.88);overflow:auto}
 .ge-c{width:min(460px,100%);margin:auto;padding:22px;border-radius:16px;background:#1b1014;border:2px solid #ff4d5e;color:#e8ebf2;font-family:Inter,system-ui,sans-serif;box-shadow:0 0 50px rgba(255,77,94,.3)}
+.ge-c.gw-neutral{background:#14110f;border:2px solid #ff6a2b;box-shadow:0 0 50px rgba(255,106,43,.25)}
+.ge-c.gw-neutral h2{color:#ffb347}
+.ge-acc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid #2a3040;border-radius:10px;margin-bottom:6px;background:rgba(255,255,255,.03)}
+.ge-acc.on{border-color:#ff6a2b;background:rgba(255,106,43,.1)}
+.ge-acc b{flex:1;min-width:100px;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.ge-acc .ge-b{padding:6px 12px;font-size:13px}
 .ge-c h2{font-family:Rajdhani,sans-serif;font-size:28px;text-transform:uppercase;color:#ff6a78;margin-bottom:8px}
 .ge-c ul{margin:10px 0 12px 18px;font-size:14px;line-height:1.6;color:#d6dae4}
 .ge-c .ge-warn{font-weight:700;color:#ffb347;margin:6px 0 12px;font-size:14px}
@@ -112,6 +119,15 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
   async function kontoLoeschen() {
     const dev = store("glutwerk-device");
     if (/^[0-9a-f-]{36}$/i.test(dev || "")) await rpc("glutwerk_konto_loeschen", { p_device: dev });   // schlägt das fehl, wird nichts gelöscht
+    const m = metaGet();
+    if (m && m.list.length > 1) {   // es gibt noch ein anderes Konto: nur dieses hier entfernen und zum anderen wechseln
+      m.list = m.list.filter(a => a.id !== m.active);
+      const next = m.list[0]; m.active = next.id; metaSet(m);
+      const data = stashGet(next.id); try { localStorage.removeItem(STASH + next.id); } catch (e) {}
+      accReload(data);
+      return;
+    }
+    try { localStorage.removeItem(META); } catch (e) {}
     wipeAndReload(true);
   }
 
@@ -138,6 +154,83 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
     if (!n) throw new Error(L("In der Sicherung steht nichts, was geladen werden kann.", "There is nothing in the backup that can be loaded."));
     return out;
   }
+
+
+  /* ---------- Mehrere Konten auf einem Gerät ----------
+     Es gibt kein Login. Ein Konto ist hier der komplette Satz Speicher-Schlüssel dieses Geräts (Glut, Karten, Erfolge, Spielstände,
+     Name, Profilbild und die Geräte-ID glutwerk-device). Beim Wechseln wird der Satz des aktiven Kontos in "glutwerk-acc-s-<id>" abgelegt
+     und der des anderen geladen. Einstellungen aus KEEP (Sprache, Ton …) gelten für alle Konten. Das Passwort ist nur lokal (PBKDF2-Hash
+     in "glutwerk-accs"), es verlässt das Gerät nie. Es schützt vor versehentlichem/neugierigem Wechseln, nicht vor jemandem, der den Browser-Speicher lesen kann. */
+  const META = ACC + "s", STASH = ACC + "-s-";
+  const accKeys = () => ownKeys().filter(k => !KEEP.includes(k) || k === "glutwerk-device");
+  function metaGet() { try { const m = JSON.parse(store(META)); if (m && Array.isArray(m.list) && m.list.length && m.list.some(a => a.id === m.active)) return m; } catch (e) {} return null; }
+  function metaSet(m) { store(META, JSON.stringify(m)); }
+  function stashGet(id) { try { return JSON.parse(store(STASH + id)) || {}; } catch (e) { return {}; } }
+  function accSnapshot() { const o = {}; accKeys().forEach(k => { const v = store(k); if (v !== null) o[k] = v; }); return o; }
+  function accApply(data) {
+    accKeys().forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    Object.entries(data || {}).forEach(([k, v]) => { if (typeof v === "string" && isOwn(k)) store(k, v); });
+  }
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+  const unhex = h => new Uint8Array((h.match(/../g) || []).map(x => parseInt(x, 16)));
+  async function pwHash(pw, salt) {
+    if (!(window.crypto && crypto.subtle)) throw new Error(L("Dieser Browser kann keine Passwörter prüfen.", "This browser cannot check passwords."));
+    const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+    return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: unhex(salt), iterations: 100000, hash: "SHA-256" }, k, 256));
+  }
+  async function pwNeu(pw) { const salt = hex(crypto.getRandomValues(new Uint8Array(16))); return { salt, hash: await pwHash(pw, salt) }; }
+  async function pwOk(acc, pw) { return !!acc && !!acc.hash && (await pwHash(pw, acc.salt)) === acc.hash; }
+  /* Nach dem Wechsel schreiben manche Spiele beim Verlassen der Seite noch ihren alten Stand zurück: dann nochmal den richtigen Satz setzen */
+  function accReload(data) {
+    window.__gwGone = true;
+    accApply(data);
+    const again = () => accApply(data);
+    window.addEventListener("pagehide", again); window.addEventListener("beforeunload", again);
+    location.reload();
+  }
+  function accName(a, aktiv) {
+    const n = aktiv ? P.getName() : (stashGet(a.id)["glutwerk-name"] || "");
+    return n || L("Konto ohne Namen", "Account without name");
+  }
+  /* Wechsel zu einem vorhandenen oder neuen (data = {}) Konto */
+  function accWechseln(meta, zielId, data) {
+    store(STASH + meta.active, JSON.stringify(accSnapshot()));
+    meta.active = zielId; metaSet(meta);
+    try { localStorage.removeItem(STASH + zielId); } catch (e) {}
+    accReload(data || {});
+  }
+  /* Kleines Eingabe-Fenster mit Passwort-Feldern */
+  function dialog(opt) {
+    const w = document.createElement("div");
+    w.className = "ge-cw";
+    w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
+    w.innerHTML = `<div class="ge-c gw-neutral"><h2>${opt.titel}</h2>${opt.html || ""}
+      ${opt.felder.map((f, i) => `<label for="geF${i}">${f.label}</label><input class="ge-in" id="geF${i}" type="password" maxlength="64" autocomplete="off" style="width:100%;margin-bottom:10px">`).join("")}
+      <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="geShow"> ${L("Passwörter anzeigen", "Show passwords")}</label>
+      <div class="ge-msg err" id="geDErr"></div>
+      <div class="ge-row" style="margin-top:12px;justify-content:flex-end"><button class="ge-b" id="geDNein" type="button">${L("Abbrechen", "Cancel")}</button><button class="ge-b hot" id="geDJa" type="button">${opt.knopf}</button></div></div>`;
+    document.body.appendChild(w);
+    const ins = [...w.querySelectorAll("input.ge-in")], err = w.querySelector("#geDErr"), ja = w.querySelector("#geDJa");
+    const zu = () => { w.remove(); document.removeEventListener("keydown", onKey, true); };
+    const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); zu(); } else if (e.key === "Enter" && !ja.disabled) { e.stopPropagation(); ja.click(); } };
+    document.addEventListener("keydown", onKey, true);
+    w.querySelector("#geShow").onchange = e => ins.forEach(i => { i.type = e.target.checked ? "text" : "password"; });
+    w.querySelector("#geDNein").onclick = zu;
+    w.addEventListener("mousedown", e => { if (e.target === w) zu(); });
+    ja.onclick = async () => {
+      err.textContent = ""; ja.disabled = true;
+      const zurueck = window.GlutwerkLaden ? GlutwerkLaden.knopf(ja, L("Einen Moment …", "One moment …")) : () => {};
+      try {
+        const vals = ins.map(i => i.value);
+        const bad = await opt.pruefen(vals);
+        if (bad) { err.textContent = bad; zurueck(); ja.disabled = false; return; }
+        await opt.aktion(vals); zurueck(); ja.disabled = false; zu();
+      } catch (e) { zurueck(); ja.disabled = false; err.textContent = e && e.message ? e.message : L("Das hat nicht geklappt.", "That didn't work."); }
+    };
+    setTimeout(() => ins[0] && ins[0].focus({ preventScroll: true }), 50);
+  }
+  const PW_MIN = 4;
+  const pwSchwach = (a, b) => (a.length < PW_MIN ? L(`Das Passwort braucht mindestens ${PW_MIN} Zeichen.`, `The password needs at least ${PW_MIN} characters.`) : a !== b ? L("Die beiden Passwörter sind nicht gleich.", "The two passwords do not match.") : "");
 
   /* ---------- Bestätigungs-Fenster für gefährliche Aktionen ---------- */
   function bestaetigen(opt) {
@@ -191,6 +284,12 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
         <div class="ge-row"><input class="ge-in" id="geName" maxlength="20" autocomplete="off" spellcheck="false" placeholder="${L("Dein Name", "Your name")}" value="${esc(P.getName())}"><button class="ge-b hot" id="geNameGo" type="button">${L("Übernehmen", "Apply")}</button></div>
         <div class="ge-note">${L("Bis zu 20 Zeichen. Der Name gilt in allen Spielen.", "Up to 20 characters. The name is used in every game.")}</div>
         <div class="ge-msg" id="geProfMsg"></div></div>
+
+      <div class="ge-sec"><h3>${L("Konten auf diesem Gerät", "Accounts on this device")}</h3>
+        <div id="geAccs"></div>
+        <div class="ge-row"><button class="ge-b" id="geAccPw" type="button">🔑 ${L("Passwort festlegen", "Set password")}</button><button class="ge-b" id="geAccNew" type="button">➕ ${L("Zweites Konto erstellen", "Create second account")}</button></div>
+        <div class="ge-note">${L("Jedes Konto hat eigene Glut, Karten, Erfolge, Spielstände und einen eigenen Namen. Hast du mehrere Konten, braucht jedes ein Passwort. Das Passwort bleibt nur auf diesem Gerät und kann nicht zurückgesetzt werden. Es schützt vor versehentlichem Wechseln, ist aber kein Schutz gegen jemanden, der sich mit dem Browser auskennt. Der Chronicles-Spielstand gilt für alle Konten.", "Each account has its own Glut, cards, achievements, game saves and its own name. With several accounts, every account needs a password. The password stays on this device only and cannot be reset. It protects against switching by accident, but not against someone who knows their way around the browser. The Chronicles save is shared by all accounts.")}</div>
+        <div class="ge-msg" id="geAccMsg"></div></div>
 
       <div class="ge-sec"><h3>${L("Sprache", "Language")}</h3>
         <div class="ge-row"><button class="ge-b${LANGNOW === "de" ? " on" : ""}" data-l="de" type="button">Deutsch</button><button class="ge-b${LANGNOW === "en" ? " on" : ""}" data-l="en" type="button">English</button></div></div>
@@ -262,6 +361,63 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
       P.setName(n); P.setAvatar(pk.get());
       try { window.dispatchEvent(new CustomEvent("glutwerk-profil")); } catch (e) {}
       $("geName").value = n; pm.className = "ge-msg"; pm.textContent = L("Gespeichert!", "Saved!");
+    };
+
+    /* Konten */
+    const am = $("geAccMsg");
+    const zeigeAcc = () => {
+      const m = metaGet(), box = $("geAccs");
+      const list = m ? m.list : [{ id: "a" }], akt = m ? m.active : "a", hat = m ? m.list.find(a => a.id === m.active) : null;
+      box.innerHTML = list.map(a => `<div class="ge-acc${a.id === akt ? " on" : ""}"><b>${a.hash ? "🔒 " : ""}${esc(accName(a, a.id === akt))}</b>${a.id === akt ? `<span class="ge-note" style="margin:0">${L("aktiv", "active")}</span>` : `<button class="ge-b hot" data-sw="${esc(a.id)}" type="button">${L("Wechseln", "Switch")}</button><button class="ge-b" data-rm="${esc(a.id)}" type="button">${L("Entfernen", "Remove")}</button>`}</div>`).join("");
+      $("geAccPw").textContent = "🔑 " + (hat && hat.hash ? L("Passwort ändern", "Change password") : L("Passwort festlegen", "Set password"));
+      $("geAccNew").disabled = list.length >= 5; if (list.length >= 5) $("geAccNew").title = L("Höchstens 5 Konten", "At most 5 accounts");
+      box.querySelectorAll("[data-sw]").forEach(b => b.onclick = () => {
+        const mm = metaGet(), ziel = mm.list.find(a => a.id === b.dataset.sw); if (!ziel) return;
+        dialog({ titel: L("Konto wechseln", "Switch account"), html: `<p style="font-size:14px;margin-bottom:10px">${L("Passwort für", "Password for")} <b>${esc(accName(ziel, false))}</b></p>`, felder: [{ label: L("Passwort", "Password") }], knopf: L("Wechseln", "Switch"),
+          pruefen: async v => (await pwOk(ziel, v[0])) ? "" : L("Falsches Passwort.", "Wrong password."),
+          aktion: async () => accWechseln(mm, ziel.id, stashGet(ziel.id)) });
+      });
+      box.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => {
+        const mm = metaGet(), ziel = mm.list.find(a => a.id === b.dataset.rm); if (!ziel) return;
+        dialog({ titel: L("Konto entfernen", "Remove account"), html: `<p style="font-size:14px;margin-bottom:10px">${L("Das Konto", "The account")} <b>${esc(accName(ziel, false))}</b> ${L("wird gelöscht (Glut, Karten, Spielstände, auch beim Server). Das kann nicht rückgängig gemacht werden.", "will be deleted (Glut, cards, game saves, also on the server). This cannot be undone.")}</p>`, felder: [{ label: L("Passwort dieses Kontos", "Password of this account") }], knopf: L("Endgültig entfernen", "Remove for good"),
+          pruefen: async v => (await pwOk(ziel, v[0])) ? "" : L("Falsches Passwort.", "Wrong password."),
+          aktion: async () => {
+            const dev = stashGet(ziel.id)["glutwerk-device"];
+            if (/^[0-9a-f-]{36}$/i.test(dev || "")) await rpc("glutwerk_konto_loeschen", { p_device: dev }).catch(() => { throw new Error(L("Keine Verbindung: Es wurde nichts gelöscht.", "No connection: nothing was deleted.")); });
+            mm.list = mm.list.filter(a => a.id !== ziel.id); try { localStorage.removeItem(STASH + ziel.id); } catch (e) {}
+            metaSet(mm); am.className = "ge-msg"; am.textContent = L("Konto entfernt.", "Account removed."); zeigeAcc();
+          } });
+      });
+    };
+    zeigeAcc();
+    $("geAccPw").onclick = () => {
+      const m = metaGet(), cur = m ? m.list.find(a => a.id === m.active) : null;
+      const felder = [];
+      if (cur && cur.hash) felder.push({ label: L("Aktuelles Passwort", "Current password") });
+      felder.push({ label: L("Neues Passwort", "New password") }, { label: L("Neues Passwort wiederholen", "Repeat new password") });
+      const n = felder.length;
+      dialog({ titel: L("Passwort für dieses Konto", "Password for this account"), html: `<p style="font-size:13px;color:#c3c9d6;margin-bottom:10px">${L("Mindestens 4 Zeichen. Es gibt keine Wiederherstellung, merk es dir gut.", "At least 4 characters. There is no recovery, so remember it.")}</p>`, felder, knopf: L("Speichern", "Save"),
+        pruefen: async v => { if (cur && cur.hash && !(await pwOk(cur, v[0]))) return L("Das aktuelle Passwort stimmt nicht.", "The current password is wrong."); return pwSchwach(v[n - 2], v[n - 1]); },
+        aktion: async v => {
+          const mm = metaGet() || { v: 1, active: "a", list: [{ id: "a" }] };
+          Object.assign(mm.list.find(a => a.id === mm.active), await pwNeu(v[n - 2])); metaSet(mm);
+          am.className = "ge-msg"; am.textContent = L("Passwort gespeichert.", "Password saved."); zeigeAcc();
+        } });
+    };
+    $("geAccNew").onclick = () => {
+      const m = metaGet(), cur = m ? m.list.find(a => a.id === m.active) : null, hatPw = !!(cur && cur.hash);
+      const felder = [];
+      if (!hatPw) felder.push({ label: L("Passwort für dein jetziges Konto", "Password for your current account") }, { label: L("… wiederholen", "… repeat") });
+      felder.push({ label: L("Passwort für das neue Konto", "Password for the new account") }, { label: L("… wiederholen", "… repeat") });
+      dialog({ titel: L("Zweites Konto erstellen", "Create second account"), html: `<p style="font-size:13px;color:#c3c9d6;margin-bottom:10px">${L("Das neue Konto startet bei 0 und bekommt einen eigenen Namen. Mit mehreren Konten braucht jedes ein Passwort (mindestens 4 Zeichen, keine Wiederherstellung). Zurück kommst du über Einstellungen → Konten.", "The new account starts at 0 and gets its own name. With several accounts every account needs a password (at least 4 characters, no recovery). You get back via Settings → Accounts.")}</p>`, felder, knopf: L("Konto erstellen", "Create account"),
+        pruefen: async v => pwSchwach(v[felder.length - 2], v[felder.length - 1]) || (!hatPw ? pwSchwach(v[0], v[1]) : ""),
+        aktion: async v => {
+          const mm = m || { v: 1, active: "a", list: [{ id: "a" }] };
+          if (!hatPw) Object.assign(mm.list.find(a => a.id === mm.active), await pwNeu(v[0]));
+          const id = "k" + Date.now().toString(36), neu = Object.assign({ id }, await pwNeu(v[felder.length - 2]));
+          mm.list.push(neu);
+          accWechseln(mm, id, {});
+        } });
     };
 
     /* Sprache */

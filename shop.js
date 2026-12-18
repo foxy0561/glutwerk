@@ -30,6 +30,12 @@
     { id: "f-l30", de: "Flammenkranz", en: "Flame wreath", preis: 0, lv: 30 },
     { id: "f-l45", de: "Eisflamme", en: "Ice flame", preis: 0, lv: 45 },
     { id: "f-l50", de: "Phönixkrone", en: "Phoenix crown", preis: 0, lv: 50 },
+    { id: "f-l60", de: "Sternenkrone", en: "Star crown", preis: 0, lv: 60 },
+    { id: "f-l80", de: "Nebelring", en: "Mist ring", preis: 0, lv: 80 },
+    { id: "f-l99", de: "Ewiges Feuer", en: "Eternal fire", preis: 0, lv: 99 },
+    { id: "f-sammler", de: "Sammlerkrone", en: "Collector's crown", preis: 0, sammler: 1 },
+    { id: "f-x-schnee", de: "Schneekranz", en: "Snow wreath", preis: 1500, event: "weihnachten" },
+    { id: "f-x-ei", de: "Ostereirand", en: "Easter egg rim", preis: 1500, event: "ostern" },
   ];
   const FARBEN = [
     { id: "c-orange", de: "Glutorange", en: "Glut orange", preis: 600 },
@@ -41,6 +47,10 @@
     { id: "c-regen", de: "Regenbogen", en: "Rainbow", preis: 4000 },
     { id: "c-l20", de: "Sternenstaub", en: "Stardust", preis: 0, lv: 20 },
     { id: "c-l35", de: "Aurora", en: "Aurora", preis: 0, lv: 35 },
+    { id: "c-l70", de: "Nova", en: "Nova", preis: 0, lv: 70 },
+    { id: "c-l90", de: "Urfeuer", en: "Primal fire", preis: 0, lv: 90 },
+    { id: "c-x-zucker", de: "Zuckerstange", en: "Candy cane", preis: 1500, event: "weihnachten" },
+    { id: "c-x-fruehling", de: "Frühlingswiese", en: "Spring meadow", preis: 1500, event: "ostern" },
   ];
   const TITEL = [
     { id: "t-freund", de: "Glutfreund", en: "Glut friend", preis: 1000 },
@@ -53,6 +63,12 @@
     { id: "t-l25", de: "Flammenhüter", en: "Flame keeper", preis: 0, lv: 25 },
     { id: "t-l40", de: "Phönixbote", en: "Phoenix herald", preis: 0, lv: 40 },
     { id: "t-l50", de: "Urfeuer-Legende", en: "Primal flame legend", preis: 0, lv: 50 },
+    { id: "t-l60", de: "Glutkönig", en: "Glut king", preis: 0, lv: 60 },
+    { id: "t-l80", de: "Flammenfürst", en: "Flame lord", preis: 0, lv: 80 },
+    { id: "t-l90", de: "Urfeuer-Meister", en: "Primal fire master", preis: 0, lv: 90 },
+    { id: "t-l99", de: "Ewige Glut", en: "Eternal ember", preis: 0, lv: 99 },
+    { id: "t-x-wichtel", de: "Wichtel", en: "Elf", preis: 1200, event: "weihnachten" },
+    { id: "t-x-hase", de: "Osterhase", en: "Easter bunny", preis: 1200, event: "ostern" },
   ];
   const KATS = [
     { k: "rahmen", de: "Profilbild-Rahmen", en: "Profile frames", liste: RAHMEN },
@@ -69,7 +85,36 @@
     { lv: 23, glut: 500 }, { lv: 25, items: ["t-l25"], inf: 1 }, { lv: 28, glut: 600, gp: 1 }, { lv: 30, items: ["f-l30"], glut: 600 },
     { lv: 33, inf: 1, glut: 500 }, { lv: 35, items: ["c-l35"], glut: 800 }, { lv: 38, inf: 2 }, { lv: 40, items: ["t-l40"], glut: 1000 },
     { lv: 43, glut: 1200 }, { lv: 45, items: ["f-l45"], inf: 1 }, { lv: 48, glut: 1500, inf: 1 }, { lv: 50, items: ["f-l50", "t-l50"], glut: 2500, inf: 2 },
+    { lv: 60, items: ["f-l60", "t-l60"], glut: 3000, inf: 2 }, { lv: 70, items: ["c-l70"], glut: 3500, inf: 2 },
+    { lv: 80, items: ["f-l80", "t-l80"], glut: 4000, inf: 3 }, { lv: 90, items: ["c-l90", "t-l90"], glut: 5000, inf: 3 },
+    { lv: 99, items: ["f-l99", "t-l99"], glut: 8000, inf: 5 },
   ];
+
+  /* ---------- Events (nur zeitweise kaufbar, gekauft bleibt es für immer) ---------- */
+  const EV = {
+    weihnachten: { de: "Weihnachten", en: "Christmas", ico: "🎄", aktiv: d => (d.getMonth() === 11) || (d.getMonth() === 0 && d.getDate() <= 6) },
+    ostern: {
+      de: "Ostern", en: "Easter", ico: "🐣",
+      aktiv: d => { const o = ostern(d.getFullYear()), t = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const diff = Math.round((t - o) / 864e5); return diff >= -14 && diff <= 7; },
+    },
+  };
+  function ostern(y) {   // Gaußsche Osterformel
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(y, mo - 1, da);
+  }
+  const evAktiv = w => !w.event || EV[w.event].aktiv(new Date());
+  /* Angebot der Woche: ein dauerhaft kaufbares Stück zum halben Preis (Montag bis Sonntag, für alle gleich) */
+  function wochenAngebot() {
+    const d = new Date(), mo = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+    const key = mo.getFullYear() + "-" + (mo.getMonth() + 1) + "-" + mo.getDate();
+    let h = 2166136261; for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const pool = ALLE.filter(w => w.preis > 0 && !w.event);
+    const bis = new Date(mo.getFullYear(), mo.getMonth(), mo.getDate() + 7);
+    return { id: pool[(h >>> 0) % pool.length].id, bis };
+  }
+  const preisVon = w => (w.preis > 0 && wochenAngebot().id === w.id ? Math.ceil(w.preis / 2) : w.preis);
 
   /* ---------- Speicher ---------- */
   function st() {
@@ -87,15 +132,15 @@
 
   function kaufen(id) {
     const w = ware(id), s = st();
-    if (!w || !w.preis || frei(s, w) || glutGet() < w.preis) return false;
-    glutSet(glutGet() - w.preis);
+    if (!w || !w.preis || frei(s, w) || !evAktiv(w) || glutGet() < preisVon(w)) return false;
+    glutSet(glutGet() - preisVon(w));
     s.own.push(id); s.eq[w.kat] = id; save(s);
-    wende(); event(); return true;
+    sammler(); wende(); sync(); event(); return true;
   }
   function ausruesten(id) {
     const w = ware(id), s = st(); if (!w || !frei(s, w)) return;
     if (s.eq[w.kat] === id) delete s.eq[w.kat]; else s.eq[w.kat] = id;
-    save(s); wende(); event();
+    save(s); wende(); sync(); event();
   }
   function abholen(lv) {
     const b = BELOHNUNGEN.find(x => x.lv === lv), s = st();
@@ -110,9 +155,33 @@
     }
     if (b.glut) glutSet(glutGet() + b.glut);
     try { if (window.__sfx) window.__sfx("rare"); } catch (e) {}
-    event(); return true;
+    sammler(); event(); return true;
+  }
+  const SHOPRAHMEN = RAHMEN.filter(w => w.preis > 0 && !w.event).map(w => w.id);
+  function sammler() {
+    const s = st();
+    if (s.own.includes("f-sammler") || !SHOPRAHMEN.every(id => s.own.includes(id))) return;
+    s.own.push("f-sammler"); save(s); meldung("👑", L("Alle Rahmen gesammelt!", "All frames collected!"), L("Neu: Sammlerkrone und Erfolg „Rahmensammler“", "New: Collector's crown and “Frame Collector” achievement"));
+  }
+  function meldung(ico, t, u) {
+    css(); const el = document.createElement("div");
+    el.style.cssText = "position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;gap:12px;align-items:center;padding:12px 18px;border-radius:14px;background:#12151d;border:1px solid #ffb347;box-shadow:0 8px 30px rgba(0,0,0,.5);color:#e8ebf2;font-family:Inter,system-ui,sans-serif;max-width:92vw";
+    el.innerHTML = `<span style="font-size:28px">${ico}</span><div><b style="display:block">${esc(t)}</b><small style="color:#aeb6c6">${esc(u)}</small></div>`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 4500);
   }
   const event = () => { try { window.dispatchEvent(new Event("glutwerk-shop")); } catch (e) {} badge(); render(); };
+
+  /* ---------- Kosmetik an den Server (nur die drei ausgerüsteten IDs, damit Freunde sie sehen) ---------- */
+  const DB_URL = "https://fqidanxjcwdpjdtngimu.supabase.co", DB_KEY = "sb_publishable_BSiWVUEtRP2hE6RL77pI8Q_J57eHlaj";
+  let syncT = null;
+  function sync() {
+    if (!TOP) return; clearTimeout(syncT);
+    syncT = setTimeout(() => {
+      const dev = get("glutwerk-device"); if (!/^[0-9a-f-]{36}$/i.test(dev || "")) return;
+      const e = st().eq;
+      try { fetch(`${DB_URL}/rest/v1/rpc/glutwerk_kosmetik_sync`, { method: "POST", headers: { "Content-Type": "application/json", apikey: DB_KEY, Authorization: "Bearer " + DB_KEY }, body: JSON.stringify({ p_device: dev, p_rahmen: e.rahmen || null, p_farbe: e.farbe || null, p_titel: e.titel || null }), keepalive: true }).catch(() => {}); } catch (x) {}
+    }, 1500);
+  }
 
   /* ---------- Anzeige: Rahmen, Namensfarbe, Titel ---------- */
   const CSS = `
@@ -129,13 +198,29 @@
 @keyframes shReg{0%{box-shadow:0 0 0 3px #f55,0 0 12px #f55}20%{box-shadow:0 0 0 3px #fd5,0 0 12px #fd5}40%{box-shadow:0 0 0 3px #5f8,0 0 12px #5f8}60%{box-shadow:0 0 0 3px #5df,0 0 12px #5df}80%{box-shadow:0 0 0 3px #a7f,0 0 12px #a7f}100%{box-shadow:0 0 0 3px #f55,0 0 12px #f55}}
 @keyframes shEis{50%{box-shadow:0 0 0 3px #ff8a3b,0 0 0 6px #bfeaff,0 0 18px #ff8a3b}}
 @keyframes shPho{50%{box-shadow:0 0 0 3px #fff,0 0 0 6px #ffd54a,0 0 0 8px #ff6a2b,0 0 26px #ffd54a}}
+.sh-f-f-l60{animation:shPho 2.6s ease-in-out infinite;box-shadow:0 0 0 3px #fff,0 0 0 6px #7f8cff,0 0 18px #7f8cff}
+.sh-f-f-l80{animation:shEis 3s ease-in-out infinite;box-shadow:0 0 0 3px #d9d2ff,0 0 0 7px #5a3fd1,0 0 20px #8a6bff}
+.sh-f-f-l99{animation:shReg 2.4s linear infinite;box-shadow:0 0 0 3px #fff,0 0 0 7px #ff3d00,0 0 24px #ffd54a}
+.sh-f-f-sammler{animation:shPho 2.2s ease-in-out infinite;box-shadow:0 0 0 3px #fff6c4,0 0 0 6px #ffd54a,0 0 0 8px #8a5a00,0 0 16px #ffd54a}
+.sh-f-f-x-schnee{box-shadow:0 0 0 3px #fff,0 0 0 6px #d33a3a,0 0 12px rgba(255,255,255,.8)}
+.sh-f-f-x-ei{box-shadow:0 0 0 3px #ffd6f0,0 0 0 6px #9be37a,0 0 12px #ffd6f0}
 .sh-c-c-orange{color:#ff8a3b!important}.sh-c-c-eis{color:#8fdcff!important}.sh-c-c-minze{color:#6ff0b0!important}.sh-c-c-rosa{color:#ff7aa8!important}
-.sh-c-c-gold,.sh-c-c-glut,.sh-c-c-regen,.sh-c-c-l20,.sh-c-c-l35{-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;background-size:200% 100%}
+.sh-c-c-gold,.sh-c-c-glut,.sh-c-c-regen,.sh-c-c-l20,.sh-c-c-l35,.sh-c-c-l70,.sh-c-c-l90,.sh-c-c-x-zucker,.sh-c-c-x-fruehling{-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;background-size:200% 100%}
 .sh-c-c-gold{background-image:linear-gradient(90deg,#b8860b,#ffe27a,#b8860b)}
 .sh-c-c-glut{background-image:linear-gradient(90deg,#ff3d00,#ffb347,#ff3d00)}
 .sh-c-c-regen{background-image:linear-gradient(90deg,#f55,#fd5,#5f8,#5df,#a7f,#f55);animation:shText 4s linear infinite}
 .sh-c-c-l20{background-image:linear-gradient(90deg,#9fa8ff,#fff,#c79bff,#fff,#9fa8ff);animation:shText 5s linear infinite}
 .sh-c-c-l35{background-image:linear-gradient(90deg,#5ff0b8,#6aa8ff,#c06aff,#5ff0b8);animation:shText 5s linear infinite}
+.sh-c-c-l70{background-image:linear-gradient(90deg,#fff,#ffd54a,#ff6aa8,#6ad4ff,#fff);animation:shText 3s linear infinite}
+.sh-c-c-l90{background-image:linear-gradient(90deg,#ff3d00,#ffd54a,#fff,#ffd54a,#ff3d00);animation:shText 2.5s linear infinite}
+.sh-c-c-x-zucker{background-image:linear-gradient(90deg,#e53935,#fff,#e53935,#fff,#e53935);animation:shText 4s linear infinite}
+.sh-c-c-x-fruehling{background-image:linear-gradient(90deg,#9be37a,#ffd6f0,#fff59d,#9be37a);animation:shText 5s linear infinite}
+.sh-prev{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,179,71,.5)}
+.sh-prev .nm{font:800 18px Inter,system-ui,sans-serif}.sh-prev small{display:block;color:#8d96a8;font-size:12px;margin-top:2px}
+.sh-deal{display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:linear-gradient(135deg,rgba(229,72,77,.22),rgba(255,179,71,.12));border:1px solid rgba(255,120,90,.5);font-size:14px}
+.sh-it .old{text-decoration:line-through;color:#8d96a8;font-size:12px}.sh-tag{font-size:11px;font-weight:800;padding:1px 7px;border-radius:8px;background:#e5484d;color:#fff}.sh-evt{font-size:11px;font-weight:800;color:#8fdcff}
+.sh-go.try{background:transparent;border:1px solid #2a3040;color:#c3c9d6;padding:6px;font-size:12px}.sh-go.try.on{border-color:#ffb347;color:#ffb347}
+
 @keyframes shText{to{background-position:200% 0}}
 #shTitel{margin-left:6px;font:700 11px/16px Inter,system-ui,sans-serif;color:#c3c9d6;padding:1px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.18);white-space:nowrap}
 @media(max-width:560px){#shTitel{display:none}}
@@ -195,7 +280,7 @@
     const P = window.GlutwerkProfil; if (!P || P.__shPatched || !P.avatarHTML) return;
     const alt = P.avatarHTML; P.__shPatched = true;
     P.avatarHTML = function (id, size, cls) {
-      const fr = id ? null : st().eq.rahmen;
+      const fr = id == null || id === "" ? st().eq.rahmen : null;
       return alt.call(P, id, size, fr ? (cls ? cls + " " : "") + "sh-f-" + fr : cls);
     };
   }
@@ -207,19 +292,34 @@
     if (w.kat === "farbe") return `<span class="sh-c-${w.id}">${esc(L("Dein Name", "Your name"))}</span>`;
     return `<span style="padding:2px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.25);font-size:13px">${esc(name(w))}</span>`;
   }
+  let probe = {};
   function itemHtml(w, s) {
-    const hat = frei(s, w), an = s.eq[w.kat] === w.id, lv = lvNow();
+    const hat = frei(s, w), an = s.eq[w.kat] === w.id, pr = preisVon(w), halb = pr !== w.preis;
     let knopf;
     if (hat) knopf = `<button class="sh-go ${an ? "ok" : "alt"}" data-eq="${w.id}">${an ? "✓ " + esc(L("Ausgerüstet", "Equipped")) : esc(L("Ausrüsten", "Equip"))}</button>`;
+    else if (w.sammler) knopf = `<button class="sh-go alt" disabled>👑 ${esc(L("Alle Shop-Rahmen sammeln", "Collect all shop frames"))}</button>`;
     else if (!w.preis) knopf = `<button class="sh-go alt" disabled>🔒 ${esc(L("Level", "Level"))} ${w.lv}</button>`;
-    else if (glutGet() < w.preis) knopf = `<button class="sh-go" disabled>🔥 ${zahl(w.preis)}</button>`;
-    else knopf = `<button class="sh-go ${arm === w.id ? "arm" : ""}" data-buy="${w.id}">${arm === w.id ? esc(L("Sicher? Nochmal tippen", "Sure? Tap again")) : "🔥 " + zahl(w.preis)}</button>`;
-    return `<div class="sh-it${an ? " on" : ""}"><div class="sh-pv">${vorschau(w)}</div>${w.kat === "titel" ? "" : `<b>${esc(name(w))}</b>`}${!w.preis ? `<small>${esc(L("Nur als Level-Belohnung", "Level reward only"))}</small>` : ""}${knopf}</div>`;
+    else if (glutGet() < pr) knopf = `<button class="sh-go" disabled>🔥 ${zahl(pr)}</button>`;
+    else knopf = `<button class="sh-go ${arm === w.id ? "arm" : ""}" data-buy="${w.id}">${arm === w.id ? esc(L("Sicher? Nochmal tippen", "Sure? Tap again")) : "🔥 " + zahl(pr)}</button>`;
+    const probeBtn = !hat && (w.preis || w.lv || w.sammler) ? `<button class="sh-go try${probe[w.kat] === w.id ? " on" : ""}" data-try="${w.id}">👁 ${esc(probe[w.kat] === w.id ? L("Vorschau aus", "Preview off") : L("Anprobieren", "Try on"))}</button>` : "";
+    const ev = w.event ? `<span class="sh-evt">${EV[w.event].ico} ${esc(L(EV[w.event].de, EV[w.event].en))}</span>` : "";
+    return `<div class="sh-it${an ? " on" : ""}"><div class="sh-pv">${vorschau(w)}</div>${ev}${w.kat === "titel" ? "" : `<b>${esc(name(w))}</b>`}${halb ? `<span><span class="sh-tag">−50%</span> <span class="old">🔥 ${zahl(w.preis)}</span></span>` : ""}${!w.preis ? `<small>${esc(w.sammler ? L("Belohnung fürs Sammeln", "Reward for collecting") : L("Nur als Level-Belohnung", "Level reward only"))}</small>` : ""}${knopf}${probeBtn}</div>`;
+  }
+  function vorschauBox() {
+    const s = st(), P = window.GlutwerkProfil, e = Object.assign({}, s.eq);
+    ["rahmen", "farbe", "titel"].forEach(k => { if (probe[k]) e[k] = probe[k]; });
+    const n = (P && P.getName && P.getName()) || L("Dein Name", "Your name");
+    const av = P ? P.avatarHTML(P.getAvatar(), 48, e.rahmen ? "sh-f-" + e.rahmen : "") : "";
+    const ti = e.titel && ware(e.titel);
+    const an = Object.keys(probe).length;
+    return `<div class="sh-prev">${av}<div style="flex:1;min-width:0"><span class="nm${e.farbe ? " sh-c-" + e.farbe : ""}">${esc(n)}</span>${ti ? ` <span style="font:700 11px Inter,sans-serif;padding:1px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.25)">${esc(name(ti))}</span>` : ""}<small>${esc(an ? L("Vorschau: So sähst du aus.", "Preview: this is how you'd look.") : L("Tippe bei einem Stück auf „Anprobieren“, um es an dir zu sehen.", "Tap “Try on” on any item to see it on you."))}</small></div>${an ? `<button class="sh-go alt" style="width:auto;padding:8px 12px" data-tryoff="1">${esc(L("Zurücksetzen", "Reset"))}</button>` : ""}</div>`;
   }
   function shopHtml() {
-    const s = st();
-    return KATS.map(k => `<div class="sh-sec">${esc(L(k.de, k.en))}</div><div class="sh-grid">${k.liste.filter(w => w.preis || frei(s, w)).map(w => itemHtml(w, s)).join("")}</div>`).join("") +
-      `<div class="sh-note">${esc(L("Die Kosmetik siehst du bei dir auf der Startseite (Profilbild, Name, Titel). Kaufen kostet Glut und lässt sich nicht rückgängig machen. Es gibt auch Stücke, die du nur über Level-Belohnungen bekommst.", "You see your cosmetics on your own start page (picture, name, title). Buying costs Glut and can't be undone. Some pieces can only be earned through level rewards."))}</div>`;
+    const s = st(), w = wochenAngebot(), aw = ware(w.id);
+    const tage = Math.max(1, Math.ceil((w.bis - new Date()) / 864e5));
+    const deal = `<div class="sh-deal"><span style="font-size:24px">🏷️</span><div style="flex:1"><b>${esc(L("Angebot der Woche", "Deal of the week"))}: ${esc(name(aw))}</b> <span class="sh-tag">−50%</span><br><small style="color:#c3c9d6">${esc(L(`Noch ${tage} Tag(e). Ab Montag gibt es ein neues Angebot.`, `${tage} day(s) left. A new deal starts on Monday.`))}</small></div></div>`;
+    return vorschauBox() + deal + KATS.map(k => `<div class="sh-sec">${esc(L(k.de, k.en))}</div><div class="sh-grid">${ALLE.filter(x => x.kat === k.k).filter(x => (x.preis || x.lv || x.sammler) && (!x.event || evAktiv(x) || frei(s, x)) ).filter(x => x.preis || frei(s, x) || x.lv || x.sammler).map(x => itemHtml(x, s)).join("")}</div>`).join("") +
+      `<div class="sh-note">${esc(L("Die Kosmetik siehst du bei dir und deine Freunde in der Freundesliste (es werden nur die drei ausgerüsteten Stück-Namen als Kürzel an den Server geschickt). Kaufen kostet Glut und lässt sich nicht rückgängig machen. Event-Stücke gibt es nur zur Event-Zeit, gekauft bleiben sie für immer. Einige Stücke bekommst du nur über Level-Belohnungen.", "You see your cosmetics yourself, and your friends see them in the friends list (only the short ids of your three equipped pieces are sent to the server). Buying costs Glut and can't be undone. Event pieces are only sold during the event, but stay yours forever. Some pieces can only be earned through level rewards."))}</div>`;
   }
   function belohnungText(b) {
     const t = [];
@@ -249,7 +349,7 @@
   }
   function open(welcher) {
     if (wrap) return;
-    css(); tab = welcher === "rw" ? "rw" : "shop"; arm = null;
+    css(); tab = welcher === "rw" ? "rw" : "shop"; arm = null; probe = {};
     wrap = document.createElement("div"); wrap.className = "sh-w"; wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-modal", "true");
     wrap.innerHTML = `<div class="sh-c"><div class="sh-h"><h2>🛍️ ${esc(L("Glut-Shop", "Glut shop"))}</h2><span class="sh-gl"></span><button class="sh-x" type="button" aria-label="${esc(L("Schließen", "Close"))}">✕</button></div>
       <div class="sh-tabs"><button type="button" data-t="shop">${esc(L("Shop", "Shop"))}</button><button type="button" data-t="rw"></button></div><div class="sh-body"></div></div>`;
@@ -263,6 +363,8 @@
       const t = e.target.closest("button"); if (!t || t.disabled) return;
       if (t.dataset.t) { tab = t.dataset.t; arm = null; render(); return; }
       if (t.dataset.buy) { if (arm === t.dataset.buy) { arm = null; kaufen(t.dataset.buy); } else { arm = t.dataset.buy; render(); } return; }
+      if (t.dataset.try) { const w = ware(t.dataset.try); if (probe[w.kat] === w.id) delete probe[w.kat]; else probe[w.kat] = w.id; render(); return; }
+      if (t.dataset.tryoff) { probe = {}; render(); return; }
       if (t.dataset.eq) { ausruesten(t.dataset.eq); return; }
       if (t.dataset.claim) abholen(+t.dataset.claim);
     });
@@ -288,7 +390,8 @@
       const vor = document.getElementById("lvBtn") || document.getElementById("evBtn") || document.getElementById("frBtn") || ge;
       vor.parentNode.insertBefore(b, vor);
     }
-    badge(); wende();
+    sammler(); badge(); wende();
+    try { if (!sessionStorage.getItem("glutwerk-kossync")) { sessionStorage.setItem("glutwerk-kossync", "1"); setTimeout(sync, 7000); } } catch (e) {}
   }
   patchProfil();
   const start = () => { patchProfil(); knopf(); [400, 1500, 3500].forEach(t => setTimeout(() => { knopf(); }, t)); };
@@ -299,5 +402,5 @@
     const obs = () => { const n = nb(); if (n) mo.observe(n, { childList: true, subtree: true, characterData: true }); else setTimeout(obs, 800); };
     document.addEventListener("DOMContentLoaded", obs);
   }
-  window.GlutwerkShop = { open, st, kaufen, abholen, offen, RAHMEN, FARBEN, TITEL, BELOHNUNGEN };
+  window.GlutwerkShop = { open, wochenAngebot, preisVon, sammler, st, kaufen, abholen, offen, RAHMEN, FARBEN, TITEL, BELOHNUNGEN };
 })();

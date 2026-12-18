@@ -208,7 +208,7 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
       ${opt.felder.map((f, i) => `<label for="geF${i}">${f.label}</label><input class="ge-in" id="geF${i}" type="password" maxlength="64" autocomplete="off" style="width:100%;margin-bottom:10px">`).join("")}
       <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="geShow"> ${L("Passwörter anzeigen", "Show passwords")}</label>
       <div class="ge-msg err" id="geDErr"></div>
-      <div class="ge-row" style="margin-top:12px;justify-content:flex-end"><button class="ge-b" id="geDNein" type="button">${L("Abbrechen", "Cancel")}</button><button class="ge-b hot" id="geDJa" type="button">${opt.knopf}</button></div></div>`;
+      <div class="ge-row" style="margin-top:12px;justify-content:flex-end">${opt.vergessen ? `<button class="ge-b" id="geDVerg" type="button" style="margin-right:auto">${L("Passwort vergessen?", "Forgot password?")}</button>` : ""}<button class="ge-b" id="geDNein" type="button">${L("Abbrechen", "Cancel")}</button><button class="ge-b hot" id="geDJa" type="button">${opt.knopf}</button></div></div>`;
     document.body.appendChild(w);
     const ins = [...w.querySelectorAll("input.ge-in")], err = w.querySelector("#geDErr"), ja = w.querySelector("#geDJa");
     const zu = () => { w.remove(); document.removeEventListener("keydown", onKey, true); };
@@ -216,6 +216,12 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
     document.addEventListener("keydown", onKey, true);
     w.querySelector("#geShow").onchange = e => ins.forEach(i => { i.type = e.target.checked ? "text" : "password"; });
     w.querySelector("#geDNein").onclick = zu;
+    const vg = w.querySelector("#geDVerg");
+    if (vg) vg.onclick = async () => {
+      err.textContent = ""; vg.disabled = true;
+      const zurueck = window.GlutwerkLaden ? GlutwerkLaden.knopf(vg, L("Prüfe …", "Checking …")) : () => {};
+      try { await opt.vergessen(); zurueck(); vg.disabled = false; zu(); } catch (e) { zurueck(); vg.disabled = false; err.textContent = e && e.message ? e.message : ""; }
+    };
     w.addEventListener("mousedown", e => { if (e.target === w) zu(); });
     ja.onclick = async () => {
       err.textContent = ""; ja.disabled = true;
@@ -228,6 +234,18 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
       } catch (e) { zurueck(); ja.disabled = false; err.textContent = e && e.message ? e.message : L("Das hat nicht geklappt.", "That didn't work."); }
     };
     setTimeout(() => ins[0] && ins[0].focus({ preventScroll: true }), 50);
+  }
+  /* Passwort vergessen: Foxy gibt im Admin-Menü einen Reset frei (3 Tage, einmalig). Dann geht das Konto ohne Passwort auf und bekommt ein neues. */
+  const UUID = /^[0-9a-f-]{36}$/i;
+  async function resetFrei(dev) {
+    if (!UUID.test(dev || "")) throw new Error(L("Dieses Konto hat noch keine Verbindung zum Server. Ein Reset ist deshalb nicht möglich.", "This account has no connection to the server yet, so it cannot be reset."));
+    let r; try { r = JSON.parse(await rpc("glutwerk_pw_reset_frei", { p_devices: [dev] })); } catch (e) { throw new Error(L("Keine Verbindung. Bitte später nochmal versuchen.", "No connection. Please try again later.")); }
+    if (!(Array.isArray(r) && r.includes(dev))) throw new Error(L("Für dieses Konto ist kein Passwort-Reset freigegeben. Schreib Foxy (Melden-Knopf) und beweise, dass es dein Konto ist.", "No password reset has been approved for this account. Contact Foxy (report button) and prove it is your account."));
+    return true;
+  }
+  async function resetEinloesen(meta, id, dev) {   // Hash entfernen und beim Server als erledigt melden
+    await rpc("glutwerk_pw_reset_erledigt", { p_device: dev }).catch(() => {});
+    const a = meta.list.find(x => x.id === id); if (a) { delete a.hash; delete a.salt; } metaSet(meta);
   }
   const PW_MIN = 4;
   const pwSchwach = (a, b) => (a.length < PW_MIN ? L(`Das Passwort braucht mindestens ${PW_MIN} Zeichen.`, `The password needs at least ${PW_MIN} characters.`) : a !== b ? L("Die beiden Passwörter sind nicht gleich.", "The two passwords do not match.") : "");
@@ -374,6 +392,7 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
       box.querySelectorAll("[data-sw]").forEach(b => b.onclick = () => {
         const mm = metaGet(), ziel = mm.list.find(a => a.id === b.dataset.sw); if (!ziel) return;
         dialog({ titel: L("Konto wechseln", "Switch account"), html: `<p style="font-size:14px;margin-bottom:10px">${L("Passwort für", "Password for")} <b>${esc(accName(ziel, false))}</b></p>`, felder: [{ label: L("Passwort", "Password") }], knopf: L("Wechseln", "Switch"),
+          vergessen: async () => { await resetFrei(stashGet(ziel.id)["glutwerk-device"]); await resetEinloesen(mm, ziel.id, stashGet(ziel.id)["glutwerk-device"]); accWechseln(mm, ziel.id, stashGet(ziel.id)); },
           pruefen: async v => (await pwOk(ziel, v[0])) ? "" : L("Falsches Passwort.", "Wrong password."),
           aktion: async () => accWechseln(mm, ziel.id, stashGet(ziel.id)) });
       });
@@ -390,6 +409,7 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
       });
     };
     zeigeAcc();
+    { const m0 = metaGet(); if (m0 && m0.list.length > 1 && !m0.list.find(a => a.id === m0.active).hash) setTimeout(() => { am.className = "ge-msg err"; am.textContent = L("Dein Passwort wurde zurückgesetzt. Mit mehreren Konten braucht jedes Konto ein Passwort, bitte lege eins fest.", "Your password was reset. With several accounts each one needs a password, please set one."); $("geAccPw").click(); }, 200); }
     $("geAccPw").onclick = () => {
       const m = metaGet(), cur = m ? m.list.find(a => a.id === m.active) : null;
       const felder = [];
@@ -397,6 +417,7 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
       felder.push({ label: L("Neues Passwort", "New password") }, { label: L("Neues Passwort wiederholen", "Repeat new password") });
       const n = felder.length;
       dialog({ titel: L("Passwort für dieses Konto", "Password for this account"), html: `<p style="font-size:13px;color:#c3c9d6;margin-bottom:10px">${L("Mindestens 4 Zeichen. Es gibt keine Wiederherstellung, merk es dir gut.", "At least 4 characters. There is no recovery, so remember it.")}</p>`, felder, knopf: L("Speichern", "Save"),
+        vergessen: cur && cur.hash ? async () => { await resetFrei(store("glutwerk-device")); const mm = metaGet(); await resetEinloesen(mm, mm.active, store("glutwerk-device")); am.className = "ge-msg"; am.textContent = L("Das Passwort wurde zurückgesetzt. Lege jetzt ein neues fest.", "The password was reset. Set a new one now."); zeigeAcc(); setTimeout(() => $("geAccPw").click(), 50); } : null,
         pruefen: async v => { if (cur && cur.hash && !(await pwOk(cur, v[0]))) return L("Das aktuelle Passwort stimmt nicht.", "The current password is wrong."); return pwSchwach(v[n - 2], v[n - 1]); },
         aktion: async v => {
           const mm = metaGet() || { v: 1, active: "a", list: [{ id: "a" }] };

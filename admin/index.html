@@ -290,11 +290,11 @@ function kontenHTML() {
         <input type="checkbox" data-ksel="${k.device}"${sel.has(k.device) ? " checked" : ""} aria-label="Auswählen">
         <div class="kav">${AVE[k.avatar] || "👤"}</div>
         <div>
-          <div class="kname">${esc(k.name)}${k.device === meinGeraet ? `<span class="badge" style="background:rgba(61,220,151,.16);color:var(--lob)">Dieses Gerät</span>` : ""}${tagBadges(k)}${k.neuer_name ? `<span class="badge">Umbenennung wartet</span>` : ""}${k.ungelesen ? `<span class="badge">${k.ungelesen} ungelesen</span>` : ""}</div>
+          <div class="kname">${esc(k.name)}${k.device === meinGeraet ? `<span class="badge" style="background:rgba(61,220,151,.16);color:var(--lob)">Dieses Gerät</span>` : ""}${tagBadges(k)}${k.neuer_name ? `<span class="badge">Umbenennung wartet</span>` : ""}${k.pw_reset ? `<span class="badge" style="background:rgba(255,179,71,.18);color:#ffb347">🔑 Reset frei</span>` : ""}${k.ungelesen ? `<span class="badge">${k.ungelesen} ungelesen</span>` : ""}</div>
           <div class="kmeta">Zuletzt ${ago(k.zuletzt)} · ${k.besuche} ${k.besuche === 1 ? "Besuch" : "Besuche"} · seit ${new Date(k.erstellt).toLocaleDateString("de-DE")} · ${k.glut.toLocaleString("de-DE")} Glut (vom Gerät gemeldet) · ${k.nachrichten} Nachr.</div>
           ${k.notiz ? `<div class="knote">📝 ${esc(k.notiz)}</div>` : ""}
         </div>
-        <div class="kact"><button class="sbtn${hatTag(k, "beta") ? " tagon" : ""}" data-kbeta="${k.device}" title="Beta-Tester sehen und spielen unsichtbare Spiele">${hatTag(k, "beta") ? "🔒 Beta entfernen" : "🔓 Beta geben"}</button><button class="sbtn" data-ksend="${k.device}">✉ Nachricht</button><button class="sbtn" data-kedit="${k.device}">✎ Bearbeiten</button><button class="sbtn" data-khist="${k.device}">Verlauf</button><button class="sbtn del" data-kdel="${k.device}">Löschen</button></div>
+        <div class="kact"><button class="sbtn${hatTag(k, "beta") ? " tagon" : ""}" data-kbeta="${k.device}" title="Beta-Tester sehen und spielen unsichtbare Spiele">${hatTag(k, "beta") ? "🔒 Beta entfernen" : "🔓 Beta geben"}</button><button class="sbtn" data-ksend="${k.device}">✉ Nachricht</button><button class="sbtn" data-kman="${k.device}" title="Passwort-Reset, Freunde und mehr">🛠 Verwalten</button><button class="sbtn" data-kedit="${k.device}">✎ Bearbeiten</button><button class="sbtn" data-khist="${k.device}">Verlauf</button><button class="sbtn del" data-kdel="${k.device}">Löschen</button></div>
       </div>`).join("") : `<div class="empty">${konten.length ? "Kein Konto passt zu dieser Auswahl." : "Noch keine Konten. Sie erscheinen hier, sobald jemand Glutwerk mit einem Namen besucht (alte Besucher beim nächsten Besuch)."}</div>`}</div>
     <p style="color:var(--muted);font-size:12px;margin-top:12px;line-height:1.5">Es gibt kein Login, ein Konto ist ein Gerät mit Name. Wer Browser-Daten löscht oder ein anderes Gerät nutzt, erscheint als neues Konto. „Löschen“ entfernt nur den Eintrag hier, nicht den Spielstand auf dem Gerät; kommt die Person wieder, taucht sie neu auf. Glut-Stand ist vom Gerät gemeldet und nicht geprüft.</p>`;
 }
@@ -353,6 +353,44 @@ function sendDialog(ziel) {   // ziel: "alle" oder Liste von Geräte-IDs
   };
   setTimeout(() => ta.focus(), 50);
 }
+async function verwaltenDialog(id) {
+  const k = kBy(id); if (!k) return;
+  const m = modal(`<h2>Verwalten: ${esc(k.name)}</h2><div class="sub">Einstellungen für dieses Konto. Alles wirkt beim nächsten Besuch bzw. sofort auf dem Server.</div>
+    <label>🔑 Passwort vergessen</label>
+    <div class="sub" style="margin:0 0 8px">Erst den Beweis prüfen, dass es wirklich sein Konto ist (z. B. Name, Glut-Stand, Freunde nennen lassen). Der Reset gilt 3 Tage und einmalig: Der Spieler tippt bei „Wechseln“ (oder beim Passwort ändern) auf „Passwort vergessen?“, kommt ohne Passwort ins Konto und legt ein neues fest, ohne das alte zu kennen.</div>
+    <div class="mrow"><button class="btn" id="vReset">${k.pw_reset ? "Reset ist freigegeben (erneuern)" : "Passwort-Reset freigeben"}</button>${k.pw_reset ? `<button class="btn ghost" id="vResetAus">Freigabe zurücknehmen</button>` : ""}</div>
+    <label>👥 Freunde und Anfragen <span id="vFAnz"></span></label>
+    <div id="vFreunde" class="sub">Lade …</div>
+    <div class="err" id="vErr"></div>
+    <div class="mbtns"><button class="btn ghost" id="vZu">Schließen</button></div>`);
+  m.querySelector("#vZu").onclick = m.zu;
+  const err = t => { m.querySelector("#vErr").textContent = t || ""; };
+  const freigabe = async aus => {
+    err();
+    try { await rpc("glutwerk_admin_pw_reset", { p_pass: pass, p_device: id, p_aus: !!aus }); k.pw_reset = !aus; m.zu(); showDash(); ok(aus ? `Reset-Freigabe für ${k.name} zurückgenommen.` : `Reset für ${k.name} ist 3 Tage freigegeben.`); }
+    catch (e) { err(e.message); }
+  };
+  m.querySelector("#vReset").onclick = () => freigabe(false);
+  const aus = m.querySelector("#vResetAus"); if (aus) aus.onclick = () => freigabe(true);
+  const ladeF = async () => {
+    const box = m.querySelector("#vFreunde");
+    try {
+      const l = await rpc("glutwerk_admin_freunde", { p_pass: pass, p_device: id });
+      m.querySelector("#vFAnz").textContent = `(${l.length})`;
+      const st = f => f.status === "freunde" ? "Freund" : f.status === "blockiert" ? (f.richtung === "gesendet" ? "hat blockiert" : "wurde blockiert") : (f.richtung === "gesendet" ? "Anfrage gesendet" : "Anfrage erhalten");
+      box.innerHTML = l.length ? l.map(f => `<div class="mrow" style="align-items:center;justify-content:space-between;margin-bottom:4px"><span>${esc(f.name)} <small style="color:var(--muted)">· ${st(f)}</small></span><button class="sbtn del" data-fw="${f.device}">Entfernen</button></div>`).join("") + `<div class="mrow" style="margin-top:6px"><button class="sbtn del" id="vAlle">Alle entfernen</button></div>` : "Keine Freunde, Anfragen oder Blockierungen.";
+      box.querySelectorAll("[data-fw]").forEach(b => b.onclick = async () => {
+        if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Wirklich?"; return; }
+        try { await rpc("glutwerk_admin_freund_weg", { p_pass: pass, p_device: id, p_andere: b.dataset.fw }); await ladeF(); } catch (e) { err(e.message); }
+      });
+      const al = box.querySelector("#vAlle"); if (al) al.onclick = async () => {
+        if (al.dataset.sure !== "1") { al.dataset.sure = "1"; al.textContent = "Wirklich alle entfernen?"; return; }
+        try { await rpc("glutwerk_admin_freund_weg", { p_pass: pass, p_device: id, p_andere: null }); await ladeF(); } catch (e) { err(e.message); }
+      };
+    } catch (e) { box.textContent = "Konnte nicht geladen werden: " + e.message; }
+  };
+  ladeF();
+}
 function editDialog(id) {
   const k = kBy(id); if (!k) return;
   const m = modal(`<h2>Konto bearbeiten</h2><div class="sub">Eine Umbenennung gilt beim nächsten Besuch automatisch auf dem Gerät, in allen Spielen. Die Notiz sieht nur du.</div>
@@ -402,6 +440,7 @@ function kontenBind() {
     try { await setzeTags(k.device, tags); showDash(); ok(an ? `${k.name} ist jetzt Beta-Tester. Gilt beim nächsten Besuch.` : `Beta-Tag von ${k.name} entfernt.`); }
     catch (e) { b.disabled = false; alertMsg(e.message); }
   });
+  document.querySelectorAll("[data-kman]").forEach(b => b.onclick = () => verwaltenDialog(b.dataset.kman));
   document.querySelectorAll("[data-kedit]").forEach(b => b.onclick = () => editDialog(b.dataset.kedit));
   document.querySelectorAll("[data-khist]").forEach(b => b.onclick = () => histDialog(b.dataset.khist));
   document.querySelectorAll("[data-kdel]").forEach(b => b.onclick = async () => {

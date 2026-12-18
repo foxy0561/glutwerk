@@ -257,9 +257,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-18T14:01:09+01:00",
-   "n14": 40,
+   "last": "2026-12-18T20:17:10+01:00",
+   "n14": 41,
    "items": [
+    {
+     "d": "2026-12-18",
+     "t": "Fidel beherrscht jetzt einen Vorhang-Trick – in Nacht 6 und der Custom Night verschwindet er und taucht in einer Zauberwolke woanders auf",
+     "en": "Mondschein Theater: Fidel now knows a curtain trick – in Night 6 and the Custom Night he vanishes and reappears elsewhere in a magic puff"
+    },
     {
      "d": "2026-12-18",
      "t": "Gestalte deinen Laden – neue Wandfarben, Böden (Holz, Fliesen, Teppich, Sternenboden) und Neon-Schild im Reiter „Stil“; Optionen auf dem Handy besser lesbar"
@@ -303,10 +308,6 @@
     {
      "d": "2026-12-15",
      "t": "Die Lampe hinter dir pendelt jetzt und flackert kurz, bevor das Licht ausfällt – eine Warnung, bevor Fidel im Dunkeln losläuft"
-    },
-    {
-     "d": "2026-12-15",
-     "t": "Im eigenen Laden stehen jetzt Otto, Eula und Kasimir auf der Bühne und spielen Shows"
     }
    ]
   },
@@ -441,5 +442,5 @@
    ]
   }
  },
- "stand": "2026-12-18T19:08+00:00"
+ "stand": "2026-12-18T19:17+00:00"
 }

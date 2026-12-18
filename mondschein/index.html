@@ -627,7 +627,9 @@ function updatePlay(dt){
 const FOXP=[null,{x:628,y:458,s:0.6},{x:640,y:500,s:0.74},{x:430,y:590,s:1.0},{x:760,y:705,s:1.42},{x:640,y:1090,s:2.2}];
 const CURT_OPEN=[0,0.3,0.85,1,1,1];
 const PODEST={x:1010,y:405,w:160,h:250};   // endet über dem Umdreh-Knopf, damit Beschriftung und Ladebalken sichtbar bleiben
-const TURNBTN={x:930,y:668,w:320,h:44};
+// Handy (F8): größerer Umdreh-Knopf, Podest mit großzügiger Tipp-Fläche, Wischen nach unten = umdrehen
+const TURNBTN=IS_TOUCH?{x:922,y:652,w:338,h:62}:{x:930,y:668,w:320,h:44};
+const PODEST_HIT=IS_TOUCH?{x:PODEST.x-45,y:PODEST.y-60,w:PODEST.w+90,h:PODEST.h+60}:PODEST;
 const SCHOCK_KOSTEN=7;   // Balance 2026-12-17 (FIDEL.md F7): Takt 14 s + 7 % → Nacht 2 harmlos, Nacht 5 fordernd
 function toggleTurn(){const g=G;if(!g||scene!=='play'||g.camUp)return;g.back=!g.back;noise(0.28,{freq:700,q:0.5,gain:0.18});}
 function foxShock(){const g=G,f=g.fox;if(!g.back||g.turnA<0.9||g.powerOut||g.shockCD>0){SFX.dead();return;}
@@ -865,9 +867,13 @@ function drawBack(){const g=G,f=g.fox;drawBackScene(true);drawPodest();
 }
 function drawTurnBtn(){const g=G;if(g.camUp||g.camAnim>0.05)return;const r=TURNBTN,h=inR(mx,my,r);X=ctx;
   X.fillStyle=h?'rgba(255,255,255,.22)':'rgba(255,255,255,.12)';rr(r.x,r.y,r.w,r.h,8);
-  const k=pointerType==='mouse'&&!IS_TOUCH;txt((g.back?'↺ Nach vorne':'↻ Umdrehen')+(k?'  [S]':''),r.x+r.w/2,r.y+r.h/2+1,17,'#eee','center');
+  const k=pointerType==='mouse'&&!IS_TOUCH;txt((g.back?'↺ Nach vorne':'↻ Umdrehen')+(k?'  [S]':''),r.x+r.w/2+(IS_TOUCH?14:0),r.y+r.h/2+1,IS_TOUCH?25:17,'#eee','center');
+  if(IS_TOUCH){X.strokeStyle='rgba(255,255,255,.45)';X.lineWidth=3;X.lineCap='round';const bx=r.x+30,by=r.y+r.h/2-12+Math.sin(T*3)*3;   // Wisch-Hinweis: zwei Pfeile nach unten
+    for(const o of[0,11]){X.beginPath();X.moveTo(bx-9,by+o);X.lineTo(bx,by+o+8);X.lineTo(bx+9,by+o);X.stroke();}}
   if(g.back&&k)txt('[X] Schock',PODEST.x+PODEST.w/2,PODEST.y-16,13,'#bbb','center');
-  if(g.foxHintT>0&&!g.back){ctx.globalAlpha=Math.min(1,g.foxHintT);X.fillStyle='rgba(0,0,0,.75)';rr(380,130,520,52,8);txt('Hinter dir hat sich etwas bewegt …',640,156,18,'#e3b341','center');ctx.globalAlpha=1;}
+  if(g.foxHintT>0&&!g.back){ctx.globalAlpha=Math.min(1,g.foxHintT);X.fillStyle='rgba(0,0,0,.75)';
+    if(IS_TOUCH){rr(300,126,680,96,10);txt('Hinter dir hat sich etwas bewegt …',640,156,26,'#e3b341','center');txt('Nach unten wischen zum Umdrehen',640,196,19,'#bba','center');}
+    else{rr(380,130,520,52,8);txt('Hinter dir hat sich etwas bewegt …',640,156,18,'#e3b341','center');}ctx.globalAlpha=1;}
 }
 
 // ================= OFFICE =================
@@ -3274,15 +3280,24 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;T+=dt;update
 requestAnimationFrame(loop);
 
 // ================= EINGABE =================
-let mx=640,my=360,pointerType='mouse',pDown=false,inBar=false;
+let mx=640,my=360,pointerType='mouse',pDown=false,inBar=false,swipe=null;
 function toCanvas(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
 cv.addEventListener('pointermove',e=>{const p=toCanvas(e);mx=p.x;my=p.y;pointerType=e.pointerType;
   if(scene==='menu'){menuHover=-1;menuItems.forEach((m,i)=>{const y=menuY(i);if(my>y-19&&my<y+19&&mx>60&&mx<620)menuHover=i;});}
   if(scene==='options'&&pDown&&optDrag>=0)optSet(optDrag,mx);
   if(e.pointerType==='mouse'){const ins=inR(mx,my,CAMBAR);if(ins&&!inBar&&scene==='play')toggleCam();inBar=ins;}
 });
-cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus();initAudio();const p=toCanvas(e);mx=p.x;my=p.y;pointerType=e.pointerType;pDown=true;onClick(p.x,p.y,e.pointerType);});
-addEventListener('pointerup',e=>{pDown=false;optDrag=-1;if(e.pointerType!=='mouse'){mx=640;}});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus();initAudio();const p=toCanvas(e);mx=p.x;my=p.y;pointerType=e.pointerType;pDown=true;
+  swipe=(scene==='play'&&e.pointerType!=='mouse'&&!playHitAt(p.x,p.y))?{x:p.x,y:p.y,t:performance.now()}:null;onClick(p.x,p.y,e.pointerType);});
+addEventListener('pointerup',e=>{pDown=false;optDrag=-1;
+  if(swipe&&scene==='play'){const p=toCanvas(e),dx=p.x-swipe.x,dy=p.y-swipe.y;if(dy>70&&Math.abs(dx)<dy*0.8&&performance.now()-swipe.t<700)toggleTurn();}swipe=null;
+  if(e.pointerType!=='mouse'){mx=640;}});
+addEventListener('pointercancel',()=>{swipe=null;});
+// Trifft ein Tipp im Spiel einen Knopf? Dann zählt er nicht als Wischen (sonst würde z. B. eine Tür zugehen UND man dreht sich um)
+function playHitAt(x,y){const g=G;if(!g||g.camUp||g.camAnim>=0.05)return true;
+  if(g.tape&&g.tapeT>2&&inR(x,y,tapeMute()))return true;if(inR(x,y,TURNBTN))return true;
+  if(g.back)return inR(x,y,PODEST_HIT);
+  if(inR(x,y,CAMBAR))return true;const wx=x+g.pan;return Object.values(BTN).some(r=>inR(wx,y,r));}
 function onClick(x,y,pt){
   switch(scene){
   case'menu':{const hit=menuItems.find((m,i)=>{const yy=menuY(i);return y>yy-19&&y<yy+19&&x>60&&x<620;});if(hit)hit.f();break;}
@@ -3292,7 +3307,7 @@ function onClick(x,y,pt){
   case'play':{const g=G;
     if(g.tape&&g.tapeT>2&&inR(x,y,tapeMute())){g.tape=null;SFX.click();return;}
     if(!g.camUp&&g.camAnim<0.05&&inR(x,y,TURNBTN)){toggleTurn();return;}
-    if(g.back){if(inR(x,y,PODEST))foxShock();return;}
+    if(g.back){if(inR(x,y,PODEST_HIT))foxShock();return;}
     if(inR(x,y,CAMBAR)){if(pt!=='mouse')toggleCam();return;}
     if(g.camUp){for(const c of CAMS)if(Math.abs(x-c.x)<32&&Math.abs(y-c.y)<14)setCam(c.id);return;}
     const wx=x+g.pan;

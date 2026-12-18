@@ -1,5 +1,21 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-18 – Schwerpunkt A (Fehler suchen: Kopfleiste auf PC/Tablet/Handy)
+- Behoben: Seit Freunde-, Events- und Zahnrad-Knopf in der Leiste sitzen, ragte sie auf der Startseite bei 1366 px um 86 px über den Rand (Zahnrad nicht erreichbar, bei 1024 px 428 px). Startseite: engere Abstände unter 1500 px, Launcher-Knopf nur als Symbol, Suche schrumpft; unter 1150 px rutscht die Tab-Leiste in eine zweite Zeile.
+- Behoben: Karten, Minecraft, Erfolge und Foxys Welt liefen bei Tablet-Breite (641–1000 px) ebenfalls über; Tabs rutschen jetzt in eine zweite Zeile. Foxys Welt auf dem Handy (390 px): Freunde- und Zahnrad-Knopf waren aus dem Bild geschoben, Tabs brechen jetzt um wie auf den anderen Seiten.
+- Getestet: alle 16 Seiten auf 1366 und 390 px ohne Überlauf und ohne Skriptfehler; Startseite, Karten, Minecraft, Foxys Welt, Erfolge zusätzlich auf 1920/1500/1280/1024/768/641/320 px, Screenshots geprüft.
+- Offen: Foxys Welt hat keine Sprachumschaltung per lang.js (Leiste bleibt auf Deutsch).
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Shardfall: kleine Komfortfunktion oder Erfolg (C).
+2. Foxys Welt: Kopfleiste mit lang.js übersetzen (Spiele/Karten/Foxys Welt).
+3. Riftward: Menü- und Hauptbildschirm-Texte schrittweise mit lang.js übersetzen.
+4. Kammerwerk: lang.js einbinden und Texte übersetzen.
+5. Konto-Nachrichten-Fenster (`konto.js`) und Willkommens-Fenster (`profil.js`) auf Tastatur/Fokus prüfen.
+
 ## 2026-12-17 – Schwerpunkt B (Tastatur: Melden-Fenster)
 - Melden-Fenster (`melden.js`): Tab/Umschalt+Tab bleibt im Fenster, Fokus kehrt beim Schließen zum Melden-Knopf zurück, nach dem Senden springt der Fokus auf „Weiterspielen“, Fenster hat einen Namen für Screenreader (Deutsch/Englisch).
 - Getestet: Karten-Tab und Startseite auf 1366 und 390 px, 8× Tab / 8× Umschalt+Tab bleibt im Fenster, Escape schließt, Fokus zurück, keine Skriptfehler. Senden selbst nicht testbar (Supabase im Container gesperrt).

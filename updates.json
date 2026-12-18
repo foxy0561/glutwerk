@@ -333,9 +333,13 @@
    ]
   },
   "glutwerk/": {
-   "last": "2026-12-18T18:26:10+01:00",
-   "n14": 24,
+   "last": "2026-12-18T18:37:08+01:00",
+   "n14": 25,
    "items": [
+    {
+     "d": "2026-12-18",
+     "t": "Shop mit Freunde-Kosmetik, Anprobe, Event-Stücken, Wochenangebot, Sammelerfolg und Belohnungen bis Level 99"
+    },
     {
      "d": "2026-12-18",
      "t": "Glut-Shop mit Kosmetik und Level-Belohnungen bis Level 50"
@@ -379,10 +383,6 @@
     {
      "d": "2026-12-14",
      "t": "Tastatur-Bedienung in Spiel-Übersicht und Erfolge-Fenster verbessert"
-    },
-    {
-     "d": "2026-12-14",
-     "t": "Events mit Winter-Deko und Adventskalender (24 Türchen)"
     }
    ]
   },
@@ -441,5 +441,5 @@
    ]
   }
  },
- "stand": "2026-12-18T17:26+00:00"
+ "stand": "2026-12-18T17:37+00:00"
 }

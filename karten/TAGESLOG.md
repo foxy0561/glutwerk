@@ -1,3 +1,9 @@
+## 2026-12-18
+- Neu (gesamt 205): **EMP-Turm** (Riftward, common, Wesen, 3 Leben, Störimpuls 1/1 mit Frost, Pulswelle 3/2 auf alle; Turm kommt im Spiel vor; Riftward 12 → 13) und **Lavasäule** (Drako, common, Wächter, 4 Leben, Ausbruch 2/1 mit Kette; Drako 13 → 14). Eigene SVGs, EN-Texte inkl. Angriffe in en.js. Nur 2 Karten: keine weiteren sauberen Ideen ohne neue Mechanik, keine zusätzlichen Seltenen.
+- Computer-Decks: „Turmwacht“ Reparaturdrohne → EMP-Turm, „Drachenfeuer“ Schaf → Lavasäule. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 300:299 bzw. 297:303. Screenshots PC + Handy ohne Konsolenfehler.
+- Grafik geprüft (keine Änderung): Drako, Feueratem, Drachenkristall, Lavafürst, Kristalltal, Schaf, Kristallgolem, Vulkaninsel, Drachenei, Drachenschuppe. Auffällig: Drako (Epic) wirkt schwach (lila Klecks, kommt aus `fig/drako.webp`, nicht aus ART) – bräuchte Neu-Rendern aus dem 3D-Modell `drako/models/drako_models.glb`. Drachenkristall hat links oben ein kleines magentafarbenes Dreieck.
+- Keine Karten überarbeitet.
+
 ## 2026-12-17
 - Neu (gesamt 203): **Wartungsbot** (Kammerwerk, common, Wesen, 3 Leben, Schraubenschlag 1/1, Stromstoß 2/2 mit Frost; Kammerwerk 12 → 13) und **Der Wochenbonus** (Glutwerk, rare, Zauber 3 Energie: heile 3, ziehe 2; passend zum Wochenbonus in daily.js; Glutwerk 12 → 13). Eigene SVGs, EN-Texte inkl. Angriffe in en.js. Kammerwerk hatte kaum Wesen.
 - Computer-Decks: „Turmwacht“ Leuchtfeuer → Wartungsbot, „Nebelwald“ Heiltrank → Wochenbonus. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 321:279 bzw. 288:309. Screenshots PC + Handy ohne Konsolenfehler.
@@ -65,15 +71,16 @@
 ## 2026-12-06
 - Riftward 4 → 6 Karten: Reparaturdrohne, Regenerator.
 
-## Ideen für kommende Tage (Stand 12-16: Riftward 12, Kammerwerk 12, Mondschein 12, Ameisenbau 13)
+## Ideen für kommende Tage (Stand 12-18: Riftward 13, Kammerwerk 13, Mondschein 12, Drako 14)
 1. Riftward (12): Gott-Turm (legendär) oder Eisturm mit neuer Mechanik; Taverne als Ort (braucht neuen Ort-Effekt).
 2. Glutwerk-Set (11): Ort „Die Esse“ (neuer Ort-Effekt nötig) oder Karte zu Erfolgen/Wochenbonus; Computer-Deck mit Glutwerk-Karten.
 3. Drako (11): Drachentempel als Ort, Lavasäule; Kammerwerk (12): Lift (Zauber), Energiekugel.
-4. Mehr Computer-Decks mit Riftward-/Glutwerk-Karten (z. B. „Rissfront“).
+4. Drako-Epic neu rendern (Playwright + three.js aus drako_models.glb); Dreieck im Drachenkristall beheben.
+4b. Mehr Computer-Decks mit Riftward-/Glutwerk-Karten (z. B. „Rissfront“).
 5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.
 
 ## Grafik geprüft (bisher)
-Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus (neu). Als Nächstes: Drako- und Shardfall-Karten.
+Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus, EMP-Turm, Lavasäule, Drako-Set (siehe 12-18). Als Nächstes: Shardfall-Karten und Kiko-Karten.
 
 ## Offene Probleme
-- Keine bekannten.
+- Drako-Karte (Epic): Grafik `fig/drako.webp` schwach, neu rendern aus glb. Drachenkristall: kleines Dreieck links oben im SVG (`dcrystal`, crystal()-Helfer, Ausschnitt prüfen).

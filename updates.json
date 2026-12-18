@@ -333,9 +333,13 @@
    ]
   },
   "glutwerk/": {
-   "last": "2026-12-18T18:18:09+01:00",
-   "n14": 23,
+   "last": "2026-12-18T18:26:10+01:00",
+   "n14": 24,
    "items": [
+    {
+     "d": "2026-12-18",
+     "t": "Glut-Shop mit Kosmetik und Level-Belohnungen bis Level 50"
+    },
     {
      "d": "2026-12-18",
      "t": "Level eigenständig mit Tagesaufgaben, Doppel-XP und Freunde-Rangliste; Jahresrückblick getrennt mit Bild"
@@ -379,10 +383,6 @@
     {
      "d": "2026-12-14",
      "t": "Events mit Winter-Deko und Adventskalender (24 Türchen)"
-    },
-    {
-     "d": "2026-12-13",
-     "t": "Freundesliste (hinzufügen per Namen, annehmen, ablehnen, blockieren)"
     }
    ]
   },
@@ -441,5 +441,5 @@
    ]
   }
  },
- "stand": "2026-12-18T17:18+00:00"
+ "stand": "2026-12-18T17:26+00:00"
 }

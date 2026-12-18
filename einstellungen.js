@@ -387,6 +387,30 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
       const m = metaGet(), box = $("geAccs");
       const list = m ? m.list : [{ id: "a" }], akt = m ? m.active : "a", hat = m ? m.list.find(a => a.id === m.active) : null;
       box.innerHTML = list.map(a => `<div class="ge-acc${a.id === akt ? " on" : ""}"><b>${a.hash ? "🔒 " : ""}${esc(accName(a, a.id === akt))}</b>${a.id === akt ? `<span class="ge-note" style="margin:0">${L("aktiv", "active")}</span>` : `<button class="ge-b hot" data-sw="${esc(a.id)}" type="button">${L("Wechseln", "Switch")}</button><button class="ge-b" data-rm="${esc(a.id)}" type="button">${L("Entfernen", "Remove")}</button>`}</div>`).join("");
+      /* Hat Foxy für ein Konto einen Reset freigegeben? Dann Knopf direkt dort anzeigen */
+      if (m) {
+        const devs = {}; m.list.forEach(a => { const d = a.id === akt ? store("glutwerk-device") : stashGet(a.id)["glutwerk-device"]; if (UUID.test(d || "") && a.hash) devs[a.id] = d; });
+        const ids = Object.values(devs);
+        if (ids.length) rpc("glutwerk_pw_reset_frei", { p_devices: ids }).then(t => {
+          let fr; try { fr = JSON.parse(t); } catch (e) { return; }
+          if (!Array.isArray(fr) || !fr.length || !box.isConnected) return;
+          [...box.querySelectorAll(".ge-acc")].forEach((row, i) => {
+            const a = m.list[i]; if (!a || !fr.includes(devs[a.id]) || row.querySelector("[data-rs]")) return;
+            const b = document.createElement("button"); b.className = "ge-b hot"; b.dataset.rs = a.id; b.type = "button";
+            b.textContent = "🔑 " + L("Passwort zurücksetzen", "Reset password");
+            b.onclick = async () => {
+              b.disabled = true;
+              try {
+                const mm = metaGet(), id = a.id, dev = devs[id];
+                await resetEinloesen(mm, id, dev);
+                if (id === mm.active) { am.className = "ge-msg"; am.textContent = L("Das Passwort wurde zurückgesetzt. Lege jetzt ein neues fest.", "The password was reset. Set a new one now."); zeigeAcc(); setTimeout(() => $("geAccPw").click(), 50); }
+                else accWechseln(mm, id, stashGet(id));
+              } catch (e) { b.disabled = false; am.className = "ge-msg err"; am.textContent = e.message; }
+            };
+            row.appendChild(b);
+          });
+        }).catch(() => {});
+      }
       $("geAccPw").textContent = "🔑 " + (hat && hat.hash ? L("Passwort ändern", "Change password") : L("Passwort festlegen", "Set password"));
       $("geAccNew").disabled = list.length >= 5; if (list.length >= 5) $("geAccNew").title = L("Höchstens 5 Konten", "At most 5 accounts");
       box.querySelectorAll("[data-sw]").forEach(b => b.onclick = () => {

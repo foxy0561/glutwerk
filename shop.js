@@ -286,7 +286,7 @@
 .sh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
 .sh-it{padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
 .sh-it.on{border-color:#3ddc97;background:rgba(61,220,151,.07)}
-.sh-pv{height:54px;display:grid;place-items:center;font-weight:800;font-size:17px}
+.sh-pv .gw-av{transition:transform .25s}.sh-it .gw-av svg *{animation-play-state:paused!important}.sh-it:hover .gw-av svg *,.sh-it:focus-within .gw-av svg *,.sh-it.pv-on .gw-av svg *{animation-play-state:running!important}.sh-it:hover .sh-pv .gw-av,.sh-it.pv-on .sh-pv .gw-av{transform:scale(1.4)}.sh-pv{height:54px;display:grid;place-items:center;font-weight:800;font-size:17px}
 .sh-pv .pv-av{width:44px;height:44px;border-radius:50%;background:#1d2230;display:grid;place-items:center;font-size:22px}
 .sh-it b{font-size:14px}.sh-it small{color:#8d96a8;font-size:12px}
 .sh-go{width:100%;padding:8px;border-radius:9px;border:0;background:linear-gradient(135deg,#ff6a2b,#ffb347);color:#1a0f08;font:800 13px Inter,system-ui,sans-serif;cursor:pointer}
@@ -473,3 +473,5 @@
   const kosName = (nm, kos) => { css(); const f = kos && kid(kos.farbe); return `<span class="${f ? "sh-c-" + f : ""}">${esc(nm)}</span>`; };
   window.GlutwerkShop = { kosMeine, kosAvatar, kosName, kosCss: css, erfolgRahmen, open, wochenAngebot, preisVon, sammler, st, kaufen, abholen, offen, RAHMEN, FARBEN, TITEL, BELOHNUNGEN };
 })();
+/* Touch: Antippen einer Karte spielt die Animation der Vorschau ab */
+document.addEventListener("click", e => { const c = e.target.closest && e.target.closest(".sh-it"); if (c && !e.target.closest("button")) c.classList.toggle("pv-on"); });

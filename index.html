@@ -348,6 +348,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
   animation:pulse 2s ease-in-out infinite;
 }
 .dev-badge{position:absolute;left:10px;bottom:10px;z-index:2;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:5px 9px;border-radius:6px;background:rgba(167,139,250,.92);color:#140a2e;box-shadow:0 0 14px rgba(167,139,250,.5)}
+.beta-badge{position:absolute;right:10px;bottom:10px;z-index:2;font-size:11px;font-weight:800;letter-spacing:1.5px;padding:5px 9px;border-radius:6px;background:linear-gradient(135deg,#ffd36b,#ff8a2b);color:#2a1300;box-shadow:0 0 16px rgba(255,170,60,.55);animation:betaGlow 2.4s ease-in-out infinite}
+@keyframes betaGlow{50%{box-shadow:0 0 26px rgba(255,170,60,.9)}}
 .dev-badge.ended{background:rgba(138,147,168,.92);box-shadow:none;color:#12151d}
 .card-note{font-size:13px;color:#d9ccff;background:rgba(167,139,250,.1);border-left:3px solid var(--soon);padding:6px 10px;border-radius:4px}
 .badge-new.upd{background:var(--browser);box-shadow:0 0 14px rgba(61,220,151,.55)}
@@ -879,6 +881,21 @@ const GAMES = [
     news: [{ date: "2026-12-12", text: "Neu auf Glutwerk: Fünf Nächte im Mondschein-Theater! Fünf Nächte, vier Animatronics, eine Custom Night. Mit Kopfhörern spielen.", en: "New on Glutwerk: Five Nights at the Moonlight Theater! Five nights, four animatronics, one Custom Night. Play with headphones." }],
   },
   {
+    title: "Kriminacht",
+    beta: true, // nur für Konten mit Beta- oder Admin-Tag sichtbar
+    platforms: ["pc", "mobile"],
+    modes: ["single"],
+    type: "browser",
+    url: "kriminacht/",
+    desc: "Logik-Krimi in der Villa: Stell alle Verdächtigen anhand der Aussagen auf ihren Platz und entlarve, wer mit dem Opfer allein war.",
+    desc_en: "Logic mystery in the mansion: use the statements to put every suspect in their place and unmask who was alone with the victim.",
+    tags_en: ["Puzzle", "Logic", "Mystery"],
+    tags: ["Rätsel", "Logik", "Krimi"],
+    colors: ["#1d1424", "#c4262e"],
+    added: "2026-12-18",
+    news: [{ date: "2026-12-18", text: "Beta: unendlich viele Fälle von 5×5 bis 8×8, täglich ein neuer Fall des Tages.", en: "Beta: endless cases from 5×5 to 8×8, plus a new case of the day every day." }],
+  },
+  {
     title: "Chronicles of the Forgotten",
     owner: true, // nur sichtbar mit Spielername foxy0561 (noch in Entwicklung)
     shots: ["shots/chronicles-1.jpg", "shots/chronicles-2.jpg", "shots/chronicles-3.jpg"],
@@ -898,12 +915,24 @@ const GAMES = [
 
 ];
 
-/* Spiele mit owner: true sind nur mit dem Spielernamen foxy0561 sichtbar (noch nicht öffentlich) */
-(function () {
-  let n = "";
+/* Unsichtbare Spiele:
+   - owner: true → nur mit dem Spielernamen foxy0561 oder dem Tag „admin“ sichtbar
+   - beta: true  → nur für Konten mit dem Tag „beta“ oder „admin“ (Tags vergibt Foxy im Admin-Menü, Tab Konten).
+   Die Tags kommen über konto.js vom Server (glutwerk-tags), das Spiel selbst prüft beim Start nochmal. */
+const ALLE_GAMES = GAMES.slice();
+function sichtbareSpiele() {
+  let n = "", tags = [];
   try { n = (localStorage.getItem("glutwerk-name") || "").trim().toLowerCase(); } catch (e) {}
-  for (let i = GAMES.length - 1; i >= 0; i--) if (GAMES[i].owner && n !== "foxy0561") GAMES.splice(i, 1);
-})();
+  try { tags = JSON.parse(localStorage.getItem("glutwerk-tags") || "[]") || []; } catch (e) {}
+  const admin = tags.includes("admin"), beta = admin || tags.includes("beta");
+  GAMES.length = 0;
+  ALLE_GAMES.forEach(g => {
+    if (g.owner && !(admin || n === "foxy0561")) return;
+    if (g.beta && !beta) return;
+    GAMES.push(g);
+  });
+}
+sichtbareSpiele();
 
 /* =========================================================
    Ab hier musst du nichts ändern
@@ -1052,6 +1081,8 @@ $("updates").addEventListener("click", e => {
   const g = GAMES.find(x => x.title === it.dataset.upd);
   if (g) document.querySelector(`#grid [data-play="${CSS.escape(g.title)}"],#grid [data-dl="${CSS.escape(g.title)}"]`)?.click();
 });
+/* Beta-Tag bekommen oder verloren: Liste neu aufbauen */
+window.addEventListener("glutwerk-tags", () => { sichtbareSpiele(); try { renderNews(); renderGrid(); renderHero(); } catch (e) {} });
 fetch("updates.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).then(d => {
   UPD = (d && d.games) || {};
   renderNews(); renderGrid(); renderHero();
@@ -1102,7 +1133,7 @@ function actionHTML(g, big) {
 
 function renderHero() {
   // Oben groß: das zuletzt aktualisierte Spiel mit Bild (ohne Update-Daten das mit featured: true)
-  const frisch = Object.keys(UPD).length ? GAMES.filter(x => !x.ended && x.type !== "soon" && x.shots && x.shots.length).sort((a, b) => updScore(b) - updScore(a))[0] : null;
+  const frisch = Object.keys(UPD).length ? GAMES.filter(x => !x.ended && !x.beta && !x.owner && x.type !== "soon" && x.shots && x.shots.length).sort((a, b) => updScore(b) - updScore(a))[0] : null;
   const g = frisch || GAMES.find(x => x.featured) || GAMES[0];
   if (!g) { $("hero").style.display = "none"; return; }
   $("hero").innerHTML = `
@@ -1134,6 +1165,7 @@ function renderGrid() {
         <div class="cover-art" style="${coverStyle(g)}">${coverHTML(g)}</div>
         <div class="badge ${g.type}">${LABELS[g.type]}</div>
         ${g.dev ? `<div class="dev-badge">${esc(devLabel(g))}</div>` : ""}
+        ${g.beta ? `<div class="beta-badge" title="${L("Nur für Beta-Tester sichtbar", "Only visible to beta testers")}">🔒 BETA</div>` : ""}
         ${g.ended ? `<div class="dev-badge ended">${esc(devText(g.ended))}</div>` : ""}
         ${liveBadge(g)}
         ${status(g) === "new" ? `<div class="badge-new">${L("NEU", "NEW")}</div>` : status(g) === "upd" ? `<div class="badge-new upd">UPDATE</div>` : ""}
@@ -1308,7 +1340,7 @@ function glutOnStart(g) {
   if (!s.played[id]) {
     s.played[id] = today(); glutSave(s);
     glutAdd(GLUT.newGame, L("Neues Spiel entdeckt", "New game discovered"), esc(g.title) + L(" zum ersten Mal gestartet.", " started for the first time."));
-    const playable = GAMES.filter(x => x.url && x.type !== "soon").map(gameId);
+    const playable = GAMES.filter(x => x.url && x.type !== "soon" && !x.beta && !x.owner).map(gameId);
     if (!s.allBonus && playable.every(p => s.played[p])) {
       s.allBonus = true; glutSave(s);
       setTimeout(() => glutAdd(GLUT.allGames, L("Alle Spiele gespielt!", "Played every game!"), L("Du hast jedes Glutwerk-Spiel ausprobiert.", "You tried every Glutwerk game.") + PACK_LINK), 1200);

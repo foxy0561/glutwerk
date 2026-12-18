@@ -83,6 +83,8 @@ main{max-width:1180px;margin:0 auto;padding:28px}
 .kname{font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .kmeta{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
 .knote{font-size:12px;color:var(--accent2);margin-top:3px;white-space:pre-wrap;word-break:break-word}
+.sbtn.tagon{border-color:#ffb347;color:#ffb347}
+.mbox label.tagchk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;width:100%;text-transform:none;letter-spacing:0;font-weight:500;color:var(--text,#e8ebf2);margin:4px 0}.tagchk small{color:var(--muted)}
 .badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(77,163,255,.16);color:var(--neu)}
 .badge.on{background:rgba(61,220,151,.16);color:var(--lob)}
 .kact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -261,7 +263,7 @@ function kSichtbar() {
   let l = konten.filter(k =>
     (!t || (k.name + " " + (k.notiz || "")).toLowerCase().includes(t)) &&
     (kFilter === "alle" || (kFilter === "heute" && now - new Date(k.zuletzt) < 864e5) || (kFilter === "neu" && now - new Date(k.erstellt) < 7 * 864e5) ||
-      (kFilter === "ungelesen" && k.ungelesen > 0) || (kFilter === "notiz" && k.notiz)));
+      (kFilter === "ungelesen" && k.ungelesen > 0) || (kFilter === "notiz" && k.notiz) || (kFilter === "beta" && (k.tags || []).length)));
   const cmp = { aktiv: (a, b) => new Date(b.zuletzt) - new Date(a.zuletzt), neu: (a, b) => new Date(b.erstellt) - new Date(a.erstellt),
     name: (a, b) => a.name.localeCompare(b.name, "de"), glut: (a, b) => b.glut - a.glut, besuche: (a, b) => b.besuche - a.besuche }[kSort];
   return l.sort(cmp);
@@ -276,7 +278,7 @@ function kontenHTML() {
       <div class="stat"><b style="color:var(--lob)">${heute}</b><span>Aktiv in den letzten 24 Std.</span></div>
       <div class="stat"><b style="color:var(--neu)">${neu}</b><span>Neu in den letzten 7 Tagen</span></div>
     </div>
-    <div class="kbar">${kc("alle", "Alle")}${kc("heute", "Heute aktiv")}${kc("neu", "Neu (7 Tage)")}${kc("ungelesen", "Ungelesene Nachricht")}${kc("notiz", "Mit Notiz")}
+    <div class="kbar">${kc("alle", "Alle")}${kc("heute", "Heute aktiv")}${kc("neu", "Neu (7 Tage)")}${kc("ungelesen", "Ungelesene Nachricht")}${kc("notiz", "Mit Notiz")}${kc("beta", `🔒 Beta/Admin (${konten.filter(k => (k.tags || []).length).length})`)}
       <select class="sel" id="ks">${[["aktiv", "Zuletzt aktiv"], ["neu", "Neueste zuerst"], ["name", "Name A–Z"], ["glut", "Meiste Glut"], ["besuche", "Meiste Besuche"]].map(([v, t]) => `<option value="${v}"${kSort === v ? " selected" : ""}>${t}</option>`).join("")}</select>
       <input class="search" id="kq" placeholder="Name oder Notiz suchen…" value="${esc(kq)}"></div>
     <div class="kbar">
@@ -288,13 +290,23 @@ function kontenHTML() {
         <input type="checkbox" data-ksel="${k.device}"${sel.has(k.device) ? " checked" : ""} aria-label="Auswählen">
         <div class="kav">${AVE[k.avatar] || "👤"}</div>
         <div>
-          <div class="kname">${esc(k.name)}${k.neuer_name ? `<span class="badge">Umbenennung wartet</span>` : ""}${k.ungelesen ? `<span class="badge">${k.ungelesen} ungelesen</span>` : ""}</div>
+          <div class="kname">${esc(k.name)}${k.device === meinGeraet ? `<span class="badge" style="background:rgba(61,220,151,.16);color:var(--lob)">Dieses Gerät</span>` : ""}${tagBadges(k)}${k.neuer_name ? `<span class="badge">Umbenennung wartet</span>` : ""}${k.ungelesen ? `<span class="badge">${k.ungelesen} ungelesen</span>` : ""}</div>
           <div class="kmeta">Zuletzt ${ago(k.zuletzt)} · ${k.besuche} ${k.besuche === 1 ? "Besuch" : "Besuche"} · seit ${new Date(k.erstellt).toLocaleDateString("de-DE")} · ${k.glut.toLocaleString("de-DE")} Glut (vom Gerät gemeldet) · ${k.nachrichten} Nachr.</div>
           ${k.notiz ? `<div class="knote">📝 ${esc(k.notiz)}</div>` : ""}
         </div>
-        <div class="kact"><button class="sbtn" data-ksend="${k.device}">✉ Nachricht</button><button class="sbtn" data-kedit="${k.device}">✎ Bearbeiten</button><button class="sbtn" data-khist="${k.device}">Verlauf</button><button class="sbtn del" data-kdel="${k.device}">Löschen</button></div>
+        <div class="kact"><button class="sbtn${hatTag(k, "beta") ? " tagon" : ""}" data-kbeta="${k.device}" title="Beta-Tester sehen und spielen unsichtbare Spiele">${hatTag(k, "beta") ? "🔒 Beta entfernen" : "🔓 Beta geben"}</button><button class="sbtn" data-ksend="${k.device}">✉ Nachricht</button><button class="sbtn" data-kedit="${k.device}">✎ Bearbeiten</button><button class="sbtn" data-khist="${k.device}">Verlauf</button><button class="sbtn del" data-kdel="${k.device}">Löschen</button></div>
       </div>`).join("") : `<div class="empty">${konten.length ? "Kein Konto passt zu dieser Auswahl." : "Noch keine Konten. Sie erscheinen hier, sobald jemand Glutwerk mit einem Namen besucht (alte Besucher beim nächsten Besuch)."}</div>`}</div>
     <p style="color:var(--muted);font-size:12px;margin-top:12px;line-height:1.5">Es gibt kein Login, ein Konto ist ein Gerät mit Name. Wer Browser-Daten löscht oder ein anderes Gerät nutzt, erscheint als neues Konto. „Löschen“ entfernt nur den Eintrag hier, nicht den Spielstand auf dem Gerät; kommt die Person wieder, taucht sie neu auf. Glut-Stand ist vom Gerät gemeldet und nicht geprüft.</p>`;
+}
+const meinGeraet = (() => { try { return localStorage.getItem("glutwerk-device") || ""; } catch (e) { return ""; } })();
+const hatTag = (k, t) => (k.tags || []).includes(t);
+const TAGS = { beta: ["🔒 Beta", "#ffb347"], admin: ["👑 Admin", "#ff6a5e"] };
+function tagBadges(k) { return (k.tags || []).map(t => TAGS[t] ? `<span class="badge" style="background:color-mix(in srgb,${TAGS[t][1]} 18%,transparent);color:${TAGS[t][1]}">${TAGS[t][0]}</span>` : "").join(""); }
+async function setzeTags(id, tags) {
+  const t = await rpc("glutwerk_admin_konto_tags", { p_pass: pass, p_device: id, p_tags: tags });
+  const k = kBy(id); if (k) k.tags = t || [];
+  if (id === meinGeraet) { try { localStorage.setItem("glutwerk-tags", JSON.stringify(t || [])); } catch (e) {} }
+  return t;
 }
 function modal(html) {
   const m = document.createElement("div"); m.className = "mdl"; m.innerHTML = `<div class="mbox">${html}</div>`; document.body.appendChild(m);
@@ -345,6 +357,9 @@ function editDialog(id) {
   const k = kBy(id); if (!k) return;
   const m = modal(`<h2>Konto bearbeiten</h2><div class="sub">Eine Umbenennung gilt beim nächsten Besuch automatisch auf dem Gerät, in allen Spielen. Die Notiz sieht nur du.</div>
     <label>Name (max. 20 Zeichen)</label><input class="inp" id="eName" maxlength="20" value="${esc(k.name)}">
+    <label>Tags</label><div class="mrow">
+      <label class="tagchk"><input type="checkbox" id="eBeta"${hatTag(k, "beta") ? " checked" : ""}> 🔒 Beta-Tester <small>(sieht unsichtbare Spiele)</small></label>
+      <label class="tagchk"><input type="checkbox" id="eAdmin"${hatTag(k, "admin") ? " checked" : ""}> 👑 Admin <small>(sieht alles, auch Entwickler-Spiele)</small></label></div>
     <label>Notiz (privat)</label><textarea id="eNote" maxlength="500" placeholder="z. B. Freund aus der Schule, schon einmal verwarnt …">${esc(k.notiz || "")}</textarea>
     <div class="err" id="eErr"></div>
     <div class="mbtns"><button class="btn ghost" id="eNo">Abbrechen</button><button class="btn" id="eGo">Speichern</button></div>`);
@@ -354,6 +369,8 @@ function editDialog(id) {
     if (!name) { m.querySelector("#eErr").textContent = "Der Name darf nicht leer sein."; return; }
     try {
       await rpc("glutwerk_admin_konto_edit", { p_pass: pass, p_device: id, p_name: name !== k.name ? name : null, p_notiz: note });
+      const tags = [m.querySelector("#eBeta").checked && "beta", m.querySelector("#eAdmin").checked && "admin"].filter(Boolean);
+      if (tags.join() !== (k.tags || []).slice().sort().join()) await setzeTags(id, tags);
       m.zu(); await ladeKonten(pass); showDash(); ok("Gespeichert.");
     } catch (e) { m.querySelector("#eErr").textContent = e.message; }
   };
@@ -378,6 +395,13 @@ function kontenBind() {
   const s1 = $("kSendSel"); if (s1) s1.onclick = () => sel.size && sendDialog([...sel]);
   const s2 = $("kSendAll"); if (s2) s2.onclick = () => konten.length && sendDialog("alle");
   document.querySelectorAll("[data-ksend]").forEach(b => b.onclick = () => sendDialog([b.dataset.ksend]));
+  document.querySelectorAll("[data-kbeta]").forEach(b => b.onclick = async () => {
+    const k = kBy(b.dataset.kbeta); if (!k) return;
+    const an = !hatTag(k, "beta"), tags = (k.tags || []).filter(t => t !== "beta").concat(an ? ["beta"] : []);
+    b.disabled = true;
+    try { await setzeTags(k.device, tags); showDash(); ok(an ? `${k.name} ist jetzt Beta-Tester. Gilt beim nächsten Besuch.` : `Beta-Tag von ${k.name} entfernt.`); }
+    catch (e) { b.disabled = false; alertMsg(e.message); }
+  });
   document.querySelectorAll("[data-kedit]").forEach(b => b.onclick = () => editDialog(b.dataset.kedit));
   document.querySelectorAll("[data-khist]").forEach(b => b.onclick = () => histDialog(b.dataset.khist));
   document.querySelectorAll("[data-kdel]").forEach(b => b.onclick = async () => {

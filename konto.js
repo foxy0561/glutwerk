@@ -153,6 +153,17 @@
     setTimeout(() => inp.focus({ preventScroll: true }), 80);
   }
 
+  /* Tags (Beta-Tester, Admin): vom Server, hier zwischengespeichert für die Spieleliste.
+     Versteckte Spiele prüfen beim Start nochmal selbst beim Server (glutwerk_meine_tags). */
+  function getTags() { try { return JSON.parse(store("glutwerk-tags") || "[]") || []; } catch (e) { return []; } }
+  function setzeTags(t) {
+    t = t.filter(x => typeof x === "string");
+    const alt = JSON.stringify(getTags()), neu = JSON.stringify(t);
+    if (alt === neu) return;
+    store("glutwerk-tags", neu);
+    try { window.dispatchEvent(new CustomEvent("glutwerk-tags", { detail: t })); } catch (e) {}
+  }
+
   let letzter = 0, laeuft = false;
   function sync() {
     const name = P.getName();
@@ -165,6 +176,7 @@
         P.setName(res.name);
         try { window.dispatchEvent(new CustomEvent("glutwerk-profil")); } catch (e) {}
       }
+      if (Array.isArray(res.tags)) setzeTags(res.tags);
       if (res.name_problem) wennFrei(() => nameFenster(res.name_problem));
       const liste = (res.nachrichten || []).filter(m => m && m.id);
       if (liste.length && !res.name_problem) wennFrei(() => zeigen(liste));
@@ -177,5 +189,5 @@
   setInterval(() => { if (!document.hidden && P.ready && Date.now() - letzter > 5 * 60e3) sync(); }, 60e3);
   /* Name oder Bild später geändert: beim nächsten Mal mitschicken */
   window.addEventListener("glutwerk-profil", () => { setTimeout(sync, 1500); });
-  window.GlutwerkKonto = { sync };
+  window.GlutwerkKonto = { sync, getTags, hatZugang: () => getTags().some(t => t === "beta" || t === "admin") };
 })();

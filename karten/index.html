@@ -1175,7 +1175,7 @@ function geschenkRow() {
   const p = geschenkGet();
   if (!p.glut && !p.inferno) return "";
   return `<div class="free-row ready"><div class="free-ic">🎄</div>
-    <div class="free-t"><b>${L("Event-Packs", "Event packs")}</b><span>${L("Geschenke aus dem Adventskalender, zufällige Karten.", "Gifts from the Advent calendar, random cards.")}</span></div>
+    <div class="free-t"><b>${L("Geschenk-Packs", "Gift packs")}</b><span>${L("Geschenke aus Events und Level-Belohnungen, zufällige Karten.", "Gifts from events and level rewards, random cards.")}</span></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">${["glut", "inferno"].filter(k => p[k]).map(k => `<button class="buy free-b" data-geschenk="${k}">${p[k]}× ${esc(PACKS[k].name)}</button>`).join("")}</div></div>`;
 }
 window.addEventListener("glutwerk-events", () => { try { renderGlut(); } catch (e) {} });
@@ -1780,5 +1780,6 @@ window.__sfx = sfx;
 <script src="../events.js"></script>
 <script src="../melden.js"></script>
 <script src="../erfolge.js"></script>
+<script src="../level.js"></script>
 </body>
 </html>

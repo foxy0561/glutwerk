@@ -31,6 +31,7 @@
   const dr = () => json("drako-save-v1", {}) || {};
   const gw = () => json("glutwerk-glut-state", {}) || {};
   const cards = () => json("glutwerk-cards", {}) || {};
+  const lvl = () => (json("glutwerk-level", {}) || {}).lv || 1;
   const hat = id => !!(json("glutwerk-erfolge", {}) || {})[id];
 
   const SPIELE = {
@@ -55,6 +56,10 @@
     { id: "gw-serie30", spiel: "glutwerk", stufe: "legendaer", name: "Glut im Blut", desc: "Schau 30 Tage in Folge vorbei.", name_en: "Embers in the Blood", desc_en: "Visit 30 days in a row.", check: () => (gw().streak || 0) >= 30 },
     { id: "gw-tuerchen5", spiel: "glutwerk", stufe: "leicht", name: "Türchen-Öffner", desc: "Öffne 5 Türchen im Adventskalender.", name_en: "Door Opener", desc_en: "Open 5 doors in the Advent calendar.", check: () => ((json("glutwerk-event-stats", {}) || {}).tuerchen || 0) >= 5 },
     { id: "gw-tuerchen24", spiel: "glutwerk", stufe: "mittel", name: "Bescherung", desc: "Öffne alle 24 Türchen des Adventskalenders.", name_en: "Gift Time", desc_en: "Open all 24 doors of the Advent calendar.", check: () => ((json("glutwerk-event-stats", {}) || {}).komplett || 0) >= 1 },
+    { id: "gw-level5", spiel: "glutwerk", stufe: "leicht", name: "Glimmer", desc: "Erreiche Level 5.", name_en: "Glimmer", desc_en: "Reach level 5.", check: () => lvl() >= 5 },
+    { id: "gw-level15", spiel: "glutwerk", stufe: "mittel", name: "Feuerhüter", desc: "Erreiche Level 15.", name_en: "Fire Keeper", desc_en: "Reach level 15.", check: () => lvl() >= 15 },
+    { id: "gw-level30", spiel: "glutwerk", stufe: "schwer", name: "Flammenmeister", desc: "Erreiche Level 30.", name_en: "Flame Master", desc_en: "Reach level 30.", check: () => lvl() >= 30 },
+    { id: "gw-level50", spiel: "glutwerk", stufe: "legendaer", name: "Phönix", desc: "Erreiche Level 50.", name_en: "Phoenix", desc_en: "Reach level 50.", check: () => lvl() >= 50 },
     { id: "gw-pack10", spiel: "glutwerk", stufe: "leicht", name: "Packratte", desc: "Öffne 10 Kartenpacks.", name_en: "Pack Rat", desc_en: "Open 10 card packs.", check: () => (cards().packs || 0) >= 10 },
     { id: "gw-pack50", spiel: "glutwerk", stufe: "schwer", name: "Sammelwut", desc: "Öffne 50 Kartenpacks.", name_en: "Collecting Frenzy", desc_en: "Open 50 card packs.", check: () => (cards().packs || 0) >= 50 },
     { id: "gw-set", spiel: "glutwerk", stufe: "mittel", name: "Set komplett", desc: "Sammle alle Karten eines Sets.", name_en: "Set Complete", desc_en: "Collect every card of a set.", check: () => Object.keys(cards().sets || {}).length >= 1 },
@@ -253,6 +258,15 @@
   }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  /* Level und Jahresrückblick (level.js liegt neben dieser Datei) wird in jedem Spiel mitgeladen, damit Spielzeit und XP überall zählen */
+  try {
+    const cs = document.currentScript;
+    if (cs && cs.src && !window.GlutwerkLevel && !window.__gwLevelLoading) {
+      window.__gwLevelLoading = 1;
+      const sc = document.createElement("script"); sc.src = cs.src.replace(/erfolge\.js(\?.*)?$/, "level.js$1"); sc.async = true;
+      (document.head || document.documentElement).appendChild(sc);
+    }
+  } catch (x) {}
   window.ERFOLGE = E;
   window.Erfolge = { liste: E, spiele: SPIELE, hat, pruefen, glutFor, nameOf, descOf, freigeschaltet: () => json("glutwerk-erfolge", {}) || {} };
 

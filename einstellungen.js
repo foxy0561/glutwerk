@@ -168,6 +168,7 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
   function stashGet(id) { try { return JSON.parse(store(STASH + id)) || {}; } catch (e) { return {}; } }
   function accSnapshot() { const o = {}; accKeys().forEach(k => { const v = store(k); if (v !== null) o[k] = v; }); return o; }
   function accApply(data) {
+    window.__gwSilent = true;   // Wechsel ist kein Verdienst für Glut-Statistik und XP
     accKeys().forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     Object.entries(data || {}).forEach(([k, v]) => { if (typeof v === "string" && isOwn(k)) store(k, v); });
   }
@@ -498,7 +499,7 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
           titel: L("Sicherung laden?", "Load backup?"),
           html: `<ul><li>${L("Dein aktueller Fortschritt auf diesem Gerät wird durch die Sicherung ersetzt.", "Your current progress on this device is replaced by the backup.")}</li><li>${Object.keys(keys).length} ${L("Einträge werden geladen.", "entries will be loaded.")}</li></ul>`,
           wort: [L("LADEN", "LOAD"), "LADEN", "LOAD"], knopf: L("Sicherung laden", "Load backup"),
-          aktion: async () => { window.__gwGone = true; wipeKeys(false); Object.entries(keys).forEach(([k, v]) => store(k, v)); location.reload(); },
+          aktion: async () => { window.__gwGone = true; window.__gwSilent = true; wipeKeys(false); Object.entries(keys).forEach(([k, v]) => store(k, v)); location.reload(); },
         });
       }).catch(err => { bm.className = "ge-msg err"; bm.textContent = err.message; });
     };

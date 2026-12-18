@@ -441,6 +441,18 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
 /* Feedback */
 .footer-fb{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 
+/* ---------- Mittlere Breiten: Leiste passt (Freunde, Events, Zahnrad brauchen Platz) ---------- */
+@media (min-width:641px) and (max-width:1500px){
+  header{gap:12px;padding:12px 20px}
+  .launcher-btn .lb-text,.launcher-btn .soon-tag{display:none}
+  .launcher-btn{padding:8px 10px}
+  .search{min-width:0;flex:0 1 220px}
+}
+@media (min-width:641px) and (max-width:1150px){
+  header{flex-wrap:wrap;row-gap:8px}
+  .nav{order:10;width:100%;justify-content:space-between}
+  .nav a{flex:1;text-align:center}
+}
 /* ---------- Handy ---------- */
 @media (max-width:640px){
   header{padding:12px 16px;gap:12px}

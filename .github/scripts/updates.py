@@ -16,6 +16,13 @@ EXTERN = {"https://foxy0561.github.io/Kiko-H-pft/": "foxy0561/Kiko-H-pft"}
 MAX_ITEMS = 12
 NOW = datetime.now(timezone.utc)
 
+def split_en(msg):
+    """'Spiel: Deutscher Text || English text' -> ('Spiel: Deutscher Text', 'English text')"""
+    if " || " in msg:
+        de, en = msg.split(" || ", 1)
+        return de.strip(), en.strip()
+    return msg, None
+
 def clean(msg):
     """'Ameisenbau 2.3.5: Regen flutet ...' -> 'v2.3.5 · Regen flutet ...'"""
     msg = msg.strip()
@@ -37,11 +44,15 @@ def entry(commits):
     n14 = sum(1 for d, _ in commits if datetime.fromisoformat(d) >= seit)
     items, seen = [], set()
     for d, s in commits:
+        s, en = split_en(s)
         t = clean(s)
         if t in seen:
             continue
         seen.add(t)
-        items.append({"d": d[:10], "t": t})
+        item = {"d": d[:10], "t": t}
+        if en:
+            item["en"] = clean(s.split(":", 1)[0] + ": " + en) if ":" in s[:40] else en
+        items.append(item)
         if len(items) >= MAX_ITEMS:
             break
     return {"last": commits[0][0], "n14": n14, "items": items}

@@ -1015,7 +1015,8 @@ function cardNews(g) {
 const fmtDate = d => { const [y, m, t] = d.split("-"); return EN ? `${m}/${t}/${y}` : `${t}.${m}.${y}`; };
 
 /* ---- Updates: kommen automatisch aus updates.json (wird bei jedem Push neu erzeugt) ---- */
-let UPD = {};
+let UPD = {}, UPDEN = {};
+const updTxt = i => (EN && (i.en || UPDEN[i.t])) || i.t;
 const gKey = g => g.url || "";
 function lastUpdate(g) {
   const u = UPD[gKey(g)], d = [g.added, g.updated, ...(g.news || []).map(n => n.date)].filter(Boolean);
@@ -1037,13 +1038,13 @@ function renderNews() {
   const add = (g, d, t) => { const k = g.title + d + t; if (!seen.has(k)) { seen.add(k); items.push({ g, d, t }); } };
   GAMES.forEach(g => {
     const u = UPD[gKey(g)];
-    if (u) u.items.forEach(i => add(g, i.d, i.t));
+    if (u) u.items.forEach(i => add(g, i.d, updTxt(i)));
     (g.news || []).forEach(n => add(g, n.date, (EN && n.en) || n.text));
   });
   const K = UPD["karten/"];
-  if (K) K.items.forEach(i => add({ title: L("Karten", "Cards"), karten: true, colors: ["#b26bff", "#ff6ad5"] }, i.d, i.t));
+  if (K) K.items.forEach(i => add({ title: L("Karten", "Cards"), karten: true, colors: ["#b26bff", "#ff6ad5"] }, i.d, updTxt(i)));
   const GW = UPD["glutwerk/"];
-  if (GW) GW.items.forEach(i => add({ title: "Glutwerk", seite: true, colors: ["#ff6a2b", "#ffb347"] }, i.d, i.t));
+  if (GW) GW.items.forEach(i => add({ title: "Glutwerk", seite: true, colors: ["#ff6a2b", "#ffb347"] }, i.d, updTxt(i)));
   items.sort((a, b) => b.d.localeCompare(a.d));
   // Alles vom selben Spiel am selben Tag zu einem Eintrag zusammenfassen
   const grp = [];
@@ -1067,7 +1068,7 @@ function renderNews() {
   $("updates").className = "upd kurz";
   updKurz = list[0] ? `${list[0].g.title} · ${relDay(list[0].d)}` : "";
   $("updates").innerHTML = `<h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>Updates <small>${esc(updKurz)}</small></h2>
-    <div class="upd-sub">${L("Was sich in den Spielen getan hat", "What changed in the games · notes in German")}</div>
+    <div class="upd-sub">${L("Was sich in den Spielen getan hat", "What changed in the games")}</div>
     <div class="upd-list">${rows}</div><button class="upd-more" type="button">${L("Alle Updates zeigen", "Show all updates")}</button>`;
   applySide();
 }
@@ -1083,8 +1084,9 @@ $("updates").addEventListener("click", e => {
 });
 /* Beta-Tag bekommen oder verloren: Liste neu aufbauen */
 window.addEventListener("glutwerk-tags", () => { sichtbareSpiele(); try { renderNews(); renderGrid(); renderHero(); } catch (e) {} });
-fetch("updates.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).then(d => {
+fetch("updates.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).then(async d => {
   UPD = (d && d.games) || {};
+  if (EN) { try { UPDEN = await fetch("updates-en.json").then(r => r.ok ? r.json() : {}); } catch (e) {} }
   renderNews(); renderGrid(); renderHero();
 }).catch(() => {});
 
@@ -1431,7 +1433,7 @@ function infoHTML(g) {
   const badges = [LABELS[g.type], g.dev ? devLabel(g) : "", g.ended ? devText(g.ended) : ""].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")
     + (onlineCounts[gameId(g)] ? `<span class="live">● ${liveText(onlineCounts[gameId(g)])}</span>` : "");
   const u = UPD[gKey(g)], items = (u && u.items ? u.items : []).slice(0, 4);
-  const news = items.length ? items.map(i => `<li><b>${esc(relDay(i.d))}</b>${esc(i.t.replace(/^v[\d.]+ · /, ""))}</li>`).join("")
+  const news = items.length ? items.map(i => `<li><b>${esc(relDay(i.d))}</b>${esc(updTxt(i).replace(/^v[\d.]+ · /, ""))}</li>`).join("")
     : (g.news || []).slice(-2).reverse().map(n => `<li><b>${esc(fmtDate(n.date))}</b>${esc((EN && n.en) || n.text)}</li>`).join("");
   const sid = erfSpielId(g);
   let erf = "";

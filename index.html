@@ -1008,7 +1008,7 @@ function devLabel(g) {
 function cardNews(g) {
   const st = status(g); if (!st) return "";
   const u = latestUpd(g);
-  if (st === "upd" && u) return `<div class="card-news"><b>${relDay(u.d)}:</b> ${esc(u.t.replace(/^v[\d.]+ · /, ""))}</div>`;
+  if (st === "upd" && u) return `<div class="card-news"><b>${relDay(u.d)}:</b> ${esc(updTxt(u).replace(/^v[\d.]+ · /, ""))}</div>`;
   const n = g.news && g.news[g.news.length - 1];
   return n ? `<div class="card-news">${esc((EN && n.en) || n.text)}</div>` : "";
 }
@@ -1050,7 +1050,7 @@ function renderNews() {
   const grp = [];
   items.forEach(i => {
     const last = grp.find(x => x.d === i.d && x.g.title === i.g.title);
-    if (last) last.ts.push(i.t); else grp.push({ g: i.g, d: i.d, ts: [i.t] });
+    if (last) last.ts.push(updTxt(i)); else grp.push({ g: i.g, d: i.d, ts: [updTxt(i)] });
   });
   const list = grp.slice(0, 30);
   if (!list.length) { $("updates").style.display = "none"; return; }

@@ -257,9 +257,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-18T12:14:32+01:00",
-   "n14": 39,
+   "last": "2026-12-18T14:01:09+01:00",
+   "n14": 40,
    "items": [
+    {
+     "d": "2026-12-18",
+     "t": "Gestalte deinen Laden – neue Wandfarben, Böden (Holz, Fliesen, Teppich, Sternenboden) und Neon-Schild im Reiter „Stil“; Optionen auf dem Handy besser lesbar"
+    },
     {
      "d": "2026-12-18",
      "t": "Auf dem Handy dreht man sich jetzt mit Wischen nach unten zu Fidel um – größerer Umdreh-Knopf und leichter antippbares Schock-Podest"
@@ -303,10 +307,6 @@
     {
      "d": "2026-12-15",
      "t": "Im eigenen Laden stehen jetzt Otto, Eula und Kasimir auf der Bühne und spielen Shows"
-    },
-    {
-     "d": "2026-12-15",
-     "t": "Fidel ist jetzt zu hören – hinter dir raschelt der Vorhang, Schritte kommen näher, er kichert und atmet (in Stereo); der Schock-Knopf wird nicht mehr vom Anruf verdeckt"
     }
    ]
   },
@@ -441,5 +441,5 @@
    ]
   }
  },
- "stand": "2026-12-18T11:14+00:00"
+ "stand": "2026-12-18T13:01+00:00"
 }

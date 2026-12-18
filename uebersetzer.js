@@ -3,6 +3,7 @@
    Einbau im <head> des Spiels (Reihenfolge wichtig):
      <script src="../lang.js"></script><script src="../uebersetzer.js"></script><script src="en.js"></script>
    en.js des Spiels:   window.GW_EN = { exact: { "Deutscher Text": "English text", ... }, pat: [[/regex/, "ersatz $1"], ...] };
+   - sub: [["Teiltext", "part"]] ersetzt Teilstücke in zusammengesetzten Texten (längste zuerst).
    - Zahlen im Schlüssel schreibt man als #  ("Welle # von #" → "Wave # of #"), sie werden der Reihe nach wieder eingesetzt.
    - Übersetzt werden Text im Seiteninhalt, title/placeholder/aria-label/alt, Canvas-Text (fillText/strokeText),
      alert/confirm/prompt und der Seitentitel. Eingaben der Spieler (input, textarea) bleiben unberührt.
@@ -28,6 +29,17 @@
     var P = D.pat || [];
     for (var k = 0; k < P.length; k++) {
       if (P[k][0].test(core)) return core.replace(P[k][0], P[k][1]);
+    }
+    // Teilstücke ersetzen (für zusammengesetzte Texte): D.sub = [["Deutsch", "English"], ...], längste zuerst
+    var S = D.sub;
+    if (S && S.length) {
+      if (!S._s) { S._s = S.slice().sort(function (a, b) { return b[0].length - a[0].length; }); }
+      var o = core, ch = false;
+      for (var q = 0; q < S._s.length; q++) {
+        var pair = S._s[q];
+        if (o.indexOf(pair[0]) >= 0) { o = o.split(pair[0]).join(pair[1]); ch = true; }
+      }
+      if (ch) return o;
     }
     return null;
   }

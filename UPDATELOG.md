@@ -1,5 +1,20 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-19 – Schwerpunkt C (Shardfall-Erfolge)
+- Shardfall: 3 neue Erfolge in `erfolge.js` (Auslöscher, 1.000 Gegner, mittel; Breites Arsenal, alle 7 Turmarten in einem Run, mittel; Undurchdringlich, 25 Türme gleichzeitig, schwer). Sie lesen nur bereits vorhandene Spiel-Erfolge aus `shardfall.save.v1`; Spielcode und Speicherformat unverändert; mit `name_en`/`desc_en`.
+- Getestet: Erfolge-Seite auf 1366 und 390 px mit gesetztem Spielstand: 2 richtige Erfolge freigeschaltet (+120 Glut), dritter bleibt zu, keine Skriptfehler.
+- Offen: nichts Neues.
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Foxys Welt: Kopfleiste mit lang.js übersetzen (B).
+2. Riftward: Menü- und Hauptbildschirm-Texte schrittweise mit lang.js übersetzen.
+3. Kammerwerk: lang.js einbinden und Texte übersetzen.
+4. Konto-Nachrichten-Fenster (`konto.js`) und Willkommens-Fenster (`profil.js`) auf Tastatur/Fokus prüfen.
+5. Ameisenbau oder Letzter Dreh: Fehlersuche auf dem Handy (A).
+
 ## 2026-12-18 – Schwerpunkt A (Fehler suchen: Kopfleiste auf PC/Tablet/Handy)
 - Behoben: Seit Freunde-, Events- und Zahnrad-Knopf in der Leiste sitzen, ragte sie auf der Startseite bei 1366 px um 86 px über den Rand (Zahnrad nicht erreichbar, bei 1024 px 428 px). Startseite: engere Abstände unter 1500 px, Launcher-Knopf nur als Symbol, Suche schrumpft; unter 1150 px rutscht die Tab-Leiste in eine zweite Zeile.
 - Behoben: Karten, Minecraft, Erfolge und Foxys Welt liefen bei Tablet-Breite (641–1000 px) ebenfalls über; Tabs rutschen jetzt in eine zweite Zeile. Foxys Welt auf dem Handy (390 px): Freunde- und Zahnrad-Knopf waren aus dem Bild geschoben, Tabs brechen jetzt um wie auf den anderen Seiten.

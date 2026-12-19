@@ -183,6 +183,9 @@
     { id: "sf-welle30", spiel: "shardfall", stufe: "schwer", name: "Unbeugsam", desc: "Erreiche Welle 30.", name_en: "Unbending", desc_en: "Reach wave 30.", check: () => !!sf().wave_30 },
     { id: "sf-albtraum", spiel: "shardfall", stufe: "legendaer", name: "Albtraumbezwinger", desc: "Gewinne auf Albtraum.", name_en: "Nightmare Breaker", desc_en: "Win on Nightmare.", check: () => !!sf().win_hard },
     { id: "sf-sammler", spiel: "shardfall", stufe: "schwer", name: "Erfolgsjäger", desc: "Schalte 15 Shardfall-Erfolge frei.", name_en: "Achievement Hunter", desc_en: "Unlock 15 Shardfall achievements.", check: () => Object.keys(sf()).length >= 15 },
+    { id: "sf-ausloescher", spiel: "shardfall", stufe: "mittel", name: "Auslöscher", desc: "Besiege insgesamt 1.000 Gegner in Shardfall.", name_en: "Annihilator", desc_en: "Defeat 1,000 enemies in total in Shardfall.", check: () => !!sf().hunter_1000 },
+    { id: "sf-arsenal", spiel: "shardfall", stufe: "mittel", name: "Breites Arsenal", desc: "Baue in Shardfall alle 7 Turmarten in einem Run.", name_en: "Broad Arsenal", desc_en: "Build all 7 tower types in a single Shardfall run.", check: () => !!sf().arsenal },
+    { id: "sf-festung", spiel: "shardfall", stufe: "schwer", name: "Undurchdringlich", desc: "Besitze in Shardfall gleichzeitig 25 Türme.", name_en: "Impenetrable", desc_en: "Own 25 towers at the same time in Shardfall.", check: () => !!sf().fortress_25 },
 
     // ---------- Riftward Defense (übernimmt die eigenen Erfolge) ----------
     { id: "rw-boss", spiel: "riftward", stufe: "mittel", name: "Bossjäger", desc: "Besiege einen Boss.", name_en: "Boss Hunter", desc_en: "Defeat a boss.", check: () => rw().has("boss_killer") },

@@ -2513,8 +2513,22 @@ function optClick(x,y){
 // Freigeschaltet nach Nacht 5. Spielstand in save.laden (neues Feld, alte Spielstände bleiben gültig).
 // Bau-Modus: Sachen kaufen und aufs Raster stellen. Tag-Modus: Gäste kommen, du nimmst Bestellungen auf,
 // holst das Essen an der Theke ab und bringst es hin. Ruf (0–5 Sterne) bestimmt, wie viele Gäste kommen.
-const LG={x:40,y:112,c:12,r:8,s:66};
+const LG={x:40,y:112,c:12,r:8,s:66,k:1};
 const LTUER=[[5,7],[6,7]];
+// Ausbau (A8b): größere Läden. Die Welt bleibt in 66er-Zellen, gezeichnet wird verkleinert (LG.k), damit alles in dieselbe Fläche (792x528) passt.
+// Neue Spalten kommen links und rechts dazu (Gegenstände rücken eine Spalte nach rechts, der Eingang bleibt mittig), neue Zeilen unten.
+const LGROESSE=[{c:12,r:8,p:0},{c:14,r:9,p:600},{c:16,r:10,p:1500}];
+function lGroesse(n){const g=LGROESSE[clamp(n|0,0,LGROESSE.length-1)];LG.c=g.c;LG.r=g.r;LG.k=Math.min(1,792/(g.c*LG.s),528/(g.r*LG.s));
+  LTUER.length=0;LTUER.push([g.c/2-1,g.r-1],[g.c/2,g.r-1]);}
+const lTx=()=>LTUER[1][0];   // rechte Eingangs-Spalte; lPx(lTx()) = Mitte des Eingangs
+// Bildschirm ↔ Welt (für Maus/Finger im Laden)
+const lW=(x,y)=>[LG.x+(x-LG.x)/LG.k,LG.y+(y-LG.y)/LG.k];
+function lWeltAn(){ctx.save();ctx.translate(LG.x,LG.y);ctx.scale(LG.k,LG.k);ctx.translate(-LG.x,-LG.y);}
+function lAusbau(n){const l=save.laden,alt=l.groesse||0,g=LGROESSE[n];if(!g||n!==alt+1)return;
+  if(l.geld<g.p){lMsg('Nicht genug Geld.');SFX.dead();return;}
+  const dx=g.c/2-1-(LGROESSE[alt].c/2-1);for(const it of l.items)it.x+=dx;
+  l.geld-=g.p;l.groesse=n;lGroesse(n);L.held=null;L.sel=-1;L.grVor=-1;persist();SFX.door();tone(523,0.2,{gain:0.06});tone(784,0.3,{gain:0.06,when:0.15});
+  if(n>=LGROESSE.length-1)(window.glutwerkErfolg||function(){})('mt-laden-gross');}
 const KATALOG=[
   {id:'theke',n:'Theke',p:120,w:2,h:1,info:'Pflicht: hier wird gekocht'},
   {id:'tisch',n:'Tisch',p:30,w:1,h:1,plaetze:2,info:'2 Plätze'},
@@ -2630,6 +2644,8 @@ function ladenSave(){if(!save.laden||typeof save.laden!=='object')save.laden={};
   l.lookHat=Array.isArray(l.lookHat)?l.lookHat.filter(x=>typeof x==='string'):[];
   const lk=l.look&&typeof l.look==='object'?l.look:{};l.look={};
   for(const k in LLOOK){const id=lk[k];l.look[k]=LLOOK[k].some(o=>o.id===id)&&(LLOOK[k][0].id===id||l.lookHat.includes(k+':'+id))?id:LLOOK[k][0].id;}
+  // Ausbau (neu, alte Spielstände: kleinster Laden)
+  l.groesse=clamp(Math.floor(+l.groesse||0),0,LGROESSE.length-1);lGroesse(l.groesse);
   return l;}
 // ---- Admin-Test (nur nach Login im Glutwerk-Admin-Menü im selben Tab) ----
 // Eigener Test-Laden mit viel Geld; der echte Spielstand und die Erfolge bleiben unberührt.
@@ -2676,7 +2692,7 @@ function openLaden(){ladenSave();L={mode:'bau',tab:'bau',sel:-1,rot:0,held:null,
   // offene Nachtschicht vom letzten Mal (Laden mittendrin verlassen)
   if(save.laden.nachtOffen){if(lFigAktiv().length){L.mode='nstart';L.nT=0;L.einnahmen=save.laden.nachtOffen.e||0;}else{delete save.laden.nachtOffen;persist();}}}
 function lMsg(m){L.msg=m;L.msgT=2.6;}
-function lTab(t){L.tab=t;L.sel=-1;L.held=null;L.lookVor=null;}
+function lTab(t){L.tab=t;L.sel=-1;L.held=null;L.lookVor=null;L.grVor=-1;}
 // Speisekarte: Gericht kaufen oder an-/ausschalten
 function lSpeise(k){const l=save.laden;
   if(!l.karte.includes(k.id)){if(l.geld<k.p){lMsg('Nicht genug Geld.');SFX.dead();return;}
@@ -2690,7 +2706,7 @@ function lDim(it,r){const k=KAT[it.id];r=r===undefined?(it.r||0):r;return r%2?[k
 function lStats(){let plaetze=0,spass=0,stil=0,theke=null,automaten=0;
   for(const it of save.laden.items){const k=KAT[it.id];if(!k)continue;plaetze+=k.plaetze||0;spass+=k.spass||0;stil+=k.stil||0;if(k.id==='theke'&&!theke)theke=it;if(k.id==='automat')automaten++;}
   for(const f of lFigAktiv()){spass+=f.spass;stil+=f.stil;}
-  {const lk=save.laden.look||{};if(lk.wand&&lk.wand!==LWAND[0].id)stil++;if(lk.boden&&lk.boden!==LBODEN[0].id)stil++;}
+  {const lk=save.laden.look||{};if(lk.wand&&lk.wand!==LWAND[0].id)stil++;if(lk.boden&&lk.boden!==LBODEN[0].id)stil++;stil+=save.laden.groesse||0;}
   return{plaetze,spass,stil,theke,automaten};}
 function lFree(x,y,w,h,skip){if(x<0||y<0||x+w>LG.c||y+h>LG.r)return false;
   for(const[tx,ty]of LTUER)if(tx>=x&&tx<x+w&&ty>=y&&ty<y+h)return false;
@@ -2743,7 +2759,7 @@ function lNachbarn(it,prev){const[w,h]=lDim(it),out=[];
   for(let y=it.y-1;y<=it.y+h;y++)for(let x=it.x-1;x<=it.x+w;x++){if(x<0||y<0||x>=LG.c||y>=LG.r)continue;if(x>=it.x&&x<it.x+w&&y>=it.y&&y<it.y+h)continue;
     if((x<it.x||x>=it.x+w)&&(y<it.y||y>=it.y+h))continue;if(prev[y*LG.c+x]!==-2)out.push(y*LG.c+x);}return out;}
 // Platz des Kellners, wenn er nichts zu tun hat: neben der Theke (sonst am Eingang)
-function lKelHeim(){const t=lStats().theke,prev=lBFS(lGrid());if(t){const n=lNachbarn(t,prev);if(n.length)return lCellPt(n[0]);}return{x:lPx(6),y:lPy(7)+LG.s/2};}
+function lKelHeim(){const t=lStats().theke,prev=lBFS(lGrid());if(t){const n=lNachbarn(t,prev);if(n.length)return lCellPt(n[0]);}return{x:lPx(lTx()),y:lPy(LG.r-1)+LG.s/2};}
 // Weg des Kellners von seiner Position zu einer der Zielzellen (Punkte, abgekürzt wo frei)
 function lKelWeg(k,ziele){const grid=lGrid();let[cx,cy]=lCell(k.x,k.y);cx=clamp(cx,0,LG.c-1);cy=clamp(cy,0,LG.r-1);
   const cells=ziele.length?nWeg(cy*LG.c+cx,ziele,grid):null;if(!cells)return null;
@@ -2801,7 +2817,7 @@ function lRoute(seat,grid,prev){grid=grid||lGrid();prev=prev||lBFS(grid);const e
 function lErreichbar(){const grid=lGrid(),prev=lBFS(grid);return lSeats().filter(s=>lSeatCell(s,prev)>=0);}
 const GCOL=['#c84a3a','#3a7ac8','#4aa86a','#d8a030','#9a5ac8','#d86aa0','#5ab8c0'];
 function lSpawnGuest(){const taken=new Set(L.guests.map(g=>g.seat.key)),grid=lGrid(),prev=lBFS(grid),free=lSeats().filter(s=>!taken.has(s.key)&&lSeatCell(s,prev)>=0);if(!free.length)return;
-  const kind=Math.random()<0.3,seat=free[Math.floor(Math.random()*free.length)],dx=lPx(6),dy=lPy(8)+20,path=lRoute(seat,grid,prev)||[{x:seat.x,y:seat.y}];
+  const kind=Math.random()<0.3,seat=free[Math.floor(Math.random()*free.length)],dx=lPx(lTx()),dy=lPy(LG.r)+20,path=lRoute(seat,grid,prev)||[{x:seat.x,y:seat.y}];
   L.guests.push({x:dx,y:dy,seat,path,pi:0,state:'kommt',t:0,pat:0,col:GCOL[Math.floor(Math.random()*GCOL.length)],kind,essen:lWahl(kind),mood:1});}
 function lWalk(g,tx,ty,dt){const dx=tx-g.x,dy=ty-g.y,d=Math.hypot(dx,dy),sp=130*dt;if(d<=sp){g.x=tx;g.y=ty;return true;}g.x+=dx/d*sp;g.y+=dy/d*sp;return false;}
 // Punkt für Punkt den Weg entlang; true, wenn am Ende angekommen
@@ -2810,7 +2826,7 @@ function lFollow(g,dt){if(!g.path||!g.path.length)return true;
   return g.pi>=g.path.length;}
 function lLeave(g,angry){g.state='geht';g.angry=angry;
   // denselben Weg zurück zum Eingang (ohne den Sitzplatz selbst)
-  const back=(g.path&&g.path.length>1)?g.path.slice(0,-1).reverse():[];back.push({x:lPx(6),y:lPy(8)+30});g.path=back;g.pi=0;
+  const back=(g.path&&g.path.length>1)?g.path.slice(0,-1).reverse():[];back.push({x:lPx(lTx()),y:lPy(LG.r)+30});g.path=back;g.pi=0;
   // was noch für diesen Gast kocht oder bereitsteht, wird weggeworfen (sonst trägt man es ewig herum)
   L.koch=L.koch.filter(k=>k.g!==g);L.fertig=L.fertig.filter(x=>x!==g);if(L.carry===g){L.carry=null;if(angry)lMsg('Der Gast ist gegangen.');}
   if(L.kel){const i=L.kel.tray.indexOf(g);if(i>=0)L.kel.tray.splice(i,1);if(L.kel.job&&L.kel.job.g===g)L.kel.job=null;}g.kelZiel=false;
@@ -2863,7 +2879,7 @@ function ladenClick(x,y){
     if(L.tab==='karte'){SPEISEN.forEach((k,i)=>{if(inR(x,y,lKatRect(i)))lSpeise(k);});return;}
     if(L.tab==='buehne'){FIGUREN.forEach((f,i)=>{if(inR(x,y,lFigRect(i)))lFigur(f);});return;}
     if(L.tab==='team'){PERSONAL.forEach((p,i)=>{if(inR(x,y,lFigRect(i)))lPerson(p);});return;}
-    if(L.tab==='stil'){for(const k in LLOOK)LLOOK[k].forEach((o,i)=>{if(inR(x,y,lLookRect(k,i)))lLookWahl(k,o);});return;}
+    if(L.tab==='stil'){for(let i=0;i<LGROESSE.length;i++)if(inR(x,y,lGrRect(i))){lGrKlick(i);return;}L.grVor=-1;for(const k in LLOOK)LLOOK[k].forEach((o,i)=>{if(inR(x,y,lLookRect(k,i)))lLookWahl(k,o);});return;}
     let hit=false;
     KATALOG.forEach((k,i)=>{if(inR(x,y,lKatRect(i))){hit=true;L.held=null;L.sel=L.sel===i?-1:i;}});
     if(inR(x,y,lToolRect(0))){lTool('move');return;}
@@ -2871,7 +2887,7 @@ function ladenClick(x,y){
     if(inR(x,y,lToolRect(2))){lTool('weg');return;}
     if(hit)return;
     if(inR(x,y,{x:880,y:640,w:360,h:56})){L.held=null;lStartTag();return;}
-    const[cx,cy]=lCell(x,y);if(cx<0||cy<0||cx>=LG.c||cy>=LG.r)return;
+    const[cx,cy]=lCell(...lW(x,y));if(cx<0||cy<0||cx>=LG.c||cy>=LG.r)return;
     if(L.sel==='weg'){const it=lItemAt(cx,cy);if(it){save.laden.items.splice(save.laden.items.indexOf(it),1);save.laden.geld+=Math.floor(KAT[it.id].p/2);persist();SFX.click();}return;}
     if(L.sel==='dreh'){const it=lItemAt(cx,cy);if(it)lDrehItem(it);return;}
     if(L.sel==='move'){
@@ -2884,8 +2900,9 @@ function ladenClick(x,y){
       if(!lFree(cx,cy,w,h)){lMsg('Da ist kein Platz.');SFX.dead();return;}
       save.laden.items.push({id:k.id,x:cx,y:cy,r:L.rot});save.laden.geld-=k.p;persist();SFX.door();}
     return;}
-  // Tag-Modus: Gast anklicken / Theke anklicken
-  const g=L.guests.find(g=>g.state!=='geht'&&Math.hypot(g.x-x,g.y-14-y)<26);
+  // Tag-Modus: Gast anklicken / Theke anklicken (Welt-Koordinaten; Trefferkreis bleibt auf dem Bildschirm gleich groß)
+  [x,y]=lW(x,y);
+  const g=L.guests.find(g=>g.state!=='geht'&&Math.hypot(g.x-x,g.y-14-y)<26/LG.k);
   if(g){
     if(g.state==='ruft'){g.state='wartet';const kz=(SP[g.essen]||SP.pizza).koch*lKochF();L.koch.push({g,t:kz,max:kz});SFX.click();return;}
     if(L.carry===g){L.carry=null;g.state='isst';g.pat=4;SFX.click();return;}
@@ -2902,7 +2919,7 @@ const NACHT_DAUER=72,NSPOT=115;
 const NFIG={otto:{iv:[2.8,4],att:3.6},eula:{iv:[2.4,3.4],att:3.2},kasi:{iv:[2,2.9],att:2.5}};
 const lNachtModus=()=>!!L&&(L.mode==='nacht'||L.mode==='nscare');
 // Personaleingang: Zeile an der rechten Wand (erste freie Zelle in Spalte 11), -1 = zugestellt
-function lPersonalReihe(){const g=lGrid();for(const r of[3,4,2,5,1,6,0])if(!g[r*LG.c+LG.c-1])return r;return -1;}
+function lPersonalReihe(){const g=lGrid(),m=(LG.r>>1)-1;for(let i=0;i<LG.r;i++){const r=m+(i%2?(i+1)>>1:-(i>>1));if(r>=0&&r<LG.r-1&&!g[r*LG.c+LG.c-1])return r;}return -1;}
 // Breitensuche von start zu einer der Zielzellen; Liste der Zellen oder null
 function nWeg(start,ziele,grid){const prev=new Int16Array(LG.c*LG.r).fill(-2),q=[start],zs=new Set(ziele);prev[start]=-1;
   for(let h=0;h<q.length;h++){const i=q[h];if(zs.has(i)){const out=[];for(let j=i;j>=0;j=prev[j])out.unshift(j);return out;}
@@ -2922,7 +2939,7 @@ function lStartNacht(){const l=save.laden,ps=lFigPos();
   if(!ps.length){delete l.nachtOffen;persist();L.mode='bau';return;}
   if(l.nachtOffen&&!L.einnahmen)L.einnahmen=l.nachtOffen.e||0;
   const pr=lPersonalReihe(),hart=Math.max(0.78,1-(l.naechte||0)*0.03);
-  Object.assign(L,{mode:'nacht',nt:0,nT:0,strom:100,nTuer:{E:false,P:false},nCam:false,nSpot:{x:lPx(6),y:lPy(4)},nPR:pr,nAus:-1,nWho:null,nErg:null,guests:[],carry:null,sel:-1,held:null,kel:null});
+  Object.assign(L,{mode:'nacht',nt:0,nT:0,strom:100,nTuer:{E:false,P:false},nCam:false,nSpot:{x:lPx(lTx()),y:lPy(LG.r>>1)},nPR:pr,nAus:-1,nWho:null,nErg:null,guests:[],carry:null,sel:-1,held:null,kel:null});
   L.nFig=ps.map((p,i)=>{const f={id:p.f.id,s:0.17,start:{x:p.x,y:p.y},routes:{E:nRoute(p,'E',pr)},seed:i*2.3,hart};if(pr>=0)f.routes.P=nRoute(p,'P',pr);
     nFigReset(f,6+i*4+rnd(0,3));return f;});
   SFX.door();tone(110,1.2,{type:'sawtooth',gain:0.05,slide:70});}
@@ -2941,7 +2958,7 @@ function lUpdateNacht(dt){
   if(L.mode==='nscare'){L.nT+=dt;if(L.nT>1.8)nEnde(false);return;}
   L.nt+=dt;if(L.nt>=NACHT_DAUER){nEnde(true);return;}
   // Maus: Lichtkreis folgt dem Zeiger, solange die Kamera an ist
-  if(L.nCam&&pointerType==='mouse'&&mx>=LG.x&&my>=LG.y&&mx<lPx(LG.c)&&my<lPy(LG.r)){L.nSpot.x=mx;L.nSpot.y=my;}
+  if(L.nCam&&pointerType==='mouse'){const[wx,wy]=lW(mx,my);if(wx>=LG.x&&wy>=LG.y&&wx<lPx(LG.c)&&wy<lPy(LG.r)){L.nSpot.x=wx;L.nSpot.y=wy;}}
   if(L.strom>0){L.strom=Math.max(0,L.strom-dt*(0.4+1.3*((L.nTuer.E?1:0)+(L.nTuer.P?1:0))+(L.nCam?0.4:0)));
     if(L.strom<=0){L.nTuer.E=L.nTuer.P=false;L.nCam=false;L.nAus=rnd(4,8);tone(180,1.4,{type:'sawtooth',gain:0.08,slide:40});}}
   if(L.nAus>0){L.nAus-=dt;if(L.nAus<=0){const f=L.nFig[Math.floor(Math.random()*L.nFig.length)];if(f)nGefangen(f.id);}return;}
@@ -2964,7 +2981,7 @@ function nachtClick(x,y){
   if(inR(x,y,nBtnRect(0))){nTuer('E');return;}
   if(inR(x,y,nBtnRect(1))){nTuer('P');return;}
   if(inR(x,y,nBtnRect(2))){nCam();return;}
-  if(x>=LG.x&&y>=LG.y&&x<lPx(LG.c)&&y<lPy(LG.r)){L.nSpot.x=x;L.nSpot.y=y;if(!L.nCam)nCam(true);}
+  [x,y]=lW(x,y);if(x>=LG.x&&y>=LG.y&&x<lPx(LG.c)&&y<lPy(LG.r)){L.nSpot.x=x;L.nSpot.y=y;if(!L.nCam)nCam(true);}
 }
 function nStreifen(x,y,w,h){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle='#2a2a2a';ctx.fillRect(x,y,w,h);ctx.fillStyle='#d8b030';
   for(let i=-h;i<w+h;i+=16){ctx.beginPath();ctx.moveTo(x+i,y+h);ctx.lineTo(x+i+8,y+h);ctx.lineTo(x+i+8+h,y);ctx.lineTo(x+i+h,y);ctx.fill();}ctx.restore();}
@@ -2986,7 +3003,7 @@ function drawNacht(){X=ctx;const bx=LG.x-14,by=LG.y-14,bw=LG.c*LG.s+28,bh=LG.r*L
     if(f.st==='tuer'){const hx=f.x,hy=f.y-headY(f.id)*f.s,a=0.22+0.12*Math.sin(T*6),g=ctx.createRadialGradient(hx,hy,2,hx,hy,34);g.addColorStop(0,`rgba(255,80,60,${a})`);g.addColorStop(1,'rgba(255,80,60,0)');ctx.fillStyle=g;ctx.fillRect(hx-34,hy-34,68,68);}
     renderEyes(ctx,f.id,f.x,f.y,f.s,{});}
   // Türen (Notlicht): Eingang unten, Personaleingang rechts
-  const ex=lPx(5),ey=lPy(LG.r)-6;if(L.nTuer.E)nStreifen(ex,ey,LG.s*2,18);else{ctx.strokeStyle='rgba(120,200,140,.35)';ctx.lineWidth=2;ctx.strokeRect(ex+1,ey+1,LG.s*2-2,16);}
+  const ex=lPx(LTUER[0][0]),ey=lPy(LG.r)-6;if(L.nTuer.E)nStreifen(ex,ey,LG.s*2,18);else{ctx.strokeStyle='rgba(120,200,140,.35)';ctx.lineWidth=2;ctx.strokeRect(ex+1,ey+1,LG.s*2-2,16);}
   if(L.nPR>=0){const px=lPx(LG.c)-4,py=lPy(L.nPR)+6;if(L.nTuer.P)nStreifen(px,py,18,LG.s-12);else{ctx.strokeStyle='rgba(120,200,140,.35)';ctx.lineWidth=2;ctx.strokeRect(px+1,py+1,16,LG.s-14);}}
   if(L.nAus>0){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(bx,by,bw,bh);}
 }
@@ -3033,6 +3050,19 @@ function lFigRect(i){return{x:880,y:140+i*92,w:360,h:84};}
 // Stil-Reiter: Felder für Wand (6), Boden (5), Schild (4), jeweils über die volle Breite verteilt
 const LLOOK_Y={wand:172,boden:302,neon:446},LLOOK_H={wand:64,boden:80,neon:62};
 function lLookRect(k,i){const n=LLOOK[k].length,g=6,w=(360-g*(n-1))/n;return{x:880+i*(w+g),y:LLOOK_Y[k],w,h:LLOOK_H[k]};}
+function lGrRect(i){const n=LGROESSE.length,g=6,w=(360-g*(n-1))/n;return{x:880+i*(w+g),y:544,w,h:50};}
+function lGrKlick(i){const l=save.laden,g=l.groesse||0;if(i<=g)return;if(i>g+1){lMsg('Erst die Stufe davor ausbauen.');SFX.dead();return;}
+  if(L.grVor===i){lAusbau(i);return;}if(l.geld<LGROESSE[i].p){lMsg('Nicht genug Geld.');SFX.dead();return;}L.grVor=i;SFX.click();}
+function lDrawGroesse(s){const g=s.groesse||0;txt('📐 Größe',880,527,IS_TOUCH?19:16,'#ccb');txt('Stil +1',1240,527,IS_TOUCH?15:13,'#998','right');
+  LGROESSE.forEach((o,i)=>{const r=lGrRect(i),hat=i<=g,akt=i===g,next=i===g+1,vor=L.grVor===i,hov=pointerType==='mouse'&&inR(mx,my,r);
+    X.fillStyle=hov&&!hat?'#2e2418':'#1c1612';rr(r.x,r.y,r.w,r.h,7);
+    // kleines Raster als Bild der Größe
+    const cs=2,gw=o.c*cs,gh=o.r*cs,gx=r.x+12,gy=r.y+(r.h-gh)/2;ctx.globalAlpha=hat||next?1:0.4;
+    ctx.fillStyle=hat?'#6a5030':'#3a3026';ctx.fillRect(gx,gy,gw,gh);ctx.fillStyle=hat?'#e3b341':'#887';ctx.fillRect(gx+gw/2-cs,gy+gh-cs,cs*2,cs);
+    txt(o.c+'×'+o.r,gx+gw+8,r.y+(hat?r.h/2:15),IS_TOUCH?16:15,hat||next?'#fff':'#888');
+    if(vor)txt(IS_TOUCH?'Tippen!':'Klick!',gx+gw+8,r.y+35,IS_TOUCH?14:13,'#fff');else if(!hat)txt((next?'':'🔒')+o.p+' €',gx+gw+8,r.y+35,IS_TOUCH?14:13,next&&s.geld>=o.p?'#e3b341':'#c77');ctx.globalAlpha=1;
+    if(akt||vor||(hov&&next)){ctx.strokeStyle=akt?'#e3b341':vor?'#fff':'rgba(255,255,255,.5)';ctx.lineWidth=akt||vor?3:2;if(vor&&Math.sin(T*8)<0)ctx.globalAlpha=0.5;ctx.strokeRect(r.x+1.5,r.y+1.5,r.w-3,r.h-3);ctx.globalAlpha=1;}
+    if(akt){X.fillStyle='#e3b341';ell(r.x+r.w-9,r.y+9,8,8);txt('✓',r.x+r.w-9,r.y+10,11,'#1a1208','center');}});}
 function lDrawStil(s,st){X=ctx;const look=lLook();L.lookHover=null;
   [['wand','🧱 Wand'],['boden','🟫 Boden'],['neon','✨ Schild']].forEach(([k,ic])=>{txt(ic,880,LLOOK_Y[k]-17,IS_TOUCH?19:16,'#ccb');if(k!=='neon')txt('Stil +1',1240,LLOOK_Y[k]-17,IS_TOUCH?15:13,'#998','right');
     LLOOK[k].forEach((o,i)=>{const r=lLookRect(k,i),hat=lLookHat(k,o.id),akt=s.look[k]===o.id,vor=L.lookVor&&L.lookVor.k===k&&L.lookVor.id===o.id,hov=pointerType==='mouse'&&inR(mx,my,r);
@@ -3045,6 +3075,7 @@ function lDrawStil(s,st){X=ctx;const look=lLook();L.lookHover=null;
       if(!hat){X.fillStyle='rgba(0,0,0,.6)';rr(r.x+3,r.y+r.h-20,r.w-6,17,5);txt(o.p+' €',r.x+r.w/2,r.y+r.h-11,IS_TOUCH?14:12,s.geld>=o.p?'#e3b341':'#c77','center');}
       if(akt||vor||hov){ctx.strokeStyle=akt?'#e3b341':vor?'#fff':'rgba(255,255,255,.5)';ctx.lineWidth=akt||vor?3:2;if(vor&&Math.sin(T*8)<0)ctx.globalAlpha=0.5;X.beginPath();if(X.roundRect)X.roundRect(r.x+1,r.y+1,r.w-2,r.h-2,7);else X.rect(r.x+1,r.y+1,r.w-2,r.h-2);ctx.stroke();ctx.globalAlpha=1;}
       if(akt){X.fillStyle='#e3b341';ell(r.x+r.w-9,r.y+9,8,8);txt('✓',r.x+r.w-9,r.y+10,11,'#1a1208','center');}});});
+  lDrawGroesse(s);
   txt(`Spaß ${st.spass} · Stil ${st.stil}`,880,612,15,'#aa9');
   const ob={x:880,y:640,w:360,h:56};X.fillStyle=inR(mx,my,ob)?'#3a5a2a':'#2a4a1e';rr(ob.x,ob.y,ob.w,ob.h,8);txt('Laden öffnen ▶',ob.x+ob.w/2,ob.y+28,22,'#fff','center');}
 const LNAME_R={x:230,y:26,w:420,h:48};
@@ -3103,18 +3134,19 @@ function lDrawFiguren(){const ps=lFigPos();if(!ps.length)return;const show=L.mod
 function drawLaden(){
   X=ctx;SHADE=false;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0d0a0a';ctx.fillRect(0,0,W,H);
   const s=save.laden,st=lStats();
-  // Raum
+  // Raum (in Welt-Koordinaten, bei großem Laden verkleinert)
+  const[wmx,wmy]=lW(mx,my);lWeltAn();
   const look=lLook();lDrawWand(look.wand.c,LG.x-14,LG.y-14,LG.c*LG.s+28,LG.r*LG.s+28);
   ctx.drawImage(lBodenBild(look.boden.id,LG.c,LG.r),LG.x,LG.y);
-  ctx.fillStyle='#5a3a22';ctx.fillRect(lPx(5),lPy(8)-4,LG.s*2,18);txt('EINGANG',lPx(6),lPy(8)+5,11,'#e8d8b0','center');
-  if(s.name){X.font='bold 15px "Courier New",monospace';const sw=X.measureText(s.name).width+24;ctx.fillStyle='#1a0f0a';rr(lPx(6)-sw/2,lPy(8)+16,sw,24,6);ctx.save();ctx.shadowColor=look.neon.c;ctx.shadowBlur=10;txt(s.name,lPx(6),lPy(8)+28,15,look.neon.t,'center');ctx.restore();}
+  ctx.fillStyle='#5a3a22';ctx.fillRect(lPx(LTUER[0][0]),lPy(LG.r)-4,LG.s*2,18);txt('EINGANG',lPx(lTx()),lPy(LG.r)+5,Math.min(14,11/LG.k),'#e8d8b0','center');
+  if(s.name){const ns=15/LG.k;X.font=`bold ${ns}px "Courier New",monospace`;const sw=X.measureText(s.name).width+24/LG.k;ctx.fillStyle='#1a0f0a';rr(lPx(lTx())-sw/2,lPy(LG.r)+16,sw,24/LG.k,6);ctx.save();ctx.shadowColor=look.neon.c;ctx.shadowBlur=10;txt(s.name,lPx(lTx()),lPy(LG.r)+16+12/LG.k,ns,look.neon.t,'center');ctx.restore();}
   if(L.mode==='bau'){ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;for(let c=0;c<=LG.c;c++)ln(lPx(c),LG.y,lPx(c),lPy(LG.r));for(let r=0;r<=LG.r;r++)ln(LG.x,lPy(r),lPx(LG.c),lPy(r));}
   for(const it of s.items)lDrawItem(it);
   // Bau-Modus: Tische, die man vom Eingang nicht erreicht, rot markieren
   if(L.mode==='bau'){const prev=lBFS(lGrid());for(const it of s.items)if(it.id==='tisch'&&lSeatCell({c:it.x,r:it.y,side:0},prev)<0){const x=lPx(it.x),y=lPy(it.y),p=0.6+0.4*Math.sin(T*5);
     ctx.strokeStyle=`rgba(230,50,50,${p})`;ctx.lineWidth=3;ctx.strokeRect(x+3,y+3,LG.s-6,LG.s-6);X.fillStyle='#e33';ell(x+LG.s-12,y+12,10,10);txt('!',x+LG.s-12,y+13,15,'#fff','center');}}
   // Vorschau beim Bauen
-  if(L.mode==='bau'){const[cx,cy]=lCell(mx,my);if(cx>=0&&cy>=0&&cx<LG.c&&cy<LG.r){
+  if(L.mode==='bau'){const[cx,cy]=lCell(wmx,wmy);if(cx>=0&&cy>=0&&cx<LG.c&&cy<LG.r){
     if(L.sel>=0){const k=KATALOG[L.sel],[w,h]=lDim({id:k.id},L.rot),ok=lFree(cx,cy,w,h)&&s.geld>=k.p;lDrawItem({id:k.id,x:cx,y:cy,r:L.rot},true);ctx.strokeStyle=ok?'#5c5':'#e33';ctx.lineWidth=3;ctx.strokeRect(lPx(cx),lPy(cy),w*LG.s,h*LG.s);}
     else if(L.sel==='move'&&L.held){const it=L.held,[w,h]=lDim(it,L.hr),ok=lFree(cx,cy,w,h,it);lDrawItem({id:it.id,x:cx,y:cy,r:L.hr},true);ctx.strokeStyle=ok?'#5c5':'#e33';ctx.lineWidth=3;ctx.strokeRect(lPx(cx),lPy(cy),w*LG.s,h*LG.s);}
     else if(L.sel==='weg'||L.sel==='dreh'||L.sel==='move'){const it=lItemAt(cx,cy);if(it){const[w,h]=lDim(it);ctx.fillStyle=L.sel==='weg'?'rgba(220,40,40,.35)':'rgba(120,200,255,.25)';ctx.fillRect(lPx(it.x),lPy(it.y),w*LG.s,h*LG.s);}}}}
@@ -3131,6 +3163,7 @@ function drawLaden(){
   if(lNachtModus())drawNacht();else lDrawFiguren();
   lDrawPersonal(st);
   for(const g of [...L.guests].sort((a,b)=>a.y-b.y))lDrawGuest(g);
+  ctx.restore();
   // Kopfzeile
   const back={x:40,y:30,w:120,h:40};if(!lNachtModus()){X.fillStyle=inR(mx,my,back)?'#3a2a1a':'#221a12';rr(back.x,back.y,back.w,back.h,6);txt('← Menü',100,50,IS_TOUCH?22:16,'#fff','center');}
   {const nm=s.name||'MEIN LADEN',big=nm.length>14?22:30;
@@ -3195,7 +3228,7 @@ function drawLaden(){
   if(L.msgT>0){ctx.globalAlpha=Math.min(1,L.msgT*2);X.fillStyle='rgba(0,0,0,.8)';rr(240,124,520,40,8);txt(L.msg,500,144,16,'#fff','center');ctx.globalAlpha=1;}
   if(L.mode==='bericht'){ctx.fillStyle='rgba(0,0,0,.8)';ctx.fillRect(0,0,W,H);
     // Feierabend: Licht aus … nur die Augen auf der Bühne leuchten noch
-    for(const p of lFigPos())if(Math.sin(T*1.3+p.x)>-0.85)renderEyes(ctx,p.f.id,p.x,p.y,p.s,{});X.fillStyle='#1c1612';rr(400,170,480,370,12);
+    lWeltAn();for(const p of lFigPos())if(Math.sin(T*1.3+p.x)>-0.85)renderEyes(ctx,p.f.id,p.x,p.y,p.s,{});ctx.restore();X.fillStyle='#1c1612';rr(400,170,480,370,12);
     txt('Feierabend!',640,215,34,'#e8dcc0','center');txt('Einnahmen: '+L.einnahmen+' €',640,280,22,'#e3b341','center');
     txt('Bedient: '+L.served+'   Verärgert: '+L.lost,640,320,20,'#ddd','center');
     txt('Ruf '+(L.rufDelta>0.04?'steigt':L.rufDelta<-0.04?'sinkt':'bleibt')+': '+s.ruf.toFixed(1)+' / 5',640,365,20,L.rufDelta>0.04?'#7c7':L.rufDelta<-0.04?'#f88':'#ccc','center');
@@ -3511,7 +3544,7 @@ addEventListener('keydown',e=>{
   else if(scene==='laden'&&k==='escape'){if(L&&L.mode==='bau'&&L.held)L.held=null;else if(L&&L.mode==='bau'&&L.sel!==-1)L.sel=-1;else if(L&&L.mode!=='tag'&&!lNachtModus()){persist();ladenTestEnd();L=null;scene='menu';}}
   else if(scene==='laden'&&(k==='enter'||k===' ')&&L&&L.mode==='bericht'){e.preventDefault();lBerichtWeiter();}
   else if(scene==='laden'&&(k==='enter'||k===' ')&&L&&(L.mode==='nstart'||L.mode==='nbericht')){e.preventDefault();nachtClick(N_LOS.x+5,N_LOS.y+5);}
-  else if(scene==='laden'&&k==='r'&&L&&L.mode==='bau'){if(!lDreh()){const[cx,cy]=lCell(mx,my),it=lItemAt(cx,cy);if(it)lDrehItem(it);}}
+  else if(scene==='laden'&&k==='r'&&L&&L.mode==='bau'){if(!lDreh()){const[cx,cy]=lCell(...lW(mx,my)),it=lItemAt(cx,cy);if(it)lDrehItem(it);}}
   else if((scene==='memories'||scene==='extras'||scene==='custom')&&k==='escape')scene='menu';
   // Weiter mit Enter/Leertaste statt nur per Klick
   else if(k==='enter'||k===' '){e.preventDefault();if(scene==='win'||scene==='ending')onClick(-1,-1,'key');else if(scene==='over'&&sceneT>0.8)startNight(G.night,G.ai);}

@@ -133,9 +133,14 @@
    ]
   },
   "shardfall/": {
-   "last": "2026-11-08T22:42:05+01:00",
-   "n14": 0,
+   "last": "2026-12-19T06:42:28+01:00",
+   "n14": 1,
    "items": [
+    {
+     "d": "2026-12-19",
+     "t": "3 neue Erfolge neu (Auslöscher, Breites Arsenal, Undurchdringlich)",
+     "en": "Shardfall: 3 new achievements (Annihilator, Broad Arsenal, Impenetrable)"
+    },
     {
      "d": "2026-11-08",
      "t": "Shardfall (in Entwicklung) hinzugefügt, Hinweis bei Riftward, Name auch für Shardfall"
@@ -442,5 +447,5 @@
    ]
   }
  },
- "stand": "2026-12-19T03:21+00:00"
+ "stand": "2026-12-19T05:42+00:00"
 }

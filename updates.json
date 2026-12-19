@@ -262,9 +262,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-18T20:17:10+01:00",
-   "n14": 41,
+   "last": "2026-12-19T10:45:31+01:00",
+   "n14": 42,
    "items": [
+    {
+     "d": "2026-12-19",
+     "t": "Versteckte Spuren der Erinnerungen in den Kameras",
+     "en": "Moonlight Theater: Hidden traces of the memories on the cameras"
+    },
     {
      "d": "2026-12-18",
      "t": "Fidel beherrscht jetzt einen Vorhang-Trick – in Nacht 6 und der Custom Night verschwindet er und taucht in einer Zauberwolke woanders auf",
@@ -309,10 +314,6 @@
     {
      "d": "2026-12-16",
      "t": "Neues Ende – bring Linas Laterne nach Hause"
-    },
-    {
-     "d": "2026-12-15",
-     "t": "Die Lampe hinter dir pendelt jetzt und flackert kurz, bevor das Licht ausfällt – eine Warnung, bevor Fidel im Dunkeln losläuft"
     }
    ]
   },
@@ -447,5 +448,5 @@
    ]
   }
  },
- "stand": "2026-12-19T05:42+00:00"
+ "stand": "2026-12-19T09:46+00:00"
 }

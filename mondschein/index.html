@@ -433,15 +433,19 @@ function renderAnim(c,kind,x,y,s,o={}){const P=X,pS=SHADE,pO=OUTLINE;X=c;SHADE=!
 function renderEyes(c,kind,x,y,s,o={}){
   if(useSpr(kind,o)){const sp=SPR[kind],{w,h}=sprDims(kind),P=X,pS=SHADE;X=c;SHADE=false;X.save();X.translate(x,y);X.scale(s,s);if(o.tilt)X.rotate(o.tilt);if(o.head)X.rotate(o.head*0.5);
     if(RIGIMG[kind]&&RIGM[kind]){const jy=(o.jaw||0)>0.1?Math.sin(T*40)*o.jaw*3:0,M=rigHeadSpace(kind,o,w,h,jy),col=EYES[kind].c,rr=sp.r*M.W;
-      X.shadowColor=col;X.shadowBlur=30;X.fillStyle=col;for(const[u,v]of sp.e)ell(u*M.W,v*M.H,rr*0.6,rr*0.6);
-      X.shadowBlur=0;X.fillStyle='#fff';for(const[u,v]of sp.e)ell(u*M.W,v*M.H,rr*0.22,rr*0.22);X.restore();X=P;SHADE=pS;return;}
+      // F11 (Fidel): o.eyeK = Deckkraft, o.blink 0–1 = Lid zu, o.eyeX/eyeY −1…1 = Augen-Lichter schauen zur Seite (Kopf bleibt)
+      const bl=1-Math.min(1,o.blink||0),ex=(o.eyeX||0)*rr*0.38,ey=(o.eyeY||0)*rr*0.3;if(bl<0.06){X.restore();X=P;SHADE=pS;return;}
+      if(o.eyeK!=null)X.globalAlpha=clamp(o.eyeK,0,1);
+      X.shadowColor=col;X.shadowBlur=30;X.fillStyle=col;for(const[u,v]of sp.e)ell(u*M.W+ex*0.5,v*M.H+ey*0.5,rr*0.6,rr*0.6*bl);
+      X.shadowBlur=0;X.fillStyle='#fff';for(const[u,v]of sp.e)ell(u*M.W+ex,v*M.H+ey,rr*0.22,rr*0.22*bl);X.restore();X=P;SHADE=pS;return;}
     if(kind==='motte'){const px=(241/483-0.5)*w,py=-(1-250/820)*h;X.translate(px,py);X.rotate((o.mhead||0)+Math.sin(T*0.9)*0.02);X.translate(-px,-py);}
     const col=EYES[kind].c,rr2=sp.r*w;X.shadowColor=col;X.shadowBlur=30;X.fillStyle=col;for(const[u,v]of sp.e)ell((u-0.5)*w,-(1-v)*h,rr2*0.6,rr2*0.6);
     X.shadowBlur=0;X.fillStyle='#fff';for(const[u,v]of sp.e)ell((u-0.5)*w,-(1-v)*h,rr2*0.22,rr2*0.22);X.restore();X=P;SHADE=pS;return;}
   const e=EYES[kind];const P=X;X=c;X.save();X.translate(x,y);X.scale(s,s);if(o.tilt)X.rotate(o.tilt);
   if(kind==='otto'&&o.head){X.translate(0,-262);X.rotate(o.head);X.translate(0,262);}
-  X.shadowColor=e.c;X.shadowBlur=30;X.fillStyle=e.c;for(const[ex,ey]of e.p)ell(ex,ey,e.r*0.55,e.r*0.55);
-  X.shadowBlur=0;X.fillStyle='#fff';for(const[ex,ey]of e.p)ell(ex,ey,e.r*0.2,e.r*0.2);X.restore();X=P;}
+  const bl=1-Math.min(1,o.blink||0),dx=(o.eyeX||0)*e.r*0.35,dy=(o.eyeY||0)*e.r*0.3;if(bl<0.06){X.restore();X=P;return;}if(o.eyeK!=null)X.globalAlpha=clamp(o.eyeK,0,1);
+  X.shadowColor=e.c;X.shadowBlur=30;X.fillStyle=e.c;for(const[ex,ey]of e.p)ell(ex+dx*0.5,ey+dy*0.5,e.r*0.55,e.r*0.55*bl);
+  X.shadowBlur=0;X.fillStyle='#fff';for(const[ex,ey]of e.p)ell(ex+dx,ey+dy,e.r*0.2,e.r*0.2*bl);X.restore();X=P;}
 const buf=document.createElement('canvas');buf.width=1400;buf.height=1300;const bx=buf.getContext('2d');
 // zeichnet ein Animatronic mit Abdunklung (bright) und optional leuchtenden Augen
 function drawAnim(kind,x,y,s,o={}){
@@ -685,6 +689,7 @@ function updateFox(dt){const g=G,f=g.fox;
   if(g.smk&&g.smk.length){for(const s of g.smk){s.t+=dt;if(s.t>0){s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=0.98;}}g.smk=g.smk.filter(s=>s.t<s.life);}
   if(g.shockTip>0){const was=g.shockTip;g.shockTip=Math.max(0,g.shockTip-dt);
     if(was>FOX_TIP*0.85&&g.shockTip<=FOX_TIP*0.85){const d=foxPanTo((FOXP[f.pos]||{x:640}).x);tone(1568,0.3,{type:'triangle',gain:0.035,dest:d});tone(2093,0.35,{type:'triangle',gain:0.025,when:0.09,dest:d});if(d)foxGiggle(d,0.7,false);}}
+  foxEyes(dt);
   if(f.ai<=0)return;
   if(g.powerOut)g.backLight=false;
   else if(g.blOff>0){g.blOff-=dt;if(g.blOff<=0){g.backLight=true;g.blWarm=BL_WARM;SFX.zap();}}
@@ -704,6 +709,20 @@ function updateFox(dt){const g=G,f=g.fox;
   if(f.trick&&f.pos>=1&&f.pos<=3&&!watching&&f.trickCD<=0&&Math.random()<FOX_TRICK){foxVanish();return;}
   f.pos++;f.jump=0.2;f.pose=Math.random();g.shockTip=0;if(watching)SFX.zap();else if(f.pos>=3)creak();else if(Math.random()<0.5)tone(180,0.6,{type:'sawtooth',gain:0.03,slide:140});
 }
+// F11 Fidels Augen leben (nur Optik): Leuchtaugen blinzeln ab und zu (f.blA, manchmal doppelt). Starrt man ihn im Licht
+// länger als FOX_STARE s an, glimmen die Augen-Lichter auf und wandern langsam deinem Zeiger/Finger nach – der Kopf bleibt starr.
+const FOX_STARE=2.5,FOX_BLINK=0.17;
+function foxEyes(dt){const g=G,f=g.fox,lit=g.backLight&&!g.powerOut,p=FOXP[f.pos];
+  f.blT=(f.blT??rnd(2,5))-dt;f.blA=Math.max(0,(f.blA||0)-dt);
+  if(f.blT<=0){f.blA=FOX_BLINK;f.blT=Math.random()<0.2?0.3:rnd(2.5,7)*(f.pos>=4?0.6:1);}
+  const see=g.back&&g.turnA>0.9&&lit&&p&&!(f.hid>0)&&g.shockFx<=0&&!(g.shockTip>0);
+  const was=f.stare||0;f.stare=see?was+dt:Math.max(0,was-dt*3);
+  if(see&&was<FOX_STARE+0.4&&f.stare>=FOX_STARE+0.4){const d=foxPanTo(p.x);if(d)tone(170,0.55,{type:'sawtooth',gain:0.012,slide:240,attack:0.15,dest:d});}   // leises Surren der Augen-Servos
+  const k=foxStareK();let tx=0,ty=0;
+  if(k>0&&p){tx=clamp((mx-p.x)/380,-1,1);ty=clamp((my-(p.y-356*p.s))/260,-1,1);}
+  const a=Math.min(1,dt*(k>0?0.9:4));f.eyeX=(f.eyeX||0)+(tx*k-(f.eyeX||0))*a;f.eyeY=(f.eyeY||0)+(ty*k-(f.eyeY||0))*a;}
+function foxStareK(){const f=G.fox;return clamp(((f.stare||0)-FOX_STARE)/2,0,1);}
+function foxBlink(){const f=G.fox;return f.blA>0?Math.sin((1-f.blA/FOX_BLINK)*Math.PI):0;}
 // Licht hinten: flackert BL_WARN s vor dem Ausfall (Warnung, nur Optik + Knistern – Mechanik unverändert),
 // danach glimmt es BL_WARM s lang wieder an. backLampK() = sichtbare Helligkeit 0–1.
 const BL_WARN=1.3,BL_WARM=0.9;
@@ -746,8 +765,10 @@ function foxPose(lit){const g=G,f=g.fox,p=g.shockFx>0?g.shockAt:f.pos,q=f.pose??
 function drawFox(lit,eyesOnly){const g=G,f=g.fox,p=FOXP[g.shockFx>0?g.shockAt:f.pos];if(!p)return;
   const st=g.shockFx>0?g.shockAt:f.pos,o=foxPose(lit);
   let jx=g.shockFx>0?rnd(-7,7):0;if(st>=4&&g.shockFx<=0)jx+=Math.sin(T*37)*Math.sin(T*2.3)*(st-3)*1.6*p.s;   // Zittern ab Stufe 4
+  if(g.shockFx<=0){o.blink=foxBlink();o.eyeX=f.eyeX||0;o.eyeY=f.eyeY||0;}   // F11: Blinzeln, Augen-Lichter folgen dir
   if(eyesOnly){renderEyes(ctx,'fidel',p.x+jx,p.y,p.s,o);return;}
-  o.bright=g.shockFx>0?1:(lit?0.82:0.1);o.glowEyes=!lit||f.pos>=4;o.shadow=lit;
+  const sk=lit&&st<4&&g.shockFx<=0?foxStareK():0;
+  o.bright=g.shockFx>0?1:(lit?0.82:0.1);o.glowEyes=!lit||f.pos>=4||sk>0.02;o.shadow=lit;if(sk>0.02)o.eyeK=0.7*sk;
   drawAnim('fidel',p.x+jx,p.y,p.s,o);}
 // Rückseite des Büros (gleiche Wand, gleiches Fliesenband, gleicher Boden wie vorne) mit schmaler Vorhang-Nische
 const NISCHE={x:505,y:150,w:270,h:310};

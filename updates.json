@@ -1,9 +1,17 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-18T04:21:42+01:00",
-   "n14": 20,
+   "last": "2026-12-19T04:21:29+01:00",
+   "n14": 22,
    "items": [
+    {
+     "d": "2026-12-19",
+     "t": "Grafik verbessert beim Drachenkristall (kleines Dreieck links oben entfernt)"
+    },
+    {
+     "d": "2026-12-19",
+     "t": "Ameisensäure, Funkenfuchs"
+    },
     {
      "d": "2026-12-18",
      "t": "EMP-Turm, Lavasäule"
@@ -43,14 +51,6 @@
     {
      "d": "2026-12-11",
      "t": "Riftward +2 (Rissfänger, Wartungsturm)"
-    },
-    {
-     "d": "2026-12-10",
-     "t": "Kammerwerk +2 (Laserschranke, Säurebecken)"
-    },
-    {
-     "d": "2026-12-09",
-     "t": "Drako +2 (Drachenei, Drachenschuppe)"
     }
    ]
   },
@@ -442,5 +442,5 @@
    ]
   }
  },
- "stand": "2026-12-18T19:17+00:00"
+ "stand": "2026-12-19T03:21+00:00"
 }

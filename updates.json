@@ -262,9 +262,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-19T12:15:33+01:00",
-   "n14": 43,
+   "last": "2026-12-19T13:58:43+01:00",
+   "n14": 44,
    "items": [
+    {
+     "d": "2026-12-19",
+     "t": "Mein Laden lässt sich jetzt vergrößern (bis 16×10 Felder)",
+     "en": "Moonlight Theater: Your own place can now be expanded (up to 16×10 tiles)"
+    },
     {
      "d": "2026-12-19",
      "t": "Schock-Podest auf dem Handy besser lesbar (Stromkosten größer)"
@@ -310,10 +315,6 @@
     {
      "d": "2026-12-16",
      "t": "Nachtschicht im eigenen Laden – nach einem Tag mit Figuren auf der Bühne musst du bis 6 Uhr durchhalten (Türen, Kamera, Strom)"
-    },
-    {
-     "d": "2026-12-16",
-     "t": "Fidel zuckt beim Schock und raucht danach – und wenn der Schock nicht wirkt, grinst er und tippt an seinen Zylinder"
     }
    ]
   },
@@ -448,5 +449,5 @@
    ]
   }
  },
- "stand": "2026-12-19T11:15+00:00"
+ "stand": "2026-12-19T12:58+00:00"
 }

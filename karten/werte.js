@@ -167,6 +167,8 @@ window.WERTE = {
   "gw-tuerchen":  { t: "zauber", kosten: 1, heileSpieler: 2, ziehe: 1 },
   "gw-zahnrad":    { t: "ausr", kosten: 1, plusSchaden: 1, plusLeben: 1 },
   "gw-lehrling":   { t: "wesen", hp: 4, atk: [["Hammerschlag", 1, 2]] },
+  "ameisensaeure": { t: "zauber", kosten: 1, ziel: "feindWesen", schaden: 2 },
+  "gw-fuchs":      { t: "wesen", hp: 3, flink: true, atk: [["Pfotenhieb", 1, 1], ["Funkenschweif", 2, 2, "kette"]] },
   "gw-woche":      { t: "zauber", kosten: 3, ziehe: 2, heileSpieler: 3 },
   "gw-sicherung":  { t: "zauber", kosten: 2, ziel: "eigenesWesen", heile: 4, schild: true },
 
@@ -330,7 +332,7 @@ window.STARTERDECK = [
 
 /* Decks des Computers (eins wird zufällig gewählt) */
 window.GEGNER_DECKS = [
-  { name: "Ameisenvolk", deck: ["waldameise", "waldameise", "ernteameise", "ernteameise", "blattschneider", "spinne", "honigtopf", "koenigin", "treiberameise", "flugameise", "waechterameise", "kraeuter", "blattlausfarm", "pilzgarten", "funke", "gw-tuerchen", "gw-zahnrad", "heiltrank", "rivalen", "muenze"] },
+  { name: "Ameisenvolk", deck: ["waldameise", "waldameise", "ernteameise", "ernteameise", "blattschneider", "spinne", "honigtopf", "koenigin", "treiberameise", "flugameise", "waechterameise", "kraeuter", "blattlausfarm", "pilzgarten", "funke", "gw-tuerchen", "gw-zahnrad", "heiltrank", "rivalen", "ameisensaeure"] },
   { name: "Turmwacht", deck: ["bolzenturm", "wartungsturm", "kanone-sf", "zielturm", "frostkristall", "frostkristall", "blitzspule", "moerser", "wartbot", "schildtraeger", "saeureturm", "flammenwerfer", "kristallkern", "energiekugel", "emp-turm", "feueratem", "eisturm", "laserschranke", "saeurebecken", "burg"] },
   { name: "Nebelwald", deck: ["spinne", "blattschneider", "golem", "drako", "rissbestie", "gw-lehrling", "kiko", "ernteameise", "waldameise", "phantom", "gw-sicherung", "gifttrank", "gifttrank", "bombe", "pfotentrank", "grimoire", "fuchsschild", "umhang", "uralter-baum", "gw-woche"] },
   { name: "Letzter Dreh", deck: ["ld-automat", "ld-glaeubiger", "ld-augen", "ld-augen", "ld-schatten", "ld-schatten", "ld-kassierer", "ld-777", "ld-schaedel", "ld-joker", "ld-risiko", "ld-risiko", "ld-strom", "ld-licht", "ld-telefon", "ld-messer", "ld-gewitter", "ld-zahltag", "ld-hebel", "ld-zelle"] },
@@ -339,5 +341,5 @@ window.GEGNER_DECKS = [
   { name: "Klarwasser", deck: ["kw-neon", "kw-neon", "kw-guppy", "kw-guppy", "kw-cory", "kw-shrimp", "kw-gourami", "kw-loach", "kw-pleco", "kw-betta", "kw-malawi", "kw-angel", "kw-root", "kw-holey", "kw-cave", "kw-castle", "kw-leaves", "kw-fern", "kw-wreck", "kw-becken"] },
   { name: "Wildnis", deck: ["w-schwein", "w-schwein", "w-huhn", "w-kuh", "w-wolf", "w-wolf", "w-zombie", "w-zombie", "w-skelett", "w-hoehlenspinne", "w-drache", "w-spitzhacke", "w-spitzhacke", "w-fackel", "w-eisen", "w-gold", "w-werkbank", "w-diamant", "w-dschungel", "heiltrank"] },
   { name: "Mondscheinschicht", deck: ["mt-henrik", "mt-henrik", "mt-otto", "mt-otto", "mt-eula", "mt-eula", "mt-kasimir", "mt-kasimir", "mt-motte", "mt-motte", "mt-lina", "mt-lampe", "mt-lampe", "mt-lueftung", "mt-lueftung", "mt-tuer", "mt-strom", "mt-teich", "mt-theater", "funke"] },
-  { name: "Drachenfeuer", deck: ["drako", "kiko", "gruenling", "drachenjunges", "lavasaeule", "kristallfalter", "rissbestie", "lavaechse", "golem", "phantom", "feueratem", "feueratem", "funke", "funke", "drachenkristall", "kristalltal", "drachenschuppe", "heiltrank", "gw-post", "glut"] },
+  { name: "Drachenfeuer", deck: ["drako", "kiko", "gruenling", "drachenjunges", "lavasaeule", "kristallfalter", "rissbestie", "lavaechse", "golem", "phantom", "feueratem", "feueratem", "funke", "gw-fuchs", "drachenkristall", "kristalltal", "drachenschuppe", "heiltrank", "gw-post", "glut"] },
 ];

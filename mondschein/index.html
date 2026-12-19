@@ -550,6 +550,7 @@ function powerOut(){const g=G;g.powerOut=true;g.doorL=g.doorR=g.lightL=g.lightR=
   g.poTimer=rnd(3,6);g.poStage=0;SFX.powerdown();if(amb){amb.hg.gain.value=0;amb.fg.gain.value=0;amb.lg.gain.value=0;}}
 function winNight(){
   const g=G;scene='win';sceneT=0;stopAmb();stopMusicBox();SFX.chime();
+  if(FTEST)return;   // Admin-Test: Sieg zählt nicht
   if(g.night<=5){if(g.night===5)save.beat5=true;save.night=Math.max(save.night,Math.min(5,g.night+1));}
   if(g.night===6)save.beat6=true;
   if(g.night===1)(window.glutwerkErfolg||function(){})('mt-nacht1');
@@ -868,7 +869,7 @@ function drawPodest(){const g=G,r=PODEST,ready=!g.powerOut&&g.shockCD<=0,hov=inR
   ctx.save();if(ready){ctx.shadowColor='#f44';ctx.shadowBlur=hov?30:16;}ctx.fillStyle=ready?'#c8221c':'#5a4a48';ell(r.x+r.w/2,r.y+48+press,46,28);ctx.restore();
   ctx.fillStyle='rgba(255,255,255,.25)';ell(r.x+r.w/2-14,r.y+38+press,14,7);
   SHADE=false;ctx.fillStyle=ready?'#ffd23a':'#776';ctx.beginPath();const cx=r.x+r.w/2,cy=r.y+140;ctx.moveTo(cx+6,cy-34);ctx.lineTo(cx-14,cy+4);ctx.lineTo(cx,cy+4);ctx.lineTo(cx-6,cy+34);ctx.lineTo(cx+14,cy-4);ctx.lineTo(cx,cy-4);ctx.closePath();ctx.fill();
-  txt('SCHOCK',cx,r.y+196,18,ready?'#fff':'#888','center');txt('−'+SCHOCK_KOSTEN+' % Strom',cx,r.y+218,12,'#bbb','center');
+  txt('SCHOCK',cx,r.y+(IS_TOUCH?189:193),IS_TOUCH?23:18,ready?'#fff':'#888','center');txt('−'+SCHOCK_KOSTEN+' % Strom',cx,r.y+(IS_TOUCH?211:213),IS_TOUCH?16:13,'#ccc','center');   // Kosten-Text über der Spule, auf dem Handy lesbar
   // Ladeanzeige als Spule: Windungen leuchten von links nach rechts auf, voll geladen pulsiert sie leicht
   const n=12,x0=r.x+30,cw=(r.w-60)/n,cy2=r.y+236,fr=g.powerOut?0:g.shockCD>0?1-g.shockCD/2.2:1;
   ctx.fillStyle='#1a1a1e';rr(x0-6,cy2-4,r.w-48,8,3);
@@ -2308,7 +2309,7 @@ function playFragment(n,onEnd){if(!save.fragmente.includes(n)){save.fragmente.pu
   if(n===7)(window.glutwerkErfolg||function(){})('mt-lina');
   playCutscene(FRAGS[n].scenes,onEnd);}
 // nach einer geschafften Nacht: erst das neue Fragment, dann weiter
-function afterWin(){const n=G.night;
+function afterWin(){const n=G.night;if(FTEST){scene='menu';return;}
   const next=()=>{if(n<5)startNight(n+1);else if(n===5){scene='ending';sceneT=0;}else scene='menu';};
   if(n===7&&fragOpen(7)&&!save.fragmente.includes(7))playFragment(7,next);   // Custom Night 20/20/20/5 → Linas Erinnerung
   else if(n<=6&&FRAGS[n]&&!save.fragmente.includes(n))playFragment(n,()=>{if(n===5)playEnding(next);else next();});
@@ -2649,6 +2650,28 @@ function drawLadenAdmin(){if(!LTEST)return;X=ctx;
   X.fillStyle='#7a1fa8';rr(180,8,190,26,6);txt('🧪 ADMIN-TEST',275,21,14,'#fff','center');
   LADMIN.forEach((b,i)=>{const r=lAdminRect(i);X.fillStyle=inR(mx,my,r)?'#5a2a7a':'#3a1a52';rr(r.x,r.y,r.w,r.h,6);txt(b.t,r.x+r.w/2,r.y+r.h/2,12,'#fff','center');});}
 function ladenAdminClick(x,y){if(!LTEST||!L)return false;for(let i=0;i<LADMIN.length;i++)if(inR(x,y,lAdminRect(i))){LADMIN[i].f();SFX.click();return true;}return false;}
+// ---- F10 Admin-Test für Fidel (nur nach Login im Glutwerk-Admin-Menü im selben Tab, oder ?admin=fidel) ----
+// Custom Night nur mit Fidel; oben links Knöpfe (nur in der Rückansicht): Stufe, Licht aus, KI, Trick, Strom, Angriff.
+// Erfolge sind währenddessen aus, ein Sieg zählt nicht (kein Fragment, kein Stern); zurück im Menü ist alles wie vorher.
+let FTEST=false,ftEchtErfolg=null;
+function openFidelTest(){if(!IST_ADMIN)return;if(!FTEST){FTEST=true;ftEchtErfolg=window.glutwerkErfolg||null;window.glutwerkErfolg=function(){};}startNight(7,[0,0,0,0,10]);}
+function fidelTestEnd(){if(!FTEST)return;FTEST=false;window.glutwerkErfolg=ftEchtErfolg||undefined;ftEchtErfolg=null;}
+const FADMIN=[
+  {t:'Stufe −',f:(g,f)=>{f.hid=0;f.pos=Math.max(0,f.pos-1);f.pose=Math.random();f.timer=0;}},
+  {t:'Stufe +',f:(g,f)=>{f.hid=0;f.pos=Math.min(5,f.pos+1);f.pose=Math.random();f.jump=0.2;f.timer=0;}},
+  {t:'💡 Aus',f:(g,f)=>{if(f.ai<=0)g.backLight=!g.backLight;else if(g.blOff<=0){g.blTimer=Math.min(g.blTimer,BL_WARN+0.05);}}},   // mit echter Flacker-Warnung
+  {t:'KI −',f:(g,f)=>{f.ai=Math.max(0,f.ai-5);g.ai[4]=f.ai;if(f.ai<=0)g.backLight=true;}},
+  {t:'KI +',f:(g,f)=>{f.ai=Math.min(20,f.ai+5);g.ai[4]=f.ai;}},
+  {t:'🎩 Trick',f:(g,f)=>{f.trick=true;if(f.pos>=1&&f.pos<=3&&f.hid<=0)foxVanish();else SFX.dead();}},
+  {t:'🔋 100 %',f:(g,f)=>{g.power=100;g.shockCD=0;}},
+  {t:'☠ Angriff',f:(g,f)=>{jumpscare('fidel');}}];
+const fAdminRect=i=>({x:14+i*78,y:10,w:74,h:38});
+function drawFidelAdmin(){const g=G;if(!FTEST||!g||!g.back||g.turnA<0.5||g.camUp)return;X=ctx;const f=g.fox;
+  FADMIN.forEach((b,i)=>{const r=fAdminRect(i);X.fillStyle=inR(mx,my,r)?'rgba(110,50,150,.92)':'rgba(58,26,82,.85)';rr(r.x,r.y,r.w,r.h,6);txt(b.t,r.x+r.w/2,r.y+r.h/2+1,12,'#fff','center');});
+  X.fillStyle='rgba(0,0,0,.6)';rr(14,54,386,26,6);
+  txt('🧪 FIDEL-TEST  Stufe '+f.pos+'  KI '+f.ai+'  '+(g.backLight?'Licht an':'Licht aus')+(f.hid>0?'  versteckt':'')+(f.trick?'  Trick':''),24,67,12,'#d9b8ff','left');}
+function fidelAdminClick(x,y){const g=G;if(!FTEST||!g||!g.back||g.turnA<0.5||g.camUp)return false;
+  for(let i=0;i<FADMIN.length;i++)if(inR(x,y,fAdminRect(i))){FADMIN[i].f(g,g.fox);SFX.click();return true;}return false;}
 function openLaden(){ladenSave();L={mode:'bau',tab:'bau',sel:-1,rot:0,held:null,hr:0,guests:[],koch:[],fertig:[],carry:null,t:0,spawn:2,einnahmen:0,served:0,lost:0,msg:'',msgT:0,muenzT:0};scene='laden';
   // offene Nachtschicht vom letzten Mal (Laden mittendrin verlassen)
   if(save.laden.nachtOffen){if(lFigAktiv().length){L.mode='nstart';L.nT=0;L.einnahmen=save.laden.nachtOffen.e||0;}else{delete save.laden.nachtOffen;persist();}}}
@@ -3190,6 +3213,7 @@ function buildMenu(){
   if(save.beat5){menuItems.push({t:'Nacht 6',f:()=>startNight(6)});menuItems.push({t:'Custom Night',f:()=>{scene='custom';}});}
   if(save.introSeen||save.night>1||[1,2,3,4,5].some(fragOpen))menuItems.push({t:'Erinnerungen',f:()=>{scene='memories';}});
   if(IST_ADMIN)menuItems.push({t:'🧪 Laden testen (Admin)',f:openLadenTest});
+  if(IST_ADMIN)menuItems.push({t:'🧪 Fidel testen (Admin)',f:openFidelTest});
   menuItems.push(save.beat5?{t:'Mein Laden',f:openLaden}:{t:'Mein Laden 🔒',f:()=>{menuLock=2.5;SFX.dead();}});
   menuItems.push({t:'Animatronics',f:()=>{scene='extras';}});
   menuItems.push({t:'Optionen',f:()=>openOptions('menu')});
@@ -3238,7 +3262,7 @@ function drawPlay(){
     txt('VERBINDE …',0,0,26,'rgba(160,230,180,0.7)','center');X.fillStyle='#444';ell(0,-H/2+22,5,5);ctx.restore();}
   if(g.camUp&&g.camAnim>=1){X=ctx;X.fillStyle='rgba(255,255,255,0.1)';rr(CAMBAR.x,CAMBAR.y,CAMBAR.w,CAMBAR.h,6);
     X.strokeStyle='rgba(255,255,255,0.5)';X.lineWidth=3;for(const o of[-30,30]){X.beginPath();X.moveTo(640+o-14,686);X.lineTo(640+o,700);X.lineTo(640+o+14,686);X.stroke();}}
-  drawHUD();drawTurnBtn();
+  drawHUD();drawTurnBtn();drawFidelAdmin();
 }
 function officeZoom(sx,sy,sw,extra){const z=W/sw;ctx.save();ctx.scale(z,z);ctx.translate(-sx,-sy);X=ctx;
   if(IMG.buero)ctx.drawImage(IMG.buero,0,0);else drawOfficeBase();
@@ -3397,6 +3421,7 @@ const PAUSE_OPT={x:550,y:490,w:180,h:50};
 
 function update(dt){
   sceneT+=dt;menuLock=Math.max(0,menuLock-dt);
+  if(FTEST&&scene==='menu')fidelTestEnd();
   if(scene==='laden')updateLaden(dt);
   if(scene==='nightcard'&&sceneT>2.9){scene='play';sceneT=0;startAmb();if(G.tape)SFX.ring();}
   else if(scene==='play')updatePlay(dt);
@@ -3432,6 +3457,7 @@ addEventListener('pointerup',e=>{pDown=false;optDrag=-1;
 addEventListener('pointercancel',()=>{swipe=null;});
 // Trifft ein Tipp im Spiel einen Knopf? Dann zählt er nicht als Wischen (sonst würde z. B. eine Tür zugehen UND man dreht sich um)
 function playHitAt(x,y){const g=G;if(!g||g.camUp||g.camAnim>=0.05)return true;
+  if(FTEST&&g.back&&FADMIN.some((b,i)=>inR(x,y,fAdminRect(i))))return true;
   if(g.tape&&g.tapeT>2&&inR(x,y,tapeMute()))return true;if(inR(x,y,TURNBTN))return true;
   if(g.back)return inR(x,y,PODEST_HIT);
   if(inR(x,y,CAMBAR))return true;const wx=x+g.pan;return Object.values(BTN).some(r=>inR(wx,y,r));}
@@ -3442,6 +3468,7 @@ function onClick(x,y,pt){
   case'laden':ladenClick(x,y);break;
   case'intro':if(sceneT>1.5)startNight(1);break;
   case'play':{const g=G;
+    if(fidelAdminClick(x,y))return;
     if(g.tape&&g.tapeT>2&&inR(x,y,tapeMute())){g.tape=null;SFX.click();return;}
     if(!g.camUp&&g.camAnim<0.05&&inR(x,y,TURNBTN)){toggleTurn();return;}
     if(g.back){if(inR(x,y,PODEST_HIT))foxShock();return;}
@@ -3491,6 +3518,7 @@ addEventListener('keydown',e=>{
 });
 // Direkt aus dem Admin-Menü: ?admin=laden öffnet den Test-Laden
 if(IST_ADMIN&&/[?&]admin=laden/.test(location.search))openLadenTest();
+if(IST_ADMIN&&/[?&]admin=fidel/.test(location.search))addEventListener('load',openFidelTest);   // erst nach erfolge.js, damit die Erfolge sicher aus sind
 </script>
 <script src="../erfolge.js"></script>
 </body></html>

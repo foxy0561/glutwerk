@@ -134,6 +134,172 @@
      ]
     }
    ]
+  },
+  {
+   "von": "2026-12-13",
+   "bis": "2026-12-19",
+   "kopf": {
+    "de": "Eine große Woche: Level, Glut-Shop, zweites Konto pro Gerät und Englisch für fast alle Spiele – dazu 13 neue Karten.",
+    "en": "A big week: levels, the Glut shop, a second account per device and English for almost all games – plus 13 new cards."
+   },
+   "highlights": [
+    {
+     "de": "Level-System mit Tagesaufgaben, Doppel-XP am Wochenende und Jahresrückblick mit Teilen-Bild.",
+     "en": "Level system with daily quests, double XP on weekends and a year-in-review with a shareable image."
+    },
+    {
+     "de": "Glut-Shop mit Rahmen, Namensfarben, Titeln und vielen neuen Profilbildern (auch animierte).",
+     "en": "Glut shop with frames, name colors, titles and lots of new profile pictures (some animated)."
+    },
+    {
+     "de": "Zweites Konto pro Gerät mit Passwort.",
+     "en": "A second account per device, protected by a password."
+    },
+    {
+     "de": "Englisch für Update-Fenster und fast alle Spiele.",
+     "en": "English for the updates window and almost all games."
+    },
+    {
+     "de": "13 neue Karten, jetzt 207 insgesamt.",
+     "en": "13 new cards, now 207 in total."
+    }
+   ],
+   "bereiche": [
+    {
+     "name": "Startseite / Glutwerk",
+     "neu": [
+      {
+       "de": "Level-System mit XP, Tagesaufgaben, Doppel-XP am Wochenende und Freunde-Rangliste.",
+       "en": "Level system with XP, daily quests, double XP on weekends and a friends leaderboard."
+      },
+      {
+       "de": "Jahresrückblick mit Bild zum Teilen.",
+       "en": "Year-in-review with a shareable image."
+      },
+      {
+       "de": "Glut-Shop mit Kosmetik, Level-Belohnungen bis Level 99, Anprobe, Wochenangebot und „Meine Sachen“.",
+       "en": "Glut shop with cosmetics, level rewards up to level 99, try-on, weekly deal and “My items”."
+      },
+      {
+       "de": "20 neue Profilbilder im Shop, acht davon animiert.",
+       "en": "20 new profile pictures in the shop, eight of them animated."
+      },
+      {
+       "de": "Freunde sehen deine ausgerüstete Kosmetik; neue Erfolge für Sammler.",
+       "en": "Friends can see your equipped cosmetics; new collector achievements."
+      }
+     ],
+     "besser": [
+      {
+       "de": "Animierte Profilbilder haben eine Vorschau im Shop.",
+       "en": "Animated profile pictures have a preview in the shop."
+      },
+      {
+       "de": "Neuigkeiten auf der Startseite gibt es jetzt auch auf Englisch.",
+       "en": "News on the home page is now available in English."
+      }
+     ],
+     "fix": [
+      {
+       "de": "Die Kopfleiste ragt auf Laptops, Tablets und Handys nicht mehr über den Rand (Zahnrad wieder erreichbar).",
+       "en": "The header bar no longer overflows on laptops, tablets and phones (the gear is reachable again)."
+      }
+     ]
+    },
+    {
+     "name": "Konten / Einstellungen",
+     "neu": [
+      {
+       "de": "Zweites Konto pro Gerät mit Passwort, Wechsel in den Einstellungen.",
+       "en": "Second account per device with a password, switchable in settings."
+      },
+      {
+       "de": "Passwort vergessen: Foxy kann einen Reset freigeben.",
+       "en": "Forgot password: Foxy can approve a reset."
+      }
+     ],
+     "besser": [
+      {
+       "de": "Einstellungen-Fenster ist per Tastatur besser bedienbar.",
+       "en": "The settings window is easier to use with the keyboard."
+      },
+      {
+       "de": "Freunde-, Kalender- und Melden-Fenster sowie die Spiel-Übersicht lassen sich per Tastatur bedienen.",
+       "en": "Friends, calendar, report windows and the game overview work better with the keyboard."
+      }
+     ]
+    },
+    {
+     "name": "Sprache (Englisch)",
+     "neu": [
+      {
+       "de": "Englisch für Drako, Mondschein, Letzter Dreh, Klarwasser, Ameisenbau, Shardfall und Kammerwerk.",
+       "en": "English for Drako, Mondschein, Last Spin, Klarwasser, Ameisenbau, Shardfall and Kammerwerk."
+      },
+      {
+       "de": "Update-Fenster auf Englisch.",
+       "en": "Updates window in English."
+      }
+     ]
+    },
+    {
+     "name": "Karten",
+     "neu": [
+      {
+       "de": "13 neue Karten (jetzt 207), z. B. Wartungsbot, Der Wochenbonus, Das Türchen, EMP-Turm, Lavasäule, Ameisensäure und Funkenfuchs.",
+       "en": "13 new cards (now 207), e.g. Maintenance Bot, The Weekly Bonus, The Little Door, EMP Tower, Lava Pillar, Formic Acid and Spark Fox."
+      }
+     ],
+     "besser": [
+      {
+       "de": "Computer-Decks um die neuen Karten ergänzt und im Test ausgewogen.",
+       "en": "Computer decks updated with the new cards and balanced in tests."
+      }
+     ],
+     "fix": [
+      {
+       "de": "Beim Drachenkristall ist das kleine Dreieck links oben weg.",
+       "en": "The little triangle at the top left of the Dragon Crystal is gone."
+      }
+     ]
+    },
+    {
+     "name": "Mondschein-Theater",
+     "neu": [
+      {
+       "de": "Laden gestalten: neue Wandfarben, Böden und ein Neon-Schild.",
+       "en": "Style your shop: new wall colors, floors and a neon sign."
+      },
+      {
+       "de": "Geheime Erinnerung nach der Custom Night 20/20/20/5.",
+       "en": "Secret memory after Custom Night 20/20/20/5."
+      },
+      {
+       "de": "Fidel hat in Nacht 6 und der Custom Night einen Vorhang-Trick.",
+       "en": "Fidel has a curtain trick in Night 6 and the Custom Night."
+      }
+     ],
+     "besser": [
+      {
+       "de": "Auf dem Handy: Wischen nach unten dreht dich um, größere Knöpfe.",
+       "en": "On phones: swipe down to turn around, bigger buttons."
+      }
+     ]
+    },
+    {
+     "name": "Erfolge",
+     "neu": [
+      {
+       "de": "Klarwasser: 3 neue Erfolge.",
+       "en": "Klarwasser: 3 new achievements."
+      },
+      {
+       "de": "Shardfall: 3 neue Erfolge (Auslöscher, Breites Arsenal, Undurchdringlich).",
+       "en": "Shardfall: 3 new achievements (Annihilator, Broad Arsenal, Impenetrable)."
+      }
+     ]
+    }
+   ]
   }
  ]
 }

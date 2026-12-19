@@ -559,6 +559,7 @@ function winNight(){
 
 function updatePlay(dt){
   const g=G;g.t+=dt;
+  hintTrack(dt);
   const hour=Math.floor(g.t/HOUR);
   if(hour>=6){winNight();return;}
   if(hour!==g.lastHour){g.lastHour=hour;if(hour>=2&&hour<=4)for(const k in g.anims){const a=g.anims[k];if(a.ai>0)a.ai=Math.min(20,a.ai+1);}if(g.fox.ai>0)g.fox.ai=Math.min(20,g.fox.ai+1);}
@@ -1148,8 +1149,8 @@ function drawRoom(cam){
     X.save();X.beginPath();X.rect(700,60,420,140);X.clip();renderAnim(X,'otto',800,190+305*0.45,0.45,{hollow:true,tilt:-0.15});X.restore();
     X.save();X.beginPath();X.rect(860,180,260,140);X.clip();renderAnim(X,'eula',990,312+305*0.4,0.4,{hollow:true,tilt:0.2});X.restore();
     X.fillStyle='rgba(0,0,0,.35)';X.fillRect(700,200,420,8);X.fillRect(700,320,420,8);
-    X.fillStyle='#d8d2c0';X.fillRect(860,370,190,120);txt('LATERNENFEST',955,392,16,'#a33','center');txt('1993',955,414,18,'#a33','center');
-    X.fillStyle='#f0a040';ell(955,455,18,22);
+    X.fillStyle='#d8d2c0';X.fillRect(420,400,170,118);txt('LATERNENFEST',505,420,15,'#a33','center');txt('1993',505,441,17,'#a33','center');
+    X.fillStyle='#f0a040';ell(505,483,16,20);X.fillStyle='rgba(0,0,0,.3)';X.fillRect(420,512,170,6);
     X.fillStyle='#e8e4d4';X.fillRect(620,390,150,110);txt('VERMISST',695,408,15,'#111','center');X.fillStyle='#999';for(let i=0;i<5;i++)X.fillRect(635,425+i*14,120-i*10,5);
     if(isAt('otto','workshop'))drawAnim('otto',520,660,1.0,{bright:0.6,glowEyes:Math.sin(T*2)>0});
     X.fillStyle='#4a3424';X.fillRect(0,560,W,30);X.fillStyle='#2b1d12';X.fillRect(0,590,W,130);
@@ -1196,8 +1197,49 @@ function drawRoom(cam){
     if(isAt('kasi','vent'))drawAnim('kasi',640,700,1.2,{bright:0.45,glowEyes:true});
     break;}
   }
+  camHints(cam);
   X.restore();SHADE=false;
 }
+// ================= VERSTECKTE HINWEISE (Schritt 15) =================
+// Jede Erinnerung hinterlässt eine kleine Spur in einer Kamera – sichtbar erst, wenn man das Fragment gesehen hat.
+// Wer eine Spur 1,5 s auf der Kamera hat, „findet“ sie (save.hinweise, neues Feld). Alle 7 → geheimer Erfolg „Spurensucher“.
+const HINTS={1:'stage',2:'stage',3:'workshop',4:'pond',5:'westhall',6:'pond',7:'dining'};
+if(!Array.isArray(save.hinweise))save.hinweise=[];
+const hintKnown=n=>save.fragmente.includes(n);
+function paperWing(x,y,s,rot,label){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(s,s);
+  ctx.fillStyle='rgba(0,0,0,.35)';ell(4,6,48,22);
+  ctx.fillStyle='#8f8466';ell(0,0,46,24);ctx.fillStyle='#7a6f54';ell(-30,12,22,12,0.5);
+  ctx.strokeStyle='rgba(40,28,16,.55)';ctx.lineWidth=1.2;for(let i=0;i<4;i++)ln(-38+i*16,-14+i*2,-30+i*16,16);
+  ctx.fillStyle='#3e2a1d';ell(14,-4,11,11);ctx.fillStyle='#9a6a30';ell(14,-4,8,8);ctx.fillStyle='#bfb294';ell(14,-4,4.5,4.5);ctx.fillStyle='#120c08';ell(14,-4,2.2,2.2);
+  if(label){ctx.save();ctx.rotate(-0.1);txt('LINA',-16,8,11,'#6a2a1e','center','"Comic Sans MS",cursive');ctx.restore();}
+  ctx.restore();}
+function hintKeys(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='rgba(0,0,0,.4)';ell(4,8,34,8);
+  ctx.strokeStyle='#6e6a5c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.stroke();
+  for(const[a,l]of[[0.5,30],[1.3,24]]){ctx.save();ctx.rotate(a);ctx.fillStyle='#7c7664';ctx.fillRect(9,-2.5,l,5);ctx.fillRect(9+l-8,2,4,5);ctx.fillRect(9+l-15,2,3,4);ctx.restore();}
+  ctx.save();ctx.rotate(-0.6);ctx.strokeStyle='#5a5446';ctx.lineWidth=1.5;ln(-8,-6,-22,-14);ctx.translate(-34,-18);ctx.rotate(0.55);ctx.fillStyle='#b5a888';ctx.fillRect(-14,-9,28,18);ctx.fillStyle='#2a2a26';ell(10,0,2,2);
+  txt('H.',-2,1,12,'#2a2016','center','Georgia,serif');ctx.restore();ctx.restore();}
+function camHints(cam){const pS=SHADE;SHADE=false;X=ctx;const k=hintKnown;
+  if(cam==='stage'){
+    if(k(1)){ctx.save();ctx.translate(276,214);ctx.rotate(-0.16+Math.sin(T*0.8)*0.015);ctx.fillStyle='#6b6048';ctx.fillRect(-86,-15,172,32);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-86,10,172,7);
+      txt('ERÖFFNUNG 1987',0,1,15,'#3a2216','center','Georgia,serif');ctx.fillStyle='#8a8476';ell(-80,-9,3,3);ctx.restore();}
+    if(k(2)){chairBack(300,604,0.62,'#21160f','rgba(230,200,150,.35)');ctx.fillStyle='#7a2a22';ell(286,549,7,5,0.5);ell(298,549,7,5,-0.5);ell(292,549,3,3);}
+  }
+  if(cam==='workshop'&&k(3))paperWing(310,628,0.95,0.25,true);
+  if(cam==='pond'){
+    if(k(4)){const dx=Math.sin(T*0.3)*24;paperWing(730+dx,548+Math.sin(T*1.2)*2,0.6,-0.2+Math.sin(T*0.5)*0.06,false);}
+    if(k(6))hintKeys(462,430,0.72);
+  }
+  if(cam==='westhall'&&k(5)){stormLamp(290,612,0.95,0);}
+  if(cam==='dining'&&k(7)){const fk=0.55+0.25*Math.sin(T*3.1)+0.1*Math.sin(T*11);glowAt(300,376,80,fk*0.5);paperLantern(300,378,0.9,0,'#b8862e',fk);}
+  SHADE=pS;}
+// gefundene Spuren merken (Kamera offen, Spur 1,5 s im Bild)
+function hintTrack(dt){const g=G;if(!g||!g.camUp||g.camAnim<0.9||g.powerOut||g.camGlitch>0.6){if(g)g.hintT=0;return;}
+  const neu=Object.keys(HINTS).map(Number).filter(n=>HINTS[n]===g.cam&&hintKnown(n)&&!save.hinweise.includes(n));
+  if(!neu.length){g.hintT=0;return;}
+  g.hintT=(g.hintT||0)+dt;if(g.hintT<1.5)return;g.hintT=0;
+  for(const n of neu)save.hinweise.push(n);persist();
+  if(AC&&atmoBus){tone(784,1.1,{type:'triangle',gain:0.05,dest:atmoBus});tone(1175,1.3,{type:'triangle',gain:0.04,when:0.18,dest:atmoBus});}
+  if(Object.keys(HINTS).every(n=>save.hinweise.includes(+n)))(window.glutwerkErfolg||function(){})('mt-spuren');}
 function drawCams(){
   const g=G;drawRoom(g.cam);X=ctx;
   ctx.fillStyle='rgba(30,50,40,0.22)';ctx.fillRect(0,0,W,H);
@@ -2219,7 +2261,7 @@ const FRAG7=[
        [9.4,()=>{tone(1046,2.4,{type:'sine',gain:0.04,attack:0.6,dest:f7b});tone(1318,2,{type:'sine',gain:0.025,attack:0.8,when:0.3,dest:f7b});}]],
    draw(t,k){X=ctx;const gl=clamp((t-4)/3,0,1);
     ctx.save();camPush(640,430,1.12+k*0.08);pondRoom(t,gl*0.6);
-    const look=ease(clamp((t-3)/2,0,1));if(look>0){ctx.save();ctx.globalAlpha=look*(0.55+0.15*Math.sin(t*1.3));renderEyes(ctx,'kasi',640,428,0.42,{});ctx.restore();X=ctx;}   // Kasimir schaut sie an
+    const look=ease(clamp((t-3)/2,0,1));if(look>0){ctx.save();ctx.globalAlpha=look*(0.55+0.15*Math.sin(t*1.3));renderEyes(ctx,'kasi',640,428,0.42,{});ctx.globalCompositeOperation='lighter';renderEyes(ctx,'kasi',640,428,0.42,{});renderEyes(ctx,'kasi',640,428,0.42,{});ctx.restore();X=ctx;}   // Kasimir schaut sie an (doppelt „lighter“, damit die Augen im Sepia sichtbar glimmen)
     // kleine Lichter steigen aus dem Wasser
     if(t>4)for(const r of f6Rise){const tt=t-4-r.d*0.6;if(tt<0)continue;lightMoth(r.x+Math.sin(tt*1.7+r.d*4)*30,560-tt*r.sp*0.8,r.s*0.9,tt+r.d,Math.min(1,tt*1.5)*Math.max(0,1-tt/6));}
     ctx.restore();
@@ -2418,6 +2460,7 @@ function drawMemories(){
     if(open)ctx.drawImage(thumbs[n],-r.w/2,-r.h/2,r.w,r.h);
     else{ctx.fillStyle='#120e0b';ctx.fillRect(-r.w/2,-r.h/2,r.w,r.h);if(n===7&&save.fragmente.includes(6))memSeal(T);else txt('?',0,0,52,'#3a322a','center');}
     txt(open?memTitle(n):'???',0,r.h/2+21,15,open?'#3a2a18':'#6a6055','center','Georgia,serif');
+    if(n>0&&save.hinweise.includes(n))memLens(-r.w/2+6,r.h/2+21);   // Spur in der Kamera gefunden
     if(n>0&&open&&!save.fragmente.includes(n)){X.fillStyle='#c23a2a';rr(r.w/2-44,-r.h/2-18,56,24,5);txt('NEU',r.w/2-16,-r.h/2-6,14,'#fff','center');}
     ctx.restore();
     txt(memHint(n),r.x+r.w/2,r.y+r.h+62,IS_TOUCH?19:14,sk>0?'#e3b341':'#8a8070','center');}
@@ -2427,6 +2470,8 @@ function drawMemories(){
   txt(ganz?'Alle Erinnerungen gefunden.':alle?'Alle Erinnerungen gefunden … fast alle.':'Jede überlebte Nacht bringt eine Erinnerung zurück.',640,590,IS_TOUCH?21:16,'#6f665a','center');
   const b=memBack();X.fillStyle=inR(mx,my,b)?'#3a2a1a':'#221a12';rr(b.x,b.y,b.w,b.h,6);txt('← Menü',b.x+b.w/2,b.y+b.h/2,IS_TOUCH?26:18,'#fff','center');
 }
+// kleine Lupe auf dem Polaroid-Rand: die Spur dieser Erinnerung wurde in einer Kamera gefunden
+function memLens(x,y){ctx.save();ctx.translate(x,y);ctx.strokeStyle='#5a4128';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,-2,6,0,7);ctx.stroke();ctx.lineWidth=3;ln(4,2,10,8);ctx.fillStyle='rgba(227,179,65,.35)';ell(0,-2,4.5,4.5);ctx.restore();}
 // Zurück-Knopf der Galerie: auf Touch-Geräten größer
 const memBack=()=>IS_TOUCH?{x:28,y:26,w:180,h:62}:CUST_BTNS.back;
 function memClick(x,y){for(let n=0;n<=MEM_N;n++)if(memOpen(n)&&inR(x,y,memRect(n))){

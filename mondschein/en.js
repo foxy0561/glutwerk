@@ -1,7 +1,7 @@
 window.GW_EN = { exact: {
 "Überlebe fünf Nächte als Nachtwache im verlassenen Mondschein-Theater.":"Survive five nights as the night guard in the abandoned Moonlight Theater.",
 "Fünf Nächte im Mondschein-Theater – Glutwerk":"Five Nights at the Moonlight Theater – Glutwerk","Fünf Nächte im Mondschein-Theater":"Five Nights at the Moonlight Theater","Fünf Nächte im":"Five Nights at the",
-"MONDSCHEIN-":"MOONLIGHT","THEATER":"THEATER","Bühne":"Stage","Küche":"Kitchen","Lüftung":"Vent",
+"MONDSCHEIN-":"MOONLIGHT","THEATER":"THEATER","Bühne":"Stage","ERÖFFNUNG 1987":"GRAND OPENING 1987","Küche":"Kitchen","Lüftung":"Vent",
 "Hallo? Hallo! Hier ist Henrik – ich hatte vor dir die Nachtschicht.":"Hello? Hello! This is Henrik – I had the night shift before you.",
 "Die Animatronics laufen nachts im Freilaufmodus. Sonst rosten die Gelenke.":"The animatronics roam freely at night. Otherwise the joints rust.",
 "Nach Ladenschluss halten sie jeden für einen Gast, der zu spät ist …":"After closing time they take everyone for a guest who is late …",

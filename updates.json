@@ -262,9 +262,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-19T13:58:43+01:00",
-   "n14": 44,
+   "last": "2026-12-19T20:15:26+01:00",
+   "n14": 45,
    "items": [
+    {
+     "d": "2026-12-19",
+     "t": "Fidels Augen blinzeln jetzt und folgen dir, wenn du ihn zu lange anstarrst",
+     "en": "Moonlight Theater: Fidel's eyes now blink and follow you if you stare at him too long"
+    },
     {
      "d": "2026-12-19",
      "t": "Mein Laden lässt sich jetzt vergrößern (bis 16×10 Felder)",
@@ -311,10 +316,6 @@
     {
      "d": "2026-12-16",
      "t": "Hinter dir gibt es mehr zu entdecken – Zauberkiste mit Plüsch-Kaninchen, Spiegel, altes Plakat und Spinnweben; das Schock-Ergebnis verdeckt Fidel nicht mehr"
-    },
-    {
-     "d": "2026-12-16",
-     "t": "Nachtschicht im eigenen Laden – nach einem Tag mit Figuren auf der Bühne musst du bis 6 Uhr durchhalten (Türen, Kamera, Strom)"
     }
    ]
   },
@@ -449,5 +450,5 @@
    ]
   }
  },
- "stand": "2026-12-19T12:58+00:00"
+ "stand": "2026-12-19T19:15+00:00"
 }

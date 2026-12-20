@@ -2,7 +2,7 @@
 // Start: Server mit 'python3 -m http.server 8765' im Ordner über dem Repo, dann z. B.:
 // node mondschein/werkzeug/fidel_sim.js '[{"name":"N5","n":5,"others":1,"C":15,"S":4,"look":1.5,"minP":0,"runs":40}]'
 // Felder: n Nacht, ai (optional) KI-Liste, others=1 perfekte Abwehr gegen die anderen, C Sekunden zwischen Blicken nach hinten,
-// look Blickdauer, S schocken ab Stufe (versteckt = kein Schock), noTrick=1 schaltet den Vorhang-Trick (F9) aus, iv/cost/reset zum Ausprobieren anderer Werte (Takt, Schock-Kosten, Timer beim Hinsehen).
+// look Blickdauer, S schocken ab Stufe (versteckt = kein Schock), noTrick=1 schaltet den Vorhang-Trick (F9) aus, noHeat=1 die Überhitzung des Podests (F13), iv/cost/reset zum Ausprobieren anderer Werte (Takt, Schock-Kosten, Timer beim Hinsehen).
 const {chromium}=require('playwright');
 (async()=>{
   const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
@@ -29,7 +29,7 @@ const {chromium}=require('playwright');
               if(g.t>=lookEnd&&g.shockCD<=1.6){g.back=false;next=g.t+c.C*(0.7+0.6*Math.random());}
             }
           }
-          updatePlay(0.03);if(c.reset&&scene==='play'&&G.back&&G.turnA>0.9&&G.backLight)G.fox.timer=Math.min(G.fox.timer,c.reset);
+          if(c.noHeat)G.heat=0;updatePlay(0.03);if(c.reset&&scene==='play'&&G.back&&G.turnA>0.9&&G.backLight)G.fox.timer=Math.min(G.fox.timer,c.reset);
         }
         if(scene==='win'){wins++;pw+=G.power;}else{const w=scareWho||'?';dead[w]=(dead[w]||0)+1;}
         shocks+=sh;

@@ -548,7 +548,7 @@ function tryMove(a){
   if(nl==='pond1'||nl==='pond3')SFX.splash();
 }
 function attack(id){const g=G;g.attacker=id;g.attackTimer=3;g.lightL=g.lightR=false;}
-function jumpscare(who){scene='scare';sceneT=0;scareWho=who;(window.glutwerkErfolg||function(){})(G.powerOut?'mt-tod-strom':'mt-tod-'+who);stopAmb();stopMusicBox();if(who==='fidel'){G.foxScreamed=false;G.foxTadaa=false;noise(0.45,{freq:500,q:0.4,gain:0.4});tone(70,0.8,{type:'sawtooth',gain:0.12,slide:40});}else SFX.scream();
+function jumpscare(who){scene='scare';sceneT=0;scareWho=who;(window.glutwerkErfolg||function(){})(G.powerOut?'mt-tod-strom':'mt-tod-'+who);stopAmb();stopMusicBox();podHumStop();if(who==='fidel'){G.foxScreamed=false;G.foxTadaa=false;noise(0.45,{freq:500,q:0.4,gain:0.4});tone(70,0.8,{type:'sawtooth',gain:0.12,slide:40});}else SFX.scream();
   overTip=TIPS[who==='eula'&&G.powerOut?'power':who]||TIPS[who]||'';}
 function powerOut(){const g=G;g.powerOut=true;g.doorL=g.doorR=g.lightL=g.lightR=g.vent=false;g.camUp=false;g.attacker=null;g.motte.active=false;
   g.poTimer=rnd(3,6);g.poStage=0;SFX.powerdown();if(amb){amb.hg.gain.value=0;amb.fg.gain.value=0;amb.lg.gain.value=0;}}
@@ -640,8 +640,9 @@ const PODEST_HIT=IS_TOUCH?{x:PODEST.x-45,y:PODEST.y-60,w:PODEST.w+90,h:PODEST.h+
 const SCHOCK_KOSTEN=7;   // Balance 2026-12-17 (FIDEL.md F7): Takt 14 s + 7 % → Nacht 2 harmlos, Nacht 5 fordernd
 function toggleTurn(){const g=G;if(!g||scene!=='play'||g.camUp)return;g.back=!g.back;noise(0.28,{freq:700,q:0.5,gain:0.18});}
 function foxShock(){const g=G,f=g.fox;if(!g.back||g.turnA<0.9||g.powerOut||g.shockCD>0){SFX.dead();return;}
-  g.power=Math.max(0,g.power-SCHOCK_KOSTEN);g.shockCD=2.2;g.shockFx=0.6;g.flash=0.08;
-  noise(0.6,{freq:3800,q:0.3,gain:0.35});tone(120,0.5,{type:'sawtooth',gain:0.15,slide:60});
+  g.power=Math.max(0,g.power-SCHOCK_KOSTEN);g.heat=(g.heat||0)+1;const hot=g.heat>=HEAT_HOT;g.shockCD=g.shockCDmax=hot?SHOCK_CD_HOT:SHOCK_CD;g.shockFx=0.6;g.flash=0.08;
+  noise(0.6,{freq:3800,q:0.3,gain:0.35});tone(120,0.5,{type:'sawtooth',gain:0.15,slide:60});podHum(g.shockCD,hot);
+  if(hot){g.hotT=0;noise(1.4,{freq:5200,q:0.4,gain:0.09,attack:0.25,when:0.5});}   // F13: überhitzt – Zischen, längere Abklingzeit
   const p=f.hid>0?0:f.pos;g.shockAt=p;g.shockTip=0;if(p===0){g.shockRes='…';g.shockResT=1.2;return;}
   const near=p/5,pNone=0.45-0.35*near,pFull=0.1+0.55*near,r=Math.random();
   if(r<pNone){g.shockRes='Kein Effekt!';tone(300,0.5,{type:'square',gain:0.05,slide:200});g.shockTip=FOX_TIP+0.6;foxSmoke(p,2);}   // er grinst und tippt an den Hut
@@ -651,6 +652,18 @@ function foxShock(){const g=G,f=g.fox;if(!g.back||g.turnA<0.9||g.powerOut||g.sho
 }
 // Schock-Rückmeldung: Rauchwölkchen bleiben dort, wo der Schlag traf (g.smk); bei „Kein Effekt!“ tippt Fidel danach an den Zylinder (g.shockTip)
 const FOX_TIP=1.0;
+// F13 Podest: Spule lädt hörbar auf (steigender Summton über podBus, nach vorn gedreht leiser, „Pling“ wenn bereit).
+// Überhitzung: jeder Schock +1 Hitze, Hitze sinkt um 1 je HEAT_DECAY s. Ab HEAT_HOT (≈ 3 Schocks in 10 s) glüht es rot
+// und braucht SHOCK_CD_HOT statt SHOCK_CD s – gezielt schocken statt wild drücken (Balance per fidel_sim.js, FIDEL.md Log 2026-12-20 abends).
+const SHOCK_CD=2.2,SHOCK_CD_HOT=5.5,HEAT_HOT=2.5,HEAT_DECAY=20;
+let podBus=null,podHumN=null;
+function podHum(dur,hot){if(!AC)return;podHumStop();if(!podBus){podBus=AC.createGain();podBus.gain.value=1;podBus.connect(master);}
+  const t=AC.currentTime+0.25,o=AC.createOscillator(),lp=AC.createBiquadFilter(),gn=AC.createGain();o.type='sawtooth';lp.type='lowpass';lp.frequency.value=hot?700:1100;
+  o.frequency.setValueAtTime(hot?55:70,t);o.frequency.exponentialRampToValueAtTime(hot?150:230,t+dur-0.25);
+  gn.gain.setValueAtTime(0.0001,t);gn.gain.linearRampToValueAtTime(0.022,t+dur-0.3);gn.gain.linearRampToValueAtTime(0.0001,t+dur-0.22);
+  o.connect(lp);lp.connect(gn);gn.connect(podBus);o.start(t);o.stop(t+dur);podHumN=o;}
+function podHumStop(){if(podHumN){try{podHumN.stop();}catch(e){}podHumN=null;}}
+function podReady(){if(!podBus)return;tone(1320,0.14,{type:'triangle',gain:0.03,dest:podBus});tone(1760,0.2,{type:'triangle',gain:0.022,when:0.07,dest:podBus});noise(0.04,{freq:3000,q:2,gain:0.05,dest:podBus});}
 function foxSmoke(st,n){const p=FOXP[st];if(!p)return;const g=G;g.smk=g.smk||[];
   for(let i=0;i<n;i++)g.smk.push({x:p.x+rnd(-55,55)*p.s,y:p.y-rnd(120,330)*p.s,vx:rnd(-12,12),vy:-rnd(22,45)*Math.min(1.6,p.s),r:rnd(16,28)*p.s,t:-rnd(0.3,0.6),life:rnd(1.3,2),st});}
 // F9 Vorhang-Trick (nur Nacht 6 und Custom Night mit Fidel ≥ 15): statt eines Schritts verschwindet er hinter dem Vorhang
@@ -684,7 +697,10 @@ function drawFoxSmoke(lit){const g=G;if(!g.smk||!g.smk.length)return;ctx.save();
   ctx.restore();}
 function updateFox(dt){const g=G,f=g.fox;
   g.turnA=clamp(g.turnA+(g.back?1:-1)*dt*4,0,1);
-  g.shockCD=Math.max(0,g.shockCD-dt);g.shockFx=Math.max(0,g.shockFx-dt);g.shockResT=Math.max(0,g.shockResT-dt);f.jump=Math.max(0,(f.jump||0)-dt);
+  {const cd0=g.shockCD;g.shockCD=Math.max(0,g.shockCD-dt);if(cd0>0&&g.shockCD<=0&&!g.powerOut)podReady();}
+  g.heat=Math.max(0,(g.heat||0)-dt/HEAT_DECAY);if(g.hotT!=null)g.hotT+=dt;
+  if(podBus&&AC)podBus.gain.setTargetAtTime(g.powerOut?0:g.back?1:0.45,AC.currentTime,0.08);
+  g.shockFx=Math.max(0,g.shockFx-dt);g.shockResT=Math.max(0,g.shockResT-dt);f.jump=Math.max(0,(f.jump||0)-dt);
   if(g.foxHintT>0)g.foxHintT-=dt;
   if(g.smk&&g.smk.length){for(const s of g.smk){s.t+=dt;if(s.t>0){s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=0.98;}}g.smk=g.smk.filter(s=>s.t<s.life);}
   if(g.shockTip>0){const was=g.shockTip;g.shockTip=Math.max(0,g.shockTip-dt);
@@ -904,19 +920,23 @@ function backCone(lx0,sw,ly,k){const N=NISCHE;ctx.save();ctx.globalCompositeOper
 function drawPodest(){const g=G,r=PODEST,ready=!g.powerOut&&g.shockCD<=0,hov=inR(mx,my,r);X=ctx;SHADE=true;
   ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.ellipse(r.x+r.w/2,r.y+r.h-6,90,16,0,0,7);ctx.fill();
   // Beim Drücken sinkt die Kappe (Goldring, Teller, Knopf) kurz ein und federt zurück
-  const pt=g.shockCD>0?2.2-g.shockCD:9,press=pt<0.07?pt/0.07*10:10*Math.max(0,1-(pt-0.07)/0.35)**2;
-  ctx.fillStyle='#3a3a40';rr(r.x+20,r.y+70,r.w-40,r.h-74,8);ctx.fillStyle='#d4b040';rr(r.x+10,r.y+r.h-22,r.w-20,16,4);rr(r.x+10,r.y+60+press,r.w-20,16,4);
+  const cdm=g.shockCDmax||SHOCK_CD,pt=g.shockCD>0?cdm-g.shockCD:9,press=pt<0.07?pt/0.07*10:10*Math.max(0,1-(pt-0.07)/0.35)**2;
+  const hk=clamp((g.heat||0)/HEAT_HOT,0,1),hotNow=g.shockCD>0&&cdm>SHOCK_CD;   // F13: Säule wird mit der Hitze rötlich
+  ctx.fillStyle=hotNow?`rgb(${92+Math.round(20*Math.sin(T*6))},40,36)`:`rgb(${58+Math.round(40*hk)},${58-Math.round(14*hk)},${64-Math.round(22*hk)})`;rr(r.x+20,r.y+70,r.w-40,r.h-74,8);ctx.fillStyle='#d4b040';rr(r.x+10,r.y+r.h-22,r.w-20,16,4);rr(r.x+10,r.y+60+press,r.w-20,16,4);
   ctx.fillStyle='#2a2a30';ell(r.x+r.w/2,r.y+62+press,62,18);
   ctx.save();if(ready){ctx.shadowColor='#f44';ctx.shadowBlur=hov?30:16;}ctx.fillStyle=ready?'#c8221c':'#5a4a48';ell(r.x+r.w/2,r.y+48+press,46,28);ctx.restore();
   ctx.fillStyle='rgba(255,255,255,.25)';ell(r.x+r.w/2-14,r.y+38+press,14,7);
   SHADE=false;ctx.fillStyle=ready?'#ffd23a':'#776';ctx.beginPath();const cx=r.x+r.w/2,cy=r.y+140;ctx.moveTo(cx+6,cy-34);ctx.lineTo(cx-14,cy+4);ctx.lineTo(cx,cy+4);ctx.lineTo(cx-6,cy+34);ctx.lineTo(cx+14,cy-4);ctx.lineTo(cx,cy-4);ctx.closePath();ctx.fill();
-  txt('SCHOCK',cx,r.y+(IS_TOUCH?189:193),IS_TOUCH?23:18,ready?'#fff':'#888','center');txt('−'+SCHOCK_KOSTEN+' % Strom',cx,r.y+(IS_TOUCH?211:213),IS_TOUCH?16:13,'#ccc','center');   // Kosten-Text über der Spule, auf dem Handy lesbar
+  txt('SCHOCK',cx,r.y+(IS_TOUCH?189:193),IS_TOUCH?23:18,ready?'#fff':'#888','center');if(hotNow)txt('HEISS!',cx,r.y+(IS_TOUCH?211:213),IS_TOUCH?17:14,Math.sin(T*8)>0?'#ff6a3a':'#c8401c','center');else txt('−'+SCHOCK_KOSTEN+' % Strom',cx,r.y+(IS_TOUCH?211:213),IS_TOUCH?16:13,'#ccc','center');   // Kosten-Text über der Spule, auf dem Handy lesbar
   // Ladeanzeige als Spule: Windungen leuchten von links nach rechts auf, voll geladen pulsiert sie leicht
-  const n=12,x0=r.x+30,cw=(r.w-60)/n,cy2=r.y+236,fr=g.powerOut?0:g.shockCD>0?1-g.shockCD/2.2:1;
+  const n=12,x0=r.x+30,cw=(r.w-60)/n,cy2=r.y+236,fr=g.powerOut?0:g.shockCD>0?1-g.shockCD/cdm:1;
   ctx.fillStyle='#1a1a1e';rr(x0-6,cy2-4,r.w-48,8,3);
   ctx.lineWidth=3;ctx.strokeStyle='#7a4c22';ctx.beginPath();for(let i=0;i<n;i++)if(i>=Math.floor(fr*n)){ctx.moveTo(x0+cw*(i+0.5)+3,cy2);ctx.ellipse(x0+cw*(i+0.5),cy2,3,9,0,0,7);}ctx.stroke();
-  if(fr>0){ctx.save();const pu=fr>=1?0.75+0.25*Math.sin(T*4):1;ctx.strokeStyle=`rgba(140,220,255,${pu})`;ctx.shadowColor='#4af';ctx.shadowBlur=fr>=1?8:12;
+  if(fr>0){ctx.save();const pu=fr>=1?0.75+0.25*Math.sin(T*4):1;ctx.strokeStyle=hotNow?`rgba(255,120,70,${pu})`:`rgba(140,220,255,${pu})`;ctx.shadowColor=hotNow?'#f42':'#4af';ctx.shadowBlur=fr>=1?8:12;
     ctx.beginPath();for(let i=0;i<Math.floor(fr*n);i++){ctx.moveTo(x0+cw*(i+0.5)+3,cy2);ctx.ellipse(x0+cw*(i+0.5),cy2,3,9,0,0,7);}ctx.stroke();ctx.restore();}
+  if(hotNow||hk>0.55){const a0=hotNow?Math.min(1,(g.hotT||0)*2)*Math.min(1,g.shockCD):(hk-0.55)*1.2;   // F13: Dampf steigt vom heißen Knopf auf
+    for(let i=0;i<5;i++){const q=(T*0.45+i/5)%1,sx=cx+Math.sin(T*1.3+i*2.1)*14+(hash(i+500)-0.5)*40,sy=r.y+40-q*110,R=10+q*22;
+      ctx.fillStyle=`rgba(200,196,190,${0.16*a0*(1-q)*Math.min(1,q*5)})`;ctx.beginPath();ctx.ellipse(sx,sy,R,R*0.8,0,0,7);ctx.fill();}}
 }
 function drawBack(){const g=G,f=g.fox;drawBackScene(true);drawPodest();
   // Schock nur AM Animatronic sichtbar: knisternde Entladungen über den Körper, Funken, bläuliches Leuchten – kein Strahl vom Podest
@@ -2722,7 +2742,7 @@ const FADMIN=[
   {t:'KI −',f:(g,f)=>{f.ai=Math.max(0,f.ai-5);g.ai[4]=f.ai;if(f.ai<=0)g.backLight=true;}},
   {t:'KI +',f:(g,f)=>{f.ai=Math.min(20,f.ai+5);g.ai[4]=f.ai;}},
   {t:'🎩 Trick',f:(g,f)=>{f.trick=true;if(f.pos>=1&&f.pos<=3&&f.hid<=0)foxVanish();else SFX.dead();}},
-  {t:'🔋 100 %',f:(g,f)=>{g.power=100;g.shockCD=0;}},
+  {t:'🔋 100 %',f:(g,f)=>{g.power=100;g.shockCD=0;g.heat=0;}},
   {t:'☠ Angriff',f:(g,f)=>{jumpscare('fidel');}}];
 const fAdminRect=i=>({x:14+i*78,y:10,w:74,h:38});
 function drawFidelAdmin(){const g=G;if(!FTEST||!g||!g.back||g.turnA<0.5||g.camUp)return;X=ctx;const f=g.fox;

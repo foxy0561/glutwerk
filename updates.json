@@ -68,70 +68,6 @@
     }
    ]
   },
-  "drako/": {
-   "last": "2026-11-20T16:20:05+01:00",
-   "n14": 0,
-   "items": [
-    {
-     "d": "2026-11-20",
-     "t": "Blender-Modelle, gefangene Lehrer-Drachen und Drachentempel"
-    },
-    {
-     "d": "2026-11-15",
-     "t": "Neues Hauptmenue und schoeneres Aussehen"
-    },
-    {
-     "d": "2026-11-09",
-     "t": "Hochschleudern ohne Mitspringen und ohne Vorab-Schlag"
-    },
-    {
-     "d": "2026-11-09",
-     "t": "Hochschleudern durch Gedrueckthalten des Angriffs"
-    },
-    {
-     "d": "2026-11-09",
-     "t": "Kampfsystem wie in Spyro: A New Beginning"
-    },
-    {
-     "d": "2026-11-09",
-     "t": "Kampf naeher an Spyro: A New Beginning"
-    },
-    {
-     "d": "2026-11-09",
-     "t": "Spezial-Atem ohne Abklingzeit, nur Energie begrenzt"
-    },
-    {
-     "d": "2026-11-09",
-     "t": "Energie-System, Zielhilfe, neue Spezial-Atems"
-    },
-    {
-     "d": "2026-11-09",
-     "t": "Spezial-Atem fuer jedes Element (Mausrad-Klick)"
-    },
-    {
-     "d": "2026-11-09",
-     "t": "Zieltor erst nach Drachen-Gespraech, Unterwasser-Dash, detailliertere Modelle"
-    },
-    {
-     "d": "2026-11-09",
-     "t": "Rueckweg aus der Hauptwelt landet vor dem Tor statt neben dem Loch"
-    },
-    {
-     "d": "2026-11-09",
-     "t": "Drako zu Glutwerk hinzugefuegt (ueberarbeitet)"
-    }
-   ]
-  },
-  "riftward/": {
-   "last": "2026-11-08T22:18:19+01:00",
-   "n14": 0,
-   "items": [
-    {
-     "d": "2026-11-08",
-     "t": "Riftward hinzugefügt, Screenshots mit Überblenden, Supabase-Wachhalte-Action"
-    }
-   ]
-  },
   "shardfall/": {
    "last": "2026-12-19T06:42:28+01:00",
    "n14": 1,
@@ -346,9 +282,13 @@
    ]
   },
   "glutwerk/": {
-   "last": "2026-12-20T06:42:33+01:00",
-   "n14": 31,
+   "last": "2026-12-21T00:53:37+01:00",
+   "n14": 32,
    "items": [
+    {
+     "d": "2026-12-21",
+     "t": "Drako und Riftward Defense entfernt (Spiele, Erfolge, Tabellen)"
+    },
     {
      "d": "2026-12-20",
      "t": "Nachrichten von Foxy und Namens-Fenster lassen sich jetzt besser mit der Tastatur bedienen (verbessert)",
@@ -393,10 +333,6 @@
     {
      "d": "2026-12-18",
      "t": "Glut-Shop mit Kosmetik und Level-Belohnungen bis Level 50"
-    },
-    {
-     "d": "2026-12-18",
-     "t": "Level eigenständig mit Tagesaufgaben, Doppel-XP und Freunde-Rangliste; Jahresrückblick getrennt mit Bild"
     }
    ]
   },
@@ -455,5 +391,5 @@
    ]
   }
  },
- "stand": "2026-12-20T19:15+00:00"
+ "stand": "2026-12-20T23:53+00:00"
 }

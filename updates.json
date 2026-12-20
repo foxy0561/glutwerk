@@ -2,7 +2,7 @@
  "games": {
   "karten/": {
    "last": "2026-12-20T04:20:17+01:00",
-   "n14": 23,
+   "n14": 17,
    "items": [
     {
      "d": "2026-12-20",
@@ -209,7 +209,7 @@
   },
   "letzter-dreh/": {
    "last": "2026-12-12T13:19:32+01:00",
-   "n14": 10,
+   "n14": 9,
    "items": [
     {
      "d": "2026-12-12",
@@ -262,9 +262,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-20T14:00:45+01:00",
-   "n14": 48,
+   "last": "2026-12-20T20:15:37+01:00",
+   "n14": 49,
    "items": [
+    {
+     "d": "2026-12-20",
+     "t": "Fidels Schock-Podest summt jetzt beim Aufladen und überhitzt, wenn man zu oft hintereinander drückt",
+     "en": "Moonlight Theater: Fidel's shock pedestal now hums while charging and overheats if you press it too often in a row"
+    },
     {
      "d": "2026-12-20",
      "t": "Im eigenen Laden passieren jetzt Überraschungen – Geburtstagspartys, Stromausfälle und ein strenger Kritiker; Laden und Optionen auf Englisch",
@@ -315,10 +320,6 @@
     {
      "d": "2026-12-18",
      "t": "Geheime Erinnerung nach der Custom Night 20/20/20/5 – sieh das Laternenfest mit Linas Augen"
-    },
-    {
-     "d": "2026-12-17",
-     "t": "Im eigenen Laden kannst du jetzt einen Kellner und einen Koch einstellen"
     }
    ]
   },
@@ -346,7 +347,7 @@
   },
   "glutwerk/": {
    "last": "2026-12-20T06:42:33+01:00",
-   "n14": 34,
+   "n14": 31,
    "items": [
     {
      "d": "2026-12-20",
@@ -454,5 +455,5 @@
    ]
   }
  },
- "stand": "2026-12-20T13:01+00:00"
+ "stand": "2026-12-20T19:15+00:00"
 }

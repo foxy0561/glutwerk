@@ -70,6 +70,23 @@
     try { if (typeof window.renderGlut === "function") window.renderGlut("bump"); } catch (e) {}
   }
 
+  /* Tastatur: Tab bleibt im Fenster, Fenster hat einen Namen für Screenreader, Fokus kehrt zurück */
+  function fangen(w, name) {
+    const vorher = document.activeElement;
+    w.setAttribute("aria-label", name);
+    const h = e => {
+      if (!document.body.contains(w)) { document.removeEventListener("keydown", h, true); try { if (vorher && vorher.focus && document.contains(vorher) && vorher !== document.body) vorher.focus({ preventScroll: true }); } catch (x) {} return; }
+      if (e.key !== "Tab") return;
+      const f = [...w.querySelectorAll("button, input, a[href]")].filter(x => !x.disabled && x.getClientRects().length > 0);
+      if (!f.length) { e.preventDefault(); return; }
+      const first = f[0], last = f[f.length - 1];
+      if (!w.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", h, true);
+  }
+
   /* Ein Fenster nach dem anderen */
   let zeigtGerade = false;
   function zeigen(liste) {
@@ -82,6 +99,7 @@
     w.setAttribute("role", "dialog");
     w.setAttribute("aria-modal", "true");
     document.body.appendChild(w);
+    fangen(w, L("Nachricht von Foxy", "Message from Foxy"));
     function bild() {
       const m = liste[i], a = ARTEN[m.art] || ARTEN.info;
       w.innerHTML = `<div class="kp" style="--c:${a.col}">
@@ -137,6 +155,7 @@
       <button class="kp-go" type="button" disabled>${L("Speichern", "Save")}</button>
     </div>`;
     document.body.appendChild(w);
+    fangen(w, L("Neuen Namen wählen", "Choose a new name"));
     const inp = w.querySelector(".kp-in"), go = w.querySelector(".kp-go"), err = w.querySelector(".kp-err");
     inp.addEventListener("input", () => { go.disabled = !P.cleanName(inp.value); err.textContent = ""; });
     inp.addEventListener("keydown", e => { if (e.key === "Enter" && !go.disabled) go.click(); });

@@ -1,5 +1,20 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-20 – Schwerpunkt B (Tastatur: Konto-Nachrichten, Namens-Fenster)
+- `konto.js`: Nachrichten-Fenster von Foxy und Pflicht-Namensfenster: Tab/Umschalt+Tab bleibt im Fenster, Fokus kehrt danach zurück, Fenster haben einen Namen für Screenreader (Deutsch/Englisch).
+- Getestet (Supabase-Antworten per Playwright simuliert): Karten-Tab auf 1366 und 390 px, 2 Nachrichten nacheinander per Tastatur bestätigt, Namensfenster bleibt offen (nicht wegklickbar), keine Skriptfehler.
+- Offen: Willkommens-Fenster (`profil.js`) noch nicht auf Fokus geprüft.
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Willkommens-Fenster (`profil.js`) und Tagesbonus-Fenster (`daily.js`) auf Tastatur/Fokus prüfen (B).
+2. Foxys Welt: Kopfleiste mit lang.js übersetzen.
+3. Riftward: Menü-Texte schrittweise mit lang.js übersetzen.
+4. Kammerwerk: lang.js einbinden.
+5. Ameisenbau oder Letzter Dreh: Fehlersuche auf dem Handy (A).
+
 ## 2026-12-19 – Schwerpunkt C (Shardfall-Erfolge)
 - Shardfall: 3 neue Erfolge in `erfolge.js` (Auslöscher, 1.000 Gegner, mittel; Breites Arsenal, alle 7 Turmarten in einem Run, mittel; Undurchdringlich, 25 Türme gleichzeitig, schwer). Sie lesen nur bereits vorhandene Spiel-Erfolge aus `shardfall.save.v1`; Spielcode und Speicherformat unverändert; mit `name_en`/`desc_en`.
 - Getestet: Erfolge-Seite auf 1366 und 390 px mit gesetztem Spielstand: 2 richtige Erfolge freigeschaltet (+120 Glut), dritter bleibt zu, keine Skriptfehler.

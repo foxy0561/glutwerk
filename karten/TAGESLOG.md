@@ -1,3 +1,8 @@
+## 2026-12-20
+- Neu (gesamt 208): **Bollwerk** (Riftward, common, Wächter, 6 Leben, Rammstoß 1/2; Riftward 13 → 14). Riftward hatte keine einfache Mauer. Eigenes SVG (Steinmauer mit Schildwappen am Riss), EN-Text + Angriff „Ram“ in en.js. Nur 1 Karte: keine weitere saubere Idee ohne neue Mechanik.
+- Computer-Deck „Turmwacht“: 2. Frostkristall → Bollwerk. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 277:323 bzw. 297:303. Keine Konsolenfehler.
+- Grafik geprüft (keine Änderung, Sprites kommen aus dem Spiel und passen zum Stil): Läufer, Bolzenturm, Frostkristall, Blitzspule, Phantom, Prisma, Rissläufer, Riftkoloss, Mörser, Kanone, Leuchtfeuer, Schildträger. Keine Karten überarbeitet.
+
 ## 2026-12-19
 - Neu (gesamt 207): **Ameisensäure** (Ameisenbau, common, Zauber 1 Energie: 2 Schaden auf ein gegnerisches Wesen; Ameisenbau 13 → 14) und **Funkenfuchs** (Glutwerk, common, flinkes Wesen, 3 Leben, Pfotenhieb 1/1, Funkenschweif 2/2 mit Kette; Glutwerk 13 → 14, Foxy ist ein Fuchs). Eigene SVGs, EN-Texte inkl. Angriffe in en.js. Nur Commons, nur 2 Karten (keine weiteren sauberen Ideen ohne neue Mechanik).
 - Computer-Decks: „Ameisenvolk“ Münze → Ameisensäure, „Drachenfeuer“ 2. Funke → Funkenfuchs. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 304:295 bzw. 302:298. Screenshots PC + Handy ohne Konsolenfehler.
@@ -77,7 +82,7 @@
 ## 2026-12-06
 - Riftward 4 → 6 Karten: Reparaturdrohne, Regenerator.
 
-## Ideen für kommende Tage (Stand 12-19: Riftward 13, Kammerwerk 13, Mondschein 12, Drako 14, Ameisenbau 14, Glutwerk 14)
+## Ideen für kommende Tage (Stand 12-20: Riftward 14, Kammerwerk 13, Mondschein 12, Drako 14, Ameisenbau 14, Glutwerk 14)
 1. Riftward (12): Gott-Turm (legendär) oder Eisturm mit neuer Mechanik; Taverne als Ort (braucht neuen Ort-Effekt).
 2. Glutwerk-Set (11): Ort „Die Esse“ (neuer Ort-Effekt nötig) oder Karte zu Erfolgen/Wochenbonus; Computer-Deck mit Glutwerk-Karten.
 3. Drako (11): Drachentempel als Ort, Lavasäule; Kammerwerk (12): Lift (Zauber), Energiekugel.
@@ -86,7 +91,7 @@
 5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.
 
 ## Grafik geprüft (bisher)
-Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus, EMP-Turm, Lavasäule, Drako-Set (siehe 12-18), Ameisensäure, Funkenfuchs, Drachenkristall. Als Nächstes: Shardfall-Karten und Kiko-Karten.
+Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus, EMP-Turm, Lavasäule, Drako-Set (siehe 12-18), Ameisensäure, Funkenfuchs, Drachenkristall. Shardfall-Türme/Gegner (12-20). Als Nächstes: Kiko-Karten, restliche Shardfall-Gegner.
 
 ## Offene Probleme
 - Drako-Karte (Epic): Grafik `fig/drako.webp` schwach, neu rendern aus glb.

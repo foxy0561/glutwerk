@@ -44,6 +44,14 @@ Erledigtes abhaken `[x]`, Neues unten im Log eintragen.
 - [x] 14. Geheimes Fragment 7: Custom Night 20/20/20/5. Linas Sicht.
 - [x] 15. Kleine versteckte Hinweise in den Kameras, die auf die Fragmente verweisen (nur sichtbar, wenn man das Fragment schon kennt).
 
+### Phase 4 – Nach dem Ende: Die Welt erinnert sich (seit 2026-12-20)
+Kleine, wortlose Veränderungen, die zeigen, was man schon weiß. Immer nur sichtbar mit dem passenden Fortschritt (`fragmente`, `endeGanz`, `hinweise`).
+- [x] 16. Hauptmenü erinnert sich: Otto trommelt ab und zu 8 gedämpfte Schläge und nickt im Takt (ab Fragment 1); nach dem ganzen Ende glimmt Linas Laterne unten im Menü, und eine kleine Lichtmotte steigt heraus und flattert um Otto (Otto schaut ihr nach).
+- [ ] 17. Polaroids der bekannten Fragmente an der Büro-Pinnwand (nur Deko über `buero.png` gezeichnet, Bild unverändert; in der Nacht kein Klick, damit nichts ablenkt).
+- [ ] 18. Teichraum nach dem Ende: ein kleines warmes Licht schwimmt auf dem Wasser, Kasimir dreht den Kopf danach.
+- [ ] 19. Morgen-Szene am Ende von `ENDE` (nur wenn ganz angesehen): Silhouette steigt in den ersten Bus des Tages – Kreis zur Intro-Busfahrt.
+- [ ] 20. Kleiner Abspann nach „Das Ende“ in der Galerie: gemalte Figuren-Kärtchen ohne Text, Otto trommelt dazu.
+
 ### Danach – laufend
 - Bugs suchen und beheben (PC 1366x860, Handy 390x844), Balance der Nächte, Lesbarkeit.
 - Handy-Steuerung verbessern (größere Knöpfe, Wischen zum Umschauen).
@@ -62,7 +70,6 @@ Erledigtes abhaken `[x]`, Neues unten im Log eintragen.
 - Fotos aus den Fragmenten hängen danach als Polaroids an der Pinnwand im Büro (anklickbar → Fragment).
 - Auf dem Eröffnungsfoto ist eine kleine Motte zu sehen – später in der Galerie eine Lupe, mit der man Fotos absuchen kann.
 - Handy hochkant: Spiel um 90° gedreht im Vollbild anbieten statt nur Hinweis.
-- Otto trommelt im Hauptmenü leise, wenn man Fragment 1 kennt (Stöcke wackeln, gedämpfter Takt).
 - Eulas Walzer (`SONG`) als Spieluhr-Melodie beim Stromausfall statt der bisherigen, sobald Fragment 2 bekannt ist.
 - Eula summt auf der Kamera manchmal zwei Töne aus dem Walzer, wenn man sie lange beobachtet.
 - Englische Fassung des Spiels (Menü, Anrufe, Untertitel) über `../lang.js`.
@@ -77,14 +84,10 @@ Erledigtes abhaken `[x]`, Neues unten im Log eintragen.
 - Fragment-Untertitel auf Englisch (Feld `sub_en`), sobald das Spiel eine englische Fassung bekommt.
 - Galerie: Rückseite der Polaroids umdrehen (Klick auf Ecke) – dort steht ein kurzer handschriftlicher Satz (z. B. „Wer hat das Foto gemacht?“).
 - Nach dem Ende: Im Büro von Nacht 6 steht die Laterne leuchtend auf dem Schreibtisch statt darunter (Hinweis, dass sie „zu Hause“ ist).
-- Teichraum-Kamera nach dem Ende: auf dem Wasser schwimmt ein kleines warmes Licht, Kasimir schaut es an.
-- Abspann nach „Das Ende“: Namen der Figuren als gemalte Kärtchen (ohne viel Text), Otto trommelt den Takt dazu.
-- Morgen-Szene des Endes: die Spielfigur (Silhouette) steigt in den ersten Bus des Tages – Kreis zur Intro-Busfahrt.
 - Henriks Mütze (`f6Cap`) liegt ab Fragment 6 im heutigen Büro rechts auf dem Schreibtisch (Hinweis für Schritt 15); Klick darauf → ganz leises Telefonklingeln.
 - Anruf in Nacht 6: kurzes Rauschen, dann nur ein Satz „…bist du noch da?“ – ab Fragment 6 klingt er, als käme er aus dem Teichraum (Hall, Wassertropfen).
 - Kamera Teichraum: auf dem Felsrand liegt ab Fragment 6 ein einzelner Wachmann-Handschuh (sehr dunkel, nur mit Kamera-Zoom sichtbar).
 
-- Nach allen 7 Erinnerungen: im Hauptmenü fliegt ab und zu eine kleine leuchtende Motte quer durchs Bild.
 - Fragment 7 „Mit ihren Augen“: im Büro-Foto „Heute Nacht“ den Glutwerk-Spielernamen klein auf das Namensschild schreiben (gruselig persönlich).
 - Wachmann-Fotowand in der Galerie: Henrik (1993) und „du“ (heute) nebeneinander, erscheint nach Fragment 6 + 7.
 - Ich-Sicht-Fragmente: leichtes Kinder-Atmen/Summen als Ton, damit man sofort merkt, durch wessen Augen man sieht.
@@ -92,8 +95,14 @@ Erledigtes abhaken `[x]`, Neues unten im Log eintragen.
 - Kamera Ostflur: die Kinderzeichnungen an der Wand tauschen sich nach dem Ende gegen eine Zeichnung von Lina mit Laterne aus.
 - Galerie: Klick auf die Lupe zeigt das Kamerabild der Spur als kleines Standbild (wo man sie gefunden hat).
 - Phase 4 „Nach dem Ende“: kleine Epilog-Szenen im Menü (Theater bei Tag, Schild repariert), wenn alle Spuren gefunden sind.
+- Menü: Wer alle 7 Spuren gefunden hat (`hinweise`), sieht neben Otto kurz Eulas Silhouette im Dunkeln, die zwei Töne aus dem Walzer summt.
+- Menü-Motte landet manchmal auf dem Menüpunkt „Erinnerungen“ und bleibt dort kurz sitzen (zeigt, wo die Geschichte weitergeht).
+- Wetter im Menü passend zum Fortschritt: vor dem Ende Regen-Rauschen am Bildrand, nach dem Ende klare Nacht mit Mond.
+- Nach dem Ende ist Ottos Trommelschlag im Menü nicht mehr gedämpft, sondern hell und fröhlich (wie bei der Eröffnung 1987).
+- Fragment-Rückblick: In der Galerie ganz rechts unten eine leere, achte Polaroid-Ecke „???“, die erst nach allen Spuren eine kurze Szene „Morgengrauen“ zeigt.
 
 ## Log
 - 2026-12-07 bis 12-13 (Woche 1, 6 Updates): Spiel veröffentlicht (5 Nächte, Nacht 6, Custom Night, 4 Animatronics, 9 Erfolge), Plan angelegt. Phase 1 fertig: Cutscene-System (`playCutscene(list, onEnd)`, Szenen mit `dur/sub/start/ev/draw`, Halten zum Überspringen), Intro `INTRO` (6 Szenen) = Erinnerung 0 „Wie alles begann“ in der Galerie, Erfolg `mt-intro`. Lautstärke-Optionen (`mondschein_lautstaerke`). Phase 2: Fragment-System (`FRAGS`, `playFragment`, `afterWin`, `frag:true` → `fragFx`, Ton über `csBus()`), Galerie „Erinnerungen“ (`memOpen/memRect`, 6 Plätze n=0–5), Fragment 1 „Eröffnung“, Fragment 2 „Samstagskonzert“ (`SONG`/`eulaSong`, `lina()`, `chairBack()`, `tinyMoth`), Erfolg `mt-erinnerung`. Anruf per Tippen stumm (`TAPE_MUTE`), Touch-Hinweise im Menü. Dazu (13.12.) Fragment 3 „Die Laterne“ (Werkraum, Lina bastelt die Mottenlaterne, riesiger Mottenschatten; Helfer `mothLantern`, `WING_F/WING_H`, `workRoom`, `deskLamp`, `craftLanterns`, `f3Hand`, `f3Room`) und Fix: Anruf-„stumm“-Knopf lag bei offener Kamera über CAM 8 (`tapeMute()`/`TAPE_MUTE_CAM`), lange Anrufzeilen passen sich an.
 - 2026-12-14 bis 12-18 (Woche 2, 5 Updates): Fragment 4 „Laternenfest“ (`f4Procession`, `LSONG`, `sideKid`, `paperLantern`, `pondHall`), Fragment 5 „Henriks Lampe“ (`stormLamp`, `henrik`, `subAt/subTo`), Erfolg `mt-ganzes-bild`, End-Cutscene `ENDE`/`playEnding` (Feld `endeGanz`, geheimer Erfolg `mt-ende`, Galerie-Knopf „Das Ende“), geheimes Fragment 6 „Die letzte Schicht“ (`FRAG6`, `f6Note`, `f6Cap`, Erfolg `mt-henrik`, Galerie 2×4 mit `memHint`, „NEU“ im Menü über `memNew`), geheimes Fragment 7 „Mit ihren Augen“ (`FRAG7`, `f7Hands`, `f7Sight`, Erfolg `mt-lina`, Siegel `memSeal`). Dazu viele Touch-Verbesserungen (größere Hinweise/Untertitel/Knöpfe), Galerie-Wackeln bei gesperrten Erinnerungen. Jeweils alle Szenen PC/Handy und Nächte 1–6 + Custom Night ohne Konsolenfehler getestet.
 - 2026-12-19: Schritt 15 – versteckte Spuren in den Kameras (`HINTS`, `camHints(cam)` am Ende von `drawRoom`, nur sichtbar wenn das Fragment in `fragmente` steht): Bühne – verblichenes Band „ERÖFFNUNG 1987“ (F1) und ein einzelner Kinderstuhl mit roter Schleife vorn links (F2); Werkstatt – Papierflügel mit „LINA“ auf dem Boden (F3); Teichraum – treibender Papierflügel mit Augenfleck (F4) und Henriks Schlüsselbund mit Anhänger „H.“ am hinteren Rand (F6); Westflur – Henriks erloschene Sturmlaterne (F5, über Foxys Bild gezeichnet, Bild unverändert); Speisesaal – kleine glimmende Ball-Laterne auf dem linken Tisch (F7). Neue Helfer `paperWing`, `hintKeys`, `hintTrack(dt)` (in `updatePlay`): Spur 1,5 s auf der Kamera = gefunden, leiser Zwei-Ton-Klang, gespeichert im neuen Feld `hinweise`; Galerie zeigt dann eine kleine Lupe auf dem Polaroid (`memLens`). Geheimer Erfolg „Spurensucher“ (`mt-spuren`, mittel, check liest `hinweise`). en.js: „ERÖFFNUNG 1987“. Behoben: Plakat „LATERNENFEST 1993“ in der Werkstatt lag komplett hinter der Kamera-Karte → nach links unter die Lochwand verschoben. Verbessert: Kasimirs Augen in Fragment 7, Szene 2 glimmen jetzt sichtbar (offener Punkt von gestern). Getestet: alle Kameras mit/ohne Fragmente (PC 1366x860), Spuren-Erkennung + Erfolg (PC und Handy quer 844x390), Galerie PC/Handy, Nächte 1–6 + Custom Night (Sieg ohne KI und Niederlage) ohne Konsolenfehler. Fahrplan Phase 1–3 ist damit fertig. Nächster Schritt: neue Inhalte aus dem Ideen-Speicher wählen und als Phase 4 in den Fahrplan schreiben (Vorschlag: Polaroids an der Büro-Pinnwand, Henriks Mütze im Büro, Motte trägt Linas Laterne).
+- 2026-12-20: Fahrplan um **Phase 4 „Nach dem Ende“** erweitert (Schritte 16–20). Schritt 16 fertig – **Hauptmenü erinnert sich** (`menuMem`, `menuMemUpdate(dt)` in `update`, `drawMenuMemory`, `menuDrumHit`, `menuMothPos`, `MENU_LANT`): mit Fragment 1 trommelt Otto alle 18–30 s 8 gedämpfte Schläge (Ton über `atmoBus`, Otto nickt/wippt per `look`/`act`/y), mit `endeGanz` glimmt Linas Laterne (`mothLantern`, `floorGlow`) unten zwischen Menü und Otto, alle 20–34 s steigt eine Lichtmotte (`lightMoth`) heraus (leiser Glockenton, Laterne glimmt vorher auf) und flattert in 7 s um Otto nach oben rechts, Otto schaut ihr nach. Ohne Fortschritt bleibt das Menü wie vorher. Behoben: Englische Fassung – Galerie und Menü zeigten deutsche Texte („Erinnerungen“, „ERINNERUNGEN“, „Wie alles begann“, „Heute“, „Samstagskonzert“, „Laternenfest“, „Henriks Lampe“, „Überlebe Nacht #“, „Geheim“, „Heute Nacht“, Schilder „LATERNENFEST“, „TEICHRAUM“, „MONDSCHEIN“, „★ 20/20/20/5 geschafft!“) → in `en.js` ergänzt, mit `__gwMiss` geprüft. Getestet: Menü PC 1366x860 und Handy quer 844x390 (de/en), Menü-Logik 90 s simuliert (Trommeln nur mit F1, Motte nur mit Ende, nichts ohne Fortschritt), Nächte 1–6 + Custom Night (Niederlage ohne Spieler) und Nacht 1 + Custom Night mit KI 0 bis zum Sieg ohne Konsolenfehler. Offen (nicht Story, für „Verbesserungen“): Optionen-Texte „OPTIONEN“, „Figuren-Stil: Neu (gruselig)“, „Jumpscares“ und Fidels Tipp „Dreh dich um. Halt ihn im Licht.“ sind auf Englisch noch deutsch.

@@ -262,9 +262,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-20T10:49:16+01:00",
-   "n14": 46,
+   "last": "2026-12-20T12:16:56+01:00",
+   "n14": 47,
    "items": [
+    {
+     "d": "2026-12-20",
+     "t": "Fidel wirft im Licht jetzt einen unheimlichen Schatten an die Wand, der mit der Lampe schwingt – und ganz nah liegt sein Schatten auf deiner Stuhllehne",
+     "en": "Moonlight Theater: Fidel now casts an eerie shadow on the wall that sways with the lamp – and up close his shadow falls across your chair"
+    },
     {
      "d": "2026-12-20",
      "t": "Das Hauptmenü erinnert sich – Otto trommelt leise, nach dem Ende glimmt Linas Laterne und eine Lichtmotte fliegt; Erinnerungen jetzt auf Englisch",
@@ -313,10 +318,6 @@
     {
      "d": "2026-12-17",
      "t": "Fidel ist fairer – er schleicht langsamer heran und der Schock kostet weniger Strom; der Anruf verdeckt ihn nicht mehr"
-    },
-    {
-     "d": "2026-12-17",
-     "t": "Geheime Erinnerung nach Nacht 6 – Henriks letzte Schicht"
     }
    ]
   },
@@ -452,5 +453,5 @@
    ]
   }
  },
- "stand": "2026-12-20T09:49+00:00"
+ "stand": "2026-12-20T11:17+00:00"
 }

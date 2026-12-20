@@ -262,9 +262,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-20T12:16:56+01:00",
-   "n14": 47,
+   "last": "2026-12-20T14:00:45+01:00",
+   "n14": 48,
    "items": [
+    {
+     "d": "2026-12-20",
+     "t": "Im eigenen Laden passieren jetzt Überraschungen – Geburtstagspartys, Stromausfälle und ein strenger Kritiker; Laden und Optionen auf Englisch",
+     "en": "Moonlight Theater: Surprises in your own place – birthday parties, power cuts and a strict critic; shop and options now in English"
+    },
     {
      "d": "2026-12-20",
      "t": "Fidel wirft im Licht jetzt einen unheimlichen Schatten an die Wand, der mit der Lampe schwingt – und ganz nah liegt sein Schatten auf deiner Stuhllehne",
@@ -314,10 +319,6 @@
     {
      "d": "2026-12-17",
      "t": "Im eigenen Laden kannst du jetzt einen Kellner und einen Koch einstellen"
-    },
-    {
-     "d": "2026-12-17",
-     "t": "Fidel ist fairer – er schleicht langsamer heran und der Schock kostet weniger Strom; der Anruf verdeckt ihn nicht mehr"
     }
    ]
   },
@@ -453,5 +454,5 @@
    ]
   }
  },
- "stand": "2026-12-20T11:17+00:00"
+ "stand": "2026-12-20T13:01+00:00"
 }

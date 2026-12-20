@@ -244,7 +244,6 @@ window.GW_EN = { exact: {
 "sind selten: Rissläufer, manchmal Bosse, Erfolge, Siege und lange Runden bringen welche. Im":"are rare: Rift Runners, sometimes bosses, achievements, wins and long runs give some. In the",
 "verstärkt Türme in Reichweite und macht":"boosts towers in range and makes",
 "zerstört":"destroyed",
-"· von foxy0561 · Schwesterprojekt von Riftward Defense":"· by foxy0561 · sister project of Riftward Defense",
 "übrig":"remaining",
 "– die Entscheidung ist endgültig.":"– the decision is final.",
 "↻ Neu laden":"↻ Reload",

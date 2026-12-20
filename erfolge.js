@@ -28,7 +28,6 @@
   const sf = () => (json("shardfall.save.v1", {}) || {}).achievements || {};
   const rw = () => new Set(json("td_achievements", []) || []);
   const kw = () => json("klarwasser-v1", {}) || {};
-  const dr = () => json("drako-save-v1", {}) || {};
   const gw = () => json("glutwerk-glut-state", {}) || {};
   const cards = () => json("glutwerk-cards", {}) || {};
   const lvl = () => (json("glutwerk-level", {}) || {}).lv || 1;
@@ -41,10 +40,8 @@
     kiko: { name: "Kiko Hüpft", c: ["#ff5f6d", "#ffc371"] },
     ameisenbau: { name: "Ameisenbau", c: ["#8e5a2b", "#d4a056"] },
     klarwasser: { name: "Klarwasser", c: ["#0f6e7a", "#f0b357"] },
-    drako: { name: "Drako", c: ["#7b2ff7", "#f107a3"] },
     kammerwerk: { name: "Kammerwerk", c: ["#2193b0", "#6dd5ed"] },
     shardfall: { name: "Shardfall", c: ["#3b1d8f", "#b26bff"] },
-    riftward: { name: "Riftward Defense", c: ["#6a3093", "#a044ff"] },
   };
 
   const E = [
@@ -165,15 +162,6 @@
     { id: "kw-futter", spiel: "klarwasser", stufe: "schwer", name: "Futtermeister", desc: "Füttere deine Fische 100-mal.", name_en: "Feeding Master", desc_en: "Feed your fish 100 times.", check: () => ((kw().st || {}).fed || 0) >= 100 },
     { id: "kw-tod", spiel: "klarwasser", stufe: "leicht", geheim: true, name: "Bauch nach oben", desc: "Verlier einen Fisch.", name_en: "Belly Up", desc_en: "Lose a fish." },
 
-    // ---------- Drako (liest den Spielstand) ----------
-    { id: "dr-drache", spiel: "drako", stufe: "leicht", name: "Befreier", desc: "Befreie deinen ersten gefangenen Lehrer-Drachen.", name_en: "Liberator", desc_en: "Free your first captured teacher dragon.", check: () => bits(dr().fr) >= 1 },
-    { id: "dr-drachen", spiel: "drako", stufe: "schwer", name: "Alle frei", desc: "Befreie alle drei Lehrer-Drachen.", name_en: "All Free", desc_en: "Free all three teacher dragons.", check: () => allBits(dr().fr) },
-    { id: "dr-truhen", spiel: "drako", stufe: "mittel", name: "Truhenknacker", desc: "Öffne alle Truhen.", name_en: "Chest Cracker", desc_en: "Open every chest.", check: () => allBits(dr().ch) },
-    { id: "dr-kristalle", spiel: "drako", stufe: "legendaer", name: "Kristallhort", desc: "Sammle alle Kristalle.", name_en: "Crystal Hoard", desc_en: "Collect every crystal.", check: () => allBits(dr().cry) },
-    { id: "dr-gegner", spiel: "drako", stufe: "mittel", name: "Feuerspucker", desc: "Besiege 50 Gegner.", name_en: "Fire Spitter", desc_en: "Defeat 50 enemies.", check: () => (dr().kills || 0) >= 50 },
-    { id: "dr-arena", spiel: "drako", stufe: "mittel", name: "Arena", desc: "Gewinne die Arena.", name_en: "Arena", desc_en: "Win the arena.", check: () => !!dr().arena },
-    { id: "dr-tempel", spiel: "drako", stufe: "mittel", name: "Meister der Elemente", desc: "Lerne im Drachentempel alle Atem-Kräfte.", name_en: "Master of Elements", desc_en: "Learn every breath power in the dragon temple.", check: () => { const b = json("drako-breath", {}) || {}; return !!(b.own && b.own.bolt && b.own.ice && b.own.poison); } },
-    { id: "dr-boss", spiel: "drako", stufe: "schwer", name: "Lavafürst gestürzt", desc: "Besiege den Lavafürsten.", name_en: "Lava Lord Toppled", desc_en: "Defeat the Lava Lord.", check: () => !!dr().gb },
 
     // ---------- Kammerwerk (liest den Spielstand) ----------
     { id: "km-start", spiel: "kammerwerk", stufe: "leicht", name: "Testperson", desc: "Schaff die erste Testkammer.", name_en: "Test Subject", desc_en: "Clear the first test chamber.", check: () => num("kammerwerk.best") >= 1 },
@@ -191,12 +179,6 @@
     { id: "sf-arsenal", spiel: "shardfall", stufe: "mittel", name: "Breites Arsenal", desc: "Baue in Shardfall alle 7 Turmarten in einem Run.", name_en: "Broad Arsenal", desc_en: "Build all 7 tower types in a single Shardfall run.", check: () => !!sf().arsenal },
     { id: "sf-festung", spiel: "shardfall", stufe: "schwer", name: "Undurchdringlich", desc: "Besitze in Shardfall gleichzeitig 25 Türme.", name_en: "Impenetrable", desc_en: "Own 25 towers at the same time in Shardfall.", check: () => !!sf().fortress_25 },
 
-    // ---------- Riftward Defense (übernimmt die eigenen Erfolge) ----------
-    { id: "rw-boss", spiel: "riftward", stufe: "mittel", name: "Bossjäger", desc: "Besiege einen Boss.", name_en: "Boss Hunter", desc_en: "Defeat a boss.", check: () => rw().has("boss_killer") },
-    { id: "rw-level10", spiel: "riftward", stufe: "mittel", name: "Standhaft", desc: "Erreiche Level 10.", name_en: "Steadfast", desc_en: "Reach level 10.", check: () => rw().has("level_10") },
-    { id: "rw-level20", spiel: "riftward", stufe: "schwer", name: "Frontveteran", desc: "Erreiche Level 20.", name_en: "Front Veteran", desc_en: "Reach level 20.", check: () => rw().has("level_20") },
-    { id: "rw-25k", spiel: "riftward", stufe: "schwer", name: "Legende", desc: "Erreiche 25.000 Punkte in einem Run.", name_en: "Legend", desc_en: "Score 25,000 points in one run.", check: () => rw().has("score_25000") },
-    { id: "rw-sammler", spiel: "riftward", stufe: "legendaer", name: "Risswächter", desc: "Schalte 25 Riftward-Erfolge frei.", name_en: "Rift Warden", desc_en: "Unlock 25 Riftward achievements.", check: () => rw().size >= 25 },
   ];
 
   // Für jedes Spiel: alle Erfolge geschafft

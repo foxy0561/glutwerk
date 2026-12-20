@@ -31,8 +31,6 @@
   const SPIELE = [
     ["kiko-h-pft", "kiko", "Kiko Hüpft", "Kiko Hüpft"],
     ["/kammerwerk/", "kammerwerk", "Kammerwerk", "Kammerwerk"],
-    ["/drako/", "drako", "Drako", "Drako"],
-    ["/riftward/", "riftward", "Riftward Defense", "Riftward Defense"],
     ["/shardfall/", "shardfall", "Shardfall", "Shardfall"],
     ["/ameisenbau/", "ameisenbau", "Ameisenbau", "Ameisenbau"],
     ["/klarwasser/", "klarwasser", "Klarwasser", "Klarwasser"],

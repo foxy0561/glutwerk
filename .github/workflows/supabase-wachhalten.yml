@@ -16,12 +16,12 @@ jobs:
     steps:
       - name: Datenbank anfragen
         env:
-          # Öffentlicher Schlüssel (steht auch in Riftward), kein Geheimnis
+          # Öffentlicher Schlüssel , kein Geheimnis
           SUPABASE_URL: https://fqidanxjcwdpjdtngimu.supabase.co
           SUPABASE_KEY: sb_publishable_BSiWVUEtRP2hE6RL77pI8Q_J57eHlaj
         run: |
           status=$(curl -s -o response.json -w "%{http_code}" \
-            "$SUPABASE_URL/rest/v1/scores?select=id&limit=1" \
+            "$SUPABASE_URL/rest/v1/shardfall_scores?select=id&limit=1" \
             -H "apikey: $SUPABASE_KEY")
           echo "Antwort: HTTP $status"
           cat response.json; echo

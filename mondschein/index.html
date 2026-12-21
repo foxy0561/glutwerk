@@ -2804,7 +2804,7 @@ function openLaden(){ladenSave();L={mode:'bau',tab:'bau',sel:-1,rot:0,held:null,
   // offene Nachtschicht vom letzten Mal (Laden mittendrin verlassen)
   if(save.laden.nachtOffen){if(lFigAktiv().length){L.mode='nstart';L.nT=0;L.einnahmen=save.laden.nachtOffen.e||0;}else{delete save.laden.nachtOffen;persist();}}}
 function lMsg(m){L.msg=m;L.msgT=2.6;}
-function lTab(t){L.tab=t;L.sel=-1;L.held=null;L.lookVor=null;L.grVor=-1;}
+function lTab(t){L.pick=null;L.zieh=null;L.tab=t;L.sel=-1;L.held=null;L.lookVor=null;L.grVor=-1;}
 // Speisekarte: Gericht kaufen oder an-/ausschalten
 function lSpeise(k){const l=save.laden;
   if(!l.karte.includes(k.id)){if(l.geld<k.p){lMsg('Nicht genug Geld.');SFX.dead();return;}
@@ -2826,14 +2826,76 @@ function lFree(x,y,w,h,skip){if(x<0||y<0||x+w>LG.c||y+h>LG.r)return false;
 function lCell(px,py){return[Math.floor((px-LG.x)/LG.s),Math.floor((py-LG.y)/LG.s)];}
 function lItemAt(cx,cy){return save.laden.items.find(it=>{if(!KAT[it.id])return false;const[w,h]=lDim(it);return cx>=it.x&&cx<it.x+w&&cy>=it.y&&cy<it.y+h;});}
 // Werkzeug wechseln: ein angehobener Gegenstand bleibt einfach an seinem alten Platz
-function lTool(t){L.held=null;L.sel=L.sel===t?-1:t;}
+function lTool(t){L.pick=null;L.held=null;L.sel=L.sel===t?-1:t;}
 function lDreh(){if(!L||L.mode!=='bau')return;
+  if(L.zieh&&L.zieh.los){L.zieh.r=(L.zieh.r+1)%4;L.zieh.ox=null;SFX.click();return true;}
+  if(L.pick&&L.sel===-1){lDrehItem(L.pick);return true;}
   if(L.held){L.hr=(L.hr+1)%4;SFX.click();return true;}
   if(L.sel>=0){L.rot=(L.rot+1)%4;SFX.click();return true;}
   return false;}
 function lDrehItem(it){const nr=((it.r||0)+1)%4,[w,h]=lDim(it,nr);
   if(!lFree(it.x,it.y,w,h,it)){lMsg('Kein Platz zum Drehen.');SFX.dead();return;}
   it.r=nr;persist();SFX.click();}
+// Kaufen + aufstellen / verkaufen (halbes Geld zurück)
+const lWert=it=>Math.floor(KAT[it.id].p/2);
+function lKauf(k,cx,cy,r){const[w,h]=lDim({id:k.id},r);
+  if(save.laden.geld<k.p){lMsg('Nicht genug Geld.');SFX.dead();return false;}
+  if(!lFree(cx,cy,w,h)){lMsg('Da ist kein Platz.');SFX.dead();return false;}
+  save.laden.items.push({id:k.id,x:cx,y:cy,r});save.laden.geld-=k.p;persist();SFX.door();return true;}
+function lWeg(it){const i=save.laden.items.indexOf(it);if(i<0)return;save.laden.items.splice(i,1);save.laden.geld+=lWert(it);if(L.pick===it)L.pick=null;persist();SFX.click();}
+// ---- Ziehen zum Platzieren (A10, Finger und Maus) ----
+// Von der Karte in den Raum ziehen = kaufen; Gegenstand im Raum ziehen = versetzen; in die Seitenleiste ziehen = verkaufen (Neues: abbrechen).
+// L.zieh: art 'neu'|'item', id, it, r (Drehung), los (erst nach ein paar Pixeln), ox/oy = wo man ihn gegriffen hat (Welt), pid = Finger
+const LZ_MUELL={x:868,y:86,w:384,h:544};
+function lZiehStart(x,y,e){if(!L||L.mode!=='bau'||L.tab!=='bau')return false;
+  if(L.zieh){if(e.pointerId!==L.zieh.pid&&L.zieh.los)lDreh();return true;}   // zweiter Finger beim Ziehen = drehen
+  if(LTEST&&LADMIN.some((b,i)=>inR(x,y,lAdminRect(i))))return false;
+  const b=lPickBtns();if(b&&(inR(x,y,b.dreh)||inR(x,y,b.weg)))return false;
+  const finger=e.pointerType!=='mouse',z={sx:x,sy:y,pid:e.pointerId,finger,los:false,ox:null,oy:0};
+  const i=KATALOG.findIndex((k,j)=>inR(x,y,lKatRect(j)));
+  if(i>=0){L.zieh=Object.assign(z,{art:'neu',id:KATALOG[i].id,r:L.sel===i?L.rot:0});return true;}
+  const[wx,wy]=lW(x,y),[cx,cy]=lCell(wx,wy);if(cx<0||cy<0||cx>=LG.c||cy>=LG.r)return false;
+  if(L.sel>=0){if(!finger)return false;L.zieh=Object.assign(z,{art:'neu',id:KATALOG[L.sel].id,r:L.rot});return true;}
+  if(L.sel===-1||(L.sel==='move'&&!L.held)){const it=lItemAt(cx,cy);if(!it)return false;
+    L.zieh=Object.assign(z,{art:'item',it,id:it.id,r:it.r||0,ox:wx-lPx(it.x),oy:wy-lPy(it.y)});return true;}
+  return false;}
+function lZiehMove(x,y){const z=L.zieh;if(z.los)return;if(Math.hypot(x-z.sx,y-z.sy)<(z.finger?16:7))return;
+  if(z.art==='neu'&&save.laden.geld<KAT[z.id].p){L.zieh=null;lMsg('Nicht genug Geld.');SFX.dead();return;}
+  z.los=true;L.pick=null;SFX.click();}
+// Zielfeld unter dem Finger (am Finger etwas nach oben versetzt, damit man sieht, wohin es kommt); null = außerhalb
+function lZiehZiel(x,y){const z=L.zieh,hub=z.finger?Math.min(62,Math.max(0,Math.hypot(x-z.sx,y-z.sy)-16)):0,[wx,wy]=lW(x,y-hub),[w,h]=lDim({id:z.id},z.r);
+  const ox=z.ox===null?w*LG.s/2:z.ox,oy=z.ox===null?h*LG.s/2:z.oy,rx=wx-ox,ry=wy-oy,m=LG.s*0.9;
+  if(rx<LG.x-m||ry<LG.y-m||rx+w*LG.s>lPx(LG.c)+m||ry+h*LG.s>lPy(LG.r)+m)return{rx,ry,w,h,cx:-1,cy:-1,ok:false};
+  const cx=clamp(Math.round((rx-LG.x)/LG.s),0,LG.c-w),cy=clamp(Math.round((ry-LG.y)/LG.s),0,LG.r-h);
+  return{rx,ry,w,h,cx,cy,ok:lFree(cx,cy,w,h,z.it)};}
+function lZiehEnde(x,y){const z=L.zieh;
+  if(!z.los){L.zieh=null;ladenClick(x,y);return;}
+  const p=lZiehZiel(x,y);L.zieh=null;
+  if(inR(x,y,LZ_MUELL)){if(z.it)lWeg(z.it);else SFX.dead();return;}
+  if(z.it&&p.cx===z.it.x&&p.cy===z.it.y&&z.r===(z.it.r||0))return;
+  if(p.cx<0)return;
+  if(!p.ok){lMsg('Da ist kein Platz.');SFX.dead();return;}
+  if(z.it){z.it.x=p.cx;z.it.y=p.cy;z.it.r=z.r;persist();SFX.door();}else lKauf(KAT[z.id],p.cx,p.cy,z.r);}
+// Kleine Knöpfe am angetippten Gegenstand (Bildschirm-Koordinaten)
+function lPickBtns(){const it=L.pick;if(!it||L.mode!=='bau'||L.tab!=='bau'||L.sel!==-1||!save.laden.items.includes(it))return null;
+  const[w,h]=lDim(it),k=LG.k,bw=104,bh=56,x0=LG.x+(lPx(it.x)-LG.x)*k,y0=LG.y+(lPy(it.y)-LG.y)*k;
+  const x=clamp(x0+w*LG.s*k/2-bw-4,LG.x,LG.x+792-2*bw-8);let y=y0-bh-10;if(y<LG.y)y=y0+h*LG.s*k+10;
+  return{dreh:{x,y,w:bw,h:bh},weg:{x:x+bw+8,y,w:bw,h:bh}};}
+function lDrawPick(){const b=lPickBtns();if(!b)return;X=ctx;
+  for(const[r,t,c,bg]of[[b.dreh,'⟳','#9cf','#1a3a5a'],[b.weg,'✖ +'+lWert(L.pick)+' €','#fbb','#5a1a1a']]){X.fillStyle='rgba(0,0,0,.5)';rr(r.x+2,r.y+4,r.w,r.h,10);X.fillStyle=bg;rr(r.x,r.y,r.w,r.h,10);
+    if(pointerType==='mouse'&&inR(mx,my,r)){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}txt(t,r.x+r.w/2,r.y+r.h/2+1,t==='⟳'?32:18,c,'center');}}
+// Gegenstand frei auf dem Bildschirm (x,y = Mitte), passt in bw×bh
+function lItemBild(id,x,y,bw,bh,a=1,r=0){const[w,h]=lDim({id},r),k=Math.min(bw/(w*LG.s),bh/(h*LG.s));ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-LG.x-w*LG.s/2,-LG.y-h*LG.s/2);lDrawItem({id,x:0,y:0,r});ctx.restore();}
+function lDrawZieh(){const z=L.zieh;if(!z||!z.los)return;const p=lZiehZiel(mx,my),muell=inR(mx,my,LZ_MUELL);X=ctx;
+  lWeltAn();
+  if(!muell&&p.cx>=0){const x=lPx(p.cx),y=lPy(p.cy);ctx.fillStyle=p.ok?'rgba(90,210,90,.22)':'rgba(230,50,50,.28)';ctx.fillRect(x,y,p.w*LG.s,p.h*LG.s);ctx.strokeStyle=p.ok?'#5c5':'#e33';ctx.lineWidth=4;ctx.strokeRect(x+2,y+2,p.w*LG.s-4,p.h*LG.s-4);}
+  ctx.restore();
+  if(z.it){const r=LZ_MUELL;X.fillStyle=muell?'rgba(130,26,26,.96)':'rgba(48,16,16,.93)';rr(r.x,r.y,r.w,r.h,14);ctx.save();ctx.setLineDash([14,10]);ctx.strokeStyle=muell?'#fff':'#a55';ctx.lineWidth=3;ctx.stroke();ctx.restore();
+    const m=r.x+r.w/2;txt('🗑️',m,310,muell?96:80,'#fff','center');txt('+'+lWert(z.it)+' €',m,400,34,'#e3b341','center');}
+  if(!(muell&&z.it))lItemBild(z.id,LG.x+(p.rx+p.w*LG.s/2-LG.x)*LG.k,LG.y+(p.ry+p.h*LG.s/2-LG.y)*LG.k,p.w*LG.s*LG.k,p.h*LG.s*LG.k,muell?0.4:0.85,z.r);}
+// Leerer Laden: eine Hand zeigt vor, wie man die Theke in den Raum zieht (kein Text nötig)
+function lDrawZiehHilfe(){if(save.laden.items.length||L.zieh||L.sel!==-1||L.tab!=='bau')return;const u=(T%3.2)/3.2,r=lKatRect(0),e=clamp((u-0.15)/0.55,0,1),k=e*e*(3-2*e),x=r.x+50+(436-r.x-50)*k,y=r.y+40+(330-r.y-40)*k,a=u<0.1?u*10:u>0.88?(1-u)/0.12:1;
+  X=ctx;if(u>0.15)lItemBild('theke',x,y-30,132*LG.k,66*LG.k,0.7*a);ctx.save();ctx.globalAlpha=a;txt('👆',x+8,y+26,44,'#000','center');ctx.restore();}
 // ---- Laden-Name (wird nur auf dem Gerät gespeichert) ----
 function lGW(){try{if(window.GlutwerkProfil)return window.GlutwerkProfil;}catch(e){}try{if(parent!==window&&parent.GlutwerkProfil)return parent.GlutwerkProfil;}catch(e){}return null;}
 function lNameCheck(n){const gw=lGW();
@@ -3020,20 +3082,22 @@ function updateLaden(dt){
 function lBerichtWeiter(){if(save.laden.nachtOffen&&lFigAktiv().length){L.mode='nstart';L.nT=0;}else{delete save.laden.nachtOffen;L.mode='bau';}}
 function ladenClick(x,y){
   if(!L)return;
-  const back={x:40,y:30,w:120,h:40};
+  const back=L_BACK;
   if(ladenAdminClick(x,y))return;
   if(!lNachtModus()&&inR(x,y,back)){persist();ladenTestEnd();L=null;scene='menu';return;}
   if(L.mode==='bericht'){if(inR(x,y,{x:540,y:470,w:200,h:56}))lBerichtWeiter();return;}
   if(L.mode==='nstart'||L.mode==='nbericht'||lNachtModus()){nachtClick(x,y);return;}
   if(L.mode==='bau'){
     if(inR(x,y,LNAME_R)){lNameDialog();return;}
-    for(let j=0;j<LTABS.length;j++)if(inR(x,y,lTabRect(j))){lTab(LTABS[j][2]);SFX.click();return;}
-    if(inR(x,y,{x:880,y:640,w:360,h:56})){L.held=null;lStartTag();return;}
-    if(L.tab==='karte'){SPEISEN.forEach((k,i)=>{if(inR(x,y,lKatRect(i)))lSpeise(k);});return;}
+    for(let j=0;j<LTABS.length;j++){const r=lTabRect(j),e=IS_TOUCH?8:0;if(!inR(x,y,{x:r.x-2,y:r.y-e,w:r.w+4,h:r.h+e+4}))continue;lTab(LTABS[j][2]);SFX.click();return;}
+    if(inR(x,y,{x:880,y:640,w:360,h:56})){L.held=null;L.pick=null;lStartTag();return;}
+    if(L.tab==='karte'){SPEISEN.forEach((k,i)=>{if(inR(x,y,lSpeiseRect(i)))lSpeise(k);});return;}
     if(L.tab==='buehne'){FIGUREN.forEach((f,i)=>{if(inR(x,y,lFigRect(i)))lFigur(f);});return;}
     if(L.tab==='team'){PERSONAL.forEach((p,i)=>{if(inR(x,y,lFigRect(i)))lPerson(p);});return;}
     if(L.tab==='stil'){for(let i=0;i<LGROESSE.length;i++)if(inR(x,y,lGrRect(i))){lGrKlick(i);return;}L.grVor=-1;for(const k in LLOOK)LLOOK[k].forEach((o,i)=>{if(inR(x,y,lLookRect(k,i)))lLookWahl(k,o);});return;}
     let hit=false;
+    {const b=lPickBtns();if(b){if(inR(x,y,b.dreh)){lDrehItem(L.pick);return;}if(inR(x,y,b.weg)){lWeg(L.pick);return;}}}
+    const alt=L.pick;L.pick=null;
     KATALOG.forEach((k,i)=>{if(inR(x,y,lKatRect(i))){hit=true;L.held=null;L.sel=L.sel===i?-1:i;}});
     if(inR(x,y,lToolRect(0))){lTool('move');return;}
     if(inR(x,y,lToolRect(1))){if(!lDreh())lTool('dreh');return;}
@@ -3041,28 +3105,32 @@ function ladenClick(x,y){
     if(hit)return;
     if(inR(x,y,{x:880,y:640,w:360,h:56})){L.held=null;lStartTag();return;}
     const[cx,cy]=lCell(...lW(x,y));if(cx<0||cy<0||cx>=LG.c||cy>=LG.r)return;
-    if(L.sel==='weg'){const it=lItemAt(cx,cy);if(it){save.laden.items.splice(save.laden.items.indexOf(it),1);save.laden.geld+=Math.floor(KAT[it.id].p/2);persist();SFX.click();}return;}
+    if(L.sel==='weg'){const it=lItemAt(cx,cy);if(it)lWeg(it);return;}
     if(L.sel==='dreh'){const it=lItemAt(cx,cy);if(it)lDrehItem(it);return;}
     if(L.sel==='move'){
       if(!L.held){const it=lItemAt(cx,cy);if(it){L.held=it;L.hr=it.r||0;SFX.click();}return;}
       const it=L.held,[w,h]=lDim(it,L.hr);
       if(!lFree(cx,cy,w,h,it)){if(lItemAt(cx,cy)===it&&L.hr===(it.r||0)){L.held=null;return;}lMsg('Da ist kein Platz.');SFX.dead();return;}
       it.x=cx;it.y=cy;it.r=L.hr;L.held=null;persist();SFX.door();return;}
-    if(L.sel>=0){const k=KATALOG[L.sel],[w,h]=lDim({id:k.id},L.rot);
-      if(save.laden.geld<k.p){lMsg('Nicht genug Geld.');SFX.dead();return;}
-      if(!lFree(cx,cy,w,h)){lMsg('Da ist kein Platz.');SFX.dead();return;}
-      save.laden.items.push({id:k.id,x:cx,y:cy,r:L.rot});save.laden.geld-=k.p;persist();SFX.door();}
+    if(L.sel>=0){lKauf(KATALOG[L.sel],cx,cy,L.rot);return;}
+    // Kein Werkzeug: Gegenstand antippen = kleine Knöpfe (drehen / verkaufen), nochmal antippen = zu
+    {const it=lItemAt(cx,cy);if(it&&it!==alt){L.pick=it;SFX.click();}}
     return;}
   // Tag-Modus: Gast anklicken / Theke anklicken (Welt-Koordinaten; Trefferkreis bleibt auf dem Bildschirm gleich groß)
   [x,y]=lW(x,y);
   if(L.dunkel>0){const sb=lSich();if(Math.hypot(sb.x-x,sb.y-y)<46/LG.k){lStromAn(true);return;}}
-  const g=L.guests.find(g=>g.state!=='geht'&&Math.hypot(g.x-x,g.y-14-y)<26/LG.k);
+  // nächster Gast zählt, auch seine Sprechblase (das „!“) ist antippbar; Finger bekommen mehr Spielraum
+  let g=null,gd=(pointerType==='mouse'&&!IS_TOUCH?26:42)/LG.k;
+  for(const q of L.guests){if(q.state==='geht')continue;const oben=q.state==='ruft'||q.state==='wartet'||L.carry===q?64:26,d=Math.hypot(q.x-x,y-clamp(y,q.y-oben,q.y+4));if(d<gd){gd=d;g=q;}}
+  const th=lStats().theke,dran=g&&(g.state==='ruft'||L.carry===g);
+  // liegt die Sprechblase eines Gastes, der gerade nichts braucht, über der Theke, zählt die Theke
+  if(g&&!dran&&th&&lItemAt(...lCell(x,y))===th)g=null;
   if(g){
     if(g.state==='ruft'){g.state='wartet';const kz=(SP[g.essen]||SP.pizza).koch*lKochF();L.koch.push({g,t:kz,max:kz});SFX.click();return;}
     if(L.carry===g){L.carry=null;g.state='isst';g.pat=4;SFX.click();return;}
     if(L.carry){lMsg('Das ist nicht die Bestellung von diesem Gast.');return;}}
-  const st=lStats(),[cx,cy]=lCell(x,y),it=lItemAt(cx,cy);
-  if(it&&it.id==='theke'){if(L.carry){lMsg('Du trägst schon etwas.');return;}const f=L.fertig.shift();if(f){L.carry=f;SFX.click();}else lMsg('Noch nichts fertig.');}
+  const it=lItemAt(...lCell(x,y)),rand=IS_TOUCH?20/LG.k:0;
+  if((it&&it.id==='theke')||(th&&!it&&inR(x,y,{x:lPx(th.x)-rand,y:lPy(th.y)-rand,w:lDim(th)[0]*LG.s+2*rand,h:lDim(th)[1]*LG.s+2*rand}))){if(L.carry){lMsg('Du trägst schon etwas.');return;}const f=L.fertig.shift();if(f){L.carry=f;SFX.click();}else lMsg('Noch nichts fertig.');}
 }
 // ---- Nachtschicht im eigenen Laden (A6) ----
 // Nach einem Tag mit Figuren auf der Bühne: 6 Stunden (je 12 s) im dunklen Laden. Die Figuren laufen Feld für Feld
@@ -3194,8 +3262,11 @@ function drawNachtFenster(){X=ctx;const s=save.laden;
 function lSterne(ruf,x,y,sz){X=ctx;X.font=`bold ${sz}px "Courier New",monospace`;const sw=X.measureText('★').width;
   for(let i=0;i<5;i++){const f=clamp(ruf-i,0,1),px=x+i*sw;txt('☆',px,y,sz,'#e3b341');
     if(f>=0.75)txt('★',px,y,sz,'#e3b341');else if(f>=0.25){ctx.save();ctx.beginPath();ctx.rect(px,y-sz,sw/2,sz*2);ctx.clip();txt('★',px,y,sz,'#e3b341');ctx.restore();}}}
-function lKatRect(i){return{x:880,y:140+i*46,w:360,h:40};}
-function lToolRect(j){return{x:880+j*122,y:140+KATALOG.length*46,w:116,h:40};}
+// Bauen: Karten mit Bild (2 Spalten), Speisekarte: große Zeilen – beides groß genug für Finger
+function lKatRect(i){return{x:880+(i%2)*183,y:140+(i>>1)*96,w:177,h:90};}
+function lSpeiseRect(i){return{x:880,y:140+i*68,w:360,h:62};}
+function lToolRect(j){return{x:880+j*122,y:526,w:116,h:48};}
+const L_BACK=IS_TOUCH?{x:40,y:22,w:150,h:56}:{x:40,y:30,w:120,h:40};
 // Reiter: der aktive zeigt Symbol + Namen, die anderen nur das Symbol
 const LTABS=[['🔨','Bauen','bau'],['🍽️','Karte','karte'],['🎭','Bühne','buehne'],['👥','Team','team'],['🎨','Stil','stil']];
 function lTabRect(j){const a=Math.max(0,LTABS.findIndex(t=>L&&t[2]===L.tab)),wa=124,wo=(360-wa-4*(LTABS.length-1))/(LTABS.length-1);let x=880;
@@ -3262,6 +3333,7 @@ function lDrawGuest(g){X=ctx;const b=g.state==='kommt'||g.state==='geht'?Math.ab
   if(g.angry){txt('😠',g.x,g.y-44,18,'#fff','center');}
   if(g.payT>0)txt('+'+g.pay+' €',g.x,g.y-44-(1.4-g.payT)*20,16,'#7f7','center');
   if(g.state==='ruft'||g.state==='wartet'||(L.carry===g)){
+    if(L.carry===g){ctx.strokeStyle=`rgba(255,210,80,${0.55+0.45*Math.sin(T*7)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(g.x,g.y-8,25+3*Math.sin(T*7),0,7);ctx.stroke();}   // hierhin bringen
     const bx=g.x,by=g.y-56;ctx.fillStyle=L.carry===g?'#e3b341':'#f2ede0';rr(bx-18,by-16,36,30,8);poly([[bx-5,by+13],[bx+5,by+13],[bx,by+20]]);
     if(g.state==='ruft')txt('!',bx,by,20,'#c22','center');else txt(spE(g.essen),bx,by,16,'#000','center');
     ctx.fillStyle='#222';ctx.fillRect(bx-18,by+22,36,4);ctx.fillStyle=g.mood>0.5?'#5c5':g.mood>0.25?'#dc3':'#e33';ctx.fillRect(bx-18,by+22,36*g.mood,4);}
@@ -3318,15 +3390,16 @@ function drawLaden(){
   ctx.fillStyle='#5a3a22';ctx.fillRect(lPx(LTUER[0][0]),lPy(LG.r)-4,LG.s*2,18);txt('EINGANG',lPx(lTx()),lPy(LG.r)+5,Math.min(14,11/LG.k),'#e8d8b0','center');
   if(s.name){const ns=15/LG.k;X.font=`bold ${ns}px "Courier New",monospace`;const sw=X.measureText(s.name).width+24/LG.k;ctx.fillStyle='#1a0f0a';rr(lPx(lTx())-sw/2,lPy(LG.r)+16,sw,24/LG.k,6);ctx.save();ctx.shadowColor=look.neon.c;ctx.shadowBlur=10;txt(s.name,lPx(lTx()),lPy(LG.r)+16+12/LG.k,ns,look.neon.t,'center');ctx.restore();}
   if(L.mode==='bau'){ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;for(let c=0;c<=LG.c;c++)ln(lPx(c),LG.y,lPx(c),lPy(LG.r));for(let r=0;r<=LG.r;r++)ln(LG.x,lPy(r),lPx(LG.c),lPy(r));}
-  for(const it of s.items)lDrawItem(it);
+  for(const it of s.items)if(!(L.zieh&&L.zieh.los&&L.zieh.it===it)||L.mode!=='bau')lDrawItem(it);else{ctx.globalAlpha=0.25;lDrawItem(it);ctx.globalAlpha=1;}
   // Bau-Modus: Tische, die man vom Eingang nicht erreicht, rot markieren
   if(L.mode==='bau'){const prev=lBFS(lGrid());for(const it of s.items)if(it.id==='tisch'&&lSeatCell({c:it.x,r:it.y,side:0},prev)<0){const x=lPx(it.x),y=lPy(it.y),p=0.6+0.4*Math.sin(T*5);
     ctx.strokeStyle=`rgba(230,50,50,${p})`;ctx.lineWidth=3;ctx.strokeRect(x+3,y+3,LG.s-6,LG.s-6);X.fillStyle='#e33';ell(x+LG.s-12,y+12,10,10);txt('!',x+LG.s-12,y+13,15,'#fff','center');}}
   // Vorschau beim Bauen
-  if(L.mode==='bau'){const[cx,cy]=lCell(wmx,wmy);if(cx>=0&&cy>=0&&cx<LG.c&&cy<LG.r){
+  if(L.mode==='bau'&&!(L.zieh&&L.zieh.los)&&!(lPickBtns()&&Object.values(lPickBtns()).some(r=>inR(mx,my,r)))){const[cx,cy]=lCell(wmx,wmy);if(cx>=0&&cy>=0&&cx<LG.c&&cy<LG.r){
     if(L.sel>=0){const k=KATALOG[L.sel],[w,h]=lDim({id:k.id},L.rot),ok=lFree(cx,cy,w,h)&&s.geld>=k.p;lDrawItem({id:k.id,x:cx,y:cy,r:L.rot},true);ctx.strokeStyle=ok?'#5c5':'#e33';ctx.lineWidth=3;ctx.strokeRect(lPx(cx),lPy(cy),w*LG.s,h*LG.s);}
     else if(L.sel==='move'&&L.held){const it=L.held,[w,h]=lDim(it,L.hr),ok=lFree(cx,cy,w,h,it);lDrawItem({id:it.id,x:cx,y:cy,r:L.hr},true);ctx.strokeStyle=ok?'#5c5':'#e33';ctx.lineWidth=3;ctx.strokeRect(lPx(cx),lPy(cy),w*LG.s,h*LG.s);}
-    else if(L.sel==='weg'||L.sel==='dreh'||L.sel==='move'){const it=lItemAt(cx,cy);if(it){const[w,h]=lDim(it);ctx.fillStyle=L.sel==='weg'?'rgba(220,40,40,.35)':'rgba(120,200,255,.25)';ctx.fillRect(lPx(it.x),lPy(it.y),w*LG.s,h*LG.s);}}}}
+    else if(L.sel==='weg'||L.sel==='dreh'||L.sel==='move'||(L.sel===-1&&L.tab==='bau')){const it=lItemAt(cx,cy);if(it){const[w,h]=lDim(it);ctx.fillStyle=L.sel==='weg'?'rgba(220,40,40,.35)':'rgba(120,200,255,.25)';ctx.fillRect(lPx(it.x),lPy(it.y),w*LG.s,h*LG.s);}}}}
+  if(L.mode==='bau'&&lPickBtns()){const it=L.pick,[w,h]=lDim(it);ctx.strokeStyle='#9cf';ctx.lineWidth=3;ctx.strokeRect(lPx(it.x)+2,lPy(it.y)+2,w*LG.s-4,h*LG.s-4);}
   // angehobener Gegenstand: alter Platz gestrichelt
   if(L.mode==='bau'&&L.held){const it=L.held,[w,h]=lDim(it);ctx.save();ctx.setLineDash([8,6]);ctx.strokeStyle='#e3b341';ctx.lineWidth=2;ctx.strokeRect(lPx(it.x)+3,lPy(it.y)+3,w*LG.s-6,h*LG.s-6);ctx.restore();}
   // Theke: Kochen / Fertig
@@ -3346,7 +3419,7 @@ function drawLaden(){
     ctx.save();ctx.globalAlpha=a;ctx.translate(436,250);ctx.scale(sc,sc);X.fillStyle='rgba(20,12,8,.88)';rr(-190,-46,380,92,14);ctx.strokeStyle='#e3b341';ctx.lineWidth=3;ctx.strokeRect(-186,-42,372,84);
     txt(e.e,-130,0,46,'#000','center');txt(e.n,30,0,30,'#ffe0a0','center');ctx.restore();}
   // Kopfzeile
-  const back={x:40,y:30,w:120,h:40};if(!lNachtModus()){X.fillStyle=inR(mx,my,back)?'#3a2a1a':'#221a12';rr(back.x,back.y,back.w,back.h,6);txt('← Menü',100,50,IS_TOUCH?22:16,'#fff','center');}
+  const back=L_BACK;if(!lNachtModus()){X.fillStyle=inR(mx,my,back)?'#3a2a1a':'#221a12';rr(back.x,back.y,back.w,back.h,6);txt('← Menü',back.x+back.w/2,50,IS_TOUCH?22:16,'#fff','center');}
   {const nm=s.name||'MEIN LADEN',big=nm.length>14?22:30;
     if(L.mode==='bau'){X.fillStyle=inR(mx,my,LNAME_R)?'#2e2418':'rgba(0,0,0,0)';rr(LNAME_R.x,LNAME_R.y,LNAME_R.w,LNAME_R.h,8);}
     txt(nm,440,50,big,'#e8dcc0','center');if(L.mode==='bau'){X.font=`bold ${big}px "Courier New",monospace`;txt('✏️',440+X.measureText(nm).width/2+22,50,18,'#e8dcc0','center');}}
@@ -3378,23 +3451,29 @@ function drawLaden(){
     const ob={x:880,y:640,w:360,h:56};X.fillStyle=inR(mx,my,ob)?'#3a5a2a':'#2a4a1e';rr(ob.x,ob.y,ob.w,ob.h,8);txt('Laden öffnen ▶',ob.x+ob.w/2,ob.y+28,22,'#fff','center');}
   if(L.mode==='bau'&&L.tab==='stil')lDrawStil(s,st);
   if(L.mode==='bau'&&L.tab==='karte'){
-    SPEISEN.forEach((k,i)=>{const r=lKatRect(i),hat=s.karte.includes(k.id),an=hat&&!s.karteAus.includes(k.id),can=s.geld>=k.p;
+    SPEISEN.forEach((k,i)=>{const r=lSpeiseRect(i),hat=s.karte.includes(k.id),an=hat&&!s.karteAus.includes(k.id),can=s.geld>=k.p;
       X.fillStyle=inR(mx,my,r)?'#2e2418':'#1c1612';rr(r.x,r.y,r.w,r.h,6);ctx.save();if(hat&&!an)ctx.globalAlpha=0.45;
-      txt(k.e,r.x+24,r.y+r.h/2+1,22,'#000','center');txt(k.n,r.x+48,r.y+13,16,hat||can?'#fff':'#777');
-      txt(k.preis+' € · ⏱ '+k.koch+' s',r.x+48,r.y+30,IS_TOUCH?13:12,'#bba');ctx.restore();
-      if(!hat)txt(k.p+' €',r.x+r.w-14,r.y+20,16,can?'#e3b341':'#a55','right');
-      else{const px=r.x+r.w-64,py=r.y+10;X.fillStyle=an?'#2f6a2a':'#3a2a2a';rr(px,py,50,20,10);X.fillStyle=an?'#bfe8b0':'#887';ell(an?px+40:px+10,py+10,7,7);}});
-    {const ak=lKarte();txt('Heute:',880,350,15,'#aa9');ak.forEach((k,i)=>txt(k.e,966+i*34,350,24,'#000','center'));}
-    {const er=lErreichbar().length;txt(er<st.plaetze?`Plätze ${er}/${st.plaetze} · Spaß ${st.spass} · Stil ${st.stil}`:`Plätze ${st.plaetze} · Spaß ${st.spass} · Stil ${st.stil}`,880,612,15,er<st.plaetze?'#e88':'#aa9');}
+      txt(k.e,r.x+34,r.y+r.h/2+1,34,'#000','center');txt(k.n,r.x+68,r.y+21,20,hat||can?'#fff':'#777');
+      txt(k.preis+' € · ⏱ '+k.koch+' s',r.x+68,r.y+45,16,'#bba');ctx.restore();
+      if(!hat)txt(k.p+' €',r.x+r.w-14,r.y+r.h/2,18,can?'#e3b341':'#a55','right');
+      else{const px=r.x+r.w-64,py=r.y+r.h/2-10;X.fillStyle=an?'#2f6a2a':'#3a2a2a';rr(px,py,50,20,10);X.fillStyle=an?'#bfe8b0':'#887';ell(an?px+40:px+10,py+10,7,7);}});
+    {const ak=lKarte();txt('Heute:',880,444,18,'#aa9');ak.forEach((k,i)=>txt(k.e,980+i*42,444,30,'#000','center'));}
+    {const er=lErreichbar().length;txt(er<st.plaetze?`Plätze ${er}/${st.plaetze} · Spaß ${st.spass} · Stil ${st.stil}`:`Plätze ${st.plaetze} · Spaß ${st.spass} · Stil ${st.stil}`,880,618,IS_TOUCH?17:15,er<st.plaetze?'#e88':'#aa9');}
     const ob={x:880,y:640,w:360,h:56};X.fillStyle=inR(mx,my,ob)?'#3a5a2a':'#2a4a1e';rr(ob.x,ob.y,ob.w,ob.h,8);txt('Laden öffnen ▶',ob.x+ob.w/2,ob.y+28,22,'#fff','center');}
   else if(L.mode==='bau'&&L.tab==='bau'){
     KATALOG.forEach((k,i)=>{const r=lKatRect(i),sel=L.sel===i,can=s.geld>=k.p;X.fillStyle=sel?'#4a3418':(inR(mx,my,r)?'#2e2418':'#1c1612');rr(r.x,r.y,r.w,r.h,6);
-      txt(k.n,r.x+14,r.y+13,16,can?'#fff':'#777');txt(k.info,r.x+14,r.y+29,IS_TOUCH?13:11,'#998');txt(k.p+' €',r.x+r.w-14,r.y+20,16,can?'#e3b341':'#a55','right');});
+      if(sel){ctx.strokeStyle='#e3b341';ctx.lineWidth=2;ctx.stroke();}
+      lItemBild(k.id,r.x+42,r.y+36,66,52,can?1:0.45);
+      // Wirkung kurz rechts, unten Name und Preis; ohne Theke blinkt die Theke
+      const wk=k.plaetze?[k.plaetze+' 🪑']:k.id==='theke'?['🍕']:[k.spass?'Spaß +'+k.spass:'',k.stil?'Stil +'+k.stil:'',k.id==='automat'?'+ 🪙':''].filter(Boolean);
+      wk.forEach((t,j)=>txt(t,r.x+r.w-9,r.y+36+(j-(wk.length-1)/2)*20,IS_TOUCH?16:14,'#bba','right'));
+      txt(k.n,r.x+9,r.y+76,k.n.length>10?13:IS_TOUCH?17:15,can?'#fff':'#777');txt(k.p+' €',r.x+r.w-9,r.y+76,15,can?'#e3b341':'#a55','right');
+      if(k.id==='theke'&&!st.theke&&Math.sin(T*5)>0){ctx.strokeStyle='#e3b341';ctx.lineWidth=3;ctx.strokeRect(r.x+2,r.y+2,r.w-4,r.h-4);}});
     [['move','✥ Versetzen','#9cf'],['dreh','⟳ Drehen','#9cf'],['weg','✖ Abreißen','#e99']].forEach(([t,n,c],j)=>{const r=lToolRect(j),on=L.sel===t||(t==='dreh'&&(L.sel>=0||L.held)&&inR(mx,my,r));
-      X.fillStyle=on?(t==='weg'?'#5a1a1a':'#1a3a5a'):(inR(mx,my,r)?'#24242e':'#16161c');rr(r.x,r.y,r.w,r.h,6);txt(n,r.x+r.w/2,r.y+r.h/2,14,c,'center');});
-    const hint=L.sel==='weg'?'Antippen: abreißen (halbes Geld zurück)':L.sel==='dreh'?'Antippen: drehen':L.sel==='move'?(L.held?'Neuen Platz antippen':'Antippen: anheben'):L.sel>=0?'R oder ⟳ = drehen':'';
-    if(hint)txt(hint,880,578,13,'#bba');
-    {const er=lErreichbar().length;txt(er<st.plaetze?`Plätze ${er}/${st.plaetze} · Spaß ${st.spass} · Stil ${st.stil}`:`Plätze ${st.plaetze} · Spaß ${st.spass} · Stil ${st.stil}`,880,612,15,er<st.plaetze?'#e88':'#aa9');}
+      X.fillStyle=on?(t==='weg'?'#5a1a1a':'#1a3a5a'):(inR(mx,my,r)?'#24242e':'#16161c');rr(r.x,r.y,r.w,r.h,6);txt(n,r.x+r.w/2,r.y+r.h/2,15,c,'center');});
+    const hint=L.sel==='weg'?'Antippen: abreißen (halbes Geld zurück)':L.sel==='dreh'?'Antippen: drehen':L.sel==='move'?(L.held?'Neuen Platz antippen':'Antippen: anheben'):L.sel>=0?(IS_TOUCH?'':'R oder ⟳ = drehen'):L.pick?'':'👆 In den Raum ziehen';
+    if(hint)txt(hint,880,592,IS_TOUCH?17:14,'#bba');
+    {const er=lErreichbar().length;txt(er<st.plaetze?`Plätze ${er}/${st.plaetze} · Spaß ${st.spass} · Stil ${st.stil}`:`Plätze ${st.plaetze} · Spaß ${st.spass} · Stil ${st.stil}`,880,618,IS_TOUCH?17:15,er<st.plaetze?'#e88':'#aa9');}
     const ob={x:880,y:640,w:360,h:56};X.fillStyle=inR(mx,my,ob)?'#3a5a2a':'#2a4a1e';rr(ob.x,ob.y,ob.w,ob.h,8);txt('Laden öffnen ▶',ob.x+ob.w/2,ob.y+28,22,'#fff','center');}
   else if(L.mode==='nacht')drawNachtLeiste();
   else if(L.mode==='tag'){txt('GEÖFFNET',880,118,20,'#7c7');
@@ -3402,11 +3481,12 @@ function drawLaden(){
     txt(L.t<TAG_DAUER?'Bis Ladenschluss: '+Math.ceil(TAG_DAUER-L.t)+' s':'Letzte Gäste …',880,170,15,'#aaa');
     txt('Einnahmen: '+L.einnahmen+' €',880,215,18,'#e3b341');txt('Bedient: '+L.served,880,245,18,'#cfc');txt('Verärgert: '+L.lost,880,275,18,'#f99');lKarte().forEach((k,i)=>txt(k.e,892+i*34,305,22,'#000','center'));
     const tips=IS_TOUCH?['1. Gast mit ! antippen = Bestellung','2. Fertiges an der Theke abholen','3. Zum Gast bringen, antippen']:['1. Gast mit ! anklicken = Bestellung','2. Fertiges an der Theke abholen','3. Zum Gast bringen und anklicken'];tips.forEach((t,i)=>txt(t,880,340+i*30,IS_TOUCH?17:15,'#bba'));
-    if(L.carry){const k=SP[L.carry.essen]||SP.pizza;txt('Du trägst: '+k.e+' '+k.n,880,450,17,'#e3b341');}
+    if(L.carry){const k=SP[L.carry.essen]||SP.pizza;txt('Du trägst: '+k.e+' '+k.n,880,450,IS_TOUCH?23:18,'#e3b341');}
     if(lFigAktiv().length&&L.t<TAG_DAUER){const sh=L.show>0;X.fillStyle=sh?'#4a2a10':'#1c1612';rr(880,490,360,40,8);
       txt(sh?'🎭 SHOW! ♪':'🎭 '+Math.ceil(L.showT)+' s',1060,510,18,sh?'#ffe0a0':'#bba','center');}
     lDrawEvLeiste();}
-  if(L.carry){txt(spE(L.carry.essen),mx+18,my+18,22,'#000','center');}
+  if(L.carry&&(pointerType==='mouse'||L.mode!=='tag'))txt(spE(L.carry.essen),mx+18,my+18,22,'#000','center');
+  if(L.mode==='bau'){lDrawPick();lDrawZiehHilfe();lDrawZieh();}
   if(L.msgT>0){ctx.globalAlpha=Math.min(1,L.msgT*2);X.fillStyle='rgba(0,0,0,.8)';rr(240,124,520,40,8);txt(L.msg,500,144,16,'#fff','center');ctx.globalAlpha=1;}
   if(L.mode==='bericht'){ctx.fillStyle='rgba(0,0,0,.8)';ctx.fillRect(0,0,W,H);
     // Feierabend: Licht aus … nur die Augen auf der Bühne leuchten noch
@@ -3704,17 +3784,24 @@ requestAnimationFrame(loop);
 // ================= EINGABE =================
 let mx=640,my=360,pointerType='mouse',pDown=false,inBar=false,swipe=null;
 function toCanvas(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
-cv.addEventListener('pointermove',e=>{const p=toCanvas(e);mx=p.x;my=p.y;pointerType=e.pointerType;
+cv.addEventListener('pointermove',e=>{if(scene==='laden'&&L&&L.zieh&&e.pointerId!==L.zieh.pid)return;const p=toCanvas(e);mx=p.x;my=p.y;pointerType=e.pointerType;
+  if(scene==='laden'&&L&&L.zieh)lZiehMove(mx,my);
   if(scene==='menu'){menuHover=-1;menuItems.forEach((m,i)=>{const y=menuY(i);if(my>y-19&&my<y+19&&mx>60&&mx<620)menuHover=i;});}
   if(scene==='options'&&pDown&&optDrag>=0)optSet(optDrag,mx);
   if(e.pointerType==='mouse'){const ins=inR(mx,my,CAMBAR);if(ins&&!inBar&&scene==='play')toggleCam();inBar=ins;}
 });
-cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus();initAudio();const p=toCanvas(e);mx=p.x;my=p.y;pointerType=e.pointerType;pDown=true;
-  swipe=(scene==='play'&&e.pointerType!=='mouse'&&!playHitAt(p.x,p.y))?{x:p.x,y:p.y,t:performance.now()}:null;onClick(p.x,p.y,e.pointerType);});
-addEventListener('pointerup',e=>{pDown=false;optDrag=-1;
+cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus();initAudio();const p=toCanvas(e);
+  if(scene==='laden'&&L&&L.zieh&&e.pointerId!==L.zieh.pid){lZiehStart(p.x,p.y,e);return;}
+  mx=p.x;my=p.y;pointerType=e.pointerType;pDown=true;
+  swipe=(scene==='play'&&e.pointerType!=='mouse'&&!playHitAt(p.x,p.y))?{x:p.x,y:p.y,t:performance.now()}:null;
+  if(scene==='laden'&&e.button<=0&&lZiehStart(p.x,p.y,e))return;
+  onClick(p.x,p.y,e.pointerType);});
+addEventListener('pointerup',e=>{
+  if(scene==='laden'&&L&&L.zieh){if(e.pointerId!==L.zieh.pid)return;const p=toCanvas(e);lZiehEnde(p.x,p.y);}
+  pDown=false;optDrag=-1;
   if(swipe&&scene==='play'){const p=toCanvas(e),dx=p.x-swipe.x,dy=p.y-swipe.y;if(dy>70&&Math.abs(dx)<dy*0.8&&performance.now()-swipe.t<700)toggleTurn();}swipe=null;
-  if(e.pointerType!=='mouse'){mx=640;}});
-addEventListener('pointercancel',()=>{swipe=null;});
+  if(e.pointerType!=='mouse'){if(scene==='laden'&&!lNachtModus())mx=my=-99;else mx=640;}});   // im Laden: kein Finger = keine Vorschau
+addEventListener('pointercancel',()=>{swipe=null;if(L)L.zieh=null;});
 // Trifft ein Tipp im Spiel einen Knopf? Dann zählt er nicht als Wischen (sonst würde z. B. eine Tür zugehen UND man dreht sich um)
 function playHitAt(x,y){const g=G;if(!g||g.camUp||g.camAnim>=0.05)return true;
   if(FTEST&&g.back&&FADMIN.some((b,i)=>inR(x,y,fAdminRect(i))))return true;
@@ -3768,7 +3855,7 @@ addEventListener('keydown',e=>{
   }else if(scene==='pause'&&(k==='escape'||k==='p'))scene='play';
   else if(scene==='options'&&k==='escape')scene=optReturn;
   else if(scene==='laden'&&L&&L.mode==='nacht'&&(k==='a'||k==='d'||k===' ')){e.preventDefault();if(k===' ')nCam();else nTuer(k==='a'?'E':'P');}
-  else if(scene==='laden'&&k==='escape'){if(L&&L.mode==='bau'&&L.held)L.held=null;else if(L&&L.mode==='bau'&&L.sel!==-1)L.sel=-1;else if(L&&L.mode!=='tag'&&!lNachtModus()){persist();ladenTestEnd();L=null;scene='menu';}}
+  else if(scene==='laden'&&k==='escape'){if(L&&L.mode==='bau'&&(L.zieh||L.pick))L.zieh=L.pick=null;else if(L&&L.mode==='bau'&&L.held)L.held=null;else if(L&&L.mode==='bau'&&L.sel!==-1)L.sel=-1;else if(L&&L.mode!=='tag'&&!lNachtModus()){persist();ladenTestEnd();L=null;scene='menu';}}
   else if(scene==='laden'&&(k==='enter'||k===' ')&&L&&L.mode==='bericht'){e.preventDefault();lBerichtWeiter();}
   else if(scene==='laden'&&(k==='enter'||k===' ')&&L&&(L.mode==='nstart'||L.mode==='nbericht')){e.preventDefault();nachtClick(N_LOS.x+5,N_LOS.y+5);}
   else if(scene==='laden'&&k==='r'&&L&&L.mode==='bau'){if(!lDreh()){const[cx,cy]=lCell(...lW(mx,my)),it=lItemAt(cx,cy);if(it)lDrehItem(it);}}

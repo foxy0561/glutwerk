@@ -44,7 +44,7 @@ window.GW_EN = { exact: {
 "OPTIONEN":"OPTIONS","Jumpscares":"Jumpscares","Figuren-Stil: Neu (gruselig)":"Figure style: New (creepy)","Figuren-Stil: Klassisch (gezeichnet)":"Figure style: Classic (drawn)",
 "EINGANG":"ENTRANCE","MEIN LADEN":"MY SHOP","Tag #":"Day #","🔨 Bauen":"🔨 Build","🍽️ Karte":"🍽️ Menu","🎭 Bühne":"🎭 Stage","👥 Team":"👥 Team","🎨 Stil":"🎨 Style",
 "Theke":"Counter","Tisch":"Table","Spielautomat":"Arcade machine","Ballonstand":"Balloon stand","Pflanze":"Plant","Laterne":"Lantern",
-"✥ Versetzen":"✥ Move","⟳ Drehen":"⟳ Rotate","Antippen: drehen":"Tap: rotate","Neuen Platz antippen":"Tap the new spot","Antippen: anheben":"Tap: pick up",
+"👆 In den Raum ziehen":"👆 Drag into the room","✥ Versetzen":"✥ Move","⟳ Drehen":"⟳ Rotate","Antippen: drehen":"Tap: rotate","Neuen Platz antippen":"Tap the new spot","Antippen: anheben":"Tap: pick up",
 "Eis":"Ice cream","Kuchen":"Cake","Heute:":"Today:","Spaß +# · Stil +#":"Fun +# · style +#","Kellner":"Waiter","Koch":"Cook","Kocht # % schneller":"Cooks # % faster",
 "Lohn # € / Tag":"Wage # € / day","Lohn heute: # €":"Wages today: # €","🔒# €":"🔒# €","Bis Ladenschluss: # s":"Until closing: # s","Einnahmen: # €":"Earnings: # €","Bedient: #":"Served: #","Verärgert: #":"Angry: #",
 "Feierabend!":"Closing time!","Bedient: #   Verärgert: #":"Served: #   Angry: #","Ruf steigt: # / #":"Reputation rises: # / #","Ruf sinkt: # / #":"Reputation drops: # / #","Ruf bleibt: # / #":"Reputation stays: # / #","Lohn: −# €":"Wages: −# €",

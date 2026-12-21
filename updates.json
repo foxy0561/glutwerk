@@ -203,9 +203,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-21T14:56:16+01:00",
-   "n14": 53,
+   "last": "2026-12-21T19:11:53+01:00",
+   "n14": 54,
    "items": [
+    {
+     "d": "2026-12-21",
+     "t": "Im Laden gibt es jetzt jeden Tag ein Gericht des Tages mit doppeltem Trinkgeld, und beim Bauen macht ein neuer Knopf den letzten Schritt rückgängig",
+     "en": "Moonlight Theater: Your shop now has a dish of the day with double tips, and a new button undoes your last building step"
+    },
     {
      "d": "2026-12-21",
      "t": "Dein Laden ist jetzt leicht in 3D von schräg oben zu sehen, und jede Sache hat beim Drehen ihre eigene Vorder-, Seiten- und Rückansicht",
@@ -259,11 +264,6 @@
     {
      "d": "2026-12-19",
      "t": "Schock-Podest auf dem Handy besser lesbar (Stromkosten größer)"
-    },
-    {
-     "d": "2026-12-19",
-     "t": "Versteckte Spuren der Erinnerungen in den Kameras",
-     "en": "Moonlight Theater: Hidden traces of the memories on the cameras"
     }
    ]
   },
@@ -399,5 +399,5 @@
    ]
   }
  },
- "stand": "2026-12-21T13:56+00:00"
+ "stand": "2026-12-21T18:12+00:00"
 }

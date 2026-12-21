@@ -1,9 +1,13 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-20T04:20:17+01:00",
-   "n14": 17,
+   "last": "2026-12-21T04:20:40+01:00",
+   "n14": 18,
    "items": [
+    {
+     "d": "2026-12-21",
+     "t": "Überwachungskamera und Ausgangsaufzug (Kammerwerk)"
+    },
     {
      "d": "2026-12-20",
      "t": "Bollwerk (neue Riftward-Karte: Wächter-Mauer mit 6 Leben)"
@@ -47,10 +51,6 @@
     {
      "d": "2026-12-12",
      "t": "Lavaechse, Energiekugel"
-    },
-    {
-     "d": "2026-12-11",
-     "t": "Schmiedelehrling, Die Sicherung"
     }
    ]
   },
@@ -391,5 +391,5 @@
    ]
   }
  },
- "stand": "2026-12-20T23:53+00:00"
+ "stand": "2026-12-21T03:20+00:00"
 }

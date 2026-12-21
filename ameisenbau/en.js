@@ -1,4 +1,5 @@
 window.GW_EN = { exact: {
+"An":"On","Grab dir eine Kolonie unter der Erde":"Grab yourself a colony underground","Ton: an":"Sound: on","Sammel-Reichweite in Feldern":"Gathering range in tiles",
 "# Tunnel · # Bauen · # Löschen · # Bewegen · # Befehl":"# Tunnel · # Build · # Erase · # Move · # Command","# ausgewählt":"# selected","+# Futter alle # s, braucht etwas Wasser":"+# food every # s, needs some water","+# Lebensraum, +# Reichweite":"+# living space, +# range","+# Platz im Futterlager":"+# space in the food store","+# Reichweite. Nur knapp unter der Oberfläche":"+# range. Only just below the surface",
 ": Dort wohnen bis zu # Wächterinnen fest und schützen die Umgebung.":": Up to # guards live there permanently and protect the surroundings.",
 ": Gegraben werden kann nur innerhalb der gestrichelten Grenze rund um deine Räume. Baue am Rand neue Räume, vor allem Wachposten, damit der Bereich wächst.":": You can only dig inside the dashed border around your rooms. Build new rooms at the edge, especially guard posts, so the area grows.",

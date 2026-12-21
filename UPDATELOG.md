@@ -1,5 +1,20 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-21 – Schwerpunkt A (Fehler suchen: Ameisenbau und Letzter Dreh auf PC/Handy)
+- Ameisenbau: auf Englisch standen drei Texte noch auf Deutsch („Grab dir eine Kolonie unter der Erde“ auf dem Titelbild, „An“ bei „Rote Kolonie“, Tooltip „Sammel-Reichweite in Feldern“) und „Ton: an“ im Menü; jetzt in `ameisenbau/en.js` ergänzt.
+- Getestet: Ameisenbau und Letzter Dreh auf 1366 und 390 px ohne Überlauf und ohne Skriptfehler, Ameisenbau bis zur Artenwahl auf dem Handy durchgeklickt, `__gwMiss` geprüft (Rest sind Zahlen/Lateinnamen/Maße). Letzter Dreh Titelbild ohne Lücken.
+- Offen: Ameisenbau-Maße („2,6 × 4,2 m“) nutzen deutsches Komma auch auf Englisch (nur Kosmetik).
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Willkommens-Fenster (`profil.js`) und Tagesbonus-Fenster (`daily.js`) auf Tastatur/Fokus prüfen (B).
+2. Foxys Welt: Kopfleiste mit lang.js übersetzen.
+3. Kammerwerk: lang.js einbinden und Texte übersetzen.
+4. Letzter Dreh: im laufenden Spiel auf dem Handy Fehler suchen (A).
+5. Klarwasser oder Mondschein: `__gwMiss` im Spiel durchklicken (A).
+
 ## 2026-12-20 – Schwerpunkt B (Tastatur: Konto-Nachrichten, Namens-Fenster)
 - `konto.js`: Nachrichten-Fenster von Foxy und Pflicht-Namensfenster: Tab/Umschalt+Tab bleibt im Fenster, Fokus kehrt danach zurück, Fenster haben einen Namen für Screenreader (Deutsch/Englisch).
 - Getestet (Supabase-Antworten per Playwright simuliert): Karten-Tab auf 1366 und 390 px, 2 Nachrichten nacheinander per Tastatur bestätigt, Namensfenster bleibt offen (nicht wegklickbar), keine Skriptfehler.

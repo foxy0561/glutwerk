@@ -548,7 +548,7 @@ function tryMove(a){
   if(nl==='pond1'||nl==='pond3')SFX.splash();
 }
 function attack(id){const g=G;g.attacker=id;g.attackTimer=3;g.lightL=g.lightR=false;}
-function jumpscare(who){scene='scare';sceneT=0;scareWho=who;(window.glutwerkErfolg||function(){})(G.powerOut?'mt-tod-strom':'mt-tod-'+who);stopAmb();stopMusicBox();podHumStop();if(who==='fidel'){G.foxScreamed=false;G.foxTadaa=false;noise(0.45,{freq:500,q:0.4,gain:0.4});tone(70,0.8,{type:'sawtooth',gain:0.12,slide:40});}else SFX.scream();
+function jumpscare(who){scene='scare';sceneT=0;scareWho=who;(window.glutwerkErfolg||function(){})(G.powerOut?'mt-tod-strom':'mt-tod-'+who);stopAmb();stopMusicBox();podHumStop();if(who==='fidel'){G.foxScreamed=G.foxShut=false;G.foxTadaa=false;noise(0.45,{freq:500,q:0.4,gain:0.4});tone(70,0.8,{type:'sawtooth',gain:0.12,slide:40});}else SFX.scream();
   overTip=TIPS[who==='eula'&&G.powerOut?'power':who]||TIPS[who]||'';}
 function powerOut(){const g=G;g.powerOut=true;g.doorL=g.doorR=g.lightL=g.lightR=g.vent=false;g.camUp=false;g.attacker=null;g.motte.active=false;
   g.poTimer=rnd(3,6);g.poStage=0;SFX.powerdown();if(amb){amb.hg.gain.value=0;amb.fg.gain.value=0;amb.lg.gain.value=0;}}
@@ -705,7 +705,7 @@ function updateFox(dt){const g=G,f=g.fox;
   if(g.smk&&g.smk.length){for(const s of g.smk){s.t+=dt;if(s.t>0){s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=0.98;}}g.smk=g.smk.filter(s=>s.t<s.life);}
   if(g.shockTip>0){const was=g.shockTip;g.shockTip=Math.max(0,g.shockTip-dt);
     if(was>FOX_TIP*0.85&&g.shockTip<=FOX_TIP*0.85){const d=foxPanTo((FOXP[f.pos]||{x:640}).x);tone(1568,0.3,{type:'triangle',gain:0.035,dest:d});tone(2093,0.35,{type:'triangle',gain:0.025,when:0.09,dest:d});if(d)foxGiggle(d,0.7,false);}}
-  foxEyes(dt);
+  foxEyes(dt);foxTraces(dt);
   if(f.ai<=0)return;
   if(g.powerOut)g.backLight=false;
   else if(g.blOff>0){g.blOff-=dt;if(g.blOff<=0){g.backLight=true;g.blWarm=BL_WARM;SFX.zap();}}
@@ -725,6 +725,22 @@ function updateFox(dt){const g=G,f=g.fox;
   if(f.trick&&f.pos>=1&&f.pos<=3&&!watching&&f.trickCD<=0&&Math.random()<FOX_TRICK){foxVanish();return;}
   f.pos++;f.jump=0.2;f.pose=Math.random();g.shockTip=0;if(watching)SFX.zap();else if(f.pos>=3)creak();else if(Math.random()<0.5)tone(180,0.6,{type:'sawtooth',gain:0.03,slide:140});
 }
+// F14 Spuren statt Text (nur Optik): Karten am Boden, wo Fidel zuletzt stand (g.trail[Stufe] = Deckkraft). Ihr Wert zählt herunter,
+// wie viele Schritte ihm noch bis zum Angriff fehlen (3, 2, A). Das Plüsch-Kaninchen (g.bun 0–1) dreht ab Stufe 3 den Kopf vom Vorhang
+// zu dir, aber nur, wenn du nicht hinsiehst oder das Licht aus ist. Die Spinne (g.spin 0–1) flieht, sobald er aus der Nische tritt.
+const TRAIL={2:{x:585,y:522,s:0.95,v:'3',c:'♠',r:-0.5},3:{x:505,y:604,s:1.2,v:'2',c:'♥',r:0.45},4:{x:905,y:640,s:1.45,v:'A',c:'♠',r:-0.3}};
+function foxTraces(dt){const g=G,f=g.fox,p=f.pos,tr=g.trail||(g.trail={2:0,3:0,4:0}),hid=f.hid>0;
+  if(g.shockFx<=0)for(const k in tr)tr[k]=clamp(tr[k]+(p>k?dt*6:hid?0:-dt*1.2),0,1);
+  if(!(g.back&&g.turnA>0.9&&g.backLight&&!g.powerOut)&&!hid){const to=p>=4?1:p===3?0.62:0,b=g.bun||0;g.bun=b+clamp(to-b,-dt*0.9,dt*0.9);
+    const e=g.bunE||0;g.bunE=e+clamp((p>=5?1:0)-e,-dt,dt);}
+  g.spin=clamp((g.spin??1)+(p>=2?-dt*1.6:dt*0.12),0,1);}
+function drawTrail(k){const tr=G.trail;if(!tr)return;
+  for(const st in tr){const a=tr[st]*k,c=TRAIL[st],q=c.s;if(a<=0.01)continue;const red=c.c==='♥';
+    ctx.save();ctx.globalAlpha=a;ctx.translate(c.x,c.y);ctx.scale(1,0.5);ctx.rotate(c.r);
+    ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(-15*q+3,-21*q+5,30*q,42*q);ctx.fillStyle='#e6dcc6';ctx.fillRect(-15*q,-21*q,30*q,42*q);
+    ctx.strokeStyle='rgba(70,45,25,.55)';ctx.lineWidth=1.5;ctx.strokeRect(-12.5*q,-18.5*q,25*q,37*q);
+    ctx.fillStyle=red?'#a02028':'#1c1620';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`bold ${22*q|0}px Georgia,serif`;ctx.fillText(c.v,0,-7*q);ctx.font=`${17*q|0}px serif`;ctx.fillText(c.c,0,11*q);
+    ctx.restore();}}
 // F11 Fidels Augen leben (nur Optik): Leuchtaugen blinzeln ab und zu (f.blA, manchmal doppelt). Starrt man ihn im Licht
 // länger als FOX_STARE s an, glimmen die Augen-Lichter auf und wandern langsam deinem Zeiger/Finger nach – der Kopf bleibt starr.
 const FOX_STARE=2.5,FOX_BLINK=0.17;
@@ -839,7 +855,7 @@ function drawBackScene(withFox){
   const lk=lit?backLampK():0,ly=N.y-84,ov=0.28+(1-lk)*0.5,coneFirst=lit&&withFox&&pos>=2;
   if(coneFirst)backCone(lx0,sw,ly,lk/(1-ov));
   if(coneFirst)drawFoxShadow(pos,lk,sw,lx0+Math.sin(sw)*ly,ly);   // F12: Fidels Schatten an der Wand
-  if(withFox&&g.trickCard)drawTrickCard();
+  if(withFox){drawTrail(1);if(g.trickCard)drawTrickCard();}
   if(withFox&&pos>=2)drawFox(lit,false);
   // Stuhllehne (du sitzt davor)
   SHADE=true;ctx.fillStyle='#14100e';rr(80,560,250,200,40);ctx.fillStyle='#1e1814';rr(100,580,210,170,30);SHADE=false;
@@ -851,7 +867,7 @@ function drawBackScene(withFox){
     ctx.translate(lx0,0);ctx.rotate(sw);
     const hg=ctx.createRadialGradient(0,ly,0,0,ly,40);hg.addColorStop(0,`rgba(255,230,170,${0.45*lk})`);hg.addColorStop(1,'rgba(255,230,170,0)');ctx.fillStyle=hg;ctx.fillRect(-40,ly-40,80,80);
     ctx.restore();}
-  else{ctx.fillStyle='rgba(0,0,0,0.9)';ctx.fillRect(0,0,W,H);if(withFox&&pos>=1&&(pos>=2||Math.sin(T*5)>0))drawFox(false,true);}
+  else{ctx.fillStyle='rgba(0,0,0,0.9)';ctx.fillRect(0,0,W,H);if(withFox)drawTrail(0.13);if(withFox&&pos>=1&&(pos>=2||Math.sin(T*5)>0))drawFox(false,true);}
 }
 
 // F12 Fidels Schatten (nur Optik, Bild-Stil): dunkler Umriss aus Foxys Bild (einmal klein gerechnet, foxSil), fällt von der
@@ -900,15 +916,22 @@ function backProps(lit){const N=NISCHE;
   ctx.fillStyle='rgba(212,176,64,.75)';for(const[a,b,r]of[[bx+30,by+38,6],[bx+78,by+30,4],[bx+64,by+52,3]]){ctx.beginPath();for(let i=0;i<10;i++){const ang=i*Math.PI/5-Math.PI/2,rr2=i%2?r*0.45:r;ctx.lineTo(a+Math.cos(ang)*rr2,b+Math.sin(ang)*rr2);}ctx.fill();}
   ctx.save();ctx.translate(bx+18,by+2);ctx.rotate(0.35);ctx.fillStyle='#e8e0d0';ctx.fillRect(-7,-2,14,20);ctx.fillStyle='#a02028';ctx.beginPath();ctx.arc(0,10,3,0,7);ctx.fill();ctx.restore();
   // Zylinder auf dem Deckel, ein Plüsch-Kaninchen schaut heraus (ein Ohr umgeknickt)
-  const hx=bx+bw/2+12,hy=by-14;ctx.fillStyle='#d2c9bb';ctx.save();ctx.translate(hx-7,hy-40);ctx.rotate(-0.15);ell(0,-12,5,15);ctx.restore();
-  ctx.save();ctx.translate(hx+6,hy-42);ctx.rotate(0.5);ell(0,-6,5,10);ctx.translate(0,-14);ctx.rotate(0.9);ell(0,-5,4.5,8);ctx.restore();
-  ctx.fillStyle='#c9bfb0';ell(hx,hy-34,13,10);ctx.fillStyle='#111';ctx.beginPath();ctx.arc(hx+5,hy-35,1.8,0,7);ctx.fill();ctx.strokeStyle='#2a1a1a';ctx.lineWidth=1.2;ln(hx-7,hy-37,hx-3,hy-33);ln(hx-7,hy-33,hx-3,hy-37);   // ein Knopfauge fehlt, mit X vernäht
-  ctx.fillStyle='#c48a90';ell(hx,hy-30,2,1.4);
-  SHADE=true;ctx.fillStyle='#1d1a1e';rr(hx-17,hy-30,34,28,2);SHADE=false;ctx.fillStyle='#6b131c';ctx.fillRect(hx-17,hy-10,34,5);ctx.fillStyle='#1d1a1e';ell(hx,hy-2,26,5);
+  // F14: der Kopf dreht sich mit g.bun vom Vorhang (links) zu dir, auf Stufe 5 legt es ihn schief und das Knickohr stellt sich auf
+  const hx=bx+bw/2+12,hy=by-14,bn=G.bun||0,be=G.bunE||0,th=-1.05*(1-bn),fx=o=>Math.sin(th+o)*13.5,fw=o=>Math.max(0,Math.cos(th+o));
+  ctx.save();ctx.translate(hx,hy);ctx.scale(1.2,1.2);ctx.translate(0,-28);ctx.rotate(0.3*be);ctx.translate(-hx,-hy+28);
+  ctx.fillStyle='#d2c9bb';ctx.save();ctx.translate(hx-7*(0.5+0.5*bn),hy-40);ctx.rotate(-0.15-0.12*(1-bn));ell(0,-12,5,15);ctx.restore();
+  ctx.save();ctx.translate(hx+6,hy-42);ctx.rotate(0.5-0.35*be);ell(0,-6,5,10);ctx.translate(0,-14);ctx.rotate(0.9*(1-be));ell(0,-5,4.5,8);ctx.restore();
+  ctx.fillStyle='#c9bfb0';ell(hx,hy-34,13,10);ctx.fillStyle='#d6cdbf';ell(hx+fx(0)*0.55,hy-31,5.5,4);
+  ctx.fillStyle='#111';ctx.beginPath();ctx.ellipse(hx+fx(0.4),hy-35.5,2.5*fw(0.4),2.5,0,0,7);ctx.fill();
+  if(bn>0.5){ctx.fillStyle=`rgba(255,240,210,${(bn-0.5)*1.8})`;ctx.beginPath();ctx.arc(hx+fx(0.4)-0.7,hy-36.3,0.8,0,7);ctx.fill();}
+  {const ex=hx+fx(-0.4),ew=2.2*fw(-0.4);if(ew>0.6){ctx.strokeStyle='#2a1a1a';ctx.lineWidth=1.2;ln(ex-ew,hy-37.5,ex+ew,hy-33.5);ln(ex-ew,hy-33.5,ex+ew,hy-37.5);}}   // ein Knopfauge fehlt, mit X vernäht
+  ctx.fillStyle='#c48a90';ell(hx+fx(0)*0.95,hy-31.5,2*Math.max(0.6,fw(0)),1.5);ctx.restore();
+  ctx.save();ctx.translate(hx,hy);ctx.scale(1.2,1.2);ctx.translate(-hx,-hy);
+  SHADE=true;ctx.fillStyle='#1d1a1e';rr(hx-17,hy-30,34,28,2);SHADE=false;ctx.fillStyle='#6b131c';ctx.fillRect(hx-17,hy-10,34,5);ctx.fillStyle='#1d1a1e';ell(hx,hy-2,26,5);ctx.restore();
   // Spinnweben in den Ecken der Nische und am Spiegel, kleine Spinne seilt sich ab (lebendig, sehr langsam)
   webAt(N.x-20,N.y-22,0.05,1.5,58);webAt(N.x+N.w+20,N.y-22,Math.PI-1.5,Math.PI-0.05,46);webAt(mx0+30,my0-50,-Math.PI/2-0.9,-0.2,30);
-  const spx=N.x+N.w-34,spy=N.y-22+26+18*(0.5+0.5*Math.sin(T*0.35));ctx.strokeStyle='rgba(215,215,225,0.25)';ctx.lineWidth=1;ln(spx,N.y-22,spx,spy);
-  ctx.fillStyle='#0c0a0a';ell(spx,spy+2,3,3.6);ctx.strokeStyle='#0c0a0a';ctx.lineWidth=1;for(const d of[-1,1])for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(spx,spy+1+i*1.5);ctx.lineTo(spx+d*6,spy-2+i*3);ctx.lineTo(spx+d*7.5,spy+2+i*3);ctx.stroke();}
+  const spx=N.x+N.w-34,sp=G.spin??1,spy=N.y-22+(26+18*(0.5+0.5*Math.sin(T*0.35)))*sp;if(sp>0.12){ctx.strokeStyle='rgba(215,215,225,0.25)';ctx.lineWidth=1;ln(spx,N.y-22,spx,spy);
+  ctx.fillStyle='#0c0a0a';ell(spx,spy+2,3,3.6);ctx.strokeStyle='#0c0a0a';ctx.lineWidth=1;for(const d of[-1,1])for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(spx,spy+1+i*1.5);ctx.lineTo(spx+d*6,spy-2+i*3);ctx.lineTo(spx+d*7.5,spy+2+i*3);ctx.stroke();}}
 }
 // Lichtkegel mit Staub, schwingt mit der Lampe (k = Helligkeit, vor der Abdunklung gezeichnet entsprechend höher)
 function backCone(lx0,sw,ly,k){const N=NISCHE;ctx.save();ctx.globalCompositeOperation='lighter';
@@ -963,7 +986,7 @@ function drawTurnBtn(){const g=G;if(g.camUp||g.camAnim>0.05)return;const r=TURNB
   const k=pointerType==='mouse'&&!IS_TOUCH;txt((g.back?'↺ Nach vorne':'↻ Umdrehen')+(k?'  [S]':''),r.x+r.w/2+(IS_TOUCH?14:0),r.y+r.h/2+1,IS_TOUCH?25:17,'#eee','center');
   if(IS_TOUCH){X.strokeStyle='rgba(255,255,255,.45)';X.lineWidth=3;X.lineCap='round';const bx=r.x+30,by=r.y+r.h/2-12+Math.sin(T*3)*3;   // Wisch-Hinweis: zwei Pfeile nach unten
     for(const o of[0,11]){X.beginPath();X.moveTo(bx-9,by+o);X.lineTo(bx,by+o+8);X.lineTo(bx+9,by+o);X.stroke();}}
-  if(g.back&&k)txt('[X] Schock',PODEST.x+PODEST.w/2,PODEST.y-16,13,'#bbb','center');
+  if(g.back&&k&&g.turnA>0.5)txt('[X] Schock',PODEST.x+PODEST.w/2,PODEST.y-16,13,'#bbb','center');
   if(g.foxHintT>0&&!g.back){ctx.globalAlpha=Math.min(1,g.foxHintT);X.fillStyle='rgba(0,0,0,.75)';
     if(IS_TOUCH){rr(300,126,680,96,10);txt('Hinter dir hat sich etwas bewegt …',640,156,26,'#e3b341','center');txt('Nach unten wischen zum Umdrehen',640,196,19,'#bba','center');}
     else{rr(380,130,520,52,8);txt('Hinter dir hat sich etwas bewegt …',640,156,18,'#e3b341','center');}ctx.globalAlpha=1;}
@@ -3534,17 +3557,19 @@ function drawFoxScare(){const t=sceneT;X=ctx;SHADE=false;
     ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<40;i++){const a=hash(i+5)*7,r=k*(140+hash(i)*260);ctx.fillStyle=`rgba(${180+hash(i+1)*75|0},140,255,${0.7*(1-k)})`;ctx.beginPath();ctx.arc(640+Math.cos(a)*r,330+Math.sin(a)*r,3+hash(i+2)*5,0,7);ctx.fill();}ctx.restore();}
   else{const k=Math.min(1,(t-0.75)/0.22),e=1-Math.pow(1-k,3),s=0.9+e*2.2,cx=640+ox*1.5,cy=360+headY('fidel')*s+oy*1.5+(1-e)*160;
     const hq=clamp((t-0.8)/1.0,0,1);   // Zylinder hüpft vom Kopf, dreht sich und fällt rechts aus dem Bild
-    const o={jaw:0.55+0.45*Math.abs(Math.sin(t*20)),hollow:true,head:Math.sin(t*26)*0.06,hatFly:hq>0?[hq*5,hq*620,-520*hq+1400*hq*hq]:null};
+    const o={jaw:0.55+0.45*Math.abs(Math.sin(t*20)),hollow:true,head:Math.sin(t*26)*0.06*clamp((2.12-t)/0.2,0,1),hatFly:hq>0?[hq*5,hq*620,-520*hq+1400*hq*hq]:null};
     renderAnim(ctx,'fidel',cx,cy,s,o);renderEyes(ctx,'fidel',cx,cy,s,o);
     if(t>0.8&&t<1.5){const q=(t-0.8)/0.7,hx=cx+10*s,hy=360-34*s;   // Zauberfunken, wo der Hut abspringt
       ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<26;i++){const a=hash(i+70)*7,r=q*(60+hash(i+71)*240)*Math.min(2,s*0.6),sz=(2+hash(i+72)*4)*(1-q*0.6);
         ctx.fillStyle=i%3?`rgba(210,160,255,${1-q})`:`rgba(255,215,120,${1-q})`;ctx.beginPath();ctx.arc(hx+Math.cos(a)*r,hy+Math.sin(a)*r+q*q*80,sz,0,7);ctx.fill();}ctx.restore();}
     for(let i=0;i<10;i++){const q=((t-0.75)*1.6+hash(i+30))%1,a=hash(i+31)*Math.PI*2,d=60+q*700,sz=20+q*90;ctx.save();ctx.translate(640+Math.cos(a)*d,360+Math.sin(a)*d*0.7);ctx.rotate(a+q*6);ctx.globalAlpha=Math.min(1,q*3);
-      ctx.fillStyle='#f2ede0';ctx.fillRect(-sz/2,-sz*0.7,sz,sz*1.4);ctx.fillStyle=i%2?'#c22':'#111';ctx.font=`bold ${sz*0.6|0}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(['♥','♠','♦','♣'][i%4],0,0);ctx.restore();}
+      ctx.fillStyle='#f2ede0';ctx.fillRect(-sz/2,-sz*0.7,sz,sz*1.4);ctx.fillStyle=i%2?'#111':'#c22';ctx.font=`bold ${sz*0.8|0}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(['♥','♠','♦','♣'][i%4],0,0);ctx.restore();}
     if(t<0.8){ctx.fillStyle='rgba(255,255,255,0.7)';ctx.fillRect(0,0,W,H);}
     if(t<1.1){const k=(t-0.75)/0.35;foxTear(k,0);foxTear(k,1);}   // Bild reißt wie ein Vorhang auf
-    ctx.fillStyle=`rgba(110,0,140,${0.12+Math.random()*0.12})`;ctx.fillRect(0,0,W,H);}
-  drawNoise(0.08+(t>0.75?Math.random()*0.15:0));ctx.drawImage(vig,0,0);
+    if(t>1.95){const u=Math.min(1,(t-1.95)/0.27);foxTear(1-u,0);foxTear(1-u,1);   // Finale: der Vorhang knallt zu, nur seine Augen glühen noch hindurch und gehen aus
+      ctx.fillStyle=`rgba(0,0,0,${0.62*u})`;ctx.fillRect(0,0,W,H);if(u>0.6){o.blink=clamp((t-2.46)/0.09,0,1);if(o.blink<1)renderEyes(ctx,'fidel',cx,cy,s,o);}}
+    ctx.fillStyle=`rgba(110,0,140,${(0.12+Math.random()*0.12)*(t>2.2?0.3:1)})`;ctx.fillRect(0,0,W,H);}
+  drawNoise(0.08+(t>0.75&&t<2.2?Math.random()*0.15:0));ctx.drawImage(vig,0,0);
 }
 function drawScare(){
   if(scareWho==='fidel'){drawFoxScare();return;}
@@ -3660,7 +3685,8 @@ function update(dt){
   if(scene==='nightcard'&&sceneT>2.9){scene='play';sceneT=0;startAmb();if(G.tape)SFX.ring();}
   else if(scene==='play')updatePlay(dt);
   else if(scene==='cutscene')updateCS(dt);
-  else if(scene==='scare'&&scareWho==='fidel'&&sceneT<2.3){
+  else if(scene==='scare'&&scareWho==='fidel'&&sceneT<2.65){
+    if(sceneT>2.2&&!G.foxShut){G.foxShut=true;noise(0.4,{freq:160,type:'lowpass',gain:0.55});tone(62,0.5,{type:'sine',gain:0.3,slide:34});}   // Vorhang knallt zu
     if(sceneT>0.4&&!G.foxTadaa){G.foxTadaa=true;tone(392,0.12,{type:'triangle',gain:0.09});for(const[f,d]of[[523,0],[659,6],[770,-14]])tone(f,0.5,{type:'triangle',gain:0.07,when:0.13,slide:f*0.82+d});}   // schiefes „Tadaa!“
     if(sceneT>0.75&&!G.foxScreamed){G.foxScreamed=true;SFX.scream();noise(0.35,{freq:1400,q:0.7,gain:0.25});for(let i=0;i<6;i++)noise(0.08,{freq:4000,q:2,gain:0.2,when:i*0.07});}}
   else if(scene==='scare'&&sceneT>1.4){scene='over';sceneT=0;}

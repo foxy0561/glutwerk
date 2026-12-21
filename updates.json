@@ -203,9 +203,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-21T10:45:02+01:00",
-   "n14": 50,
+   "last": "2026-12-21T12:16:44+01:00",
+   "n14": 51,
    "items": [
+    {
+     "d": "2026-12-21",
+     "t": "Fidel lässt jetzt Spielkarten als Spur liegen, das Plüsch-Kaninchen dreht heimlich den Kopf zu dir, und sein Angriff endet mit einem zuknallenden Vorhang",
+     "en": "Moonlight Theater: Fidel now leaves playing cards behind as a trail, the plush rabbit secretly turns its head towards you, and his attack ends with the curtain slamming shut"
+    },
     {
      "d": "2026-12-21",
      "t": "Deine Erinnerungen hängen jetzt als Polaroids im Büro, und die Lichtmotte landet manchmal im Menü; Henriks Anrufe und Kameras jetzt auch auf Englisch",
@@ -258,10 +263,6 @@
     {
      "d": "2026-12-18",
      "t": "Gestalte deinen Laden – neue Wandfarben, Böden (Holz, Fliesen, Teppich, Sternenboden) und Neon-Schild im Reiter „Stil“; Optionen auf dem Handy besser lesbar"
-    },
-    {
-     "d": "2026-12-18",
-     "t": "Auf dem Handy dreht man sich jetzt mit Wischen nach unten zu Fidel um – größerer Umdreh-Knopf und leichter antippbares Schock-Podest"
     }
    ]
   },
@@ -397,5 +398,5 @@
    ]
   }
  },
- "stand": "2026-12-21T09:45+00:00"
+ "stand": "2026-12-21T11:17+00:00"
 }

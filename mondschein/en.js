@@ -52,5 +52,20 @@ window.GW_EN = { exact: {
 "🚪 Eingang":"🚪 Entrance","🚪 Personal":"🚪 Staff door","OFFEN":"OPEN","ZU":"SHUT","AN":"ON","AUS":"OFF","📷 Kamera":"📷 Camera","Leertaste":"Space","Strom weg …":"Power's out …",
 "#:# – geschafft!":"#:# – you made it!","Einnahmen bleiben: # €":"Earnings kept: # €","+# € Nachtzuschlag":"+# € night bonus","Erwischt!":"Caught!",
 "Geburtstag!":"Birthday!","Stromausfall!":"Power cut!","Ein Kritiker!":"A critic!","⚡ Sicherung antippen!":"⚡ Tap the fuse box!","⚡ Sicherung anklicken!":"⚡ Click the fuse box!","Erst den Laden öffnen.":"Open the shop first.",
-"Überlebe Nacht #":"Survive Night #","★ 20/20/20/5 geschafft!":"★ 20/20/20/5 beaten!"
+"Überlebe Nacht #":"Survive Night #","★ 20/20/20/5 geschafft!":"★ 20/20/20/5 beaten!",
+"LICHT":"LIGHT","CAM # · Bühne":"CAM # · Stage","CAM # · Speisesaal":"CAM # · Dining Hall","CAM # · Werkstatt":"CAM # · Workshop","CAM # · Westflur":"CAM # · West Hall","CAM # · Ostflur":"CAM # · East Hall","CAM # · Küche":"CAM # · Kitchen","CAM # · Teichraum":"CAM # · Pond Room",
+"CAM # · Lüftung":"CAM # · Vent","DU":"YOU","– KAMERA DEFEKT –":"– CAMERA BROKEN –","NUR TON":"AUDIO ONLY","VERBINDE …":"CONNECTING …","VERMISST":"MISSING","MONDSCHEIN-THEATER":"MOONLIGHT THEATER","SICHERHEIT":"SECURITY",
+"OTTOS":"OTTO'S","TROMMEL-":"DRUM","↻ Umdrehen":"↻ Turn around","Hinter dir hat sich etwas bewegt …":"Something moved behind you …","Nochmal":"Again","Otto Otter hat dich erwischt.":"Otto Otter got you.","Eula hat dich erwischt.":"Eula got you.","Kasimir hat dich erwischt.":"Kasimir got you.",
+"Die Motte hat dich erwischt.":"The Moth got you.","Fidel hat dich erwischt.":"Fidel got you.","Wir hatten DREI Animatronics. Otto. Eula. Kasimir.":"We had THREE animatronics. Otto. Eula. Kasimir.","Alte Zeitungen im Keller. Laternenfest #.":"Old newspapers in the basement. Lantern Festival #.","…sie sucht ihr Licht… [Rauschen]":"…she is looking for her light… [static]","…bleib im Dunkeln, wenn sie…":"…stay in the dark when she…","Bezahlung: # € pro Woche.":"Pay: # € per week.","STADTANZEIGER":"CITY GAZETTE",
+"NACHTWACHE GESUCHT":"NIGHT GUARD WANTED","MAHNUNG":"OVERDUE","Endhaltestelle: Mondscheinallee.":"Last stop: Moonlight Avenue.","Mondscheinallee":"Moonlight Ave.","Ich ruf DICH an.  – H.":"I'll call YOU.  – H.","Mondschein-Theater":"Moonlight Theater","Jeden Samstag sang Eula.":"Every Saturday, Eula sang.","Erste Reihe, #":"Front row, #",
+"Herbst #. Bald war Laternenfest.":"Autumn #. The Lantern Festival was near.","Werkraum, November #":"Workshop, November #","Laternenfest, November #.":"Lantern Festival, November #.","Laternenfest, November #":"Lantern Festival, November #","Winter #. Einer blieb.":"Winter #. One man stayed.","Er gab ihr sein Licht.":"He gave her his light.","Nachtwache, Dezember #":"Night guard, December #","Letzte Schicht, Januar #":"Last shift, January #",
+"Sie hat ihr Licht gefunden.":"She found her light.",
+"Tipp: Dreh dich um (S)! Im Licht erstarrt Fidel. Der Schock (X) wirkt besser, je näher er ist.":"Tip: Turn around (S)! Fidel freezes in the light. The shock (X) works better the closer he is.",
+"Tipp: Otto kommt über den Westflur. Licht links prüfen – Tür zu!":"Tip: Otto comes along the west hallway. Check the left light – close the door!",
+"Tipp: Eula erstarrt, solange du sie auf der Kamera beobachtest.":"Tip: Eula freezes as long as you watch her on the camera.",
+"Tipp: Kratzen in der Lüftung? Lüftungsklappe zu (W)!":"Tip: Scratching in the vent? Close the vent flap (W)!",
+"Tipp: Die Motte liebt Licht. Lampe aus (F), sobald sie auftaucht!":"Tip: The moth loves light. Lamp off (F) as soon as it appears!",
+"Tipp: Strom sparen: Türen nur schließen, wenn wirklich jemand davorsteht.":"Tip: Save power: only close doors when someone is really standing there.",
+"#:# – #:# Uhr":"#:# – #:#",
+"# € pro Woche":"# € per week"
 }, pat: [], sub: [] };

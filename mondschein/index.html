@@ -1009,6 +1009,7 @@ function drawFan(cover){
 }
 function drawOfficeImg(){
   X.drawImage(IMG.buero,0,0);
+  drawFotos();
   drawFan(true);
   if(G.halluc>0){X.save();X.translate(1265,160);X.rotate(0.08);X.fillStyle='rgba(225,215,190,0.95)';X.fillRect(-48,-72,96,24);txt('GIB ES ZURÜCK',0,-60,11,'#8a0a0a','center','"Comic Sans MS",cursive');X.restore();}
 }
@@ -1110,9 +1111,34 @@ function lightBtn(r,on,col,label){
   X.save();if(on){X.shadowColor=col;X.shadowBlur=18;}X.fillStyle=on?col:'#3a3a3a';ell(r.x+r.w/2,r.y+r.h/2-4,18,18);X.restore();
   txt(label,r.x+r.w/2,r.y+r.h-8,10,'#bbb','center');
 }
+// ---- Polaroids im Büro (Schritt 17): bekannte Erinnerungen hängen unter dem Schild an zwei Schnüren ----
+// Nur Deko, nicht anklickbar. Liegt über Foxys Bild (buero.png bleibt unverändert).
+const FOTO_POS=[null,[722,262],[801,268],[881,268],[960,262],[819,360],[899,364],[979,359]],FOTO_S=0.5;
+const fotoCv={};   // fertige Polaroids in doppelter Größe (aus den Galerie-Bildern)
+function fotoBild(n){if(fotoCv[n])return fotoCv[n];if(!thumbs[n])return null;
+  const c=document.createElement('canvas');c.width=140;c.height=128;const g=c.getContext('2d');
+  g.fillStyle='#cfc3a6';g.fillRect(0,0,140,128);g.fillStyle='rgba(90,60,30,.18)';g.fillRect(0,122,140,6);g.fillRect(134,0,6,128);
+  const im=thumbs[n],sw=im.height*124/92;g.imageSmoothingQuality='high';g.drawImage(im,(im.width-sw)/2,0,sw,im.height,8,8,124,92);
+  g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=2;g.strokeRect(8,8,124,92);
+  return fotoCv[n]=c;}
+// Vorbereiten während der Nacht-Karte: höchstens ein Bild pro Frame, damit nichts ruckelt
+function fotoVorbereiten(){for(let n=1;n<=MEM_N;n++)if(save.fragmente.includes(n)&&FRAGS[n]&&!thumbs[n]){makeThumb(n);return;}}
+function drawFotos(){const da=save.fragmente.filter(n=>FOTO_POS[n]&&fotoBild(n));if(!da.length)return;
+  const neu=save.fragmente[save.fragmente.length-1],pS=SHADE;SHADE=false;ctx.save();
+  ctx.strokeStyle='#5e2620';ctx.lineWidth=1.6;
+  for(const[x0,x1,y,an]of[[684,998,226,[1,2,3,4]],[782,1018,324,[5,6,7]]]){if(!an.some(n=>da.includes(n)))continue;
+    ctx.beginPath();ctx.moveTo(x0,y);ctx.quadraticCurveTo((x0+x1)/2,y+18,x1,y);ctx.stroke();ctx.fillStyle='#8a8476';ell(x0,y,2.6,2.6);ell(x1,y,2.6,2.6);}
+  for(const n of da){const[x,y]=FOTO_POS[n],im=fotoCv[n],top=y-im.height*FOTO_S/2;
+    // das neueste Foto pendelt zu Beginn der Nacht noch kurz an seiner Klammer
+    const pend=n===neu&&scene==='play'?Math.sin(sceneT*3.4)*0.2*Math.exp(-sceneT*0.28):0;
+    ctx.save();ctx.translate(x,top);ctx.rotate((hash(n+31)-0.5)*0.14+pend);
+    ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(-im.width*FOTO_S/2+4,5,im.width*FOTO_S,im.height*FOTO_S);
+    ctx.drawImage(im,-im.width*FOTO_S/2,0,im.width*FOTO_S,im.height*FOTO_S);
+    ctx.fillStyle='#8c6a42';ctx.fillRect(-3,-6,6,13);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-3,0,6,1.5);ctx.restore();}
+  ctx.restore();SHADE=pS;X=ctx;}
 function drawOffice(){
   const g=G;
-  ctx.save();ctx.translate(-g.pan,0);X=ctx;if(IMG.buero)drawOfficeImg();else drawOfficeBase();ctx.restore();
+  ctx.save();ctx.translate(-g.pan,0);X=ctx;if(IMG.buero)drawOfficeImg();else{drawOfficeBase();drawFotos();}ctx.restore();
   // Dunkelheit
   const dark=g.powerOut?0.93:(g.lamp?0.3:0.78);
   ctx.fillStyle=`rgba(0,0,0,${dark})`;ctx.fillRect(0,0,W,H);
@@ -1340,7 +1366,7 @@ function drawHUD(){
   txt('Verbrauch:',40,668,20,'#fff');
   for(let i=0;i<g.usage;i++){X.fillStyle=i<2?'#3c3':(i<4?'#dc3':'#e33');X.fillRect(180+i*26,656,20,26);}
   if(g.tape&&g.tapeT>2){const i=Math.floor((g.tapeT-2)/4.6);if(i<g.tape.length){
-    const tc=tapeCam(),tb=tapeBack(),bx=tb?330:tc?40:200,by=tb?650:560,bw=tb?585:tc?840:880,bh=tb?50:60;X.fillStyle=tb?'rgba(0,0,0,.5)':'rgba(0,0,0,.65)';rr(bx,by,bw,bh,8);const ln2='📞 '+g.tape[i];X.font='bold 18px "Courier New",monospace';const fs=Math.min(18,18*(bw-36)/X.measureText(ln2).width);txt(ln2,bx+bw/2,by+bh/2,fs,'#e8e0c8','center');
+    const tc=tapeCam(),tb=tapeBack(),bx=tb?330:tc?40:200,by=tb?650:560,bw=tb?585:tc?840:880,bh=tb?50:60;X.fillStyle=tb?'rgba(0,0,0,.5)':'rgba(0,0,0,.65)';rr(bx,by,bw,bh,8);const ln2='📞 '+(window.GWtr?GWtr(g.tape[i]):g.tape[i]);X.font='bold 18px "Courier New",monospace';const fs=Math.min(18,18*(bw-36)/X.measureText(ln2).width);txt(ln2,bx+bw/2,by+bh/2,fs,'#e8e0c8','center');
     const m=tapeMute(),hm=inR(mx,my,m);X.fillStyle=hm?'rgba(90,60,40,.85)':'rgba(0,0,0,.65)';rr(m.x,m.y,m.w,m.h,6);txt(pointerType==='mouse'&&!IS_TOUCH?'[M] stumm':'✕ stumm',m.x+m.w/2,m.y+m.h/2+1,13,hm?'#fff':'#bbb','center');}}
   else if(g.tape&&g.tapeT<2){const tb=tapeBack(),ay=tb?653:568;X.fillStyle='rgba(0,0,0,.6)';rr(tb?513:530,ay,220,44,8);txt('📞 Anruf …',tb?623:640,ay+22,22,'#e8e0c8','center');}
 }
@@ -2190,7 +2216,7 @@ let f6b=null;
 const F6N={x:880,y:452},F6TXT=['Ruf mich nicht an.','Ich ruf DICH an.  – H.'],F6CAP={x:1105,y:470};
 const ease=u=>u*u*(3-2*u);
 // Henriks Zettel, p = wie viel schon geschrieben ist (0–1). Gibt die Stiftspitze (Bürokoordinaten) zurück.
-function f6Note(p){X=ctx;const F='"Comic Sans MS",cursive',[a,b]=F6TXT,n=Math.floor(clamp(p,0,1)*(a.length+b.length));
+function f6Note(p){X=ctx;const F='"Comic Sans MS",cursive',[a,b]=window.GWtr?F6TXT.map(GWtr):F6TXT,n=Math.floor(clamp(p,0,1)*(a.length+b.length));
   ctx.save();ctx.translate(F6N.x,F6N.y);ctx.rotate(-0.05);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(-56,-12,118,40);ctx.fillStyle='#ede3a6';ctx.fillRect(-60,-16,118,40);
   ctx.font=`bold 9px ${F}`;const wa=ctx.measureText(a).width,wb=ctx.measureText(b).width,pa=a.slice(0,Math.min(n,a.length)),pb=n>a.length?b.slice(0,n-a.length):'';
   const tip=n<a.length?[-wa/2+ctx.measureText(pa).width,-4]:[-wb/2+ctx.measureText(pb).width,10];
@@ -3392,7 +3418,7 @@ function stars(){return(save.beat5?1:0)+(save.beat6?1:0)+(save.beatCustom?1:0);}
 // Kennt man Fragment 1, trommelt Otto ab und zu 8 gedämpfte Schläge (nickt im Takt).
 // Nach dem ganzen Ende (save.endeGanz) glimmt Linas Laterne unten im Menü, und ab und zu fliegt eine kleine Lichtmotte heraus und quer durchs Bild.
 const MENU_LANT={x:668,y:622,s:0.6},MENU_DRUM_N=8,MENU_MOTH_D=7;
-const menuMem={drum:rnd(5,9),dI:-1,dT:0,moth:rnd(3,6),mT:-1,mS:0};
+const menuMem={drum:rnd(5,9),dI:-1,dT:0,moth:rnd(3,6),mT:-1,mS:0,mL:null};
 function menuDrumOn(){return save.fragmente.includes(1);}
 function menuLantOn(){return!!save.endeGanz;}
 function menuMemUpdate(dt){const m=menuMem;
@@ -3403,12 +3429,18 @@ function menuMemUpdate(dt){const m=menuMem;
       else if(i>=m.dI){m.dI=i+1;if(AC&&atmoBus){const g=i===MENU_DRUM_N-1?1.3:1;   // gedämpft, wie durch eine Wand
         noise(0.25,{freq:95,type:'lowpass',gain:0.13*g,dest:atmoBus});tone(58,0.25,{gain:0.06*g,slide:38,dest:atmoBus});}}}}else m.dI=-1;
   if(menuLantOn()){
-    if(m.mT<0){m.moth-=dt;if(m.moth<=0){m.mT=0;m.mS=Math.random();if(AC&&atmoBus)tone(1568,0.9,{type:'triangle',gain:0.018,dest:atmoBus});}}
+    if(m.mT<0){m.moth-=dt;if(m.moth<=0){m.mT=0;m.mS=Math.random();m.mL=menuMothZiel();if(AC&&atmoBus)tone(1568,0.9,{type:'triangle',gain:0.018,dest:atmoBus});}}
     else{m.mT+=dt;if(m.mT>MENU_MOTH_D){m.mT=-1;m.moth=rnd(20,34);}}}else m.mT=-1;}
 // Takt-Schlag für Otto (0…1, kurz nach jedem Schlag hoch)
 function menuDrumHit(){const m=menuMem;if(m.dI<0)return 0;const b=m.dT/BEAT,ph=b-Math.floor(b);return b>=MENU_DRUM_N?0:Math.exp(-ph*9);}
 // Flugbahn der Lichtmotte: steigt aus der Laterne, flattert in einer Schleife um Otto und verschwindet oben rechts
-function menuMothPos(t){const L=MENU_LANT,u=t/MENU_MOTH_D,sd=menuMem.mS<0.5?1:-1;
+// Manchmal (und immer, wenn dort etwas Neues wartet) landet sie stattdessen auf dem Menüpunkt „Erinnerungen“
+function menuMothZiel(){const i=menuItems.findIndex(m=>m.t==='Erinnerungen');if(i<0||!(memNew()||Math.random()<0.4))return null;
+  X=ctx;ctx.font=`bold ${menuItems.length>7?28:30}px "Courier New",monospace`;return{x:80+ctx.measureText('Erinnerungen').width-14,y:menuY(i)-18};}
+function menuMothPos(t){const L=MENU_LANT;
+  if(menuMem.mL){const z=menuMem.mL,k=clamp(t/2.6,0,1),e=k*k*(3-2*k),w=Math.max(0,t-5.6),f=Math.sin(k*Math.PI);
+    return{x:L.x+(z.x-L.x)*e+Math.sin(t*5.3)*16*f+w*w*30,y:L.y-44+(z.y-L.y+44)*e-f*70+Math.cos(t*4.1)*10*f-w*46,a:Math.min(1,t/0.8)*Math.min(1,(MENU_MOTH_D-t)/1.2),sitzt:k>=1&&!w};}
+  const u=t/MENU_MOTH_D,sd=menuMem.mS<0.5?1:-1;
   const x=L.x+u*520+Math.sin(u*Math.PI*2.4)*150*sd+Math.sin(t*5.3)*10,y=L.y-44-u*620+Math.sin(u*Math.PI*3)*80+Math.cos(t*4.1)*8;
   const a=Math.min(1,t/0.8)*Math.min(1,(MENU_MOTH_D-t)/1.2);return{x,y,a};}
 function drawMenuMemory(){
@@ -3417,7 +3449,7 @@ function drawMenuMemory(){
   const pre=m.mT<0?Math.max(0,1-m.moth/2):Math.max(0,1-m.mT/1.5),lit=0.45+0.45*pre;
   floorGlow(L.x,L.y+44,170,0.5+0.5*pre);
   mothLantern(L.x,L.y,L.s,{lit});
-  if(m.mT>=0){const p=menuMothPos(m.mT);lightMoth(p.x,p.y,1.4,T,p.a);}}
+  if(m.mT>=0){const p=menuMothPos(m.mT);lightMoth(p.x,p.y,1.4,p.sitzt?T*0.1:T,p.a);}}
 function drawMenu(){
   X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   const tw=Math.random()<0.04,dh=menuDrumOn()?menuDrumHit():0,mo=menuLantOn()&&menuMem.mT>=0?menuMothPos(menuMem.mT):null;
@@ -3446,6 +3478,7 @@ function drawIntro(){
   if(sceneT>1.5)txt(IS_TOUCH?'Tippen zum Starten':'Klicken zum Starten',640,665,IS_TOUCH?24:20,'#aaa','center');
 }
 function drawNightCard(){
+  fotoVorbereiten();
   X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   const a=Math.min(1,sceneT)*Math.min(1,Math.max(0,2.8-sceneT));ctx.globalAlpha=a;
   txt('12:00 AM',640,320,56,'#fff','center');txt(G.night===7?'Custom Night':'Nacht '+G.night,640,390,32,'#ccc','center');

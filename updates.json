@@ -2,7 +2,7 @@
  "games": {
   "karten/": {
    "last": "2026-12-21T04:20:40+01:00",
-   "n14": 18,
+   "n14": 17,
    "items": [
     {
      "d": "2026-12-21",
@@ -84,9 +84,14 @@
    ]
   },
   "ameisenbau/": {
-   "last": "2026-12-11T23:49:28+01:00",
-   "n14": 1,
+   "last": "2026-12-21T06:45:04+01:00",
+   "n14": 2,
    "items": [
+    {
+     "d": "2026-12-21",
+     "t": "Titelbild, Welt-Auswahl und Ton-Knopf sind jetzt auf Englisch vollständig übersetzt behoben",
+     "en": "Ant Colony: title screen, world setup and sound button are now fully translated to English"
+    },
     {
      "d": "2026-12-11",
      "t": "Werkzeugleiste ragt auf schmalen Handys nicht mehr über den Rand, Überlauf behoben"
@@ -391,5 +396,5 @@
    ]
   }
  },
- "stand": "2026-12-21T03:20+00:00"
+ "stand": "2026-12-21T05:45+00:00"
 }

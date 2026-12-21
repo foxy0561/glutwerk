@@ -203,9 +203,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-21T12:16:44+01:00",
-   "n14": 51,
+   "last": "2026-12-21T14:00:32+01:00",
+   "n14": 52,
    "items": [
+    {
+     "d": "2026-12-21",
+     "t": "Im Laden ziehst du Sachen jetzt einfach mit Finger oder Maus in den Raum, die Bau-Karten zeigen Bilder, und Gäste reagieren auch beim Tippen auf ihre Sprechblase",
+     "en": "Moonlight Theater: In your shop you now simply drag items into the room by finger or mouse, the build cards show pictures, and guests also respond when you tap their speech bubble"
+    },
     {
      "d": "2026-12-21",
      "t": "Fidel lässt jetzt Spielkarten als Spur liegen, das Plüsch-Kaninchen dreht heimlich den Kopf zu dir, und sein Angriff endet mit einem zuknallenden Vorhang",
@@ -259,10 +264,6 @@
      "d": "2026-12-18",
      "t": "Fidel beherrscht jetzt einen Vorhang-Trick – in Nacht 6 und der Custom Night verschwindet er und taucht in einer Zauberwolke woanders auf",
      "en": "Mondschein Theater: Fidel now knows a curtain trick – in Night 6 and the Custom Night he vanishes and reappears elsewhere in a magic puff"
-    },
-    {
-     "d": "2026-12-18",
-     "t": "Gestalte deinen Laden – neue Wandfarben, Böden (Holz, Fliesen, Teppich, Sternenboden) und Neon-Schild im Reiter „Stil“; Optionen auf dem Handy besser lesbar"
     }
    ]
   },
@@ -398,5 +399,5 @@
    ]
   }
  },
- "stand": "2026-12-21T11:17+00:00"
+ "stand": "2026-12-21T13:00+00:00"
 }

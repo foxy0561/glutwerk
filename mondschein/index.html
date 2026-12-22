@@ -1560,23 +1560,138 @@ function raumWerkstatt(){const wer=isAt('otto','workshop'),pS=SHADE;SHADE=false;
   X.fillStyle=verl(0,by,0,470,`rgba(255,215,150,${.11*L})`,'rgba(255,200,120,0)');poly([[bx-34,by],[bx+34,by],[fx+260,470],[fx-260,470]]);
   for(let i=0;i<24;i++){const u=hash(i+160),v=(hash(i+161)+T*(.006+hash(i)*.01))%1;X.fillStyle=`rgba(255,228,175,${.5*Math.sin(v*Math.PI)*L})`;X.fillRect(bx+(u-.5)*(60+v*480)+(fx-bx)*v+Math.sin(T*.5+i)*8,by+v*300,2.2,2.2);}
   X.restore();SHADE=pS;}
+// ---- Bühne (Fahrplan Hauptbereich H4) ----
+// Vorab gemalt: Prospekt (gemalter Nachthimmel auf Stoff), Holzboden mit Tiefe, Klebeband-Kreuze, Mikrofon, Fußrampe, erste Stuhlreihe.
+// Eigene Bilder für Vorhang (links, rechts gespiegelt), Lambrequin mit Schild oben und Ottos Trommel. Live: zwei Scheinwerfer, Glühbirnen, Staub.
+// Ist die Bühne leer, sucht ein einzelner Scheinwerfer langsam den Boden ab.
+const BUE={o:[470,560],e:[790,560]};
+function maleBuehne(){
+  X.fillStyle='#07060a';X.fillRect(0,0,W,H);
+  // Prospekt: gemalter Nachthimmel auf Stoff
+  const p0=110,p1=1170,q0=30,q1=512;
+  X.fillStyle=verl(0,q0,0,q1,'#0a0d22','#151c44','#262a58','#3a3260');X.fillRect(p0,q0,p1-p0,q1-q0);
+  for(const[x,y,w,h,a]of[[330,180,220,24,.16],[770,120,250,20,.13],[560,300,320,28,.11],[990,340,190,18,.11],[250,390,240,22,.09]])fleck(x,y,w,h,`rgba(160,160,215,${a})`,'rgba(160,160,215,0)');
+  for(let i=0;i<70;i++){const x=p0+20+hash(i+800)*(p1-p0-40),y=q0+20+Math.pow(hash(i+801),1.3)*330,r=.8+hash(i+802)*1.6;X.fillStyle=`rgba(236,224,170,${.35+hash(i+803)*.5})`;
+    if(hash(i+804)>.86){X.fillRect(x-r*3,y-.7,r*6,1.4);X.fillRect(x-.7,y-r*3,1.4,r*6);}else ell(x,y,r,r);}
+  // gemalte Mondsichel mit schläfrigem Gesicht
+  fleck(1010,160,120,120,'rgba(230,220,160,.22)','rgba(230,220,160,0)');
+  X.save();X.beginPath();X.arc(1010,160,58,0,7);X.clip();X.beginPath();X.arc(1010,160,58,0,7);X.arc(1036,144,52,0,7);X.fillStyle=verl(950,110,1050,220,'#f2e6b0','#d8c37e','#a8904e');X.fill('evenodd');X.restore();
+  X.strokeStyle='rgba(90,70,30,.7)';X.lineWidth=2.5;X.beginPath();X.arc(978,152,7,.2,2.6);X.stroke();X.beginPath();X.arc(986,186,8,.3,1.9);X.stroke();X.fillStyle='rgba(200,110,90,.35)';ell(982,170,6,4);
+  // gemalte Hügel mit kleiner Stadt und Theaterkuppel
+  X.fillStyle='#1b1d3e';X.beginPath();X.moveTo(p0,q1);for(let i=0;i<=20;i++){const x=p0+i*(p1-p0)/20;X.lineTo(x,438-Math.sin(i*.55)*26-hash(i+40)*8);}X.lineTo(p1,q1);X.fill();
+  for(let i=0;i<14;i++){const x=300+i*46+hash(i+60)*20,h=24+hash(i+61)*40;X.fillStyle='#14152e';X.fillRect(x,452-h,34,h+20);if(hash(i+62)>.4){X.fillStyle='rgba(240,190,100,.55)';X.fillRect(x+8+hash(i+63)*14,452-h+10,5,6);}}
+  X.fillStyle='#14152e';X.beginPath();X.arc(640,420,30,Math.PI,0);X.fill();X.fillRect(606,418,68,40);X.fillRect(638,380,4,12);
+  X.fillStyle='#10112a';X.beginPath();X.moveTo(p0,q1);for(let i=0;i<=16;i++){const x=p0+i*(p1-p0)/16;X.lineTo(x,476-Math.sin(i*.8+1)*18);}X.lineTo(p1,q1);X.fill();
+  // Stoff: Falten, Wasserfleck, geflickter Riss, Latte oben
+  for(let x=p0;x<p1;x+=38){const w=14+hash(x)*14;X.fillStyle='rgba(0,0,0,.12)';X.fillRect(x,q0,w,q1-q0);X.fillStyle='rgba(255,255,255,.025)';X.fillRect(x+w,q0,4,q1-q0);}
+  X.fillStyle=verl(0,0,0,150,'rgba(40,26,10,.4)','rgba(40,26,10,0)');X.beginPath();X.moveTo(780,q0);for(let i=0;i<=8;i++)X.lineTo(780+i*22,q0+60+hash(i+90)*90);X.lineTo(956,q0);X.fill();
+  X.strokeStyle='rgba(10,8,20,.8)';X.lineWidth=3;X.beginPath();X.moveTo(420,250);X.lineTo(436,284);X.lineTo(428,300);X.lineTo(446,336);X.stroke();
+  X.strokeStyle='rgba(200,190,160,.45)';X.lineWidth=1.5;for(let i=0;i<6;i++){const y=258+i*14;ln(424+i*3,y,442+i*3,y+4);}
+  X.fillStyle='#2a1c12';X.fillRect(p0-6,q0-8,p1-p0+12,12);
+  X.fillStyle=verl(0,q1-40,0,q1,'rgba(0,0,0,0)','rgba(0,0,0,.55)');X.fillRect(p0,q1-40,p1-p0,40);
+  // Bühnenboden: Dielen laufen nach hinten zusammen
+  const fy0=500,fy1=660,vx=640,vy=-260,xa=(x,y)=>vx+(x-vx)*(y-vy)/(fy1-vy);
+  X.fillStyle='#24160c';X.fillRect(0,fy0,W,fy1-fy0);
+  for(let i=-15;i<15;i++){const x0=640+i*62,x1=x0+62,h=hash(i+120);X.fillStyle=verl(0,fy0,0,fy1,tint('#4a3020',(h-.5)*.3-.35),tint('#6a4628',(h-.5)*.3));poly([[xa(x0,fy0),fy0],[xa(x1,fy0)-.8,fy0],[x1-1.5,fy1],[x0,fy1]]);
+    const j=fy0+20+hash(i+130)*130;X.fillStyle='rgba(0,0,0,.45)';const ja=xa(x0,j),jb=xa(x1,j);X.fillRect(ja,j,jb-ja,2);
+    X.fillStyle='rgba(255,220,170,.05)';poly([[xa(x0,fy0)+2,fy0],[xa(x0,fy0)+5,fy0],[x0+8,fy1],[x0+3,fy1]]);}
+  X.fillStyle=verl(0,fy0,0,fy1,'rgba(0,0,0,.6)','rgba(0,0,0,.1)','rgba(0,0,0,.25)');X.fillRect(0,fy0,W,fy1-fy0);
+  // Schrammen, Konfetti, Klebeband-Kreuze an den Stellplätzen
+  X.strokeStyle='rgba(20,10,4,.5)';X.lineWidth=1.5;for(let i=0;i<14;i++){const x=200+hash(i+140)*880,y=520+hash(i+141)*130;ln(x,y,x+20+hash(i)*40,y+(hash(i+3)-.5)*6);}
+  for(let i=0;i<70;i++){const y=515+Math.pow(hash(i+150),.8)*140,k=(y-vy)/(fy1-vy);X.fillStyle=['#9a3a34','#3a5f8c','#a08a3a','#8a5a80'][i%4];X.globalAlpha=.5;X.save();X.translate(150+hash(i+151)*980,y);X.rotate(hash(i+152)*6);X.fillRect(-4*k,-1.5*k,8*k,3*k);X.restore();}X.globalAlpha=1;
+  for(const[x,y]of[BUE.o,BUE.e]){X.save();X.translate(x,y+4);X.scale(1,.32);X.fillStyle='rgba(210,196,150,.55)';for(const r of[.7,-.7]){X.save();X.rotate(r);X.fillRect(-46,-6,92,12);X.restore();}X.restore();}
+  // Mikrofon in der Mitte (vor dem Prospekt, hinter den Figuren)
+  fleck(640,604,46,9,'rgba(0,0,0,.7)','rgba(0,0,0,0)');X.fillStyle='#1a1a1c';ell(640,600,30,7);X.fillStyle='#2e2e32';X.fillRect(637,430,6,170);X.fillStyle='rgba(255,255,255,.12)';X.fillRect(638,430,1.5,170);
+  X.fillStyle='#3a3a3e';X.fillRect(633,470,14,8);X.save();X.translate(640,430);X.rotate(-.35);X.fillStyle='#232326';X.fillRect(-3,-30,6,32);X.fillStyle=verl(-9,0,9,0,'#6a6a70','#a8a8ae','#3a3a40');rr(-9,-58,18,30,8);X.fill();X.strokeStyle='rgba(0,0,0,.5)';X.lineWidth=1;for(let i=0;i<4;i++)ln(-8,-52+i*6,8,-52+i*6);X.restore();
+  X.strokeStyle='#111';X.lineWidth=2.5;X.beginPath();X.moveTo(642,596);X.bezierCurveTo(680,640,560,650,520,700);X.stroke();
+  // Bühnenkante mit Fußrampe
+  X.fillStyle=verl(0,fy1,0,fy1+14,'#7a5434','#3a2414');X.fillRect(0,fy1,W,14);X.fillStyle='rgba(255,220,160,.2)';X.fillRect(0,fy1,W,2);
+  X.fillStyle='#0c0907';X.fillRect(0,fy1+14,W,H-fy1-14);
+  for(let i=0;i<14;i++){const x=150+i*70;X.fillStyle='#17130f';poly([[x-24,fy1+2],[x+24,fy1+2],[x+20,fy1-12],[x-20,fy1-12]]);X.fillStyle='#2a241c';X.fillRect(x-20,fy1-13,40,3);}
+  // erste Stuhlreihe im Zuschauerraum (nur Rücken)
+  for(let i=0;i<10;i++){const x=70+i*128+(i%2)*10;X.fillStyle='#050404';rr(x-50,694,100,60,14);X.fillStyle='rgba(120,40,40,.18)';X.fillRect(x-42,697,84,3);}
+  X.fillStyle=verl(0,0,W,0,'rgba(0,0,0,.5)','rgba(0,0,0,0)','rgba(0,0,0,0)','rgba(0,0,0,.5)');X.fillRect(0,0,W,H);
+  X.fillStyle='rgba(4,3,10,.5)';X.fillRect(0,0,W,H);   // Grund-Dunkelheit gleich mit eingemalt (spart eine Fläche pro Bild)
+}
+// Samtvorhang (linke Seite; rechts gespiegelt): Falten zur Kordel hin gerafft
+function maleVorhang(){const top=230,mid=122,bot=196,gy=450,N=9,ex=(a,y)=>y<gy?a*(top+(mid-top)*Math.pow(y/gy,1.4)):a*(mid+(bot-mid)*Math.pow((y-gy)/(H-gy),.8));
+  for(let i=N-1;i>=0;i--){const a=i/N,b=(i+1)/N;X.beginPath();X.moveTo(ex(a,0),0);for(let y=24;y<=H;y+=24)X.lineTo(ex(a,y),y);for(let y=H;y>=0;y-=24)X.lineTo(ex(b,y)+1,y);X.closePath();
+    const g=X.createLinearGradient(ex(a,gy),0,ex(b,gy),0);g.addColorStop(0,'#3a0710');g.addColorStop(.45,i%3===1?'#a8242f':'#902029');g.addColorStop(.7,'#6a131c');g.addColorStop(1,'#2c060c');X.fillStyle=g;X.fill();}
+  X.globalCompositeOperation='source-atop';X.fillStyle=verl(0,0,0,H,'rgba(0,0,0,.45)','rgba(0,0,0,0)','rgba(0,0,0,.12)','rgba(0,0,0,.55)');X.fillRect(0,0,260,H);
+  X.fillStyle='rgba(255,150,140,.08)';X.beginPath();for(let y=0;y<=H;y+=24)X.lineTo(ex(1,y)-6,y);for(let y=H;y>=0;y-=24)X.lineTo(ex(1,y),y);X.fill();
+  X.fillStyle='rgba(0,0,0,.35)';for(let i=0;i<20;i++)ell(hash(i+210)*ex(1,600),560+hash(i+211)*150,4+hash(i)*8,2);   // Staub/Flecken am Saum
+  X.globalCompositeOperation='source-over';
+  // goldene Kordel mit Quaste
+  X.strokeStyle='#5a4416';X.lineWidth=9;X.beginPath();X.moveTo(-4,gy-6);X.quadraticCurveTo(mid*.6,gy+16,mid+6,gy+2);X.stroke();X.strokeStyle='#c8a048';X.lineWidth=5;X.stroke();
+  X.strokeStyle='rgba(60,40,10,.8)';X.lineWidth=1.5;for(let i=0;i<9;i++){const x=6+i*13;ln(x,gy-4+i*.8,x+6,gy+6+i*.8);}
+  X.fillStyle='#b08a38';ell(mid+8,gy+4,8,8);X.fillStyle=verl(mid-4,0,mid+20,0,'#8a6a28','#d8b058','#6a4e1a');poly([[mid+2,gy+10],[mid+14,gy+10],[mid+22,gy+64],[mid-6,gy+64]]);
+  X.strokeStyle='rgba(50,30,8,.6)';X.lineWidth=1;for(let i=0;i<6;i++)ln(mid-3+i*4.5,gy+20,mid-5+i*5.2,gy+63);}
+// Lambrequin (gerafftes Tuch oben) mit dem alten Schild
+function maleOben(){
+  X.fillStyle=verl(0,0,0,40,'#2a050a','#4a0c14');X.fillRect(0,0,W,34);
+  for(let i=0;i<10;i++){const x0=i*128,g=X.createLinearGradient(0,0,0,92);g.addColorStop(0,'#3a0810');g.addColorStop(.6,'#7e1822');g.addColorStop(1,'#4a0c14');X.fillStyle=g;X.beginPath();X.moveTo(x0-4,20);X.quadraticCurveTo(x0+64,120,x0+132,20);X.lineTo(x0+132,0);X.lineTo(x0-4,0);X.fill();
+    X.strokeStyle='rgba(0,0,0,.35)';X.lineWidth=3;for(const k of[.35,.65]){X.beginPath();X.moveTo(x0+8,22);X.quadraticCurveTo(x0+64,22+96*k,x0+120,22);X.stroke();}
+    X.strokeStyle='#a88438';X.lineWidth=3;X.beginPath();X.moveTo(x0-4,20);X.quadraticCurveTo(x0+64,120,x0+132,20);X.stroke();
+    X.strokeStyle='rgba(200,160,70,.6)';X.lineWidth=1.5;for(let j=1;j<16;j++){const t=j/16,x=(1-t)*(1-t)*(x0-4)+2*t*(1-t)*(x0+64)+t*t*(x0+132),y=(1-t)*(1-t)*20+2*t*(1-t)*120+t*t*20;ln(x,y,x,y+9);}
+    X.fillStyle='#7a5c22';ell(x0-4,22,7,9);}
+  // Schild an zwei Ketten
+  X.strokeStyle='#3a3226';X.lineWidth=3;for(const x of[430,850]){for(let y=50;y<86;y+=8){X.beginPath();X.ellipse(x,y,2.5,4,0,0,7);X.stroke();}}
+  X.fillStyle='rgba(0,0,0,.5)';rr(386,90,520,76,10);X.fill();X.fillStyle=verl(0,84,0,156,'#3a2814','#24180c');rr(380,84,520,72,10);X.fill();
+  X.strokeStyle='#8a6a2a';X.lineWidth=3;rr(388,92,504,56,6);X.stroke();
+  txt('MONDSCHEIN-THEATER',640,121,34,'#b08a2e','center');X.save();X.globalAlpha=.25;txt('MONDSCHEIN-THEATER',641,118,34,'#ffe6a0','center');X.restore();
+  X.fillStyle='rgba(0,0,0,.45)';ell(800,108,12,9);   // abgeblätterte Stelle
+}
+function maleTrommel(){X.save();X.translate(100,40);
+  X.fillStyle='rgba(0,0,0,.55)';ell(0,98,90,12);
+  X.strokeStyle='#4a4a4e';X.lineWidth=3;for(const[a,b]of[[-40,-72],[40,72],[0,6]])ln(a*.5,60,b,98);
+  X.fillStyle=verl(-66,0,66,0,'#3e0c0c','#a02424','#c8443a','#6a1414','#2a0808');X.fillRect(-66,0,132,62);
+  X.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<8;i++){X.save();X.beginPath();X.rect(-66,0,132,62);X.clip();X.translate(-66+i*19,0);X.transform(1,0,.45,1,0,0);X.fillRect(0,0,6,62);X.restore();}
+  X.fillStyle=verl(-66,0,66,0,'#5a4a28','#d8c070','#8a7034','#3a2e18');X.fillRect(-67,-3,134,7);X.fillRect(-67,58,134,7);
+  for(let i=0;i<7;i++){const x=-56+i*18.6,k=Math.cos((x/66)*1.2);X.fillStyle=`rgba(${190*k|0},${180*k|0},${150*k|0},1)`;X.fillRect(x-2,4,4,54);X.fillRect(x-3,22,6,12);}
+  X.fillStyle='#bfb8a2';ell(0,0,66,14);X.fillStyle='rgba(120,100,70,.35)';ell(4,1,22,6);X.fillStyle=verl(0,-14,0,14,'#e8e2cc','#bfb8a2');ell(0,-1,62,12);X.fillStyle='rgba(90,70,40,.3)';ell(6,0,18,5);
+  X.strokeStyle='#6a4a2a';X.lineWidth=5;X.lineCap='round';ln(-40,-6,30,-20);ln(-30,8,42,-4);X.lineCap='butt';X.fillStyle='#d8c8a8';ell(30,-20,4,3);ell(42,-4,4,3);
+  X.restore();X.globalCompositeOperation='source-atop';X.fillStyle='rgba(4,3,10,.3)';X.fillRect(0,0,200,170);X.globalCompositeOperation='source-over';}
+// Licht: Scheinwerfer flackern selten; leer = Suchscheinwerfer
+function buehneK(){const q=T%17.3;return q<.5?(Math.sin(T*53)>0?.45:.9):.96+.04*Math.sin(T*6);}
+let bueGlow=null;
+function bueBirne(x,y,on){if(!bueGlow){bueGlow=document.createElement('canvas');bueGlow.width=bueGlow.height=40;const c=bueGlow.getContext('2d'),g=c.createRadialGradient(20,20,1,20,20,20);g.addColorStop(0,'rgba(255,230,150,.9)');g.addColorStop(.3,'rgba(255,190,90,.35)');g.addColorStop(1,'rgba(255,170,60,0)');c.fillStyle=g;c.fillRect(0,0,40,40);}
+  X.fillStyle=on>.05?`rgb(${150+105*on|0},${120+100*on|0},${70+60*on|0})`:'#3a3020';ell(x,y,3.4,3.4);
+  if(on>.05){X.save();X.globalCompositeOperation='lighter';X.globalAlpha=on;X.drawImage(bueGlow,x-20,y-20);X.restore();}}
+function bueSpot(sx,tx,k){if(k<=0)return;const ty=585;X.save();X.globalCompositeOperation='lighter';
+  fleck(tx,ty,165,44,`rgba(255,222,160,${.42*k})`,'rgba(255,210,140,0)');fleck(tx,ty-150,120,160,`rgba(255,225,170,${.07*k})`,'rgba(255,210,140,0)');
+  X.fillStyle=verl(0,-10,0,ty,`rgba(255,226,170,${.16*k})`,`rgba(255,220,160,${.05*k})`);poly([[sx-16,-10],[sx+16,-10],[tx+130,ty],[tx-130,ty]]);
+  for(let i=0;i<16;i++){const v=(hash(i+sx)+T*(.01+hash(i+7)*.012))%1,u=hash(i+sx+30)-.5;X.fillStyle=`rgba(255,232,185,${.55*Math.sin(v*Math.PI)*k})`;X.fillRect(sx+(tx-sx)*v+u*(30+v*230)+Math.sin(T*.6+i)*6,-10+v*(ty-30),2,2);}
+  X.restore();}
+function raumBuehne(){const o=isAt('otto','stage'),e=isAt('eula','stage'),pS=SHADE;SHADE=false;
+  X.drawImage(raumBild('buehne',maleBuehne),0,0);
+  const L=buehneK(),leer=!o&&!e;
+  // Ziele der Scheinwerfer: auf die Figur, auf den leeren Platz (schwächer) – oder einer sucht die leere Bühne ab
+  let ax=BUE.o[0],ak=o?1:.5,bx=BUE.e[0],bk=e?1:.5;
+  if(leer){ax=RUHIG?640:640+Math.sin(T*.21)*330+Math.sin(T*.57)*45;ak=.9;bk=0;}
+  ak*=L;bk*=L;
+  bueSpot(250,ax,ak);bueSpot(1030,bx,bk);
+  const hell=(x,k,tx)=>k*Math.max(0,1-Math.abs(x-tx)/240);
+  if(o)drawAnim('otto',BUE.o[0],BUE.o[1],.95,{bright:.38+.5*Math.max(hell(470,ak,ax),hell(470,bk,bx)),look:Math.sin(T*.7)>.9?1:0});
+  if(e)drawAnim('eula',BUE.e[0],BUE.e[1],.92,{bright:.38+.5*Math.max(hell(790,ak,ax),hell(790,bk,bx)),htilt:Math.sin(T*.37)*.04});
+  X.drawImage(raumBild('trommel',maleTrommel,200,170),365,460);
+  // Fußrampe: nur noch wenige Lampen glimmen, eine flackert
+  for(let i=0;i<14;i++){const h=hash(i+260);if(h<.55)continue;const on=(i===9?(Math.sin(T*13)*Math.sin(T*3.7)>.1?.7:.1):.45+.1*h)*L;if(bueGlow){X.save();X.globalCompositeOperation='lighter';X.globalAlpha=.6*on;X.drawImage(bueGlow,150+i*70-60,633,120,44);X.restore();}bueBirne(150+i*70,654,on);}
+  // Vorhänge wiegen sich kaum merklich
+  const vh=raumBild('vorhang',maleVorhang,260,H),sw=RUHIG?0:Math.sin(T*.5)*.012;
+  X.save();X.transform(1,0,sw,1,0,0);X.drawImage(vh,-20,0);X.restore();
+  X.save();X.transform(-1,0,-sw*.8,1,W,0);X.drawImage(vh,-20,0);X.restore();
+  X.drawImage(raumBild('oben',maleOben,W,170),0,0);
+  // Glühbirnen ums Schild: langsames Lauflicht, ein paar sind kaputt
+  const B=[];for(let i=0;i<=19;i++){B.push([386+i*26.8,86]);}for(let i=0;i<=19;i++)B.push([895-i*26.8,154]);B.push([383,120],[897,120]);
+  const st=RUHIG?0:Math.floor(T*2.2);B.forEach(([x,y],i)=>{const h=hash(i+300);let on=h<.12?0:((i+st)%4===0?1:.45);if(i===13)on=Math.sin(T*19)>.3?.8:0;bueBirne(x,y,on*L*.9);});
+  SHADE=pS;}
+// Küche (H5): alle ~9 s kommt für einen Augenblick (0,24 s) ein klares Bild durch; nicht bei „Weniger Animationen“ und nicht direkt nach dem Umschalten
+function kuecheBlitz(){return !RUHIG&&G&&G.camGlitch<=0&&(T+1.3)%8.9<0.24;}
 function drawRoom(cam){
   const g=G,sway=Math.sin(T*0.35)*28;
   X=ctx;SHADE=true;X.save();X.translate(640+sway,360);X.scale(1.08,1.08);X.translate(-640,-360);
   switch(cam){
-  case'stage':{
-    X.fillStyle='#0d0a10';X.fillRect(0,0,W,H);X.fillStyle='#141030';X.fillRect(150,60,980,450);
-    X.fillStyle='#d9d3a0';for(let i=0;i<34;i++)ell(170+((i*137)%940),80+((i*71)%330),2,2);
-    X.fillStyle='#e8dca0';ell(1010,160,55,55);X.fillStyle='#141030';ell(1032,146,50,50);
-    X.fillStyle='#2a1d0e';rr(380,80,520,70,10);txt('MONDSCHEIN-THEATER',640,116,34,'#e3b341','center');
-    X.fillStyle='#3a2414';X.fillRect(100,500,1080,220);X.strokeStyle='#2a1a0e';X.lineWidth=3;for(let i=0;i<12;i++)ln(100,520+i*18,1180,520+i*18);
-    X.strokeStyle='#333';X.lineWidth=6;ln(880,600,880,400);X.fillStyle='#666';ell(880,396,10,12);
-    if(isAt('otto','stage'))drawAnim('otto',470,560,0.95,{bright:0.8,look:Math.sin(T*0.7)>0.9?1:0});
-    if(isAt('eula','stage'))drawAnim('eula',790,560,0.92,{bright:0.8});
-    X.fillStyle='#8a2525';rr(400,500,130,80,8);X.fillStyle='#ddd';ell(465,500,65,14);
-    curtain(true);curtain(false);
-    X.fillStyle='rgba(255,240,200,0.05)';poly([[420,0],[500,0],[600,560],[340,560]]);poly([[780,0],[860,0],[960,560],[700,560]]);
-    break;}
+  case'stage':raumBuehne();break;
   case'dining':raumSpeisesaal();break;
   case'workshop':raumWerkstatt();break;
   case'westhall':{
@@ -1597,6 +1712,7 @@ function drawRoom(cam){
     X.fillStyle='#1a1a1f';X.fillRect(1010,120,170,260);X.strokeStyle='#222';X.lineWidth=2;ln(200,40,1080,40);
     for(let i=0;i<5;i++){const px=260+i*170;ln(px,40,px,90+i%2*14);X.fillStyle='#1e1e23';ell(px,110+i%2*14,34-i%2*8,22-i%2*5);}
     X.fillStyle='#1b1b20';ell(400,372,60,14);ell(760,372,44,12);
+    if(kuecheBlitz()){X.globalCompositeOperation='color-dodge';X.fillStyle='rgb(150,160,155)';X.fillRect(-60,-60,W+120,H+120);X.globalCompositeOperation='source-over';}
     break;}
   case'pond':{
     X.fillStyle='#132022';X.fillRect(0,0,W,H);
@@ -1685,8 +1801,11 @@ function drawCams(){
   const g=G;drawRoom(g.cam);X=ctx;
   ctx.fillStyle='rgba(30,50,40,0.22)';ctx.fillRect(0,0,W,H);
   let nz=0.045+(g.camGlitch>0?Math.min(0.5,g.camGlitch*0.6):0);
-  if(g.cam==='kitchen'){nz=0.22;const sh=isAt('eula','kitchen')&&Math.sin(T*1.1)>0.55;if(sh){ctx.save();ctx.globalAlpha=0.75;drawAnim('eula',200+((T*90)%900),700,1.1,{bright:0,shadow:false});ctx.restore();}
-    txt('– KAMERA DEFEKT –',640,330,34,'#ddd','center');txt('NUR TON',640,380,24,'#aaa','center');}
+  if(g.cam==='kitchen'){
+    // H5: alle ~9 s kommt für einen Augenblick ein Bild durch (Töpfe, Herd – und Eulas Umriss, wenn sie da ist); nicht bei „Weniger Animationen“
+    if(kuecheBlitz()){nz=0.08;if(isAt('eula','kitchen'))drawAnim('eula',330+Math.sin(T*.3)*60,660,.95,{bright:.16,glowEyes:true,shadow:false});}
+    else{nz=0.22;const sh=isAt('eula','kitchen')&&Math.sin(T*1.1)>0.55;if(sh){ctx.save();ctx.globalAlpha=0.75;drawAnim('eula',200+((T*90)%900),700,1.1,{bright:0,shadow:false});ctx.restore();}
+    txt('– KAMERA DEFEKT –',640,330,34,'#ddd','center');txt('NUR TON',640,380,24,'#aaa','center');}}
   drawNoise(nz);scanlines(0.09);
   if(g.halluc>0){ctx.globalAlpha=0.85;renderAnim(ctx,'motte',640,1060,3,{hollow:true,flap:0.5,jaw:1,spread:0.8,wing:T*2});ctx.globalAlpha=1;drawNoise(0.4);}
   ctx.drawImage(vig,0,0);
@@ -4097,7 +4216,7 @@ function drawIntro(){
   if(sceneT>1.5)txt(IS_TOUCH?'Tippen zum Starten':'Klicken zum Starten',640,665,IS_TOUCH?24:20,'#aaa','center');
 }
 function drawNightCard(){
-  if(sceneT>1&&!RAUM.saal)raumBild('saal',maleSpeisesaal);else if(sceneT>1.2&&!RAUM.ostflur)raumBild('ostflur',maleOstflur);else if(sceneT>1.4&&!RAUM.tuer)raumBild('tuer',maleTuer,240,480);else if(sceneT>1.6&&!RAUM.werk)raumBild('werk',maleWerkstatt);else fotoVorbereiten();   // Räume vorab malen, damit beim Kamerawechsel nichts ruckelt
+  if(sceneT>1&&!RAUM.saal)raumBild('saal',maleSpeisesaal);else if(sceneT>1.2&&!RAUM.ostflur)raumBild('ostflur',maleOstflur);else if(sceneT>1.4&&!RAUM.tuer)raumBild('tuer',maleTuer,240,480);else if(sceneT>1.6&&!RAUM.werk)raumBild('werk',maleWerkstatt);else if(sceneT>1.75&&!RAUM.buehne)raumBild('buehne',maleBuehne);else if(sceneT>1.9&&!RAUM.vorhang){raumBild('vorhang',maleVorhang,260,H);raumBild('oben',maleOben,W,170);raumBild('trommel',maleTrommel,200,170);}else fotoVorbereiten();   // Räume vorab malen, damit beim Kamerawechsel nichts ruckelt
   X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   const a=Math.min(1,sceneT)*Math.min(1,Math.max(0,2.8-sceneT));ctx.globalAlpha=a;
   txt('12:00 AM',640,320,56,'#fff','center');txt(G.night===7?'Custom Night':'Nacht '+G.night,640,390,32,'#ccc','center');

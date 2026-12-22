@@ -208,9 +208,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-22T13:59:46+01:00",
-   "n14": 58,
+   "last": "2026-12-22T20:20:51+01:00",
+   "n14": 59,
    "items": [
+    {
+     "d": "2026-12-22",
+     "t": "Die Bühne auf Kamera 1 ist komplett neu – mit Samtvorhängen, Glühbirnen-Schild, Scheinwerfern und einem Suchscheinwerfer, wenn sie leer ist; in der Küche blitzt jetzt ab und zu ein Bild durch",
+     "en": "Moonlight Theater: The stage on camera 1 is completely new – with velvet curtains, a light-bulb sign, spotlights and a searching spotlight when it is empty; the kitchen camera now flickers to a clear picture now and then"
+    },
     {
      "d": "2026-12-22",
      "t": "Dein Laden hat jetzt jede Woche ein Wochenziel mit Geld-Belohnung, und der Ruf steigt nicht mehr an Tagen ohne Gäste",
@@ -264,11 +269,6 @@
      "d": "2026-12-20",
      "t": "Im eigenen Laden passieren jetzt Überraschungen – Geburtstagspartys, Stromausfälle und ein strenger Kritiker; Laden und Optionen auf Englisch",
      "en": "Moonlight Theater: Surprises in your own place – birthday parties, power cuts and a strict critic; shop and options now in English"
-    },
-    {
-     "d": "2026-12-20",
-     "t": "Fidel wirft im Licht jetzt einen unheimlichen Schatten an die Wand, der mit der Lampe schwingt – und ganz nah liegt sein Schatten auf deiner Stuhllehne",
-     "en": "Moonlight Theater: Fidel now casts an eerie shadow on the wall that sways with the lamp – and up close his shadow falls across your chair"
     }
    ]
   },
@@ -404,5 +404,5 @@
    ]
   }
  },
- "stand": "2026-12-22T13:00+00:00"
+ "stand": "2026-12-22T19:21+00:00"
 }

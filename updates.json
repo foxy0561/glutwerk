@@ -55,9 +55,14 @@
    ]
   },
   "kammerwerk/": {
-   "last": "2026-12-12T06:42:15+01:00",
-   "n14": 1,
+   "last": "2026-12-22T06:42:44+01:00",
+   "n14": 2,
    "items": [
+    {
+     "d": "2026-12-22",
+     "t": "Drei neue Erfolge (Ersatz bereitgestellt, Saubere Arbeit, Testreihe abgeschlossen) neu",
+     "en": "Kammerwerk: Three new achievements (Replacement Provided, Clean Work, Test Series Complete)"
+    },
     {
      "d": "2026-12-12",
      "t": "Hinweis mit Neu-laden-Knopf, wenn die 3D-Bibliothek nicht lädt, verbessert"
@@ -400,5 +405,5 @@
    ]
   }
  },
- "stand": "2026-12-22T03:20+00:00"
+ "stand": "2026-12-22T05:43+00:00"
 }

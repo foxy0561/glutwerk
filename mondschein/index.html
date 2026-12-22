@@ -453,13 +453,18 @@ function drawAnim(kind,x,y,s,o={}){
   if(o.shadow!==false){const pS=SHADE;SHADE=false;const g=X.createRadialGradient(x,y,0,x,y,140*s);g.addColorStop(0,'rgba(0,0,0,0.6)');g.addColorStop(1,'rgba(0,0,0,0)');
     X.save();X.fillStyle=g;X.translate(x,y);X.scale(1,0.2);X.beginPath();X.arc(0,0,140*s,0,Math.PI*2);X.fill();X.restore();SHADE=pS;}
   if(bright>=1&&!o.glowEyes){renderAnim(X,kind,x,y,s,o);return;}
-  bx.setTransform(1,0,0,1,0,0);bx.globalCompositeOperation='source-over';bx.clearRect(0,0,1400,1300);
+  // nur den Bereich um die Figur bearbeiten (vorher immer den ganzen 1400×1300-Puffer: ~20 ms je abgedunkelter Figur ohne GPU)
+  const bw=Math.min(700,Math.ceil(520*s)),by0=Math.max(0,Math.floor(1280-600*s)),R=[700-bw,by0,bw*2,1300-by0],D=bxDirty;
+  bx.setTransform(1,0,0,1,0,0);bx.globalCompositeOperation='source-over';bx.clearRect(D[0],D[1],D[2],D[3]);bx.clearRect(R[0],R[1],R[2],R[3]);bxDirty=R;
+  bx.save();bx.beginPath();bx.rect(R[0],R[1],R[2],R[3]);bx.clip();
   renderAnim(bx,kind,700,1280,s,o);
-  bx.globalCompositeOperation='source-atop';bx.fillStyle=`rgba(0,0,0,${1-bright})`;bx.fillRect(0,0,1400,1300);
+  bx.globalCompositeOperation='source-atop';bx.fillStyle=`rgba(0,0,0,${1-bright})`;bx.fillRect(R[0],R[1],R[2],R[3]);
   bx.globalCompositeOperation='source-over';
   if(o.glowEyes)renderEyes(bx,kind,700,1280,s,o);
-  X.drawImage(buf,x-700,y-1280);
+  bx.restore();
+  X.drawImage(buf,R[0],R[1],R[2],R[3],x-700+R[0],y-1280+R[1],R[2],R[3]);
 }
+let bxDirty=[0,0,1400,1300];
 
 // ================= BILDER (von Hand überarbeitet) =================
 // Fehlt ein Bild, zeichnet das Spiel die Umgebung selbst.
@@ -520,7 +525,7 @@ function toggleCam(){
   g.camUp=!g.camUp;SFX.cam();
   if(g.camUp)g.camGlitch=0.25;
 }
-function setCam(id){if(G.cam!==id){G.cam=id;G.camGlitch=0.3;SFX.camSwitch();
+function setCam(id){if(G.cam!==id){if(G.cam==='workshop')wsWeg();G.cam=id;G.camGlitch=0.3;SFX.camSwitch();
   // nach dem Ende: leises Wasserglöckchen, wenn man zum Licht im Teichraum schaltet (höchstens alle 20 s)
   if(id==='pond'&&save.endeGanz&&AC&&atmoBus&&!(G.pondChime>T-20)){G.pondChime=T;tone(659,1.6,{type:'sine',gain:0.03,when:0.3,dest:atmoBus});tone(988,1.9,{type:'sine',gain:0.022,when:0.62,dest:atmoBus});}}}
 function blocked(){if(G.powerOut||G.attacker){SFX.dead();return true;}return false;}
@@ -1445,6 +1450,116 @@ function flurLaternen(){const pS=SHADE;SHADE=false;const k=flurK(5);
   if(d<.32){X.fillStyle='rgba(190,205,215,.6)';X.fillRect(404,200+d*d*3750,2,9);}
   else if(d<.7){const q=(d-.32)/.38;X.strokeStyle=`rgba(200,215,225,${.4*(1-q)})`;X.lineWidth=1.5;X.beginPath();X.ellipse(404,591,8+q*54,2+q*9,0,0,7);X.stroke();}
   SHADE=pS;}
+// ---- Werkstatt (Fahrplan Hauptbereich H3) ----
+// Werkzeug an der Lochwand mit gemalten Umrissen (einer ist leer), Werkbank mit Schraubstock und halbfertigem Arm, Regal mit Köpfen.
+function werkWerkzeug(){const sh=(f)=>{X.save();X.translate(5,7);X.fillStyle='rgba(0,0,0,.45)';f(true);X.restore();f(false);};
+  // Umrisse (Filzstift) hinter dem Werkzeug
+  const umriss=(f)=>{X.save();X.strokeStyle='rgba(20,14,8,.55)';X.lineWidth=2.5;f();X.restore();};
+  const ham=(x,y,r,s)=>{X.save();X.translate(x,y);X.rotate(r);sh(d=>{X.fillStyle=d?X.fillStyle:verl(-5,0,5,0,'#8a5a32','#5a3a1e');X.fillRect(-5,0,10,120);X.fillStyle=d?X.fillStyle:verl(0,-10,0,10,'#9aa0a4','#4a4e52');X.fillRect(-26,-12,52,20);if(!d){X.fillStyle='#2a2e30';X.fillRect(18,-12,8,20);}});X.restore();};
+  const schl=(x,y,l,r)=>{X.save();X.translate(x,y);X.rotate(r);sh(d=>{if(!d)X.fillStyle=verl(-6,0,6,0,'#b0b6ba','#5c6266');X.fillRect(-4,0,8,l);ell(0,0,11,11);ell(0,l,9,9);if(!d){X.fillStyle='#3a3530';X.fillRect(-4,-13,8,9);ell(0,l,4,4);}});X.restore();};
+  const dreh=(x,y,c,l)=>{X.save();X.translate(x,y);sh(d=>{if(!d)X.fillStyle=verl(-6,0,6,0,tint(c,.25),tint(c,-.45));rr(-6,0,12,34,4);X.fill();if(!d)X.fillStyle='#9aa0a4';X.fillRect(-1.8,34,3.6,l);});X.restore();};
+  // Lochwand-Haken
+  const haken=(x,y)=>{X.strokeStyle='#8a8c88';X.lineWidth=2;X.beginPath();X.moveTo(x,y);X.lineTo(x,y+8);X.lineTo(x+6,y+8);X.stroke();};
+  umriss(()=>{X.strokeRect(84,96,54,22);X.strokeRect(106,118,10,118);});ham(111,108,0,1);
+  umriss(()=>{X.beginPath();X.arc(184,98,11,0,7);X.stroke();X.strokeRect(180,98,8,104);X.beginPath();X.arc(184,202,9,0,7);X.stroke();});   // leerer Umriss: dieser Schlüssel fehlt
+  schl(220,100,96,0.02);schl(252,100,80,-0.02);schl(280,100,64,0.03);
+  for(const[i,c]of[[0,'#a83228'],[1,'#c8a032'],[2,'#2f5a8a'],[3,'#a83228']]){haken(317+i*26,82);dreh(320+i*26,92,c,50+i*8);}
+  // Zange
+  X.save();X.translate(440,96);sh(d=>{if(!d)X.fillStyle='#8a9094';poly([[-6,0],[6,0],[4,36],[-4,36]]);if(!d)X.fillStyle='#a83228';poly([[-4,36],[-16,110],[-8,112],[2,40]]);poly([[4,36],[16,110],[8,112],[-2,40]]);});X.restore();
+  // Säge
+  X.save();X.translate(90,268);X.rotate(-0.06);sh(d=>{if(!d)X.fillStyle=verl(0,-20,0,20,'#b8bec2','#6a7074');poly([[0,-16],[210,-6],[210,10],[0,22]]);if(!d){X.fillStyle='#4a2c18';}rr(-46,-22,52,48,10);X.fill();if(!d){X.fillStyle='#14100c';rr(-34,-10,26,22,8);X.fill();X.fillStyle='rgba(30,30,30,.6)';for(let i=0;i<40;i++)X.fillRect(8+i*5,14+i*.2,3,4);}});X.restore();
+  // Kabelrolle und Maßband
+  X.save();X.translate(330,262);sh(d=>{if(!d)X.strokeStyle='#2c2a28';X.lineWidth=9;if(d)X.strokeStyle='rgba(0,0,0,.45)';X.beginPath();X.ellipse(0,0,40,30,0,0,7);X.stroke();X.beginPath();X.ellipse(0,0,28,20,0,0,7);X.stroke();});X.strokeStyle='#a03a20';X.lineWidth=2;X.beginPath();X.moveTo(30,14);X.quadraticCurveTo(46,40,38,60);X.stroke();X.restore();
+  X.save();X.translate(430,268);sh(d=>{if(!d)X.fillStyle=verl(-22,-22,22,22,'#e0b838','#8a6a14');rr(-22,-22,44,44,10);X.fill();});X.fillStyle='#2a2a26';ell(0,0,8,8);X.fillStyle='#d8d0b0';X.fillRect(18,8,30,6);X.restore();}
+function maleWerkstatt(){
+  X.fillStyle='#0d0c0b';X.fillRect(0,0,W,H);
+  // Wand aus Hohlblocksteinen
+  for(let r=0;r<12;r++){const y=r*40,o=(r%2)*48;for(let x=-96+o;x<W;x+=96){const h=hash(r*31+x*0.37);X.fillStyle=tint('#3d413b',(h-.5)*.22-r*0.012);X.fillRect(x+2,y+2,92,36);X.fillStyle='rgba(255,255,240,.035)';X.fillRect(x+2,y+2,92,3);X.fillStyle='rgba(0,0,0,.18)';X.fillRect(x+2,y+33,92,5);}}
+  X.fillStyle=verl(0,0,0,480,'rgba(0,0,0,.65)','rgba(0,0,0,.05)','rgba(0,0,0,.35)');X.fillRect(0,0,W,480);
+  // Wasserflecken und Ölspritzer an der Wand
+  for(const[x,w,h]of[[160,70,140],[1120,60,190],[760,40,90]]){X.fillStyle=verl(0,0,0,h,'rgba(30,24,14,.5)','rgba(30,24,14,0)');X.beginPath();X.moveTo(x-w,0);for(let i=0;i<=8;i++)X.lineTo(x-w+i*w/4,h*(0.5+hash(i+x)*0.5));X.lineTo(x+w,0);X.fill();}
+  // Kabelkanal mit Verteilerdose
+  X.fillStyle='#24262a';X.fillRect(0,30,W,12);X.fillStyle='rgba(255,255,255,.06)';X.fillRect(0,30,W,2);X.fillStyle='#2e3034';rr(588,18,64,40,3);X.fill();X.fillStyle='#14161a';X.fillRect(600,30,40,4);
+  // Lochwand
+  X.fillStyle='rgba(0,0,0,.55)';X.fillRect(62,66,430,284);X.fillStyle='#4a2f1c';X.fillRect(52,56,430,284);X.fillStyle=verl(60,60,480,330,'#7a6244','#5e4a32','#4a3a26');X.fillRect(60,64,414,268);
+  X.fillStyle='rgba(20,12,6,.75)';for(let i=0;i<20;i++)for(let j=0;j<13;j++)ell(72+i*20.6,76+j*20.2,2.3,2.3);
+  werkWerkzeug();
+  // Regal rechts (zwei Bretter mit Winkeln)
+  for(const y of[200,330]){X.fillStyle='rgba(0,0,0,.5)';X.fillRect(892,y+14,346,18);X.fillStyle='#5a3d24';X.fillRect(884,y,350,14);X.fillStyle='#7a5434';X.fillRect(884,y,350,3);X.fillStyle='#2a2a2a';for(const x of[910,1200]){poly([[x,y+14],[x+6,y+14],[x+6,y+50],[x,y+44]]);}}
+  // Kram auf dem Regal: Einmachglas mit Ersatzaugen, Kartons
+  X.fillStyle='rgba(170,190,180,.22)';rr(1150,262,52,68,6);X.fill();X.fillStyle='#3a3a36';X.fillRect(1148,256,56,10);
+  for(const[x,y]of[[1164,316],[1186,312],[1174,296],[1162,288],[1190,292]]){X.fillStyle='#d8d4c4';ell(x,y,8,8);X.fillStyle='#6a3a20';ell(x+1,y,4,4);X.fillStyle='#0a0806';ell(x+1,y,2,2);}
+  X.fillStyle='rgba(255,255,255,.12)';X.fillRect(1154,266,5,58);
+  X.fillStyle='#6a5236';X.fillRect(1160,152,70,48);X.fillStyle='#4e3c26';X.fillRect(1160,152,70,8);X.fillStyle='#d8d0b0';X.fillRect(1176,170,38,14);txt('SERVO',1195,177,9,'#2a2018','center');
+  // Plakate (Laternenfest + Vermisst)
+  X.save();X.translate(575,205);X.rotate(-0.03);paper(150,122,'#d8d2c0');txt('LATERNENFEST',0,-42,15,'#a33','center');txt('1993',0,-21,17,'#a33','center');fleck(0,22,30,34,'rgba(240,160,64,.7)','rgba(240,160,64,0)');X.fillStyle='#f0a040';ell(0,22,16,20);X.strokeStyle='#7a3a12';X.lineWidth=1.5;for(const w of[10,3]){X.beginPath();X.ellipse(0,22,w,20,0,0,7);X.stroke();}tape(0,-60,0.05);X.restore();
+  X.save();X.translate(748,212);X.rotate(0.04);paper(150,116,'#e8e4d4');txt('VERMISST',0,-38,15,'#111','center');X.fillStyle='#a8a498';X.fillRect(-60,-22,42,48);X.fillStyle='#7a766a';ell(-39,-6,11,13);X.fillRect(-52,8,26,18);X.fillStyle='#999';for(let i=0;i<5;i++)X.fillRect(-8,-18+i*12,66-i*8,4);tape(-52,-56,-0.3);X.restore();
+  // Boden: Beton mit Fugen in der Tiefe
+  X.fillStyle=verl(0,470,0,H,'#3a3731','#2b2925','#1a1916');X.fillRect(0,470,W,H-470);
+  X.fillStyle='rgba(0,0,0,.6)';X.fillRect(0,468,W,6);
+  X.strokeStyle='rgba(0,0,0,.4)';X.lineWidth=2;for(let i=-6;i<=6;i++)ln(640+i*70,474,640+i*360,H);for(const y of[520,590,690])ln(0,y,W,y);
+  for(const[x,y,rx,ry]of[[720,640,90,16],[980,560,60,10],[200,560,46,9],[470,700,70,12]]){fleck(x,y,rx,ry,'rgba(8,8,6,.6)','rgba(8,8,6,0)');}
+  X.fillStyle='rgba(205,175,120,.3)';for(let i=0;i<90;i++){const x=300+hash(i+70)*620,y=560+Math.pow(hash(i+71),1.4)*150;ell(x,y,2+hash(i)*3,1);}   // Sägespäne
+  // Kabel am Boden von der Werkbank nach links
+  X.strokeStyle='#141414';X.lineWidth=5;X.beginPath();X.moveTo(300,548);X.bezierCurveTo(220,600,140,560,60,640);X.lineTo(-10,700);X.stroke();
+  // roter Werkzeugkasten links
+  fleck(120,668,80,14,'rgba(0,0,0,.7)','rgba(0,0,0,0)');X.fillStyle=verl(60,0,180,0,'#8a2a22','#b83a2c','#5a1a14');X.fillRect(60,604,124,62);X.fillStyle='#6a1e18';poly([[60,604],[184,604],[176,590],[68,590]]);X.fillStyle='#2a2a2a';X.fillRect(104,578,36,6);X.fillRect(104,578,4,14);X.fillRect(136,578,4,14);X.fillStyle='#d0c8b0';X.fillRect(110,628,24,4);
+  // Werkbank: dicke Platte, Unterbau mit Kisten
+  fleck(575,560,360,40,'rgba(0,0,0,.7)','rgba(0,0,0,0)');
+  X.fillStyle='#1a120c';X.fillRect(268,452,20,104);X.fillRect(862,452,20,104);X.fillStyle='#120c08';X.fillRect(300,440,550,96);
+  X.fillStyle='#4a3a28';X.fillRect(330,486,90,48);X.fillStyle='#3a2c1e';X.fillRect(330,486,90,8);X.fillStyle='#5a4a34';X.fillRect(690,496,120,40);X.fillStyle='rgba(255,230,180,.15)';X.fillRect(706,508,50,10);
+  X.fillStyle=verl(0,412,0,446,'#7a5a3a','#5a4028');poly([[282,412],[868,412],[892,446],[258,446]]);
+  X.fillStyle='rgba(0,0,0,.25)';for(let i=0;i<6;i++)X.fillRect(262+i*104,413+i,2,32);
+  X.fillStyle=verl(0,446,0,466,'#4a3220','#2a1c10');X.fillRect(258,446,634,20);X.fillStyle='rgba(255,220,170,.12)';X.fillRect(258,446,634,2);
+  // Schraubstock
+  X.fillStyle='#2c3e4a';X.fillRect(286,382,64,32);X.fillRect(300,366,36,20);X.fillStyle='#3e5666';X.fillRect(286,382,64,6);X.fillStyle='#9aa0a4';X.fillRect(256,392,32,5);ell(256,394,5,8);
+  // Lötkolben im Halter, Dose, Schrauben
+  X.fillStyle='#202020';ell(400,418,22,6);X.strokeStyle='#9aa0a4';X.lineWidth=1.5;X.beginPath();for(let i=0;i<7;i++)X.lineTo(392+i*3,416-i*4);X.stroke();X.fillStyle='#3a3a3a';poly([[396,398],[440,382],[444,388],[400,404]]);X.fillStyle='#8a8a84';poly([[440,382],[462,374],[444,388]]);
+  X.fillStyle=verl(0,0,24,0,'#5a6a3a','#3a4826');X.fillRect(462,372,24,40);X.fillStyle='#2a3418';ell(474,372,12,4);X.fillStyle='#a8a080';X.fillRect(476,356,3,18);
+  X.fillStyle='#8a8a84';for(let i=0;i<14;i++)ell(500+hash(i+300)*140,420+hash(i+301)*20,2.5,1.4);
+  // Kiste mit Teilen auf der Bank (rechts)
+  X.fillStyle='#5a4228';X.fillRect(820,372,62,44);X.fillStyle='#3e2c1a';X.fillRect(820,372,62,7);X.strokeStyle='#1a1410';X.lineWidth=3;X.beginPath();X.moveTo(838,374);X.bezierCurveTo(830,340,852,330,860,352);X.stroke();
+  // Licht von oben ist live – hier nur dunkle Ränder
+  X.fillStyle=verl(0,0,W,0,'rgba(0,0,0,.45)','rgba(0,0,0,0)','rgba(0,0,0,0)','rgba(0,0,0,.4)');X.fillRect(0,0,W,H);
+}
+// Kopf im Regal (nur Kopf und Schultern über dem Brett), je Haltung einmal vorgemalt
+const WSK=[{k:'otto',x:950,y:200,s:.6,v:0},{k:'eula',x:1050,y:330,s:.55,v:1},{k:'kasi',x:1092,y:200,s:.5,v:2}],WSK_TILT=[-.22,-.06,.12,.28];
+function wsKopf(h){const sp=useSpr(h.k,{})?1:0,id='wsk'+h.k+h.v+sp;
+  return raumBild(id,()=>{X.beginPath();X.rect(0,0,240,190);X.clip();renderAnim(X,h.k,120,128+headY(h.k)*h.s,h.s,{hollow:true,tilt:WSK_TILT[h.v]});},240,190);}
+// Wegschalten: manchmal hat sich danach ein Kopf gedreht
+function wsWeg(){const n=G&&G.night>=3?2:1;for(let i=0;i<n;i++)if(Math.random()<.4){const h=WSK[Math.random()*3|0];h.v=(h.v+1+(Math.random()*3|0))%4;}}
+// Halbfertiger Arm auf der Werkbank: Finger zucken ab und zu, aus den Kabeln springt ein Funke
+function werkArm(L){const q=T%9.3,z=q<.55&&!RUHIG?Math.sin(q/.55*Math.PI):0;X.save();X.translate(610,404);
+  X.fillStyle='rgba(0,0,0,.45)';ell(70,14,120,9);
+  X.strokeStyle='#1a1a1a';X.lineWidth=3;for(const[a,b,c]of[[-6,-2,'#a83228'],[0,3,'#2f5a8a'],[4,-5,'#c8a032']]){X.strokeStyle=c;X.beginPath();X.moveTo(0,a);X.bezierCurveTo(-30,a+10,-40,b-14,-56,b+4);X.stroke();}
+  X.fillStyle=verl(0,-12,0,12,'#8a8e90','#4a4e50');rr(0,-11,92,20,8);X.fill();X.fillStyle='#2a2c2e';ell(0,-1,10,12);
+  X.fillStyle='#3a3c3e';ell(96,-1,14,14);X.fillStyle='#6a6e70';ell(96,-1,7,7);
+  X.save();X.translate(96,-1);X.rotate(-0.22);X.fillStyle=verl(0,-10,0,10,'#7a7e80','#3e4244');rr(0,-9,78,17,7);X.fill();
+  X.fillStyle='#6a5236';rr(74,-16,30,30,8);X.fill();   // Handfläche (Fell-Rest)
+  for(let i=0;i<3;i++){X.save();X.translate(100,-10+i*10);X.rotate(.15+z*(.5+i*.2));X.fillStyle='#5a5e60';rr(0,-3,20,7,3);X.fill();X.translate(18,0);X.rotate(.3+z*.6);X.fillStyle='#4a4e50';rr(0,-3,14,6,3);X.fill();X.restore();}
+  X.restore();X.restore();
+  // Funke an den Kabelenden
+  const f=(T+2.1)%6.7;if(f<.22&&L>.4){const a=1-f/.22;X.save();X.globalCompositeOperation='lighter';fleck(556,408,30,30,`rgba(150,190,255,${.55*a})`,'rgba(150,190,255,0)');X.strokeStyle=`rgba(230,240,255,${a})`;X.lineWidth=1.5;for(let i=0;i<5;i++){const w=hash(i+(T*20|0));X.beginPath();X.moveTo(556,408);X.lineTo(556+(w-.5)*40,408-hash(i+9)*26);X.stroke();}X.restore();}}
+function werkLicht(){const q=T%11.3;return q<.45?(Math.sin(T*57)>0?.3:.85):.95+.05*Math.sin(T*7);}
+function raumWerkstatt(){const wer=isAt('otto','workshop'),pS=SHADE;SHADE=false;
+  X.drawImage(raumBild('werk',maleWerkstatt),0,0);
+  for(const h of WSK)X.drawImage(wsKopf(h),h.x-120,h.y-190);
+  for(const y of[200,330]){X.fillStyle='#5a3d24';X.fillRect(884,y,350,14);X.fillStyle='#7a5434';X.fillRect(884,y,350,3);}   // Brettkante vor den Köpfen
+  const L=werkLicht(),am=RUHIG?.03:(wer?.16:.07),sw=Math.sin(T*1.1)*am,len=104,lx=640+Math.sin(sw)*len,ly=Math.cos(sw)*len,fx=640+Math.sin(sw)*560;
+  werkArm(L);
+  // Dunkelheit mit Lichtsee, der mit der Lampe wandert
+  const g=X.createRadialGradient(fx,430,40,fx,430,720);g.addColorStop(0,`rgba(0,0,0,${.12+.4*(1-L)})`);g.addColorStop(.45,`rgba(0,0,0,${.45+.3*(1-L)})`);g.addColorStop(1,'rgba(0,0,0,.72)');X.fillStyle=g;X.fillRect(-60,-60,W+120,H+120);
+  X.save();X.globalCompositeOperation='lighter';fleck(fx,436,300,64,`rgba(255,215,150,${.2*L})`,'rgba(255,200,120,0)');fleck(lx*.5+fx*.5,260,260,200,`rgba(255,220,160,${.08*L})`,'rgba(255,200,120,0)');X.restore();
+  if(wer)drawAnim('otto',520,660,1.0,{bright:.28+.42*L*Math.max(.4,1-Math.abs(fx-520)/500),glowEyes:Math.sin(T*2)>0,look:Math.sin(T*.5)*.5});
+  // Lampe am Kabel mit Blechschirm, Kegel und Staub
+  X.save();X.translate(640,-6);X.rotate(-sw);X.strokeStyle='#121212';X.lineWidth=3;ln(0,0,0,len-20);
+  X.fillStyle=verl(-40,0,40,0,'#2a3a34','#5a6e64','#1e2a26');X.beginPath();X.moveTo(-10,len-24);X.lineTo(10,len-24);X.lineTo(40,len+8);X.lineTo(-40,len+8);X.closePath();X.fill();
+  X.fillStyle=`rgba(255,${220+30*L|0},170,${.3+.7*L})`;ell(0,len+8,30,5);X.restore();
+  X.save();X.globalCompositeOperation='lighter';const bx=640+Math.sin(sw)*(len+8),by=Math.cos(sw)*(len+8);
+  fleck(bx,by+4,70,40,`rgba(255,230,170,${.35*L})`,'rgba(255,220,160,0)');
+  X.fillStyle=verl(0,by,0,470,`rgba(255,215,150,${.11*L})`,'rgba(255,200,120,0)');poly([[bx-34,by],[bx+34,by],[fx+260,470],[fx-260,470]]);
+  for(let i=0;i<24;i++){const u=hash(i+160),v=(hash(i+161)+T*(.006+hash(i)*.01))%1;X.fillStyle=`rgba(255,228,175,${.5*Math.sin(v*Math.PI)*L})`;X.fillRect(bx+(u-.5)*(60+v*480)+(fx-bx)*v+Math.sin(T*.5+i)*8,by+v*300,2.2,2.2);}
+  X.restore();SHADE=pS;}
 function drawRoom(cam){
   const g=G,sway=Math.sin(T*0.35)*28;
   X=ctx;SHADE=true;X.save();X.translate(640+sway,360);X.scale(1.08,1.08);X.translate(-640,-360);
@@ -1463,21 +1578,7 @@ function drawRoom(cam){
     X.fillStyle='rgba(255,240,200,0.05)';poly([[420,0],[500,0],[600,560],[340,560]]);poly([[780,0],[860,0],[960,560],[700,560]]);
     break;}
   case'dining':raumSpeisesaal();break;
-  case'workshop':{
-    X.fillStyle='#1f1c18';X.fillRect(0,0,W,H);X.fillStyle='#2a2620';X.fillRect(80,80,500,300);
-    X.fillStyle='#111';for(let i=0;i<10;i++)for(let j=0;j<6;j++)ell(110+i*48,110+j*48,4,4);
-    X.strokeStyle='#888';X.lineWidth=6;ln(150,140,150,260);ln(260,130,300,250);ln(400,150,380,280);
-    X.fillStyle='#3d2a1a';X.fillRect(700,200,420,16);X.fillRect(700,320,420,16);
-    X.save();X.beginPath();X.rect(700,60,420,140);X.clip();renderAnim(X,'otto',800,190+305*0.45,0.45,{hollow:true,tilt:-0.15});X.restore();
-    X.save();X.beginPath();X.rect(860,180,260,140);X.clip();renderAnim(X,'eula',990,312+305*0.4,0.4,{hollow:true,tilt:0.2});X.restore();
-    X.fillStyle='rgba(0,0,0,.35)';X.fillRect(700,200,420,8);X.fillRect(700,320,420,8);
-    X.fillStyle='#d8d2c0';X.fillRect(420,400,170,118);txt('LATERNENFEST',505,420,15,'#a33','center');txt('1993',505,441,17,'#a33','center');
-    X.fillStyle='#f0a040';ell(505,483,16,20);X.fillStyle='rgba(0,0,0,.3)';X.fillRect(420,512,170,6);
-    X.fillStyle='#e8e4d4';X.fillRect(620,390,150,110);txt('VERMISST',695,408,15,'#111','center');X.fillStyle='#999';for(let i=0;i<5;i++)X.fillRect(635,425+i*14,120-i*10,5);
-    if(isAt('otto','workshop'))drawAnim('otto',520,660,1.0,{bright:0.6,glowEyes:Math.sin(T*2)>0});
-    X.fillStyle='#4a3424';X.fillRect(0,560,W,30);X.fillStyle='#2b1d12';X.fillRect(0,590,W,130);
-    const sw=Math.sin(T*1.3)*30;X.strokeStyle='#222';X.lineWidth=2;ln(640,0,640+sw,120);X.save();X.shadowColor='#ffd';X.shadowBlur=30;X.fillStyle='#ffe8a0';ell(640+sw,128,10,12);X.restore();
-    break;}
+  case'workshop':raumWerkstatt();break;
   case'westhall':{
     if(IMG.westflur){camBg(IMG.westflur);flurLicht(0);}
     else{corridor('#2d2a3a','#24212e');
@@ -3950,7 +4051,7 @@ function drawIntro(){
   if(sceneT>1.5)txt(IS_TOUCH?'Tippen zum Starten':'Klicken zum Starten',640,665,IS_TOUCH?24:20,'#aaa','center');
 }
 function drawNightCard(){
-  if(sceneT>1&&!RAUM.saal)raumBild('saal',maleSpeisesaal);else if(sceneT>1.2&&!RAUM.ostflur)raumBild('ostflur',maleOstflur);else if(sceneT>1.4&&!RAUM.tuer)raumBild('tuer',maleTuer,240,480);else fotoVorbereiten();   // Räume vorab malen, damit beim Kamerawechsel nichts ruckelt
+  if(sceneT>1&&!RAUM.saal)raumBild('saal',maleSpeisesaal);else if(sceneT>1.2&&!RAUM.ostflur)raumBild('ostflur',maleOstflur);else if(sceneT>1.4&&!RAUM.tuer)raumBild('tuer',maleTuer,240,480);else if(sceneT>1.6&&!RAUM.werk)raumBild('werk',maleWerkstatt);else fotoVorbereiten();   // Räume vorab malen, damit beim Kamerawechsel nichts ruckelt
   X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   const a=Math.min(1,sceneT)*Math.min(1,Math.max(0,2.8-sceneT));ctx.globalAlpha=a;
   txt('12:00 AM',640,320,56,'#fff','center');txt(G.night===7?'Custom Night':'Nacht '+G.night,640,390,32,'#ccc','center');

@@ -1,3 +1,8 @@
+## 2026-12-22
+- Neu (gesamt 212): **Glutfreund** (Glutwerk, common, Wesen, 3 Leben, Winken 1/1, Rückendeckung 2/2 mit Schild; Freunde-Funktion) und **Doppel-XP** (Glutwerk, rare, Zauber 2 Energie: ein eigenes Wesen macht dauerhaft +2 Schaden; Doppel-XP am Wochenende). Glutwerk 14 → 16, Karten passen zu neuen Seitenfeatures. Eigene SVGs, EN-Texte inkl. Angriffe in en.js. Nur 2 Karten, keine weiteren sauberen Ideen.
+- Computer-Deck „Nebelwald“: Ernteameise → Glutfreund, 2. Gifttrank → Doppel-XP. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 279:319 bzw. 311:289. Keine Konsolenfehler.
+- Keine Karten überarbeitet (Fokus auf Neues).
+
 ## 2026-12-21
 - Neu (gesamt 210): **Überwachungskamera** (Kammerwerk, common, flinkes Wesen, 2 Leben, Scan 1/1, Alarmblitz 2/2 mit Frost; Kammerwerk 13 → 14) und **Ausgangsaufzug** (Kammerwerk, common, Zauber 1 Energie: ein eigenes Wesen wird flink – Aufzug fährt direkt nach oben). Kammerwerk war das dünnste Set; Kamera und Aufzug kommen im Spiel vor. Eigene SVGs, EN-Texte in en.js.
 - Computer-Deck „Turmwacht“: Feueratem → Überwachungskamera, Schildträger → Ausgangsaufzug. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 289:311 bzw. 318:282. Keine Konsolenfehler.
@@ -96,7 +101,7 @@
 5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.
 
 ## Grafik geprüft (bisher)
-Überwachungskamera, Ausgangsaufzug (12-21). Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus, EMP-Turm, Lavasäule, Drako-Set (siehe 12-18), Ameisensäure, Funkenfuchs, Drachenkristall. Shardfall-Türme/Gegner (12-20). Als Nächstes: Kiko-Karten, restliche Shardfall-Gegner.
+Glutfreund, Doppel-XP (12-22). Überwachungskamera, Ausgangsaufzug (12-21). Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus, EMP-Turm, Lavasäule, Drako-Set (siehe 12-18), Ameisensäure, Funkenfuchs, Drachenkristall. Shardfall-Türme/Gegner (12-20). Als Nächstes: Kiko-Karten, restliche Shardfall-Gegner.
 
 ## Offene Probleme
 - Drako-Karte (Epic): Grafik `fig/drako.webp` schwach, neu rendern aus glb.

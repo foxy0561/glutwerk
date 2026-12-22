@@ -173,6 +173,8 @@ window.WERTE = {
   "ameisensaeure": { t: "zauber", kosten: 1, ziel: "feindWesen", schaden: 2 },
   "gw-fuchs":      { t: "wesen", hp: 3, flink: true, atk: [["Pfotenhieb", 1, 1], ["Funkenschweif", 2, 2, "kette"]] },
   "gw-woche":      { t: "zauber", kosten: 3, ziehe: 2, heileSpieler: 3 },
+  "gw-freund":     { t: "wesen", hp: 3, atk: [["Winken", 1, 1], ["Rückendeckung", 2, 2, "schild"]] },
+  "gw-xp":         { t: "zauber", kosten: 2, ziel: "eigenesWesen", dauerSchaden: 2 },
   "gw-sicherung":  { t: "zauber", kosten: 2, ziel: "eigenesWesen", heile: 4, schild: true },
 
   /* ---------------- Mondschein-Theater ---------------- */
@@ -337,7 +339,7 @@ window.STARTERDECK = [
 window.GEGNER_DECKS = [
   { name: "Ameisenvolk", deck: ["waldameise", "waldameise", "ernteameise", "ernteameise", "blattschneider", "spinne", "honigtopf", "koenigin", "treiberameise", "flugameise", "waechterameise", "kraeuter", "blattlausfarm", "pilzgarten", "funke", "gw-tuerchen", "gw-zahnrad", "heiltrank", "rivalen", "ameisensaeure"] },
   { name: "Turmwacht", deck: ["bolzenturm", "wartungsturm", "kanone-sf", "zielturm", "frostkristall", "bollwerk", "blitzspule", "moerser", "wartbot", "aufzug", "saeureturm", "flammenwerfer", "kristallkern", "energiekugel", "emp-turm", "kammerkamera", "eisturm", "laserschranke", "saeurebecken", "burg"] },
-  { name: "Nebelwald", deck: ["spinne", "blattschneider", "golem", "drako", "rissbestie", "gw-lehrling", "kiko", "ernteameise", "waldameise", "phantom", "gw-sicherung", "gifttrank", "gifttrank", "bombe", "pfotentrank", "grimoire", "fuchsschild", "umhang", "uralter-baum", "gw-woche"] },
+  { name: "Nebelwald", deck: ["spinne", "blattschneider", "golem", "drako", "rissbestie", "gw-lehrling", "kiko", "gw-freund", "waldameise", "phantom", "gw-sicherung", "gifttrank", "gw-xp", "bombe", "pfotentrank", "grimoire", "fuchsschild", "umhang", "uralter-baum", "gw-woche"] },
   { name: "Letzter Dreh", deck: ["ld-automat", "ld-glaeubiger", "ld-augen", "ld-augen", "ld-schatten", "ld-schatten", "ld-kassierer", "ld-777", "ld-schaedel", "ld-joker", "ld-risiko", "ld-risiko", "ld-strom", "ld-licht", "ld-telefon", "ld-messer", "ld-gewitter", "ld-zahltag", "ld-hebel", "ld-zelle"] },
   { name: "Rissbrut", deck: ["sf-laeufer", "sf-laeufer", "sf-laeufer", "sf-flitzer", "sf-flitzer", "sf-splitterling", "sf-schwebling", "sf-schwebling", "sf-heiler", "sf-panzerkoloss", "sf-panzerkoloss", "sf-teiler", "sf-teiler", "schildtraeger", "phantom", "risslaeufer", "riftkoloss", "riss", "rissbestie", "kristallkern"] },
   { name: "Kiko Hüpft", deck: ["kiko", "gruenling", "gruenling", "panzerkaefer", "panzerkaefer", "stachler", "stachler", "flatterling", "flatterling", "kiko-dino", "feuerkoenig", "sternblock", "sternblock", "muenze", "muenze", "roehre", "extraleben", "vier-freunde", "wiesenland", "heiltrank"] },

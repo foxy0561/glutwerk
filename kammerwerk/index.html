@@ -703,10 +703,11 @@ function updateHud(){if(!W)return;const n=String(W.i+1).padStart(2,'0');$('#hNum
   $('#ch .b').classList.toggle('on',PT[0].on);$('#ch .o').classList.toggle('on',PT[1].on);}
 function showCard(){$('#cK').textContent='KAMMER '+String(W.i+1).padStart(2,'0');$('#cN').textContent=W.L.name;$('#card').style.opacity=1;cardT=2.4;}
 function loadLevel(i){buildLevel(i);showCard();$('#sub').hidden=true;try{const b=+localStorage.getItem('kammerwerk.best')||0;if(i>b)localStorage.setItem('kammerwerk.best',i);}catch(e){}}
-function die(){if(W.dead>0)return;W.dead=1;SND.die();fade(()=>{PT[0].clear();PT[1].clear();for(const c of W.cubes)resetCube(c);respawnPlayer();updateHud();W.dead=0;
+let cleanRun=0;const erf=id=>(window.glutwerkErfolg||function(){})(id);
+function die(){if(W.dead>0)return;W.dead=1;cleanRun=0;erf('km-tod');SND.die();fade(()=>{PT[0].clear();PT[1].clear();for(const c of W.cubes)resetCube(c);respawnPlayer();updateHud();W.dead=0;
   say('Testperson aufgelöst. Ein Ersatz wurde bereitgestellt. Er sieht Ihnen sehr ähnlich.');});}
 // Kammer verlassen: in den Aufzug treten, Röhre schließt, Fahrt nach oben, dann automatisch weiter
-function startRide(){W.done=true;W.riding=0;drop();P.vel.set(0,0,0);SND.win();say('Kammer bestanden. Bitte bleiben Sie während der Fahrt ruhig stehen.');}
+function startRide(){W.done=true;W.riding=0;cleanRun++;if(cleanRun>=5)erf('km-sauber');if(W.i>=LEVELS.length-1)erf('km-fertig');drop();P.vel.set(0,0,0);SND.win();say('Kammer bestanden. Bitte bleiben Sie während der Fahrt ruhig stehen.');}
 function ride(dt){const B=W.liftB,r=(W.riding+=dt),k=1-Math.exp(-dt*6),rise=r>.9?(r-.9)*(r-.9)*1.6:0;
   P.pos.x+=(B.x-P.pos.x)*k;P.pos.z+=(B.z-P.pos.z)*k;P.pos.y=B.y+P.half.y+.01+rise;P.vel.set(0,0,0);B.grp.position.y=B.y+rise;
   if(r>2.5&&!W.leaving){W.leaving=true;leave();}}

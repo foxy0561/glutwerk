@@ -169,6 +169,9 @@
     { id: "km-start", spiel: "kammerwerk", stufe: "leicht", name: "Testperson", desc: "Schaff die erste Testkammer.", name_en: "Test Subject", desc_en: "Clear the first test chamber.", check: () => num("kammerwerk.best") >= 1 },
     { id: "km-halb", spiel: "kammerwerk", stufe: "mittel", name: "Halbzeit", desc: "Erreiche Testkammer 5.", name_en: "Halfway", desc_en: "Reach test chamber 5.", check: () => num("kammerwerk.best") >= 4 },
     { id: "km-ende", spiel: "kammerwerk", stufe: "schwer", name: "Letzte Kammer", desc: "Erreiche Testkammer 10.", name_en: "Final Chamber", desc_en: "Reach test chamber 10.", check: () => num("kammerwerk.best") >= 9 },
+    { id: "km-tod", spiel: "kammerwerk", stufe: "leicht", geheim: true, name: "Ersatz bereitgestellt", desc: "Lass dich in einer Testkammer auflösen.", name_en: "Replacement Provided", desc_en: "Get dissolved in a test chamber." },
+    { id: "km-sauber", spiel: "kammerwerk", stufe: "mittel", name: "Saubere Arbeit", desc: "Schaff fünf Testkammern in Folge, ohne aufgelöst zu werden.", name_en: "Clean Work", desc_en: "Clear five test chambers in a row without being dissolved." },
+    { id: "km-fertig", spiel: "kammerwerk", stufe: "schwer", name: "Testreihe abgeschlossen", desc: "Verlass die letzte Testkammer durch den Aufzug.", name_en: "Test Series Complete", desc_en: "Leave the final test chamber through the lift." },
 
     // ---------- Shardfall (übernimmt die eigenen Erfolge) ----------
     { id: "sf-erster", spiel: "shardfall", stufe: "leicht", name: "Erster Splitter", desc: "Besiege deinen ersten Gegner.", name_en: "First Shard", desc_en: "Defeat your first enemy.", check: () => !!sf().first_blood },

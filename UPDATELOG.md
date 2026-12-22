@@ -1,5 +1,20 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-22 – Schwerpunkt C (Kammerwerk-Erfolge)
+- Kammerwerk hatte nur 3 Erfolge. Neu in `erfolge.js`: „Ersatz bereitgestellt“ (geheim, leicht, einmal aufgelöst werden), „Saubere Arbeit“ (mittel, 5 Kammern in Folge ohne Tod), „Testreihe abgeschlossen“ (schwer, letzte Kammer per Aufzug verlassen), mit `name_en`/`desc_en`. Im Spiel nur drei Zeilen (`erf(...)` in `die()` und `startRide()`), Speicherformat unverändert.
+- Getestet: Skript-Syntax geprüft; Erfolgs-Meldung und Erfolge-Seite auf 1366 und 390 px (3 neue Erfolge werden freigeschaltet, keine Skriptfehler). Das Spiel selbst startet im Container nicht (three.js per CDN gesperrt), die neuen Zeilen sind daher nicht im echten Spiel durchgespielt.
+- Offen: Kammerwerk hat noch keine lang.js-Einbindung.
+
+### Für Foxy
+- Bitte kurz im Kammerwerk einmal sterben und eine Kammer schaffen, um die neuen Erfolge im echten Spiel zu bestätigen.
+
+### Ideen für kommende Tage
+1. Willkommens-Fenster (`profil.js`) und Tagesbonus-Fenster (`daily.js`) auf Tastatur/Fokus prüfen (B).
+2. Foxys Welt: Kopfleiste mit lang.js übersetzen.
+3. Kammerwerk: lang.js einbinden und Texte übersetzen.
+4. Letzter Dreh: im laufenden Spiel auf dem Handy Fehler suchen (A).
+5. Klarwasser oder Mondschein: `__gwMiss` im Spiel durchklicken (A).
+
 ## 2026-12-21 – Schwerpunkt A (Fehler suchen: Ameisenbau und Letzter Dreh auf PC/Handy)
 - Ameisenbau: auf Englisch standen drei Texte noch auf Deutsch („Grab dir eine Kolonie unter der Erde“ auf dem Titelbild, „An“ bei „Rote Kolonie“, Tooltip „Sammel-Reichweite in Feldern“) und „Ton: an“ im Menü; jetzt in `ameisenbau/en.js` ergänzt.
 - Getestet: Ameisenbau und Letzter Dreh auf 1366 und 390 px ohne Überlauf und ohne Skriptfehler, Ameisenbau bis zur Artenwahl auf dem Handy durchgeklickt, `__gwMiss` geprüft (Rest sind Zahlen/Lateinnamen/Maße). Letzter Dreh Titelbild ohne Lücken.

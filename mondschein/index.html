@@ -3093,6 +3093,8 @@ function ladenSave(){if(!save.laden||typeof save.laden!=='object')save.laden={};
   for(const k in LLOOK){const id=lk[k];l.look[k]=LLOOK[k].some(o=>o.id===id)&&(LLOOK[k][0].id===id||l.lookHat.includes(k+':'+id))?id:LLOOK[k][0].id;}
   // Ausbau (neu, alte Spielstände: kleinster Laden)
   l.groesse=clamp(Math.floor(+l.groesse||0),0,LGROESSE.length-1);lGroesse(l.groesse);
+  // Wochenziel (neu, alte Spielstände bekommen eins für die laufende Woche)
+  l.wochenOk=+l.wochenOk||0;lWoche();
   return l;}
 // ---- Admin-Test (nur nach Login im Glutwerk-Admin-Menü im selben Tab) ----
 // Eigener Test-Laden mit viel Geld; der echte Spielstand und die Erfolge bleiben unberührt.
@@ -3109,8 +3111,9 @@ const LADMIN=[{t:'+1000 €',f:()=>{save.laden.geld+=1000;}},{t:'Ruf +1',f:()=>{
   {t:'🌙 Nacht',f:()=>{if(!lFigAktiv().length){lMsg('Keine Figur auf der Bühne.');return;}save.laden.nachtOffen={e:L.einnahmen||0};L.mode='nstart';L.nT=1;}},
   {t:'⏩ 6 Uhr',f:()=>{if(L.mode==='nacht')L.nt=NACHT_DAUER-0.5;}},
   {t:'🎲 Ereignis',f:()=>{if(L.mode!=='tag'||L.t>=TAG_DAUER-8){lMsg('Erst den Laden öffnen.');return;}const i=(LEREIG.findIndex(e=>L.ev&&e.id===L.ev.id)+1)%LEREIG.length;
-    L.dunkel=0;L.party=null;L.krit=null;L.ev={id:LEREIG[i].id,at:0,los:false};}}];
-const lAdminRect=i=>({x:40+i*88,y:672,w:84,h:34});
+    L.dunkel=0;L.party=null;L.krit=null;L.ev={id:LEREIG[i].id,at:0,los:false};}},
+  {t:'🏆 Ziel',f:()=>{const o=lWoche(),i=(LWOCHE.findIndex(c=>c.id===o.id)+1)%LWOCHE.length;save.laden.woche=lWocheNeu(o.w,LWOCHE[i]);lMsg('🏆 '+LWOCHE[i].n);}}];
+const lAdminRect=i=>({x:40+i*84,y:672,w:80,h:34});
 function drawLadenAdmin(){if(!LTEST)return;X=ctx;
   X.fillStyle='#7a1fa8';rr(180,8,190,26,6);txt('🧪 ADMIN-TEST',275,21,14,'#fff','center');
   LADMIN.forEach((b,i)=>{const r=lAdminRect(i);X.fillStyle=inR(mx,my,r)?'#5a2a7a':'#3a1a52';rr(r.x,r.y,r.w,r.h,6);txt(b.t,r.x+r.w/2,r.y+r.h/2,12,'#fff','center');});}
@@ -3177,7 +3180,7 @@ function lMerk(dg){(L.undo=L.undo||[]).push({g:dg,items:save.laden.items.map(it=
 function lUndo(){if(!L||L.mode!=='bau'||L.tab!=='bau'||L.zieh||!L.undo||!L.undo.length)return;const u=L.undo[L.undo.length-1],l=save.laden;
   if(l.geld-u.g<0){lMsg('Nicht genug Geld.');SFX.dead();return;}
   L.undo.pop();l.geld-=u.g;l.items=u.items;L.pick=L.held=null;persist();SFX.click();tone(520,0.1,{gain:0.05,slide:360});}
-const L_UNDO={x:676,y:22,w:156,h:52};
+const L_UNDO={x:588,y:22,w:154,h:52};
 function lDrawUndo(){if(!L.undo||!L.undo.length||L.zieh&&L.zieh.los)return;X=ctx;const r=L_UNDO,x=r.x+22,y=r.y+r.h/2-2;X.fillStyle=pointerType==='mouse'&&inR(mx,my,r)?'#24405e':'#16283c';rr(r.x,r.y,r.w,r.h,8);
   ctx.strokeStyle='#9cf';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-7,y-4);ctx.lineTo(x+3,y-4);ctx.arc(x+3,y+2,6,-Math.PI/2,Math.PI/2);ctx.lineTo(x-4,y+8);ctx.stroke();ctx.fillStyle='#9cf';ctx.beginPath();ctx.moveTo(x-12,y-4);ctx.lineTo(x-4,y-11);ctx.lineTo(x-4,y+3);ctx.fill();
   txt('Rückgängig',r.x+40,r.y+r.h/2,IS_TOUCH?18:17,'#9cf');}
@@ -3272,7 +3275,7 @@ function lStartTag(){const st=lStats();
   if(!st.theke){lMsg('Du brauchst zuerst eine Theke.');return;}
   if(!st.plaetze){lMsg('Stell mindestens einen Tisch auf.');return;}
   if(!lErreichbar().length){lMsg('Kein Tisch ist vom Eingang aus erreichbar.');SFX.dead();return;}
-  const ge=lGericht();Object.assign(L,{gericht:ge,gN:0,gTip:0,undo:[],mode:'tag',t:0,guests:[],koch:[],fertig:[],carry:null,spawn:1.5,einnahmen:0,served:0,lost:0,muenzT:0,sel:-1,showT:SHOW_ABSTAND*0.6,show:0,shows:0,lohn:0,kel:null,ev:lEvWahl(),evBan:0,dunkel:0,dSelbst:false,party:null,krit:null});
+  const ge=lGericht();Object.assign(L,{gericht:ge,gN:0,gTip:0,wocheHeute:false,wocheT:0,wocheB:null,undo:[],mode:'tag',t:0,guests:[],koch:[],fertig:[],carry:null,spawn:1.5,einnahmen:0,served:0,lost:0,muenzT:0,sel:-1,showT:SHOW_ABSTAND*0.6,show:0,shows:0,lohn:0,kel:null,ev:lEvWahl(),evBan:0,dunkel:0,dSelbst:false,party:null,krit:null});
   if(lHat('kellner')){const h=lKelHeim();L.kel={x:h.x,y:h.y,path:[],pi:0,job:null,tray:[],t:0,pause:0,served:0};}
   SFX.chime&&tone(880,0.4,{gain:0.08});}
 // ---- Kellner (A7) ----
@@ -3391,7 +3394,7 @@ function lLeave(g,angry){g.state='geht';g.angry=angry;
     if(g.party&&L.party)L.party.weg++;
     if(g.krit&&L.krit){L.krit.sterne=1;g.sterne=1;g.sternT=2.6;}}}
 function updateLaden(dt){
-  if(!L)return;L.msgT=Math.max(0,L.msgT-dt);
+  if(!L)return;L.msgT=Math.max(0,L.msgT-dt);if(L.wocheT>0)L.wocheT=Math.max(0,L.wocheT-dt);
   if(lNachtModus()){lUpdateNacht(dt);return;}
   if(L.mode==='nstart'||L.mode==='nbericht'){L.nT=(L.nT||0)+dt;return;}
   if(L.mode!=='tag')return;
@@ -3422,10 +3425,11 @@ function updateLaden(dt){
     else if(g.state==='geht'){g.sternT=(g.sternT||0)-dt;if(lFollow(g,dt))g.gone=true;}}
   L.guests=L.guests.filter(g=>!g.gone);
   if(L.kel)lKelUpdate(L.kel,dt);
+  lWocheCheck();
   if(L.t>=TAG_DAUER&&(L.guests.length===0||L.t>TAG_DAUER+25)){
-    const ks=L.krit?L.krit.sterne:0,d=clamp((L.served-L.lost*1.5)/8+st.stil*0.02,-1,1)+(LKRIT_RUF[ks]||0);
+    const ks=L.krit?L.krit.sterne:0,d=clamp((L.served-L.lost*1.5)/8+(L.served?st.stil*0.02:0),-1,1)+(LKRIT_RUF[ks]||0);
     if(L.ev)save.laden.evLetzt=L.ev.id;if(ks===5){save.laden.kritik5=(+save.laden.kritik5||0)+1;(window.glutwerkErfolg||function(){})('mt-laden-kritik');}save.laden.ruf=clamp(Math.round((save.laden.ruf+d)*10)/10,0,5);
-    L.rufDelta=d;save.laden.tag++;
+    L.rufDelta=d;lWocheTagEnde();L.wocheB=Object.assign({},lWoche());save.laden.tag++;lWoche();
     // Lohn für eingeschaltetes Personal (nie mehr, als da ist)
     {const lohn=lPersAktiv().reduce((a,p)=>a+p.lohn,0);L.lohn=Math.min(save.laden.geld,lohn);save.laden.geld-=L.lohn;}
     if(lFigAktiv().length)save.laden.nachtOffen={e:L.einnahmen};persist();L.mode='bericht';(window.glutwerkErfolg||function(){})('mt-laden');}
@@ -3436,6 +3440,7 @@ function ladenClick(x,y){
   const back=L_BACK;
   if(ladenAdminClick(x,y))return;
   if(!lNachtModus()&&inR(x,y,back)){persist();ladenTestEnd();L=null;scene='menu';return;}
+  if((L.mode==='bau'||L.mode==='tag')&&inR(x,y,L_WOCHE)){lWocheInfo();return;}
   if(L.mode==='bericht'){if(inR(x,y,{x:540,y:470,w:200,h:56}))lBerichtWeiter();return;}
   if(L.mode==='nstart'||L.mode==='nbericht'||lNachtModus()){nachtClick(x,y);return;}
   if(L.mode==='bau'){
@@ -3654,7 +3659,7 @@ function lDrawStil(s,st){X=ctx;const look=lLook();L.lookHover=null;
   lDrawGroesse(s);
   txt(`Spaß ${st.spass} · Stil ${st.stil}`,880,612,15,'#aa9');
   const ob={x:880,y:640,w:360,h:56};X.fillStyle=inR(mx,my,ob)?'#3a5a2a':'#2a4a1e';rr(ob.x,ob.y,ob.w,ob.h,8);txt('Laden öffnen ▶',ob.x+ob.w/2,ob.y+28,22,'#fff','center');}
-const LNAME_R={x:230,y:26,w:420,h:48};
+const LNAME_R={x:200,y:26,w:380,h:48};
 // ---- Zeichnen ----
 // ---- Möbel in 3D-Schrägansicht ----
 // Blick von schräg oben: Grundfläche = Rasterfeld wie bisher, alles hat eine Höhe nach oben. Jede Drehung hat ein eigenes Bild:
@@ -3847,6 +3852,46 @@ function lDrawEvLeiste(){if(!L.ev||!L.ev.los)return;const e=L.ev,r={x:880,y:548,
   else if(e.id==='strom'){if(L.dunkel>0){t=IS_TOUCH?'⚡ Sicherung antippen!':'⚡ Sicherung anklicken!';c=Math.sin(T*8)>0?'#ffd040':'#fff';hi=true;}else t='⚡ ✔';}
   else if(e.id==='kritik'&&L.krit){const s=L.krit.sterne;t=s?'🧐 '+'★'.repeat(s)+'☆'.repeat(5-s):'🧐 …';c=s>=5?'#ffe0a0':s===1?'#f99':'#bba';hi=!s;}
   if(!t)return;X.fillStyle=hi?'#3a2a14':'#1c1612';rr(r.x,r.y,r.w,r.h,8);txt(t,r.x+r.w/2,r.y+r.h/2,IS_TOUCH?19:18,c,'center');}
+// ---- Wochenziel (A12) ----
+// Jede Laden-Woche (7 Laden-Tage: 1–7, 8–14, …) gibt es ein Ziel: Symbol + Zahl oben neben dem Geld.
+// Geschafft = Belohnung sofort. Stand in save.laden.woche {w, id, z, g, n, ok}, Zähler save.laden.wochenOk.
+// v() = Wert des laufenden Tages (wird live dazugezählt), ende() = was erst bei Ladenschluss zählt.
+const LWOCHE=[
+  {id:'gaeste',e:'🍽️',n:'Gäste bedienen',z:50,g:300,v:()=>L.served||0},
+  {id:'geld',e:'💰',n:'Einnahmen',z:1600,g:300,v:()=>L.einnahmen||0},
+  {id:'gericht',e:'⭐',n:'Gericht des Tages',z:18,g:350,v:()=>L.gN||0,ok:()=>lKarte().length>=2},
+  {id:'perfekt',e:'😊',n:'Tage ohne Ärger',z:3,g:350,fest:true,v:()=>0,ende:()=>L.served>=4&&!L.lost?1:0},
+  {id:'show',e:'🎭',n:'Shows',z:12,g:300,v:()=>L.shows||0,ok:()=>lFigAktiv().length>0}];
+const LWO={};for(const c of LWOCHE)LWO[c.id]=c;
+const L_WOCHE={x:750,y:24,w:120,h:50};
+function lWocheNeu(w,c){const f=1+0.1*Math.min(w,5),z=c.fest?c.z:c.id==='geld'?Math.round(c.z*f/100)*100:Math.round(c.z*f);
+  return{w,id:c.id,z,g:Math.round(c.g*f/10)*10,n:0,ok:false};}
+// Ziel der laufenden Woche (legt bei neuer Woche ein neues an, nie zweimal dasselbe hintereinander)
+function lWoche(){const l=save.laden,w=Math.floor((Math.max(1,+l.tag||1)-1)/7);let o=l.woche;
+  if(!o||typeof o!=='object'||o.w!==w||!LWO[o.id]){const alt=o&&o.id,pool=LWOCHE.filter(c=>c.id!==alt&&(!c.ok||c.ok()));
+    o=l.woche=lWocheNeu(w,pool[(w*3+1)%pool.length]);}
+  o.n=Math.max(0,+o.n||0);return o;}
+function lWocheStand(){const o=lWoche(),c=LWO[o.id];return o.n+(L&&L.mode==='tag'?c.v():0);}
+function lWocheFertig(o){if(o.ok)return;o.ok=true;const l=save.laden;l.geld+=o.g;l.wochenOk=(+l.wochenOk||0)+1;L.wocheT=2.4;L.wocheHeute=true;
+  [523,659,784,1046,1318].forEach((f,i)=>tone(f,0.2,{gain:0.06,when:i*0.1}));tone(1568,0.12,{type:'square',gain:0.04,when:0.55});
+  (window.glutwerkErfolg||function(){})('mt-laden-woche');if(l.wochenOk>=5)(window.glutwerkErfolg||function(){})('mt-laden-woche5');}
+function lWocheCheck(){const o=lWoche();if(!o.ok&&lWocheStand()>=o.z)lWocheFertig(o);}
+// bei Ladenschluss (vor tag++): Tageswert fest dazuzählen
+function lWocheTagEnde(){const o=lWoche(),c=LWO[o.id];o.n+=c.v()+(c.ende?c.ende():0);if(!o.ok&&o.n>=o.z)lWocheFertig(o);}
+function lWocheInfo(){const o=lWoche(),c=LWO[o.id],rest=7-(Math.max(1,save.laden.tag)-1)%7;SFX.click();
+  lMsg(o.ok?'🏆 '+c.n+' ✓':'🏆 '+c.n+': '+o.z+' → +'+o.g+' €   ⏳ '+rest);}
+function lWocheBericht(){const o=L.wocheB;if(!o)return'';if(L.wocheHeute)return'🏆 ✓ +'+o.g+' €';if(!o||o.ok||!LWO[o.id])return'';return'🏆 '+LWO[o.id].e+' '+Math.min(o.n,o.z)+'/'+o.z;}
+function lDrawWoche(){if(lNachtModus())return;X=ctx;const o=lWoche(),c=LWO[o.id],r=L_WOCHE,n=Math.min(lWocheStand(),o.z),hov=pointerType==='mouse'&&inR(mx,my,r),p=L.wocheT>0?L.wocheT/2.4:0;
+  ctx.save();if(p){const k=1+0.12*Math.sin(p*Math.PI);ctx.translate(r.x+r.w/2,r.y+r.h/2);ctx.scale(k,k);ctx.translate(-r.x-r.w/2,-r.y-r.h/2);}
+  X.fillStyle=o.ok?'#1f3a1a':hov?'#2e2418':'#1c1612';rr(r.x,r.y,r.w,r.h,8);
+  if(p||hov){ctx.strokeStyle=o.ok?'#7c7':'#e3b341';ctx.lineWidth=2;ctx.strokeRect(r.x+1,r.y+1,r.w-2,r.h-2);}
+  txt(c.e,r.x+19,r.y+20,20,'#000','center');
+  if(o.ok){txt('✓',r.x+r.w/2+14,r.y+21,24,'#8e8','center');}
+  else txt(n+'/'+o.z,r.x+r.w/2+16,r.y+20,o.z>=100?15:18,'#e8dcc0','center');
+  const bx=r.x+8,bw=r.w-16,by=r.y+r.h-12;ctx.fillStyle='#000';ctx.fillRect(bx,by,bw,6);ctx.fillStyle=o.ok?'#6c6':'#e3b341';ctx.fillRect(bx,by,bw*(o.ok?1:n/o.z),6);
+  ctx.restore();
+  // Belohnung fliegt hoch
+  if(p){ctx.globalAlpha=Math.min(1,p*2);txt('+'+o.g+' €',r.x+r.w/2,r.y+r.h+22-(1-p)*40+18,22,'#e3b341','center');ctx.globalAlpha=1;}}
 // Tagesbericht: Gericht des Tages (wie oft, wie viel extra)
 const lGerBericht=()=>L.gericht&&L.gN?'★ '+spE(L.gericht)+' ×'+L.gN+' +'+L.gTip+' €':'';
 function lEvBericht(){const e=L.ev;if(!e||!e.los)return'';
@@ -3891,9 +3936,10 @@ function drawLaden(){
   const back=L_BACK;if(!lNachtModus()){X.fillStyle=inR(mx,my,back)?'#3a2a1a':'#221a12';rr(back.x,back.y,back.w,back.h,6);txt('← Menü',back.x+back.w/2,50,IS_TOUCH?22:16,'#fff','center');}
   {const nm=s.name||'MEIN LADEN',big=nm.length>14?22:30;
     if(L.mode==='bau'){X.fillStyle=inR(mx,my,LNAME_R)?'#2e2418':'rgba(0,0,0,0)';rr(LNAME_R.x,LNAME_R.y,LNAME_R.w,LNAME_R.h,8);}
-    txt(nm,440,50,big,'#e8dcc0','center');if(L.mode==='bau'){X.font=`bold ${big}px "Courier New",monospace`;txt('✏️',440+X.measureText(nm).width/2+22,50,18,'#e8dcc0','center');}}
+    txt(nm,390,50,big,'#e8dcc0','center');if(L.mode==='bau'){X.font=`bold ${big}px "Courier New",monospace`;txt('✏️',390+X.measureText(nm).width/2+22,50,18,'#e8dcc0','center');}}
   txt(s.geld+' €',880,50,26,'#e3b341');txt('Tag '+s.tag,1040,50,20,'#ccc');
   lSterne(s.ruf,1130,50,20);
+  if(L.mode==='bau'||L.mode==='tag'||L.mode==='bericht')lDrawWoche();
   // Seitenleiste
   if(L.mode==='bau'){
     LTABS.forEach(([ic,n,t],j)=>{const r=lTabRect(j),on=L.tab===t;X.fillStyle=on?'#4a3418':(inR(mx,my,r)?'#2e2418':'#16120e');rr(r.x,r.y,r.w,r.h,7);
@@ -3965,7 +4011,7 @@ function drawLaden(){
     txt('Bedient: '+L.served+'   Verärgert: '+L.lost,640,320,20,'#ddd','center');
     txt('Ruf '+(L.rufDelta>0.04?'steigt':L.rufDelta<-0.04?'sinkt':'bleibt')+': '+s.ruf.toFixed(1)+' / 5',640,365,20,L.rufDelta>0.04?'#7c7':L.rufDelta<-0.04?'#f88':'#ccc','center');
     if(L.lohn)txt('Lohn: −'+L.lohn+' €',640,410,20,'#e8a070','center');else txt('Mehr Spaß und Stil = mehr Gäste und Trinkgeld',640,410,14,'#998','center');
-    {const t=[lEvBericht(),lGerBericht()].filter(Boolean).join('   ');if(t)txt(t,640,444,20,'#ffe0a0','center');}
+    {const t=[lEvBericht(),lGerBericht(),lWocheBericht()].filter(Boolean).join('   ');if(t)txt(t,640,444,20,'#ffe0a0','center');}
     const b={x:540,y:470,w:200,h:56},nb=!!(s.nachtOffen&&lFigAktiv().length);X.fillStyle=inR(mx,my,b)?(nb?'#2e2a44':'#3a2a1a'):(nb?'#201c30':'#2a1e12');rr(b.x,b.y,b.w,b.h,8);txt(nb?'🌙 Weiter':'Weiter',640,498,20,'#fff','center');}
   if(L.mode==='nstart'||L.mode==='nbericht'||L.mode==='nscare')drawNachtFenster();
   drawLadenAdmin();

@@ -67,5 +67,6 @@ window.GW_EN = { exact: {
 "Tipp: Die Motte liebt Licht. Lampe aus (F), sobald sie auftaucht!":"Tip: The moth loves light. Lamp off (F) as soon as it appears!",
 "Tipp: Strom sparen: Türen nur schließen, wenn wirklich jemand davorsteht.":"Tip: Save power: only close doors when someone is really standing there.",
 "#:# – #:# Uhr":"#:# – #:#",
-"# € pro Woche":"# € per week"
+"# € pro Woche":"# € per week",
+"🏆 Gäste bedienen: # → +# €   ⏳ #":"🏆 Serve guests: # → +# €   ⏳ #","🏆 Gäste bedienen ✓":"🏆 Serve guests ✓","🏆 Gäste bedienen":"🏆 Serve guests","🏆 Einnahmen: # → +# €   ⏳ #":"🏆 Earnings: # → +# €   ⏳ #","🏆 Einnahmen ✓":"🏆 Earnings ✓","🏆 Einnahmen":"🏆 Earnings","🏆 Gericht des Tages: # → +# €   ⏳ #":"🏆 Dish of the day: # → +# €   ⏳ #","🏆 Gericht des Tages ✓":"🏆 Dish of the day ✓","🏆 Gericht des Tages":"🏆 Dish of the day","🏆 Tage ohne Ärger: # → +# €   ⏳ #":"🏆 Days without trouble: # → +# €   ⏳ #","🏆 Tage ohne Ärger ✓":"🏆 Days without trouble ✓","🏆 Tage ohne Ärger":"🏆 Days without trouble","🏆 Shows: # → +# €   ⏳ #":"🏆 Shows: # → +# €   ⏳ #","🏆 Shows ✓":"🏆 Shows ✓","🏆 Shows":"🏆 Shows"
 }, pat: [], sub: [] };

@@ -208,9 +208,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-21T20:18:41+01:00",
-   "n14": 55,
+   "last": "2026-12-22T10:41:20+01:00",
+   "n14": 56,
    "items": [
+    {
+     "d": "2026-12-22",
+     "t": "Nach dem Ende treibt ein kleines Licht im Teichraum, Kasimir schaut ihm nach"
+    },
     {
      "d": "2026-12-21",
      "t": "Speisesaal und Ostflur sind auf den Kameras komplett neu, im Flur fällt manchmal das Licht aus, und die Bürotüren knallen jetzt zu, beben beim Klopfen und bekommen Dellen",
@@ -265,11 +269,6 @@
      "d": "2026-12-19",
      "t": "Fidels Augen blinzeln jetzt und folgen dir, wenn du ihn zu lange anstarrst",
      "en": "Moonlight Theater: Fidel's eyes now blink and follow you if you stare at him too long"
-    },
-    {
-     "d": "2026-12-19",
-     "t": "Mein Laden lässt sich jetzt vergrößern (bis 16×10 Felder)",
-     "en": "Moonlight Theater: Your own place can now be expanded (up to 16×10 tiles)"
     }
    ]
   },
@@ -405,5 +404,5 @@
    ]
   }
  },
- "stand": "2026-12-22T05:43+00:00"
+ "stand": "2026-12-22T09:41+00:00"
 }

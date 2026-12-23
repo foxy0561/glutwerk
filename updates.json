@@ -209,9 +209,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-23T10:42:20+01:00",
-   "n14": 60,
+   "last": "2026-12-23T12:16:12+01:00",
+   "n14": 61,
    "items": [
+    {
+     "d": "2026-12-23",
+     "t": "Das Büro lebt – der Bildschirm leuchtet im Dunkeln, Kaffee dampft, der Ventilator weht Staub, die Lampe flackert bei wenig Strom und in der Ferne grollt Donner",
+     "en": "Moonlight Theater: The office comes alive – the monitor glows in the dark, coffee steams, the fan blows dust, the lamp flickers on low power and thunder rumbles in the distance"
+    },
     {
      "d": "2026-12-23",
      "t": "Neue Morgen-Szene am Ende – der erste Bus des Tages",
@@ -265,11 +270,6 @@
      "d": "2026-12-21",
      "t": "Deine Erinnerungen hängen jetzt als Polaroids im Büro, und die Lichtmotte landet manchmal im Menü; Henriks Anrufe und Kameras jetzt auch auf Englisch",
      "en": "Moonlight Theater: Your memories now hang as polaroids in the office, and the light moth sometimes lands on the menu; Henrik's calls and the cameras are now in English too"
-    },
-    {
-     "d": "2026-12-20",
-     "t": "Fidels Schock-Podest summt jetzt beim Aufladen und überhitzt, wenn man zu oft hintereinander drückt",
-     "en": "Moonlight Theater: Fidel's shock pedestal now hums while charging and overheats if you press it too often in a row"
     }
    ]
   },
@@ -406,5 +406,5 @@
    ]
   }
  },
- "stand": "2026-12-23T09:42+00:00"
+ "stand": "2026-12-23T11:16+00:00"
 }

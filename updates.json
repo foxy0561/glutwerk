@@ -209,9 +209,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-22T20:20:51+01:00",
-   "n14": 59,
+   "last": "2026-12-23T10:42:20+01:00",
+   "n14": 60,
    "items": [
+    {
+     "d": "2026-12-23",
+     "t": "Neue Morgen-Szene am Ende – der erste Bus des Tages",
+     "en": "Five Nights at Moonlight Theater: new morning scene at the end – the first bus of the day"
+    },
     {
      "d": "2026-12-22",
      "t": "Die Bühne auf Kamera 1 ist komplett neu – mit Samtvorhängen, Glühbirnen-Schild, Scheinwerfern und einem Suchscheinwerfer, wenn sie leer ist; in der Küche blitzt jetzt ab und zu ein Bild durch",
@@ -265,11 +270,6 @@
      "d": "2026-12-20",
      "t": "Fidels Schock-Podest summt jetzt beim Aufladen und überhitzt, wenn man zu oft hintereinander drückt",
      "en": "Moonlight Theater: Fidel's shock pedestal now hums while charging and overheats if you press it too often in a row"
-    },
-    {
-     "d": "2026-12-20",
-     "t": "Im eigenen Laden passieren jetzt Überraschungen – Geburtstagspartys, Stromausfälle und ein strenger Kritiker; Laden und Optionen auf Englisch",
-     "en": "Moonlight Theater: Surprises in your own place – birthday parties, power cuts and a strict critic; shop and options now in English"
     }
    ]
   },
@@ -406,5 +406,5 @@
    ]
   }
  },
- "stand": "2026-12-23T05:42+00:00"
+ "stand": "2026-12-23T09:42+00:00"
 }

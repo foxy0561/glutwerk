@@ -1,9 +1,14 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-22T04:20:37+01:00",
+   "last": "2026-12-23T04:20:48+01:00",
    "n14": 17,
    "items": [
+    {
+     "d": "2026-12-23",
+     "t": "Duftspur, Schildprojektor",
+     "en": "Cards: Scent Trail, Shield Projector"
+    },
     {
      "d": "2026-12-22",
      "t": "Glutfreund und Doppel-XP (zwei neue Glutwerk-Karten)"
@@ -47,10 +52,6 @@
     {
      "d": "2026-12-13",
      "t": "Wächterameise (Ameisenbau) und Zielturm (Riftward)"
-    },
-    {
-     "d": "2026-12-12",
-     "t": "Neues Set „Mondschein“ mit 12 Karten zum Mondschein-Theater (Otto, Eula, Kasimir, Motte, Lina, Henrik, Lampe, Lüftung, Tür, Stromausfall, Teichraum, Theater), eigenes Spielfeld und Computer-Deck"
     }
    ]
   },
@@ -404,5 +405,5 @@
    ]
   }
  },
- "stand": "2026-12-22T19:21+00:00"
+ "stand": "2026-12-23T03:21+00:00"
 }

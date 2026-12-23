@@ -1,3 +1,8 @@
+## 2026-12-23
+- Neu (gesamt 214): **Duftspur** (Ameisenbau, common, Zauber 2 Energie: ziehe 2; Ameisenbau hatte keinen Ziehzauber; Ameisenbau 14 → 15) und **Schildprojektor** (Riftward, common, Wesen, 2 Leben + Startschild, Lichtfunke 1/1, Schildwelle 2/2 mit Schild; Riftward 14 → 15). Eigene SVGs, EN-Texte inkl. Angriffe in en.js. Rissalarm (Alle 1 + Ziehen) verworfen: identisch mit Glutstaub.
+- Computer-Decks: „Ameisenvolk“ Türchen → Duftspur, „Turmwacht“ Bollwerk → Schildprojektor. Sim 600 Spiele PC: 0 Fehler, Siege 298:298. Screenshots PC + Handy ohne Konsolenfehler.
+- Keine Karten überarbeitet. Grafik geprüft: Duftspur, Schildprojektor.
+
 ## 2026-12-22
 - Neu (gesamt 212): **Glutfreund** (Glutwerk, common, Wesen, 3 Leben, Winken 1/1, Rückendeckung 2/2 mit Schild; Freunde-Funktion) und **Doppel-XP** (Glutwerk, rare, Zauber 2 Energie: ein eigenes Wesen macht dauerhaft +2 Schaden; Doppel-XP am Wochenende). Glutwerk 14 → 16, Karten passen zu neuen Seitenfeatures. Eigene SVGs, EN-Texte inkl. Angriffe in en.js. Nur 2 Karten, keine weiteren sauberen Ideen.
 - Computer-Deck „Nebelwald“: Ernteameise → Glutfreund, 2. Gifttrank → Doppel-XP. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 279:319 bzw. 311:289. Keine Konsolenfehler.
@@ -101,7 +106,7 @@
 5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.
 
 ## Grafik geprüft (bisher)
-Glutfreund, Doppel-XP (12-22). Überwachungskamera, Ausgangsaufzug (12-21). Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus, EMP-Turm, Lavasäule, Drako-Set (siehe 12-18), Ameisensäure, Funkenfuchs, Drachenkristall. Shardfall-Türme/Gegner (12-20). Als Nächstes: Kiko-Karten, restliche Shardfall-Gegner.
+Duftspur, Schildprojektor (12-23). Glutfreund, Doppel-XP (12-22). Überwachungskamera, Ausgangsaufzug (12-21). Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus, EMP-Turm, Lavasäule, Drako-Set (siehe 12-18), Ameisensäure, Funkenfuchs, Drachenkristall. Shardfall-Türme/Gegner (12-20). Als Nächstes: Kiko-Karten, restliche Shardfall-Gegner.
 
 ## Offene Probleme
 - Drako-Karte (Epic): Grafik `fig/drako.webp` schwach, neu rendern aus glb.

@@ -582,7 +582,7 @@ function updatePlay(dt){
     g.pan=clamp(g.pan,0,420);
   }
   g.camAnim=clamp(g.camAnim+(g.camUp?1:-1)*dt*5,0,1);
-  tuerFx(dt);const dl0=g.doorLA,dr0=g.doorRA;
+  tuerFx(dt);bueroTick(dt);const dl0=g.doorLA,dr0=g.doorRA;
   g.doorLA=clamp(g.doorLA+(g.doorL?1:-1)*dt*6,0,1);
   g.doorRA=clamp(g.doorRA+(g.doorR?1:-1)*dt*6,0,1);
   if(dl0<1&&g.doorLA>=1)tuerZu('L');if(dr0<1&&g.doorRA>=1)tuerZu('R');
@@ -1035,13 +1035,14 @@ function poster(x,y,kind,label,rot){
 function drawFan(cover){
   if(!cover){X.fillStyle='#3a3a3a';rr(488,420,24,48,4);X.fillStyle='#2a2a2a';ell(500,466,34,8);X.fillStyle='#5a5a5a';ell(500,400,48,48);}
   const pS=SHADE;SHADE=true;X.fillStyle='#2a2a2a';ell(500,400,42,42);
-  X.save();X.translate(500,400);X.rotate(T*25);X.fillStyle='#9a9a9a';for(let i=0;i<3;i++){X.rotate(Math.PI*2/3);ell(0,-20,11,21);}X.restore();
+  X.save();X.translate(500,400);X.rotate(scene==='play'&&G&&G.fanA!=null?G.fanA:T*25);X.fillStyle='#9a9a9a';for(let i=0;i<3;i++){X.rotate(Math.PI*2/3);ell(0,-20,11,21);}X.restore();
   X.fillStyle='#777';ell(500,400,8,8);SHADE=pS;
   X.strokeStyle='rgba(150,150,150,.6)';X.lineWidth=1.5;for(let i=0;i<8;i++){const a=i*Math.PI/4;ln(500,400,500+Math.cos(a)*46,400+Math.sin(a)*46);}
   X.beginPath();X.arc(500,400,46,0,Math.PI*2);X.stroke();
 }
 function drawOfficeImg(){
   X.drawImage(IMG.buero,0,0);
+  drawZettel();
   drawFotos();
   drawFan(true);
   if(G.halluc>0){X.save();X.translate(1265,160);X.rotate(0.08);X.fillStyle='rgba(225,215,190,0.95)';X.fillRect(-48,-72,96,24);txt('GIB ES ZURÜCK',0,-60,11,'#8a0a0a','center','"Comic Sans MS",cursive');X.restore();}
@@ -1205,23 +1206,89 @@ function drawFotos(){const da=save.fragmente.filter(n=>FOTO_POS[n]&&fotoBild(n))
     ctx.drawImage(im,-im.width*FOTO_S/2,0,im.width*FOTO_S,im.height*FOTO_S);
     ctx.fillStyle='#8c6a42';ctx.fillRect(-3,-6,6,13);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-3,0,6,1.5);ctx.restore();}
   ctx.restore();SHADE=pS;X=ctx;}
+// ================= BÜRO LEBT (Fahrplan Hauptbereich H6, nur Optik/Ton) =================
+// Bildschirm leuchtet auch im Dunkeln, Dampf über der Tasse (kühlt im Lauf der Nacht ab), Staub im Ventilator-Wind,
+// der Zettel flattert, Lampe flackert bei wenig Strom, ab und zu fernes Donnergrollen mit rieselndem Staub.
+const MON={x:574,y:344,w:172,h:104},ZETTEL={x:362,y:234,w:76,h:88};
+let zettelCv=null,puffCv=null;
+function dampfPuff(){if(puffCv)return puffCv;const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);
+  g.addColorStop(0,'rgba(235,230,222,1)');g.addColorStop(0.5,'rgba(235,230,222,.45)');g.addColorStop(1,'rgba(235,230,222,0)');x.fillStyle=g;x.fillRect(0,0,32,32);return puffCv=c;}
+function drawZettel(){const g=G;if(!g||scene!=='play')return;
+  // Zettel flattert im Ventilator-Wind (Kopie aus Foxys Bild, unten leicht geschert; das Bild selbst bleibt unverändert)
+  if(!zettelCv){zettelCv=document.createElement('canvas');zettelCv.width=ZETTEL.w;zettelCv.height=ZETTEL.h;zettelCv.getContext('2d').drawImage(IMG.buero,ZETTEL.x,ZETTEL.y,ZETTEL.w,ZETTEL.h,0,0,ZETTEL.w,ZETTEL.h);}
+  if(!RUHIG&&g.fanW>3){const w=(g.fanW/25)*(Math.sin(T*9.3)*0.6+Math.sin(T*15.7)*0.4),z=ZETTEL;
+    for(let y=z.h*0.45;y<z.h;y+=4){const k=(y-z.h*0.45)/(z.h*0.55);ctx.drawImage(zettelCv,0,y,z.w,4,z.x+w*k*k*1.6,z.y+y-w*k*k*0.6,z.w,4);}ctx.globalAlpha=1;}
+}
+function bueroTick(dt){const g=G;
+  // Ventilator: dreht sich mit Strom, läuft beim Stromausfall langsam aus
+  if(g.fanA==null){g.fanA=Math.random()*7;g.fanW=25;g.lfT=rnd(2,5);g.lfD=0;g.donT=rnd(45,90);g.donK=0;}
+  g.fanW=g.powerOut?Math.max(0,g.fanW-dt*7):Math.min(25,g.fanW+dt*12);g.fanA+=g.fanW*dt;
+  g.donK=Math.max(0,g.donK-dt*0.45);g.lfD=Math.max(0,g.lfD-dt);
+  if(g.powerOut){g.monK=Math.max(0,(g.monK==null?1:g.monK)-dt*0.8);return;}g.monK=1;
+  // Lampe bei wenig Strom: kurze Aussetzer, je leerer desto öfter
+  if(g.lamp&&g.power<20){g.lfT-=dt;if(g.lfT<=0){const z=clamp(g.power/20,0,1);g.lfT=rnd(1.2,3.5)+z*5;g.lfD=rnd(0.07,0.22);
+    tone(118,g.lfD+0.05,{type:'square',gain:0.025,dest:atmoBus});}}
+  // fernes Donnergrollen (ohne Bedeutung für das Spiel)
+  g.donT-=dt;if(g.donT<=0){g.donT=rnd(75,150);g.donK=1;
+    noise(3.4,{freq:85,type:'lowpass',gain:0.55,attack:0.7,dest:atmoBus});noise(1.4,{freq:150,type:'lowpass',gain:0.22,attack:0.06,when:0.35,dest:atmoBus});}
+}
+// Helligkeit der Schreibtischlampe 0..1 (nur Optik)
+function lampeK(){const g=G;if(!g||!g.lamp||g.powerOut)return 0;if(g.lfD>0)return 0.25+0.35*hash(Math.floor(T*40));return 1;}
+function drawBueroLeben(dark){const g=G;if(!IMG.buero)return;const lit=g.lamp&&!g.powerOut,mk=g.powerOut?(g.monK||0):1;
+  ctx.save();
+  // Bildschirm: leuchtet aus eigener Kraft (auch bei Lampe aus), flimmert, Rollbalken, Cursor
+  if(mk>0){const m=MON,fl=(0.93+0.07*Math.sin(T*61)*Math.sin(T*7.3))*((T%7.7)<0.08?0.7:1)*mk;
+    if(g.powerOut){// Röhre geht aus: Bild fällt zu einem Strich zusammen, der verglimmt
+      const sv=Math.max(0.02,Math.pow(mk,4)),hh=m.h*sv;ctx.globalAlpha=Math.min(1,mk*1.4);ctx.drawImage(IMG.buero,m.x,m.y,m.w,m.h,m.x+m.w*(1-Math.sqrt(sv))*0.1,m.y+(m.h-hh)/2,m.w*(1-(1-Math.sqrt(sv))*0.2),hh);
+      ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(150,255,190,'+(0.5*mk*(1-sv))+')';ctx.fillRect(m.x+10,m.y+m.h/2-1.5,m.w-20,3);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
+    else{ctx.globalAlpha=Math.min(1,dark*0.85*fl);ctx.drawImage(IMG.buero,m.x,m.y,m.w,m.h,m.x,m.y,m.w,m.h);ctx.globalAlpha=1;}
+    ctx.save();ctx.beginPath();ctx.rect(m.x,m.y,m.w,m.h);ctx.clip();
+    ctx.fillStyle='rgba(0,0,0,.13)';for(let y=m.y+1;y<m.y+m.h;y+=3)ctx.fillRect(m.x,y,m.w,1);
+    ctx.globalCompositeOperation='lighter';
+    if(!g.powerOut){const ry=m.y+((T*34)%(m.h+30))-15;ctx.fillStyle=verlC(ry-14,ry+14,'rgba(120,255,170,0)','rgba(120,255,170,'+(0.07*fl)+')');ctx.fillRect(m.x,ry-14,m.w,28);
+    if((T%1.1)<0.55){ctx.fillStyle='rgba(110,240,150,'+(0.75*fl)+')';ctx.fillRect(684,397,8,11);}}
+    ctx.restore();
+    // grüner Schein auf Wand, Tischplatte und Tasse
+    ctx.globalCompositeOperation='lighter';
+    let gr=ctx.createRadialGradient(660,396,40,660,410,300);gr.addColorStop(0,'rgba(50,190,110,'+(0.09*fl*(0.5+dark))+')');gr.addColorStop(1,'rgba(50,190,110,0)');ctx.fillStyle=gr;ctx.fillRect(360,110,600,420);
+    ctx.save();ctx.translate(660,478);ctx.scale(1,0.14);gr=ctx.createRadialGradient(0,0,0,0,0,190);gr.addColorStop(0,'rgba(70,210,130,'+(0.16*fl)+')');gr.addColorStop(1,'rgba(70,210,130,0)');ctx.fillStyle=gr;ctx.fillRect(-190,-190,380,380);ctx.restore();
+    ctx.globalCompositeOperation='source-over';}
+  // Dampf über der Tasse (kühlt bis ~3 Uhr ab)
+  const st=clamp(1-g.t/(HOUR*3.2),0,1)*(lit?1:0.3);
+  if(st>0.03){const pf=dampfPuff();
+    for(let i=0;i<3;i++){const ph=T*(RUHIG?0.3:0.8)+i*2.1;
+      for(let s=0;s<14;s++){const k=((s+(T*(RUHIG?0.4:1.1)+i*0.37)%1)/14),x=814+(i-1)*6+Math.sin(ph*1.4+k*4.6+i)*6*k+k*k*18*(g.fanW/25),y=426-k*80,r=5+k*16;
+        ctx.globalAlpha=0.16*st*Math.sin(Math.min(1,k*1.15)*Math.PI)*(0.75+0.25*Math.sin(ph+k*3));ctx.drawImage(pf,x-r,y-r,r*2,r*2);}}
+    ctx.globalAlpha=1;}
+  // Staub im Wind des Ventilators
+  if(g.fanW>2){ctx.fillStyle='rgba(255,235,200,1)';
+    for(let i=0;i<12;i++){const p=(T*0.33*(g.fanW/25)+hash(i+71))%1,a=(hash(i+3)-0.5)*1.9,d=30+p*170;
+      ctx.globalAlpha=Math.sin(p*Math.PI)*(lit?0.32:0.12);ctx.beginPath();ctx.arc(500+Math.cos(a)*d+p*50,400+Math.sin(a)*d*0.55-p*18,1+hash(i+9)*1.2,0,7);ctx.fill();}
+    ctx.globalAlpha=1;}
+  // Donner: Staub rieselt von der Decke
+  if(g.donK>0){ctx.fillStyle='rgba(220,205,180,1)';
+    for(let i=0;i<16;i++){const x=300+hash(i+400)*1100,y=(1-g.donK)*(260+hash(i+41)*320)+hash(i+7)*20;
+      ctx.globalAlpha=Math.min(1,g.donK*2)*(lit?0.45:0.18);ctx.fillRect(x+Math.sin(T*3+i)*3,y,1.6,2.4);}ctx.globalAlpha=1;}
+  ctx.restore();}
+function verlC(y0,y1,a,b){const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(0.5,b);g.addColorStop(1,a);return g;}
 function drawOffice(){
   const g=G;
   ctx.save();ctx.translate(-g.pan,0);X=ctx;if(IMG.buero)drawOfficeImg();else{drawOfficeBase();drawFotos();}ctx.restore();
   // Dunkelheit
-  const dark=g.powerOut?0.93:(g.lamp?0.3:0.78);
+  const lk=lampeK(),dark=g.powerOut?0.93:(g.lamp?0.3+(1-lk)*0.38:0.78);
   ctx.fillStyle=`rgba(0,0,0,${dark})`;ctx.fillRect(0,0,W,H);
   ctx.save();ctx.translate(-g.pan,0);
   // Lampenlicht
   if(g.lamp&&!g.powerOut){ctx.save();ctx.globalCompositeOperation='lighter';const gr=ctx.createRadialGradient(1210,380,10,1210,420,520);
-    gr.addColorStop(0,'rgba(255,220,150,0.35)');gr.addColorStop(1,'rgba(255,220,150,0)');ctx.fillStyle=gr;ctx.fillRect(700,0,1000,720);ctx.restore();
-    ctx.fillStyle='#ffe9b0';ell(1210,362,22,7);}
+    gr.addColorStop(0,`rgba(255,220,150,${0.35*lk})`);gr.addColorStop(1,'rgba(255,220,150,0)');ctx.fillStyle=gr;ctx.fillRect(700,0,1000,720);ctx.restore();
+    ctx.fillStyle=lk<1?`rgba(255,233,176,${0.3+0.7*lk})`:'#ffe9b0';ell(1210,362,22,7);}
+  drawBueroLeben(dark);
   drawDoorLit(60,'L');drawDoorLit(1400,'R');
   if(!g.powerOut){ctx.save();ctx.globalCompositeOperation='lighter';
     for(const[on,x0,dir]of[[g.lightL,60,1],[g.lightR,1400,-1]]){if(!on)continue;const cx=x0+120;
       const sp=ctx.createLinearGradient(0,600,0,720);sp.addColorStop(0,`rgba(150,130,95,${0.3*g.lightFlick})`);sp.addColorStop(1,'rgba(150,130,95,0)');
       ctx.fillStyle=sp;ctx.beginPath();ctx.moveTo(cx-120,600);ctx.lineTo(cx+120,600);ctx.lineTo(cx+120+dir*180,720);ctx.lineTo(cx-120+dir*180,720);ctx.closePath();ctx.fill();}
-    if(g.lamp){ctx.fillStyle='rgba(255,230,170,0.35)';for(let i=0;i<28;i++){const px=1060+hash(i+5)*300+Math.sin(T*0.4+i)*14,py=100+((hash(i+9)*400+T*(6+hash(i)*10))%380);ctx.beginPath();ctx.arc(px,py,1.2+hash(i+2)*1.3,0,7);ctx.fill();}}
+    if(g.lamp){ctx.fillStyle=`rgba(255,230,170,${0.35*lk})`;for(let i=0;i<28;i++){const px=1060+hash(i+5)*300+Math.sin(T*0.4+i)*14,py=100+((hash(i+9)*400+T*(6+hash(i)*10))%380);ctx.beginPath();ctx.arc(px,py,1.2+hash(i+2)*1.3,0,7);ctx.fill();}}
     ctx.restore();}
   if(!g.powerOut){
     lightBtn(BTN.dL,g.doorL,'#e33','TÜR','dL');lightBtn(BTN.lL,g.lightL,'#fff3c0','LICHT','lL');

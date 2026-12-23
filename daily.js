@@ -87,6 +87,8 @@ function glutwerkDaily() {
       </div></div>`;
     document.body.appendChild(w);
     const zu = () => { w.remove(); if (typeof renderGlut === "function") renderGlut("bump"); };
+    if (P && P.fangen) P.fangen(w, L("Tagesbonus", "Daily bonus"), zu); else { w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); }
+    setTimeout(() => { const b = w.querySelector(".dl-btn"); if (b) b.focus({ preventScroll: true }); }, 60);
     w.querySelectorAll("[data-x]").forEach(b => b.onclick = zu);
     w.addEventListener("click", e => { if (e.target === w) zu(); });
   }

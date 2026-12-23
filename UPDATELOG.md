@@ -1,5 +1,21 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-23 – Schwerpunkt B (Tastatur: Willkommens-Fenster, Tagesbonus)
+- `profil.js`: neue gemeinsame Funktion `GlutwerkProfil.fangen(fenster, name, esc)` (Tab bleibt im Fenster, Fokus kehrt zurück, Name für Screenreader, optional Esc). Willkommens-Fenster nutzt sie (bleibt weiterhin nicht wegklickbar).
+- `daily.js`: Tagesbonus-Fenster hat Dialog-Rolle, Fokus auf dem ersten Knopf, Tab bleibt im Fenster, Esc schließt.
+- Getestet auf 1366 und 390 px (Supabase gesperrt): Tab-Durchlauf bleibt im Fenster, Name eingeben → Tagesbonus erscheint, Esc schließt, Karten-Tab zeigt den Bonus; keine Skriptfehler.
+- Offen: Profilbild-Auswahl im Willkommens-Fenster ist per Tab nicht erreichbar (nur 4 Fokus-Ziele).
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Profilbild-Auswahl (`picker` in `profil.js`) per Tastatur bedienbar machen (B).
+2. Foxys Welt: Kopfleiste mit lang.js übersetzen.
+3. Kammerwerk: lang.js einbinden und Texte übersetzen.
+4. Letzter Dreh: im laufenden Spiel auf dem Handy Fehler suchen (A).
+5. Klarwasser oder Mondschein: `__gwMiss` im Spiel durchklicken (A).
+
 ## 2026-12-22 – Schwerpunkt C (Kammerwerk-Erfolge)
 - Kammerwerk hatte nur 3 Erfolge. Neu in `erfolge.js`: „Ersatz bereitgestellt“ (geheim, leicht, einmal aufgelöst werden), „Saubere Arbeit“ (mittel, 5 Kammern in Folge ohne Tod), „Testreihe abgeschlossen“ (schwer, letzte Kammer per Aufzug verlassen), mit `name_en`/`desc_en`. Im Spiel nur drei Zeilen (`erf(...)` in `die()` und `startRide()`), Speicherformat unverändert.
 - Getestet: Skript-Syntax geprüft; Erfolgs-Meldung und Erfolge-Seite auf 1366 und 390 px (3 neue Erfolge werden freigeschaltet, keine Skriptfehler). Das Spiel selbst startet im Container nicht (three.js per CDN gesperrt), die neuen Zeilen sind daher nicht im echten Spiel durchgespielt.

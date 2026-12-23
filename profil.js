@@ -336,6 +336,24 @@ html.gw-calm .gw-av svg *{animation:none!important}
     try { window.dispatchEvent(new CustomEvent("glutwerk-profil")); } catch (e) {}
   }
 
+  /* Tastatur: Tab bleibt im Fenster, Fenster hat einen Namen für Screenreader, Fokus kehrt zurück (optional Esc) */
+  function fangen(w, name, esc) {
+    const vorher = document.activeElement;
+    w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", name);
+    const h = e => {
+      if (!document.body.contains(w)) { document.removeEventListener("keydown", h, true); try { if (vorher && vorher.focus && document.contains(vorher) && vorher !== document.body) vorher.focus({ preventScroll: true }); } catch (x) {} return; }
+      if (e.key === "Escape" && esc) { e.preventDefault(); esc(); return; }
+      if (e.key !== "Tab") return;
+      const f = [...w.querySelectorAll("button, input, a[href], [tabindex='0']")].filter(x => !x.disabled && x.getClientRects().length > 0);
+      if (!f.length) { e.preventDefault(); return; }
+      const first = f[0], last = f[f.length - 1];
+      if (!w.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", h, true);
+  }
+
   /* ---------- Willkommens-Fenster (nur beim allerersten Besuch, nicht wegklickbar) ---------- */
   function willkommen() {
     addCss();
@@ -360,6 +378,7 @@ html.gw-calm .gw-av svg *{animation:none!important}
       <div class="gw-gift">🎁 ${L("Zum Start schenken wir dir Glut für deine ersten Kartenpacks.", "To start you off, here's some Glut for your first card packs.")}</div>
     </div>`;
     document.body.appendChild(w);
+    fangen(w, L("Willkommen bei Glutwerk", "Welcome to Glutwerk"));
     const pk = picker(w.querySelector("#gwPicks"), avFrei()[Math.floor(Math.random() * avFrei().length)].id);
     const input = w.querySelector("#gwName"), go = w.querySelector("#gwGo");
     const err = w.querySelector("#gwErr");
@@ -379,7 +398,7 @@ html.gw-calm .gw-av svg *{animation:none!important}
     setTimeout(() => input.focus({ preventScroll: true }), 80);
   }
 
-  window.GlutwerkProfil = { base: BASE, checkName, pruefeName, nameFrei, nameMsg, NAME_KEYS, NAME_JSON_KEYS, AVATARS, getName, setName, cleanName, getAvatar, setAvatar, avatarHTML, picker, onReady, addCss, get ready() { return ready; } };
+  window.GlutwerkProfil = { base: BASE, checkName, pruefeName, nameFrei, nameMsg, NAME_KEYS, NAME_JSON_KEYS, AVATARS, getName, setName, cleanName, getAvatar, setAvatar, avatarHTML, picker, onReady, addCss, fangen, get ready() { return ready; } };
 
   if (!ready) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", willkommen);

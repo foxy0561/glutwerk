@@ -1862,7 +1862,7 @@ function csEnd(){csAudioReset();const f=CS.onEnd;CS=null;f&&f();}
 function updateCS(dt){
   const sc=CS.list[CS.i];CS.t+=dt;
   for(const[i,[at,fn]]of(sc.ev||[]).entries())if(CS.t>=at&&!CS.fired[i]){CS.fired[i]=1;fn();}
-  if(pDown||csKey){CS.hold+=dt;if(CS.hold>0.9){csSkipped=true;csEnd();return;}}else CS.hold=Math.max(0,CS.hold-dt*2);
+  if(pDown||csKey){CS.hold+=dt;if(CS.hold>0.9){csSkipped=true;csSkipAt=CS.i;csEnd();return;}}else CS.hold=Math.max(0,CS.hold-dt*2);
   if(CS.t>=sc.dur){CS.i++;if(CS.i>=CS.list.length){csEnd();return;}csStartScene();}
 }
 function drawCS(){
@@ -2985,9 +2985,84 @@ const ENDE=[
     // ein Licht fliegt in den Morgen
     const u=clamp((t-3.4)/5,0,1);lightMoth(640+u*360+Math.sin(t*2.2)*30,300-u*230+Math.cos(t*1.7)*16,0.8-0.5*u,t,Math.min(1,(t-3.4)*2)*(1-u*0.7));
    } },
+ // Schritt 19: Morgen. Der erste Bus des Tages hält an der Mondscheinallee – Kreis zur Busfahrt im Intro.
+ { dur:12.5,
+   start(){const b=eb=csBus();csNoise(180,'lowpass',0.05,0.6);if(b){for(let i=0;i<14;i++){const w=0.6+i*0.8+rnd(0,0.4),f=rnd(2700,3800);tone(f,0.07,{gain:0.016,slide:f*1.2,when:w,dest:b});if(hash(i+40)>0.5)tone(f*1.12,0.06,{gain:0.012,slide:f*0.92,when:w+0.09,dest:b});}
+     for(let i=0;i<6;i++)noise(0.14,{freq:150,type:'lowpass',gain:0.06,when:0.3+i*0.5,dest:b});}},
+   ev:[[3.2,()=>{tone(52,3.1,{type:'sawtooth',gain:0.035,attack:2.4,slide:38,dest:eb});noise(3.1,{freq:220,type:'lowpass',gain:0.12,attack:2.4,dest:eb});}],
+       [6,()=>{noise(0.9,{freq:4200,q:0.5,gain:0.06,dest:eb});}],
+       [6.2,()=>{noise(0.5,{freq:2400,q:0.8,gain:0.05,dest:eb});tone(90,0.18,{gain:0.06,when:0.4,dest:eb});}],
+       [6.9,()=>{for(let i=0;i<3;i++)noise(0.12,{freq:180,type:'lowpass',gain:0.12,when:i*0.32,dest:eb});}],
+       [8,()=>{noise(0.45,{freq:2400,q:0.8,gain:0.05,dest:eb});tone(90,0.18,{gain:0.07,when:0.35,dest:eb});}],
+       [8.3,()=>{tone(1568,0.9,{type:'triangle',gain:0.035,dest:eb});tone(1175,1.1,{type:'triangle',gain:0.025,when:0.22,dest:eb});}],
+       [8.6,()=>{tone(40,3.6,{type:'sawtooth',gain:0.04,attack:0.6,slide:78,dest:eb});noise(3.6,{freq:240,type:'lowpass',gain:0.13,attack:0.5,dest:eb});}]],
+   draw(t,k){X=ctx;camPush(640,420,1.02+k*0.04);morgenStrasse(t,k);
+    // Bus: kommt von links, hält, fährt nach rechts weg (x = linke Kante)
+    const ua=clamp((t-3.2)/3,0,1),bx=t<8.6?-760+760*(1-(1-ua)*(1-ua)):0.5*250*(t-8.6)*(t-8.6),door=t<6.2?0:t<6.6?(t-6.2)/0.4:t<8?1:t<8.35?1-(t-8)/0.35:0;
+    // Person: geht vom Theater zur Haltestelle, wartet, steigt ein
+    const wk=clamp(t/3.1,0,1),wke=wk*(2-wk),px=t<6.6?1010+(520-1010)*wke:520-20*clamp((t-6.6)/0.9,0,1),py=t<6.6?575:575+22*clamp((t-6.6)/0.9,0,1);
+    const look=t<3.1?0:t<6?-0.12*clamp((t-3.3)/0.6,0,1):0;
+    const pers=()=>person(px,py,0.45,{walk:wk<1||(t>6.6&&t<7.5)?t*7:0,head:look,col:'#0a0a10',rim:'rgba(255,190,140,0.4)'});
+    if(t<6.6)pers();
+    morgenBus(bx,door,t>8.2,t);
+    if(t>=6.6&&t<7.8){const a=1-clamp((t-7.3)/0.5,0,1);ctx.save();ctx.beginPath();ctx.rect(bx+470,430,60,192);ctx.clip();ctx.globalAlpha=a;pers();ctx.restore();}
+    // Lichtmotte: kommt herunter, kreist an der Haltestelle, fliegt mit dem Bus und steigt in den Morgen
+    if(t>3.6){const tt=t-3.6;let lx,ly;
+      if(t<8.6){const d=clamp(tt/2.6,0,1);lx=900-380*d+Math.cos(tt*1.9)*40*d;ly=120+220*d+Math.sin(tt*2.4)*24;}
+      else{const q=t-8.6;lx=520+Math.cos(5*1.9)*40+bx*0.9+Math.sin(q*3)*16;ly=340+Math.sin(5*2.4)*24-q*q*18+(Math.cos(q*2.2)-1)*10;}
+      lightMoth(lx,ly,0.55,t,Math.min(1,tt*1.5)*(t>11?Math.max(0,1-(t-11)/1.2):1));}
+   } },
 ];
-let csSkipped=false;
-function playEnding(onEnd){playCutscene(ENDE,()=>{if(!csSkipped){if(!save.endeGanz){save.endeGanz=true;persist();}(window.glutwerkErfolg||function(){})('mt-ende');}onEnd&&onEnd();});}
+// Morgen an der Mondscheinallee: Dämmerhimmel, Stadt, das Theater (Schild aus), Haltestelle, nasse Straße
+function morgenStrasse(t,k){X=ctx;
+  const sk=ctx.createLinearGradient(0,0,0,560);sk.addColorStop(0,'#232b48');sk.addColorStop(0.5,'#6a5470');sk.addColorStop(0.85,'#d89a78');sk.addColorStop(1,'#f0c090');ctx.fillStyle=sk;ctx.fillRect(-100,-100,W+200,H+200);
+  for(let i=0;i<14;i++){ctx.fillStyle=`rgba(255,250,235,${(0.5-k*0.45)*hash(i+600)})`;ctx.fillRect(hash(i+610)*W,40+hash(i+620)*170,2,2);}
+  glowAt(300,560,560,0.55+0.25*k,'255,180,120');
+  ctx.fillStyle='rgba(255,230,200,0.12)';for(let i=0;i<3;i++)ell(200+i*380+Math.sin(T*0.05+i)*20,170+i*40,160,10);
+  // ferne Stadt mit letzten Lichtern
+  for(let i=0;i<12;i++){const hw=90+hash(i+640)*70,hx=-80+i*118,hh=110+hash(i+650)*130;ctx.fillStyle='#2c2232';ctx.fillRect(hx,540-hh,hw,hh);
+    for(let j=0;j<4;j++)if(hash(i*7+j+660)>0.72-k*0.25&&hash(i*7+j+670)>0.4+k*0.5){ctx.fillStyle='rgba(255,200,120,.4)';ctx.fillRect(hx+12+(j%2)*36,540-hh+18+(j>>1)*34,10,13);}}
+  // das Theater rechts, Schild dunkel
+  ctx.fillStyle='#2a1c1c';ctx.fillRect(880,300,380,250);ctx.fillStyle='rgba(0,0,0,.25)';for(let y=310;y<550;y+=16)ctx.fillRect(880,y,380,2);
+  ctx.fillStyle='#1a1212';ctx.fillRect(910,318,320,46);ctx.fillStyle='#3c2c24';for(let i=0;i<18;i++)ctx.fillRect(922+i*17,330,11,22);
+  ctx.fillStyle='#0f0a0a';ctx.beginPath();ctx.moveTo(1030,550);ctx.lineTo(1030,450);ctx.arc(1070,450,40,Math.PI,0);ctx.lineTo(1110,550);ctx.fill();
+  for(const wx of[940,1200]){ctx.fillStyle='#120d0d';ctx.fillRect(wx-24,410,48,62);}
+  // Gehweg + Bordstein + Straße
+  ctx.fillStyle='#2a2a30';ctx.fillRect(-100,548,W+200,40);ctx.fillStyle='#45434a';ctx.fillRect(-100,584,W+200,8);
+  const rd=ctx.createLinearGradient(0,592,0,H);rd.addColorStop(0,'#1c1c24');rd.addColorStop(1,'#101016');ctx.fillStyle=rd;ctx.fillRect(-100,592,W+200,H);
+  ctx.save();ctx.globalAlpha=0.22;ctx.fillStyle='#f0b888';ctx.fillRect(-100,600,W+200,5);ctx.restore();
+  for(const[px,pw]of[[180,160],[700,220],[1080,140]]){ctx.save();ctx.translate(px,676);ctx.scale(1,0.16);const g=ctx.createRadialGradient(0,0,4,0,0,pw);g.addColorStop(0,'rgba(240,180,140,.35)');g.addColorStop(1,'rgba(240,180,140,0)');ctx.fillStyle=g;ctx.fillRect(-pw,-pw,pw*2,pw*2);ctx.restore();}
+  for(let i=0;i<4;i++){ctx.fillStyle='rgba(230,220,200,.25)';ctx.fillRect(-60+i*360,650,150,5);}
+  // Haltestelle (wie im Intro)
+  ctx.fillStyle='#555';ctx.fillRect(427,340,6,248);X=ctx;SHADE=true;ctx.fillStyle='#e8c33a';ell(430,330,30,30);SHADE=false;txt('H',430,330,26,'#2a6a2a','center');
+  ctx.fillStyle='#e8e2c8';ctx.fillRect(370,372,120,26);txt('Mondscheinallee',430,385,11,'#222','center');}
+// der erste Bus des Tages (fährt nach rechts, Tür vorn). door 0–1, fahrgast = Silhouette am Fenster
+function morgenBus(x,door,fahrgast,t){X=ctx;ctx.save();ctx.translate(x,0);
+  ctx.fillStyle='rgba(0,0,0,.35)';ell(300,640,320,14);
+  SHADE=true;ctx.fillStyle='#b8a274';rr(0,396,600,226,16);SHADE=false;
+  ctx.fillStyle='#3e5466';ctx.fillRect(0,560,600,22);ctx.fillStyle='#8a7650';ctx.fillRect(0,512,600,6);
+  ctx.fillStyle='rgba(255,230,190,.25)';ctx.fillRect(10,400,580,4);
+  // Fenster (warm erleuchtet)
+  for(let i=0;i<6;i++){const wx=22+i*72;ctx.fillStyle='#2a2420';rr(wx,422,62,78,6);ctx.fillStyle='rgba(255,206,140,.5)';rr(wx+4,426,54,70,4);
+    ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.moveTo(wx+10,426);ctx.lineTo(wx+26,426);ctx.lineTo(wx+8,490);ctx.lineTo(wx+4,490);ctx.fill();}
+  if(fahrgast){ctx.fillStyle='rgba(12,10,14,.85)';ell(22+4*72+30,462,13,15);ctx.fillRect(22+4*72+12,476,36,20);}
+  // Fahrerfenster + Zielanzeige
+  ctx.fillStyle='#2a2420';rr(538,418,56,96,8);ctx.fillStyle='rgba(255,215,160,.42)';rr(542,422,48,88,6);
+  ctx.fillStyle='#1a1410';ctx.fillRect(452,400,140,16);txt('12',572,408,12,'#ffb347','center');
+  // Tür
+  const dw=56*(1-door*0.82);ctx.fillStyle='rgba(255,210,150,.65)';ctx.fillRect(472,424,56,196);
+  ctx.fillStyle='#2a2420';ctx.fillRect(472,424,dw/2,196);ctx.fillRect(528-dw/2,424,dw/2,196);
+  if(door>0)glowAt(500,600,120*door,0.35*door,'255,200,140');
+  ctx.strokeStyle='#1a1612';ctx.lineWidth=2;ctx.strokeRect(472,424,56,196);
+  // Scheinwerfer + Rücklicht
+  ctx.fillStyle='#fff1c8';ell(596,584,6,9);glowAt(610,584,120,0.5,'255,236,190');ctx.fillStyle='#b8221a';ell(4,584,4,8);
+  // Räder
+  for(const wx of[110,450]){ctx.fillStyle='#0c0c0e';ell(wx,624,32,32);ctx.fillStyle='#3a3a40';ell(wx,624,13,13);ctx.strokeStyle='#222';ctx.lineWidth=3;const a=x/32;ln(wx+Math.cos(a)*12,624+Math.sin(a)*12,wx-Math.cos(a)*12,624-Math.sin(a)*12);
+}
+  ctx.restore();}
+let csSkipped=false,csSkipAt=0;
+// die Morgen-Szene (letzte) zählt nicht mit: wer erst dort überspringt, hat das Ende trotzdem ganz gesehen
+function playEnding(onEnd){playCutscene(ENDE,()=>{if(!csSkipped||csSkipAt>=ENDE.length-1){if(!save.endeGanz){save.endeGanz=true;persist();}(window.glutwerkErfolg||function(){})('mt-ende');}onEnd&&onEnd();});}
 // ---- Galerie „Erinnerungen“ ----
 const thumbs={};
 // Einträge der Galerie: 0 = Intro „Wie alles begann“, 1–5 = Fragmente
@@ -4159,13 +4234,18 @@ const MENU_LANT={x:668,y:622,s:0.6},MENU_DRUM_N=8,MENU_MOTH_D=7;
 const menuMem={drum:rnd(5,9),dI:-1,dT:0,moth:rnd(3,6),mT:-1,mS:0,mL:null};
 function menuDrumOn(){return save.fragmente.includes(1);}
 function menuLantOn(){return!!save.endeGanz;}
+const MENU_DRUM_MEL=[523,659,784,659,698,880,784,0];
 function menuMemUpdate(dt){const m=menuMem;
   if(menuDrumOn()){
     if(m.dI<0){m.drum-=dt;if(m.drum<=0){m.dI=0;m.dT=0;}}
     else{m.dT+=dt;const i=Math.floor(m.dT/BEAT);
       if(i>=MENU_DRUM_N){m.dI=-1;m.drum=rnd(18,30);}
-      else if(i>=m.dI){m.dI=i+1;if(AC&&atmoBus){const g=i===MENU_DRUM_N-1?1.3:1;   // gedämpft, wie durch eine Wand
-        noise(0.25,{freq:95,type:'lowpass',gain:0.13*g,dest:atmoBus});tone(58,0.25,{gain:0.06*g,slide:38,dest:atmoBus});}}}}else m.dI=-1;
+      else if(i>=m.dI){m.dI=i+1;if(AC&&atmoBus){const g=i===MENU_DRUM_N-1?1.3:1;
+        if(save.endeGanz){   // nach dem Ende: hell und fröhlich wie bei der Eröffnung 1987 (Anfang der Eröffnungs-Melodie)
+          noise(0.22,{freq:120,type:'lowpass',gain:0.12*g,dest:atmoBus});tone(62,0.25,{gain:0.07*g,slide:40,dest:atmoBus});
+          if(i%2)noise(0.1,{freq:2400,q:0.6,gain:0.035,dest:atmoBus});const n=MENU_DRUM_MEL[i%8];if(n)tone(n,BEAT*0.9,{type:'triangle',gain:0.02,dest:atmoBus});}
+        else{   // gedämpft, wie durch eine Wand
+        noise(0.25,{freq:95,type:'lowpass',gain:0.13*g,dest:atmoBus});tone(58,0.25,{gain:0.06*g,slide:38,dest:atmoBus});}}}}}else m.dI=-1;
   if(menuLantOn()){
     if(m.mT<0){m.moth-=dt;if(m.moth<=0){m.mT=0;m.mS=Math.random();m.mL=menuMothZiel();if(AC&&atmoBus)tone(1568,0.9,{type:'triangle',gain:0.018,dest:atmoBus});}}
     else{m.mT+=dt;if(m.mT>MENU_MOTH_D){m.mT=-1;m.moth=rnd(20,34);}}}else m.mT=-1;}

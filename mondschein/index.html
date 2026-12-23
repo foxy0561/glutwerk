@@ -459,6 +459,9 @@ function drawAnim(kind,x,y,s,o={}){
   bx.save();bx.beginPath();bx.rect(R[0],R[1],R[2],R[3]);bx.clip();
   renderAnim(bx,kind,700,1280,s,o);
   bx.globalCompositeOperation='source-atop';bx.fillStyle=`rgba(0,0,0,${1-bright})`;bx.fillRect(R[0],R[1],R[2],R[3]);
+  // H7: o.unten = Füße dunkler (Licht von oben), o.seite = −1/1 abgewandte Seite dunkler
+  if(o.unten){const gy=bx.createLinearGradient(0,1280-560*s,0,1280);gy.addColorStop(0,'rgba(0,0,0,0)');gy.addColorStop(0.45,'rgba(0,0,0,0)');gy.addColorStop(1,`rgba(0,0,0,${o.unten})`);const y0=Math.round(1280-560*s*0.55);bx.fillStyle=gy;bx.fillRect(Math.round(700-300*s),y0,Math.round(600*s),1280-y0+20);}
+  if(o.seite){const gx=bx.createLinearGradient(700-180*s*o.seite,0,700+180*s*o.seite,0);gx.addColorStop(0,'rgba(0,0,0,0)');gx.addColorStop(1,'rgba(0,0,0,.38)');bx.fillStyle=gx;bx.fillRect(Math.round(700-300*s),Math.round(1280-640*s),Math.round(600*s),Math.round(660*s));}
   bx.globalCompositeOperation='source-over';
   if(o.glowEyes)renderEyes(bx,kind,700,1280,s,o);
   bx.restore();
@@ -607,7 +610,8 @@ function updatePlay(dt){
   if(amb)amb.lg.gain.value=(g.lightL||g.lightR)?0.03:0;
   // Lampe
   if(!g.lamp){g.lampTimer-=dt;if(g.lampTimer<=0){g.lamp=true;SFX.zap();}}
-  g.lightFlick=((g.lightL&&isAt('otto','westdoor'))||(g.lightR&&isAt('eula','eastdoor')))?(Math.random()<0.15?0.3:1):1;
+  // Flackern in festen 55-ms-Schritten statt je Bild (vorher auf 120-Hz-Bildschirmen doppelt so hektisch)
+  g.lightFlick=((g.lightL&&isAt('otto','westdoor'))||(g.lightR&&isAt('eula','eastdoor')))?(hash(Math.floor(T*18)+911)<0.15?0.3:1):1;
   // KI
   for(const k in g.anims){const a=g.anims[k];a.timer+=dt;if(a.timer>=a.iv){a.timer-=a.iv;tryMove(a);if(scene!=='play')return;}}
   // Angriff
@@ -1120,7 +1124,10 @@ function drawDoorLit(x0,side){
     const who=side==='L'?(isAt('otto','westdoor')?'otto':null):(isAt('eula','eastdoor')?'eula':null);
     if(im){
       X.fillStyle='#000';X.fillRect(x0,120,240,480);X.save();X.globalAlpha=b;X.drawImage(im,18,20,240,480,x0,120,240,480);X.restore();
-      if(who){X.save();X.beginPath();X.rect(x0,120,240,480);X.clip();drawAnim(who,x0+120,640,0.95,{bright:0.75*b,look:side==='L'?1:-1});X.restore();}
+      X.save();X.beginPath();X.rect(x0,120,240,480);X.clip();tuerTiefe(x0,side,b);
+      if(who){const tl=g.tl?g.tl[side]:1,po=tuerPose(side,tl);tuerSchatten(x0,side,who,b,po);
+        drawAnim(who,x0+120,640,0.95,Object.assign(po,{bright:0.75*b,unten:0.45,seite:side==='L'?-1:1}));}
+      X.restore();
       // Laibung und Sturz aus dem Bild wieder darüberlegen (Figur steht IM Türrahmen)
       X.save();X.globalAlpha=Math.max(0.6,b);X.drawImage(im,18,20,240,26,x0,120,240,26);
       if(side==='L')X.drawImage(im,232,20,26,480,x0+214,120,26,480);else X.drawImage(im,18,20,26,480,x0,120,26,480);X.restore();
@@ -1132,6 +1139,8 @@ function drawDoorLit(x0,side){
     X.fillStyle='rgba(20,16,14,0.9)';if(side==='L')poly([[x0+240,120],[x0+214,140],[x0+214,600],[x0+240,600]]);else poly([[x0,120],[x0+26,140],[x0+26,600],[x0,600]]);
     const hl=X.createLinearGradient(0,120,0,600);hl.addColorStop(0,'rgba(255,240,200,0.25)');hl.addColorStop(1,'rgba(255,240,200,0)');X.fillStyle=hl;X.fillRect(x0,120,240,480);
     }
+  }else if(!g.powerOut&&g.ta&&g.ta[side]>0){const who=tuerWer(side);   // H7: Augen glühen nach dem Ausschalten kurz nach und gehen dann zu
+    if(who){const q=g.ta[side]/TUER_NACH,po=tuerPose(side,3);po.eyeK=Math.min(1,q*1.6);po.blink=q<0.3?Math.min(1,(0.3-q)/0.12):0;X.save();X.beginPath();X.rect(x0,120,240,480);X.clip();renderEyes(X,who,x0+120,640,0.95,po);X.restore();}
   }else if(g.powerOut&&g.poStage>=1&&side==='L'){
     if(Math.sin(T*9)>-0.2){X.save();X.shadowColor='#ffc233';X.shadowBlur=25;X.fillStyle='#ffc233';ell(x0+95,300,9,9);ell(x0+145,300,9,9);X.restore();}
   }
@@ -1144,7 +1153,45 @@ const HIEBE=[0,.22,.44];
 function tuerZu(sd){const g=G;g.zu[sd]=.9;g.beben=Math.max(g.beben,.35);tone(46,.35,{gain:.22,slide:30});}
 function tuerHieb(sd){const g=G;g.hieb[sd]=0;g.beben=1;g.dellen[sd]=Math.min(5,g.dellen[sd]+1);if(g.dellen[sd]===5)(window.glutwerkErfolg||function(){})('mt-tuer-haelt');for(const w of HIEBE){tone(62,.3,{gain:.3,slide:34,when:w});noise(.25,{freq:900,q:5,gain:.12,when:w});}}
 function druck(k){if(G)G.pr={k,t:.16};}
-function tuerFx(dt){const g=G;g.beben=Math.max(0,g.beben-dt*1.6);for(const k of['L','R']){g.zu[k]=Math.max(0,g.zu[k]-dt);g.hieb[k]+=dt;}if(g.pr&&(g.pr.t-=dt)<=0)g.pr=null;}
+function tuerFx(dt){const g=G;g.beben=Math.max(0,g.beben-dt*1.6);for(const k of['L','R']){g.zu[k]=Math.max(0,g.zu[k]-dt);g.hieb[k]+=dt;}if(g.pr&&(g.pr.t-=dt)<=0)g.pr=null;tuerFigTick(dt);}
+// ---- H7: Figuren an der Tür (nur Optik). g.tl = Sekunden im Türlicht, g.ta = Nachglühen der Augen nach dem Ausschalten ----
+const TUER_NACH=1.7;
+function tuerWer(sd){return sd==='L'?(isAt('otto','westdoor')?'otto':null):(isAt('eula','eastdoor')?'eula':null);}
+function tuerFigTick(dt){const g=G;if(!g.tl){g.tl={L:0,R:0};g.ta={L:0,R:0};g.tw={L:null,R:null};}
+  for(const sd of['L','R']){const who=tuerWer(sd),on=(sd==='L'?g.lightL:g.lightR)&&!g.powerOut;
+    if(on&&who){g.tl[sd]+=dt;g.ta[sd]=0;}else{if(g.tw[sd]&&who===g.tw[sd]&&g.tl[sd]>0.15&&!g.powerOut&&!g.attacker)g.ta[sd]=TUER_NACH;g.tl[sd]=0;g.ta[sd]=who?Math.max(0,g.ta[sd]-dt):0;}
+    g.tw[sd]=on?who:null;}}
+// Haltung im Türlicht: kurz ertappt (Zucken), dann legt die Figur langsam den Kopf schief und schaut herein
+function tuerPose(sd,tl){const d=sd==='L'?1:-1,e=1-Math.exp(-tl*0.9),z=Math.max(0,1-tl*3.5);
+  return{look:d,htilt:d*(0.13*e+Math.sin(T*0.6)*0.015*e)+z*Math.sin(T*46)*0.05,act:0.06+z*0.5,ph:sd==='L'?0:2};}
+// Flurwand im Türlicht: Licht kommt von oben aus dem Büro, Ecken und Boden fallen ab (einmal vorab gemalt, für rechts gespiegelt)
+function maleTuerTiefe(){const w=240,h=480;
+  X.fillStyle=verl(0,0,0,h,'rgba(0,0,0,.45)','rgba(0,0,0,0)','rgba(0,0,0,0)','rgba(0,0,0,.1)');X.fillRect(0,0,w,h);
+  X.fillStyle=verl(0,0,w,0,'rgba(0,0,0,.5)','rgba(0,0,0,.08)','rgba(0,0,0,0)','rgba(0,0,0,.12)');X.fillRect(0,0,w,h);
+  // Sockelleiste und Kante Wand/Boden
+  X.fillStyle='rgba(40,28,18,.55)';X.fillRect(0,344,w,14);X.fillStyle='rgba(255,235,200,.12)';X.fillRect(0,344,w,2);
+  X.fillStyle=verl(0,358,0,378,'rgba(0,0,0,.5)','rgba(0,0,0,0)');X.fillRect(0,358,w,20);
+  // Boden: nach vorn dunkler, feine Dielenfugen mit Fluchtpunkt
+  X.fillStyle=verl(0,358,0,h,'rgba(0,0,0,0)','rgba(0,0,0,.45)');X.fillRect(0,358,w,h-358);
+  X.strokeStyle='rgba(0,0,0,.18)';X.lineWidth=1;for(let i=-3;i<=7;i++){const xb=i*44;ln(120+(xb-120)*0.35,358,xb,h);}
+  // Kratzer und Flecken an der Wand
+  for(let i=0;i<9;i++){const x=hash(i+600)*w,y=60+hash(i+601)*260;fleck(x,y,10+hash(i+602)*22,8+hash(i+603)*14,'rgba(50,36,22,.16)','rgba(50,36,22,0)');}
+  X.strokeStyle='rgba(30,20,12,.22)';for(let i=0;i<6;i++){const x=hash(i+620)*w,y=180+hash(i+621)*150;ln(x,y,x+8+hash(i)*16,y+3);}}
+function tuerTiefe(x0,sd,b){const c=raumBild('tuerTiefe',maleTuerTiefe,240,480);X.save();
+  if(sd==='R'){X.translate(x0+240,120);X.scale(-1,1);}else X.translate(x0,120);X.drawImage(c,0,0);
+  // Lichtsee auf dem Boden und Staub im Lichtstrahl
+  X.globalCompositeOperation='lighter';fleck(150,430,120,34,`rgba(255,225,170,${0.16*b})`,'rgba(255,225,170,0)');fleck(150,40,150,120,`rgba(255,225,170,${0.1*b})`,'rgba(255,225,170,0)');
+  if(!RUHIG){X.fillStyle=`rgba(255,235,200,${0.35*b})`;for(let i=0;i<12;i++){const px=30+hash(i+640)*190+Math.sin(T*0.5+i)*10,py=30+((hash(i+641)*420+T*(5+hash(i+642)*8))%430);X.beginPath();X.arc(px,py,0.9+hash(i+643)*1.1,0,7);X.fill();}}
+  X.restore();}
+// Schatten der Figur an der Flurwand: Licht kommt von der Knopf-Seite, also fällt er zur anderen Seite; zittert mit dem Flackern
+const SILC={};
+function silOf(kind){if(SILC[kind])return SILC[kind];const im=SPRIMG[kind];if(!im||!im.complete||!im.width)return null;const w=Math.max(1,Math.round(SIL_H*im.width/im.height));
+  const m=document.createElement('canvas');m.width=w;m.height=SIL_H;const mx2=m.getContext('2d');mx2.drawImage(im,0,0,w,SIL_H);mx2.globalCompositeOperation='source-in';mx2.fillStyle='#000';mx2.fillRect(0,0,w,SIL_H);
+  const c=document.createElement('canvas');c.width=w+SIL_P*2;c.height=SIL_H+SIL_P*2;const x=c.getContext('2d');
+  x.globalAlpha=0.12;for(let i=0;i<10;i++){const a=i*0.628,r=i%2?7:4;x.drawImage(m,SIL_P+Math.cos(a)*r,SIL_P+Math.sin(a)*r);}x.globalAlpha=0.55;x.drawImage(m,SIL_P,SIL_P);return SILC[kind]=c;}
+function tuerSchatten(x0,sd,who,b,pose){if(KLASSISCH)return;const c=silOf(who);if(!c)return;const{w,h}=sprDims(who),d=sd==='L'?-1:1;
+  X.save();X.beginPath();X.rect(x0,120,240,358);X.clip();
+  X.translate(x0+120+d*(30+(1-b)*14)+Math.sin(T*0.8)*3,598);X.rotate(-d*0.03+(pose.htilt||0)*0.15);X.scale(0.95*1.12,0.95*1.08);X.globalAlpha=0.55*b;silDraw(c,w,h);X.restore();}
 // Bild wackelt kurz; leicht vergrößert, damit am Rand nichts Schwarzes hervorschaut
 function bebenAn(){const b=G.beben;if(b<=.01||RUHIG)return false;const a=b*b*7;ctx.save();ctx.translate(640+Math.sin(T*71)*a,360+Math.cos(T*83)*a);ctx.scale(1+a/300,1+a/300);ctx.translate(-640,-360);return true;}
 function maleTuer(){const w=240,h=480;X.fillStyle=verl(0,0,w,0,'#33383d','#6d747b','#5a6168','#3a3f45');X.fillRect(0,0,w,h);

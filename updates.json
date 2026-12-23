@@ -209,9 +209,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-23T12:16:12+01:00",
-   "n14": 61,
+   "last": "2026-12-23T13:59:24+01:00",
+   "n14": 62,
    "items": [
+    {
+     "d": "2026-12-23",
+     "t": "Den Spielautomaten im eigenen Laden kann man jetzt selbst spielen – Mondfang mit Jackpot und neuem Erfolg; die Steckbriefe der Animatronics sind auf dem Handy besser lesbar",
+     "en": "Moonlight Theater: You can now play the arcade machine in your own place yourself – Moon Catch with a jackpot and a new achievement; the animatronic profiles are easier to read on phones"
+    },
     {
      "d": "2026-12-23",
      "t": "Das Büro lebt – der Bildschirm leuchtet im Dunkeln, Kaffee dampft, der Ventilator weht Staub, die Lampe flackert bei wenig Strom und in der Ferne grollt Donner",
@@ -265,11 +270,6 @@
      "d": "2026-12-21",
      "t": "Fidel lässt jetzt Spielkarten als Spur liegen, das Plüsch-Kaninchen dreht heimlich den Kopf zu dir, und sein Angriff endet mit einem zuknallenden Vorhang",
      "en": "Moonlight Theater: Fidel now leaves playing cards behind as a trail, the plush rabbit secretly turns its head towards you, and his attack ends with the curtain slamming shut"
-    },
-    {
-     "d": "2026-12-21",
-     "t": "Deine Erinnerungen hängen jetzt als Polaroids im Büro, und die Lichtmotte landet manchmal im Menü; Henriks Anrufe und Kameras jetzt auch auf Englisch",
-     "en": "Moonlight Theater: Your memories now hang as polaroids in the office, and the light moth sometimes lands on the menu; Henrik's calls and the cameras are now in English too"
     }
    ]
   },
@@ -297,7 +297,7 @@
   },
   "glutwerk/": {
    "last": "2026-12-23T06:42:30+01:00",
-   "n14": 33,
+   "n14": 32,
    "items": [
     {
      "d": "2026-12-23",
@@ -406,5 +406,5 @@
    ]
   }
  },
- "stand": "2026-12-23T11:16+00:00"
+ "stand": "2026-12-23T12:59+00:00"
 }

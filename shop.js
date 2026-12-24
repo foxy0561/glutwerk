@@ -37,14 +37,16 @@
     { id: "f-e-nacht", de: "Nachtschicht", en: "Night shift", preis: 0, erfolge: ["mt-nacht6", "mt-custom"] },
     { id: "f-e-kiko", de: "Kiko-Krone", en: "Kiko crown", preis: 0, erfolge: ["ki-alle"] },
     { id: "f-e-aqua", de: "Wasserkrone", en: "Water crown", preis: 0, erfolge: ["kw-ziele"] },
-    { id: "f-e-kristall", de: "Kristallhort", en: "Crystal hoard", preis: 0, erfolge: ["dr-kristalle"] },
+    { id: "f-e-kristall", de: "Kristallhort", en: "Crystal hoard", preis: 0, erfolge: ["dr-kristalle"], weg: 1 },
     { id: "f-e-albtraum", de: "Albtraumring", en: "Nightmare ring", preis: 0, erfolge: ["sf-albtraum"] },
-    { id: "f-e-riss", de: "Risswächter", en: "Rift warden", preis: 0, erfolge: ["rw-sammler"] },
+    { id: "f-e-riss", de: "Risswächter", en: "Rift warden", preis: 0, erfolge: ["rw-sammler"], weg: 1 },
     { id: "f-e-leg5", de: "Legendenring", en: "Legend ring", preis: 0, legendaer: 5 },
     { id: "f-e-legalle", de: "Legende der Legenden", en: "Legend of legends", preis: 0, legendaer: 999 },
     { id: "f-sammler", de: "Sammlerkrone", en: "Collector's crown", preis: 0, sammler: 1 },
     { id: "f-x-schnee", de: "Schneekranz", en: "Snow wreath", preis: 1500, event: "weihnachten" },
     { id: "f-x-ei", de: "Ostereirand", en: "Easter egg rim", preis: 1500, event: "ostern" },
+    { id: "f-x-kuerbis", de: "Kürbisrand", en: "Pumpkin rim", preis: 1500, event: "halloween" },
+    { id: "f-x-sonne", de: "Sonnenrand", en: "Sun rim", preis: 1500, event: "sommer" },
   ];
   const FARBEN = [
     { id: "c-orange", de: "Glutorange", en: "Glut orange", preis: 600 },
@@ -60,6 +62,8 @@
     { id: "c-l90", de: "Urfeuer", en: "Primal fire", preis: 0, lv: 90 },
     { id: "c-x-zucker", de: "Zuckerstange", en: "Candy cane", preis: 1500, event: "weihnachten" },
     { id: "c-x-fruehling", de: "Frühlingswiese", en: "Spring meadow", preis: 1500, event: "ostern" },
+    { id: "c-x-spuk", de: "Spukhauch", en: "Spooky haze", preis: 1500, event: "halloween" },
+    { id: "c-x-meer", de: "Meeresbrise", en: "Sea breeze", preis: 1500, event: "sommer" },
   ];
   const TITEL = [
     { id: "t-freund", de: "Glutfreund", en: "Glut friend", preis: 1000 },
@@ -78,6 +82,8 @@
     { id: "t-l99", de: "Ewige Glut", en: "Eternal ember", preis: 0, lv: 99 },
     { id: "t-x-wichtel", de: "Wichtel", en: "Elf", preis: 1200, event: "weihnachten" },
     { id: "t-x-hase", de: "Osterhase", en: "Easter bunny", preis: 1200, event: "ostern" },
+    { id: "t-x-geist", de: "Hausgeist", en: "House ghost", preis: 1200, event: "halloween" },
+    { id: "t-x-sonnig", de: "Sonnenanbeter", en: "Sun lover", preis: 1200, event: "sommer" },
   ];
   /* Rahmen für schwere Spiele-Erfolge: werden automatisch freigeschaltet, sobald die genannten legendären Erfolge da sind */
   const E_LISTE = () => (window.Erfolge && Erfolge.liste) || [];
@@ -122,6 +128,8 @@
       de: "Ostern", en: "Easter", ico: "🐣",
       aktiv: d => { const o = ostern(d.getFullYear()), t = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const diff = Math.round((t - o) / 864e5); return diff >= -14 && diff <= 7; },
     },
+    halloween: { de: "Halloween", en: "Halloween", ico: "🎃", aktiv: d => (d.getMonth() === 9 && d.getDate() >= 24) || (d.getMonth() === 10 && d.getDate() <= 2) },
+    sommer: { de: "Sommerfest", en: "Summer Fest", ico: "☀️", aktiv: d => (d.getMonth() === 6 && d.getDate() >= 18) || (d.getMonth() === 7 && d.getDate() <= 7) },
   };
   function ostern(y) {   // Gaußsche Osterformel
     const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
@@ -241,6 +249,8 @@
 .sh-f-f-l99{animation:shReg 2.4s linear infinite;box-shadow:0 0 0 3px #fff,0 0 0 7px #ff3d00,0 0 24px #ffd54a}
 .sh-f-f-sammler{animation:shPho 2.2s ease-in-out infinite;box-shadow:0 0 0 3px #fff6c4,0 0 0 6px #ffd54a,0 0 0 8px #8a5a00,0 0 16px #ffd54a}
 .sh-f-f-x-schnee{box-shadow:0 0 0 3px #fff,0 0 0 6px #d33a3a,0 0 12px rgba(255,255,255,.8)}
+.sh-f-f-x-kuerbis{box-shadow:0 0 0 3px #ff8a1f,0 0 0 6px #2b1450,0 0 14px #ff8a1f}
+.sh-f-f-x-sonne{animation:shPho 2.6s ease-in-out infinite;box-shadow:0 0 0 3px #fff3a8,0 0 0 6px #ffb52e,0 0 16px #ffd54a}
 .sh-f-f-x-ei{box-shadow:0 0 0 3px #ffd6f0,0 0 0 6px #9be37a,0 0 12px #ffd6f0}
 .sh-f-f-e-keller{box-shadow:0 0 0 3px #b0453a,0 0 0 6px #2b0f0c,0 0 14px #ff5a3a}
 .sh-f-f-e-nacht{animation:shEis 3s ease-in-out infinite;box-shadow:0 0 0 3px #bdb4ff,0 0 0 6px #20174f,0 0 16px #8f7bff}
@@ -252,7 +262,7 @@
 .sh-f-f-e-leg5{animation:shPho 2s ease-in-out infinite;box-shadow:0 0 0 3px #fff,0 0 0 6px #c0c8d8,0 0 0 8px #667,0 0 16px #e8ecff}
 .sh-f-f-e-legalle{animation:shReg 1.8s linear infinite;box-shadow:0 0 0 3px #fff,0 0 0 6px #ffd54a,0 0 0 9px #ff3d00,0 0 26px #ffd54a}
 .sh-c-c-orange{color:#ff8a3b!important}.sh-c-c-eis{color:#8fdcff!important}.sh-c-c-minze{color:#6ff0b0!important}.sh-c-c-rosa{color:#ff7aa8!important}
-.sh-c-c-gold,.sh-c-c-glut,.sh-c-c-regen,.sh-c-c-l20,.sh-c-c-l35,.sh-c-c-l70,.sh-c-c-l90,.sh-c-c-x-zucker,.sh-c-c-x-fruehling{-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;background-size:200% 100%}
+.sh-c-c-gold,.sh-c-c-glut,.sh-c-c-regen,.sh-c-c-l20,.sh-c-c-l35,.sh-c-c-l70,.sh-c-c-l90,.sh-c-c-x-zucker,.sh-c-c-x-fruehling,.sh-c-c-x-spuk,.sh-c-c-x-meer{-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;background-size:200% 100%}
 .sh-c-c-gold{background-image:linear-gradient(90deg,#b8860b,#ffe27a,#b8860b)}
 .sh-c-c-glut{background-image:linear-gradient(90deg,#ff3d00,#ffb347,#ff3d00)}
 .sh-c-c-regen{background-image:linear-gradient(90deg,#f55,#fd5,#5f8,#5df,#a7f,#f55);animation:shText 4s linear infinite}
@@ -261,6 +271,8 @@
 .sh-c-c-l70{background-image:linear-gradient(90deg,#fff,#ffd54a,#ff6aa8,#6ad4ff,#fff);animation:shText 3s linear infinite}
 .sh-c-c-l90{background-image:linear-gradient(90deg,#ff3d00,#ffd54a,#fff,#ffd54a,#ff3d00);animation:shText 2.5s linear infinite}
 .sh-c-c-x-zucker{background-image:linear-gradient(90deg,#e53935,#fff,#e53935,#fff,#e53935);animation:shText 4s linear infinite}
+.sh-c-c-x-spuk{background-image:linear-gradient(90deg,#ff8a1f,#b57cff,#ffd9a0,#ff8a1f);animation:shText 4.5s linear infinite}
+.sh-c-c-x-meer{background-image:linear-gradient(90deg,#35c9e8,#fff,#7ff0ff,#35c9e8);animation:shText 5s linear infinite}
 .sh-c-c-x-fruehling{background-image:linear-gradient(90deg,#9be37a,#ffd6f0,#fff59d,#9be37a);animation:shText 5s linear infinite}
 .sh-prev{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,179,71,.5)}
 .sh-prev .nm{font:800 18px Inter,system-ui,sans-serif}.sh-prev small{display:block;color:#8d96a8;font-size:12px;margin-top:2px}
@@ -369,7 +381,7 @@
     const s = st(), w = wochenAngebot(), aw = ware(w.id);
     const tage = Math.max(1, Math.ceil((w.bis - new Date()) / 864e5));
     const deal = `<div class="sh-deal"><span style="font-size:24px">🏷️</span><div style="flex:1"><b>${esc(L("Angebot der Woche", "Deal of the week"))}: ${esc(name(aw))}</b> <span class="sh-tag">−50%</span><br><small style="color:#c3c9d6">${esc(L(`Noch ${tage} Tag(e). Ab Montag gibt es ein neues Angebot.`, `${tage} day(s) left. A new deal starts on Monday.`))}</small></div></div>`;
-    return vorschauBox() + deal + KATS.map(k => `<div class="sh-sec">${esc(L(k.de, k.en))}</div><div class="sh-grid">${ALLE.filter(x => x.kat === k.k).filter(x => (x.preis || x.lv || x.sammler || x.erfolge || x.legendaer) && (!x.event || evAktiv(x) || frei(s, x)) ).filter(x => x.preis || frei(s, x) || x.lv || x.sammler || x.erfolge || x.legendaer).map(x => itemHtml(x, s)).join("")}</div>`).join("") +
+    return vorschauBox() + deal + KATS.map(k => `<div class="sh-sec">${esc(L(k.de, k.en))}</div><div class="sh-grid">${ALLE.filter(x => x.kat === k.k).filter(x => !x.weg || frei(s, x)).filter(x => (x.preis || x.lv || x.sammler || x.erfolge || x.legendaer) && (!x.event || evAktiv(x) || frei(s, x)) ).filter(x => x.preis || frei(s, x) || x.lv || x.sammler || x.erfolge || x.legendaer).map(x => itemHtml(x, s)).join("")}</div>`).join("") +
       `<div class="sh-note">${esc(L("Die Kosmetik siehst du bei dir und deine Freunde in der Freundesliste (es werden nur die drei ausgerüsteten Stück-Namen als Kürzel an den Server geschickt). Kaufen kostet Glut und lässt sich nicht rückgängig machen. Event-Stücke gibt es nur zur Event-Zeit, gekauft bleiben sie für immer. Einige Stücke bekommst du nur über Level-Belohnungen.", "You see your cosmetics yourself, and your friends see them in the friends list (only the short ids of your three equipped pieces are sent to the server). Buying costs Glut and can't be undone. Event pieces are only sold during the event, but stay yours forever. Some pieces can only be earned through level rewards."))}</div>`;
   }
   function meineHtml() {

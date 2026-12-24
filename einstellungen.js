@@ -319,7 +319,7 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
         <div class="ge-note">${L("Die Spiele haben ihre eigenen Tonregler direkt im Spiel.", "The games have their own sound controls inside the game.")}</div></div>
 
       <div class="ge-sec"><h3>${L("Anzeige", "Display")}</h3>
-        ${window.GlutwerkEvents && GlutwerkEvents.aktuell() ? `<div class="ge-line"><span>${L("Event-Deko (Schnee, Lichter)", "Event decoration (snow, lights)")}</span><input type="checkbox" id="geEv"${GlutwerkEvents.dekoAn() ? " checked" : ""}></div>` : ""}
+        ${window.GlutwerkEvents && GlutwerkEvents.aktuell() ? `<div class="ge-line"><span>${L("Event-Deko (Schnee, Blüten, Lichter …)", "Event decoration (snow, petals, lights …)")}</span><input type="checkbox" id="geEv"${GlutwerkEvents.dekoAn() ? " checked" : ""}></div>` : ""}
         <div class="ge-line"><span>${L("Weniger Animationen", "Fewer animations")}</span><input type="checkbox" id="geCalm"${store(CALM_KEY) === "1" ? " checked" : ""}></div>
         <div class="ge-note">${L("Macht Fenster und Effekte auf der Seite ruhiger. Gut für schwächere Geräte.", "Makes windows and effects on the site calmer. Good for slower devices.")}</div></div>
 

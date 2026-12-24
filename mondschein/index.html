@@ -1279,7 +1279,11 @@ function bueroTick(dt){const g=G;
   if(g.fanA==null){g.fanA=Math.random()*7;g.fanW=25;g.lfT=rnd(2,5);g.lfD=0;g.donT=rnd(45,90);g.donK=0;}
   g.fanW=g.powerOut?Math.max(0,g.fanW-dt*7):Math.min(25,g.fanW+dt*12);g.fanA+=g.fanW*dt;
   g.donK=Math.max(0,g.donK-dt*0.45);g.lfD=Math.max(0,g.lfD-dt);
+  // Teichraum (H9): nasse Fußspuren, solange Kasimir draußen ist; trocknen in ~40 s
+  {const kp=g.anims.kasi.pos;g.nass=kp>=3?Math.min(1,(g.nass||0)+dt*2):Math.max(0,(g.nass||0)-dt/40);}
   if(g.powerOut){g.monK=Math.max(0,(g.monK==null?1:g.monK)-dt*0.8);return;}g.monK=1;
+  // Tropfen aus dem Wasserspeier hört man nur auf CAM 7
+  {const n=Math.floor((T-TE_TROPF.fall)/TE_TROPF.p);if(n!==g.tropfN){g.tropfN=n;if(g.camUp&&g.cam==='pond'&&AC&&atmoBus){const f=rnd(1100,1500);tone(f,0.09,{type:'sine',gain:0.03,slide:f*1.9,dest:atmoBus});tone(f*0.6,0.18,{type:'sine',gain:0.012,when:0.05,dest:atmoBus});}}}
   // Lampe bei wenig Strom: kurze Aussetzer, je leerer desto öfter
   if(g.lamp&&g.power<20){g.lfT-=dt;if(g.lfT<=0){const z=clamp(g.power/20,0,1);g.lfT=rnd(1.2,3.5)+z*5;g.lfD=rnd(0.07,0.22);
     tone(118,g.lfD+0.05,{type:'square',gain:0.025,dest:atmoBus});}}
@@ -1810,6 +1814,131 @@ function raumBuehne(){const o=isAt('otto','stage'),e=isAt('eula','stage'),pS=SHA
   const B=[];for(let i=0;i<=19;i++){B.push([386+i*26.8,86]);}for(let i=0;i<=19;i++)B.push([895-i*26.8,154]);B.push([383,120],[897,120]);
   const st=RUHIG?0:Math.floor(T*2.2);B.forEach(([x,y],i)=>{const h=hash(i+300);let on=h<.12?0:((i+st)%4===0?1:.45);if(i===13)on=Math.sin(T*19)>.3?.8:0;bueBirne(x,y,on*L*.9);});
   SHADE=pS;}
+// ---- Teichraum (H9) ----
+// Gefliester Grottenraum: Mosaik-Krone über dem Teich, Wasserspeier tropft, Unterwasserlampe malt Lichtwellen an die Wand,
+// Nebel über dem Wasser, nasse Fußspuren, wenn Kasimir draußen war. Unbewegtes einmal vorgemalt (RAUM.teich), Kasimir-Stellen wie vorher.
+const TE={x:640,y:530,rx:400,ry:110,wx:370,wy:95};   // Teich: Steinrand (rx/ry) und Wasser (wx/wy)
+const TE_TROPF={x:398,y:332,ziel:458,p:1.9,fall:.32};   // Wasserspeier: Mund, Aufprall, Takt, Fallzeit
+// Fußspuren vom vorderen linken Rand aus dem Bild (Kasimirs Weg zur Lüftung): x, y, Größe, Drehung, links/rechts
+const TE_SPUR=[[372,606,.6,.35,0],[350,626,.66,.45,1],[334,648,.74,.5,0],[300,664,.8,.65,1],[270,688,.88,.7,0],[226,700,.96,.85,1],[196,726,1.04,.9,0]];
+const TE_K3=[330,684];   // Kasimir auf Stufe 3: vorne links am Rand (vorher 820,680 – stand halb unter der Kamera-Karte)
+function teichKrone(x,y,s){X.beginPath();X.moveTo(x-110*s,y+60*s);X.lineTo(x+110*s,y+60*s);X.lineTo(x+128*s,y-58*s);X.lineTo(x+60*s,y);X.lineTo(x,y-92*s);X.lineTo(x-60*s,y);X.lineTo(x-128*s,y-58*s);X.closePath();}
+function teichStein(x,y,rx,ry,h){const c=tint('#4f5a52',(h-.5)*.35);fleck(x+4,y+ry*.7,rx*1.25,ry*.9,'rgba(0,0,0,.55)','rgba(0,0,0,0)');
+  X.fillStyle=verl(0,y-ry,0,y+ry,tint('#8a958a',(h-.5)*.3),c,'#1c221f');ell(x,y,rx,ry,(h-.5)*.4);
+  X.fillStyle='rgba(255,255,240,.08)';ell(x-rx*.25,y-ry*.45,rx*.45,ry*.28);
+  if(h>.55){X.fillStyle='rgba(70,110,50,.55)';ell(x+(h-.7)*rx,y-ry*.55,rx*.45,ry*.25);}}
+function teichBlatt(x,y,s,rot,blume){X.save();X.translate(x,y);X.scale(s,s*.42);X.rotate(rot);
+  X.fillStyle='rgba(0,0,0,.35)';X.beginPath();X.arc(3,5,26,0,Math.PI*1.85);X.lineTo(3,5);X.fill();
+  X.fillStyle=verl(-26,-26,26,26,'#4d7a3c','#2b4a25','#1a3018');X.beginPath();X.arc(0,0,26,0,Math.PI*1.85);X.lineTo(0,0);X.fill();
+  X.strokeStyle='rgba(150,190,110,.3)';X.lineWidth=1.6;for(let i=0;i<7;i++){const a=.3+i*.78;ln(0,0,Math.cos(a)*23,Math.sin(a)*23);}X.restore();
+  if(blume){X.save();X.translate(x+4*s,y-4*s);X.scale(s,s);for(let i=0;i<7;i++){const a=i/7*Math.PI*2;X.fillStyle=i%2?'#a88a90':'#c7aab0';ell(Math.cos(a)*6,Math.sin(a)*3-3,6,3,a);}X.fillStyle='#cfb060';ell(0,-4,3.2,2.2);X.restore();}}
+function maleTeich(){const t=TE;
+  // Rückwand: gealterte türkise Fliesen, oben im Dunkeln
+  X.fillStyle='#0d1716';X.fillRect(0,0,W,H);
+  for(let y=0;y<420;y+=36)for(let x=0;x<W;x+=36){const h=hash(x*.37+y*1.91+40);X.fillStyle=tint(h<.08?'#2c4a4a':'#356059',(h-.5)*.4-.25);X.fillRect(x+1.5,y+1.5,33,33);
+    if(h>.965){X.strokeStyle='rgba(0,0,0,.55)';X.lineWidth=1.2;ln(x+5,y+4+h*20,x+30,y+30-h*8);}}
+  // Zierband mit Wellen
+  X.fillStyle='#173a3f';X.fillRect(0,288,W,28);X.strokeStyle='rgba(170,215,205,.4)';X.lineWidth=3;X.beginPath();for(let x=0;x<=W;x+=6)X.lineTo(x,302+Math.sin(x/22)*6);X.stroke();
+  X.fillStyle='#2a2a20';X.fillRect(0,284,W,4);X.fillRect(0,316,W,4);
+  // Torbogen-Grotte hinter dem Teich mit Mosaik-Krone
+  const ax=640,aw=210,top=70;X.fillStyle='#1d2c2a';X.beginPath();X.moveTo(ax-aw-26,420);X.lineTo(ax-aw-26,top+aw+26);X.arc(ax,top+aw+26,aw+26,Math.PI,0);X.lineTo(ax+aw+26,420);X.fill();
+  X.save();X.beginPath();X.moveTo(ax-aw,420);X.lineTo(ax-aw,top+aw+26);X.arc(ax,top+aw+26,aw,Math.PI,0);X.lineTo(ax+aw,420);X.clip();
+  teichKrone(ax,196,.8);const KR=new Path2D();{const m=[[-110,60],[110,60],[128,-58],[60,0],[0,-92],[-60,0],[-128,-58]];KR.moveTo(ax+m[0][0]*.8,196+m[0][1]*.8);for(const q of m)KR.lineTo(ax+q[0]*.8,196+q[1]*.8);KR.closePath();}
+  const JW=[[ax,196-92*.8+10,'#7a2a2a'],[ax-102,196-58*.8+8,'#2a5a3a'],[ax+102,196-58*.8+8,'#2a5a3a'],[ax,232,'#7a2a2a'],[ax-48,232,'#2a3a6a'],[ax+48,232,'#2a3a6a']];
+  for(let y=top;y<420;y+=9)for(let x=ax-aw;x<ax+aw;x+=9){const h=hash(x*1.3+y*.71+9),k=X.isPointInPath(KR,x+4.5,y+4.5),j=JW.find(q=>Math.abs(q[0]-x-4.5)<9&&Math.abs(q[1]-y-4.5)<9);
+    X.fillStyle=j?tint(j[2],(h-.5)*.3):k?tint(h<.12?'#3a3020':'#7a6830',(h-.5)*.45-.3):tint('#16304a',(h-.5)*.45-(y>300?.25:0));if(h>.97&&!k)X.fillStyle='#0a0e10';X.fillRect(x+.8,y+.8,7.6,7.6);}
+  // Wasserlinien im Mosaik
+  X.fillStyle='rgba(120,170,200,.18)';for(let r=0;r<4;r++)for(let x=ax-aw;x<ax+aw;x+=12){const y=330+r*22+Math.round(Math.sin(x/30+r)*1.5)*12;X.fillRect(x+1,y+1,10,10);}
+  X.fillStyle=verl(0,top,0,420,'rgba(0,0,0,.45)','rgba(0,0,0,0)','rgba(0,0,0,.4)');X.fillRect(ax-aw,top,aw*2,350);
+  X.strokeStyle='rgba(0,0,0,.7)';X.lineWidth=2;X.beginPath();X.moveTo(ax+38,top+4);X.lineTo(ax+52,150);X.lineTo(ax+40,190);X.lineTo(ax+62,250);X.stroke();X.restore();
+  for(let i=0;i<=16;i++){const a=Math.PI+i/16*Math.PI,c=tint('#3e4a44',(hash(i+80)-.5)*.4),x=ax+Math.cos(a)*(aw+13),y=top+aw+26+Math.sin(a)*(aw+13);
+    X.save();X.translate(x,y);X.rotate(a+Math.PI/2);X.fillStyle=verl(0,-12,0,12,tint('#3e4a44',.15),c,'#1a2220');X.fillRect(-20,-12,40,24);X.fillStyle='rgba(0,0,0,.5)';X.fillRect(-20,10,40,2);X.restore();}
+  X.fillStyle='#46534c';X.fillRect(ax-aw-28,412,40,10);X.fillRect(ax+aw-12,412,40,10);
+  // Wasserspeier (steinerner Froschkopf), Moos- und Kalkspur darunter
+  const s=TE_TROPF;X.fillStyle=verl(0,s.y,0,450,'rgba(40,70,40,.5)','rgba(40,70,40,.1)');X.fillRect(s.x-9,s.y,18,450-s.y);
+  X.fillStyle='#5b675f';ell(s.x,s.y-18,28,22);X.fillStyle='#46514a';ell(s.x-14,s.y-36,9,8);ell(s.x+14,s.y-36,9,8);X.fillStyle='#141a17';ell(s.x-14,s.y-36,4,4);ell(s.x+14,s.y-36,4,4);
+  X.fillStyle='#232b26';ell(s.x,s.y-6,13,6);X.fillStyle='rgba(255,255,240,.1)';ell(s.x-8,s.y-28,10,5);
+  // Wasserflecken und Algen über dem Rand
+  for(let i=0;i<14;i++){const x=hash(i+120)*W,w=20+hash(i+121)*50,h=40+hash(i+122)*110;X.fillStyle=verl(0,420-h,0,420,'rgba(20,40,25,0)','rgba(20,45,25,.45)');X.beginPath();X.moveTo(x-w,420);for(let j=0;j<=6;j++)X.lineTo(x-w+j*w/3,420-h*(.4+hash(i*7+j)*.6));X.lineTo(x+w,420);X.fill();}
+  // Wandlampe links (Seerosen-Schale), fast tot
+  X.fillStyle='#2a2620';X.fillRect(168,170,6,40);X.fillStyle=verl(140,0,200,0,'#4a5a40','#7a8a60','#3a4a30');X.beginPath();X.moveTo(140,206);X.quadraticCurveTo(171,236,202,206);X.lineTo(194,200);X.lineTo(148,200);X.closePath();X.fill();
+  // Boden: nasse Fliesen
+  fliesen(640,190,420,H,104,10,'#43554f','#1e2a28');
+  X.fillStyle=verl(0,420,0,H,'rgba(0,0,0,.55)','rgba(0,0,0,.2)','rgba(0,0,0,.5)');X.fillRect(0,420,W,H-420);
+  X.save();X.globalCompositeOperation='lighter';for(let i=0;i<9;i++){const x=hash(i+150)*W,y=470+hash(i+151)*230;if(Math.abs(x-640)<420&&y<660)continue;fleck(x,y,60+hash(i)*70,10+hash(i+3)*8,'rgba(150,200,200,.1)','rgba(150,200,200,0)');}X.restore();
+  // Bank links (für Eltern, lange her)
+  X.save();X.translate(118,470);fleck(0,52,120,16,'rgba(0,0,0,.6)','rgba(0,0,0,0)');X.fillStyle='#2a1c12';X.fillRect(-82,0,8,50);X.fillRect(74,0,8,50);X.fillRect(-78,-48,6,48);X.fillRect(72,-48,6,48);
+  for(const[y,h]of[[-48,10],[-32,10],[-6,9],[6,9]]){X.fillStyle=verl(0,y,0,y+h,'#6a4a30','#3a2618');X.fillRect(-92,y,184,h);}X.fillStyle='rgba(0,0,0,.4)';X.fillRect(-40,-6,30,21);X.restore();
+  // Teich: Schatten, hintere Steine, Wasser, Seerosen, vordere Steine
+  fleck(t.x,t.y+14,t.rx+40,t.ry+30,'rgba(0,0,0,.65)','rgba(0,0,0,0)');
+  const st=(a0,a1)=>{for(let i=0;i<30;i++){const a=a0+(a1-a0)*(i+.5)/30,h=hash(i*3+a0*7+200),f=.5+.5*Math.sin(a);teichStein(t.x+Math.cos(a)*(t.rx-12),t.y+Math.sin(a)*(t.ry-6),(30+h*14)*(.75+.35*f),(13+h*6)*(.7+.5*f),h);}};
+  st(Math.PI,Math.PI*2);
+  X.save();X.beginPath();X.ellipse(t.x,t.y,t.wx,t.wy,0,0,7);X.clip();
+  const g=X.createRadialGradient(t.x,t.y+20,20,t.x,t.y,t.wx);g.addColorStop(0,'#05161b');g.addColorStop(.6,'#0b2e35');g.addColorStop(1,'#16454a');X.fillStyle=g;X.fillRect(t.x-t.wx,t.y-t.wy,t.wx*2,t.wy*2);
+  for(let i=0;i<40;i++){const a=hash(i+300)*7,r=Math.sqrt(hash(i+301));X.fillStyle=`rgba(90,110,95,${.12+hash(i)*.12})`;ell(t.x+Math.cos(a)*r*t.wx*.9,t.y+Math.sin(a)*r*t.wy*.9,5+hash(i+2)*6,2+hash(i+4)*2);}
+  X.fillStyle=verl(0,t.y-t.wy,0,t.y-t.wy+50,'rgba(0,0,0,.6)','rgba(0,0,0,0)');X.fillRect(t.x-t.wx,t.y-t.wy,t.wx*2,50);
+  // Spiegelung von Bogen und Krone im Wasser
+  X.save();X.globalCompositeOperation='lighter';X.fillStyle='rgba(140,120,60,.07)';X.translate(0,t.y*2-4);X.scale(1,-.32);teichKrone(640,1769,.85);X.fill();X.restore();
+  X.restore();
+  for(const[x,y,s,r,b]of[[432,566,1,.4,0],[500,604,.8,2.2,1],[862,520,.9,4.1,0],[908,578,1.05,1.3,1],[552,468,.65,5,0],[960,540,.7,3,0]])teichBlatt(x,y,s,r,b);
+  st(0,Math.PI);
+  X.fillStyle=verl(0,0,W,0,'rgba(0,0,0,.6)','rgba(0,0,0,0)','rgba(0,0,0,0)','rgba(0,0,0,.6)');X.fillRect(0,0,W,H);
+  X.fillStyle=verl(0,0,0,H,'rgba(0,0,0,.65)','rgba(0,0,0,0)','rgba(0,0,0,0)','rgba(0,0,0,.4)');X.fillRect(0,0,W,H);}
+// Unterwasserlampe: brummt ruhig, alle 19,1 s stottert sie kurz (dann leuchten fast nur noch Kasimirs Augen)
+function teichK(){const q=(T+4.2)%19.1;if(q<.9)return q<.1||(q>.3&&q<.38)||q>.8?.55:.08;return .92+.08*Math.sin(T*2.1)*Math.sin(T*.7);}
+let teNebel=null;
+function teichNebel(){if(teNebel)return teNebel;const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(128,32,4,128,32,128);
+  g.addColorStop(0,'rgba(170,205,200,.5)');g.addColorStop(1,'rgba(170,205,200,0)');x.setTransform(1,0,0,.25,0,24);x.fillStyle=g;x.fillRect(0,0,256,256);return teNebel=c;}
+let teFuss=null;
+function teichFuss(){if(teFuss)return teFuss;const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.translate(24,30);
+  for(const[col,o]of[['rgba(0,0,0,.55)',0],['rgba(170,215,210,.5)',-1.2]]){x.fillStyle=col;x.beginPath();x.ellipse(0,o+6,7,8,0,0,7);x.fill();
+    x.beginPath();x.moveTo(-6,o+2);for(const a of[-.75,0,.75]){const ex=Math.sin(a)*18,ey=o-Math.cos(a)*17;x.lineTo(ex-3,ey+2);x.arc(ex,ey,3.2,Math.PI,0);x.lineTo(ex+3,ey+2);}x.lineTo(6,o+2);x.closePath();x.fill();}
+  return teFuss=c;}
+function raumTeich(){const g=G,t=TE,pS=SHADE;SHADE=false;
+  X.drawImage(raumBild('teich',maleTeich),0,0);
+  const K=teichK(),wy=520,stp=g.anims.kasi.pos;
+  // Lichtwellen von der Unterwasserlampe an der Wand und im Bogen
+  X.save();X.globalCompositeOperation='lighter';X.lineCap='round';
+  for(let i=0;i<9;i++){const y0=150+i*30,amp=7+i*1.2,sp=RUHIG?.25:.6;X.strokeStyle=`rgba(120,220,210,${(.035+.012*Math.sin(T*.9+i*1.7))*K*(.5+i/16)})`;X.lineWidth=5+i*1.3;X.beginPath();
+    for(let x=230;x<=1050;x+=30){const y=y0+Math.sin(x/58+T*sp*(1+i*.13)+i)*amp+Math.sin(x/23-T*sp*1.7+i*2)*amp*.45;x===230?X.moveTo(x,y):X.lineTo(x,y);}X.stroke();}
+  fleck(640,300,420,170,`rgba(80,180,175,${.1*K})`,'rgba(80,180,175,0)');
+  // Wandlampe links glimmt kaum noch
+  const wl=.5+.5*Math.sin(T*.8)*Math.sin(T*2.9);fleck(171,214,90,70,`rgba(200,220,150,${.07+.05*wl})`,'rgba(200,220,150,0)');
+  X.restore();
+  X.fillStyle=`rgba(0,6,8,${.55*(1-K)})`;X.fillRect(-60,-60,W+120,H+120);
+  // Wasser: Leuchten von unten, Glanzstreifen
+  X.save();X.beginPath();X.ellipse(t.x,t.y,t.wx,t.wy,0,0,7);X.clip();X.globalCompositeOperation='lighter';
+  fleck(640,560,300,80,`rgba(60,190,180,${.22*K})`,'rgba(60,190,180,0)');fleck(640,575,60,18,`rgba(190,255,240,${.35*K})`,'rgba(190,255,240,0)');
+  for(let i=0;i<14;i++){const u=hash(i+400),v=hash(i+401),x=t.x+(u-.5)*t.wx*1.6+Math.sin(T*.4+i)*20,y=t.y-t.wy*.7+v*t.wy*1.6,w=(20+hash(i+402)*40)*(.6+.4*Math.sin(T*1.3+i*2.1));
+    X.fillStyle=`rgba(160,230,225,${.09*K})`;X.fillRect(x-w,y,w*2,1.6);}
+  X.restore();
+  // Kasimir im Wasser (Stufe 0–2), Wasserlinie um ihn
+  if(stp<=2){X.save();X.beginPath();X.rect(0,0,W,wy+4);X.clip();const off=(useSpr('kasi',{})?[252,228,188]:[222,182,112])[stp],PL=pondLightPos(wy);
+    drawAnim('kasi',640,wy+off,0.8,{bright:.32+.42*K,glowEyes:stp>=1,shadow:false,...(PL?pondLightLook(PL,640):{})});X.restore();
+    X.fillStyle='rgba(0,0,0,.4)';ell(640,wy+16,92,14);X.strokeStyle=`rgba(180,235,230,${.25+.2*K})`;X.lineWidth=2;X.beginPath();X.ellipse(640,wy+5,78+Math.sin(T*2)*3,9,0,0,7);X.stroke();}
+  X.strokeStyle=`rgba(150,220,230,${.18+.14*K})`;X.lineWidth=2;for(let i=0;i<3;i++){const r=((T*30+i*40)%120);X.globalAlpha=1-r/120;X.beginPath();X.ellipse(640,wy+6,40+r,10+r*0.25,0,0,Math.PI*2);X.stroke();}X.globalAlpha=1;
+  // Wasserspeier tropft
+  {const s=TE_TROPF,q=(T%s.p);if(q<s.fall){const k=q/s.fall;X.fillStyle='rgba(190,230,225,.7)';ell(s.x,s.y+(s.ziel-s.y)*k*k,2,3+k*3);}
+   else{const r=(q-s.fall)/1.2;if(r<1){X.strokeStyle=`rgba(180,230,225,${.5*(1-r)})`;X.lineWidth=1.5;X.beginPath();X.ellipse(s.x,s.ziel,4+r*40,1.5+r*9,0,0,7);X.stroke();}}
+   if(q<.5){X.fillStyle='rgba(200,235,230,.5)';ell(s.x,s.y,2.4,1.6+q*3);}}
+  // Seit Nacht 3 treibt etwas Oranges auf dem Wasser
+  if(g.night>=3){const ox=520+Math.sin(T*0.4)*30,oy=wy+25;glowAt(ox,oy,46,.55,'250,160,70');X.fillStyle='#e8903a';ell(ox,oy,14,12);X.fillStyle='rgba(255,220,170,.5)';ell(ox-4,oy-4,5,3);}
+  // Schilf mit Rohrkolben (wiegt sich)
+  const sw=RUHIG?.4:1;for(const[x0,n,sd]of[[238,8,1],[990,7,-1]])for(let i=0;i<n;i++){const bx=x0+i*12+hash(i+x0)*6,by=wy+66+hash(i+x0+3)*10,hh=110+hash(i+x0+5)*70,tx=bx+sd*(6+i*1.5)+Math.sin(T*.9+i*.8)*7*sw,ty=by-hh;
+    X.strokeStyle=i%3?'#2f5a26':'#3d6a2a';X.lineWidth=4-hash(i+x0)*1.5;X.beginPath();X.moveTo(bx,by);X.quadraticCurveTo(bx+sd*2,by-hh*.5,tx,ty);X.stroke();
+    if(i%3===1){X.fillStyle='#4a2e1c';ell(tx,ty+14,4,13,(tx-bx)/hh);}}
+  // Licht aus dem Ende (PLAN.md Schritt 18)
+  const PL=pondLightPos(wy);if(PL)pondLight(PL.x,PL.y,PL.a);
+  // Nasse Fußspuren: kommen, wenn Kasimir den Teich verlassen hat, trocknen langsam
+  const na=g.nass||0;if(na>.02){const f=teichFuss();X.save();X.globalAlpha=Math.min(1,na)*(.55+.45*K);
+    for(const[x,y,s,r,lr]of TE_SPUR){X.save();X.translate(x+(lr?7:-7)*s,y);X.rotate(Math.PI+r);X.scale(s*(lr?-1:1),s*.6);X.drawImage(f,-24,-30);X.restore();}X.restore();}
+  if(stp===3){const[kx,ky]=TE_K3;X.save();X.globalCompositeOperation='lighter';fleck(kx,ky+8,95,16,'rgba(140,200,200,.13)','rgba(140,200,200,0)');X.restore();
+    drawAnim('kasi',kx,ky,0.85,{bright:.3+.35*K,glowEyes:true,...(PL?pondLightLook(PL,kx):{})});
+    const d=(T*1.3)%1;X.fillStyle=`rgba(180,230,225,${.6*(1-d)})`;ell(kx-28,ky-80+d*82,1.8,3);ell(kx+32,ky-90+((d+.45)%1)*92,1.8,3);}
+  // Nebel über dem Wasser
+  const nb=teichNebel(),nsp=RUHIG?.4:1;X.save();X.globalAlpha=.35+.15*K;
+  for(let i=0;i<5;i++){const x=((hash(i+500)*1500+T*(9+i*3)*nsp)%1700)-210,y=wy-30+i*22+Math.sin(T*.3+i)*6;X.drawImage(nb,x-260,y-40,520+i*60,90);}X.restore();
+  SHADE=pS;}
 // Küche (H5): alle ~9 s kommt für einen Augenblick (0,24 s) ein klares Bild durch; nicht bei „Weniger Animationen“ und nicht direkt nach dem Umschalten
 function kuecheBlitz(){return !RUHIG&&G&&G.camGlitch<=0&&(T+1.3)%8.9<0.24;}
 function drawRoom(cam){
@@ -1839,20 +1968,7 @@ function drawRoom(cam){
     X.fillStyle='#1b1b20';ell(400,372,60,14);ell(760,372,44,12);
     if(kuecheBlitz()){X.globalCompositeOperation='color-dodge';X.fillStyle='rgb(150,160,155)';X.fillRect(-60,-60,W+120,H+120);X.globalCompositeOperation='source-over';}
     break;}
-  case'pond':{
-    X.fillStyle='#132022';X.fillRect(0,0,W,H);
-    X.fillStyle='#1c2e30';for(let i=0;i<16;i++)for(let j=0;j<5;j++)X.fillRect(i*82,j*82,78,78);
-    X.fillStyle='#16201f';X.fillRect(0,420,W,300);
-    const wy=520;X.fillStyle='#4a5a50';ell(640,wy+10,400,110);X.fillStyle='#0d3440';ell(640,wy+10,370,95);
-    const st=g.anims.kasi.pos,PL=pondLightPos(wy),kl=PL?pondLightLook(PL,640):{};
-    if(st<=2){X.save();X.beginPath();X.rect(0,0,W,wy+4);X.clip();const off=(useSpr('kasi',{})?[252,228,188]:[222,182,112])[st];drawAnim('kasi',640,wy+off,0.8,{bright:0.7,glowEyes:st>=1,...kl});X.restore();}
-    X.strokeStyle='rgba(150,220,230,.35)';X.lineWidth=2;for(let i=0;i<3;i++){const r=((T*30+i*40)%120);X.beginPath();X.ellipse(640,wy+6,40+r,10+r*0.25,0,0,Math.PI*2);X.stroke();}
-    X.fillStyle='#2f6a32';ell(420,wy+40,30,10);ell(860,wy+20,26,9);
-    if(g.night>=3){X.save();X.shadowColor='#fa4';X.shadowBlur=20;X.fillStyle='#e8903a';ell(520+Math.sin(T*0.4)*30,wy+25,14,12);X.restore();}
-    X.strokeStyle='#3d6a2a';X.lineWidth=4;for(let i=0;i<7;i++){ln(240+i*12,wy+60,230+i*14+Math.sin(T+i)*6,wy-80-i*8);ln(1000+i*12,wy+60,1010+i*10+Math.sin(T+i)*6,wy-70-i*6);}
-    if(PL)pondLight(PL.x,PL.y,PL.a);
-    if(st===3)drawAnim('kasi',820,680,0.85,{bright:0.6,glowEyes:true,...(PL?pondLightLook(PL,820):{})});
-    break;}
+  case'pond':raumTeich();break;
   case'vent':{
     X.fillStyle='#000';X.fillRect(-100,-100,W+200,H+200);
     if(IMG.lueftung)camBg(IMG.lueftung);else{
@@ -4558,7 +4674,7 @@ function drawIntro(){
   if(sceneT>1.5)txt(IS_TOUCH?'Tippen zum Starten':'Klicken zum Starten',640,665,IS_TOUCH?24:20,'#aaa','center');
 }
 function drawNightCard(){
-  if(sceneT>1&&!RAUM.saal)raumBild('saal',maleSpeisesaal);else if(sceneT>1.2&&!RAUM.ostflur)raumBild('ostflur',maleOstflur);else if(sceneT>1.4&&!RAUM.tuer)raumBild('tuer',maleTuer,240,480);else if(sceneT>1.6&&!RAUM.werk)raumBild('werk',maleWerkstatt);else if(sceneT>1.75&&!RAUM.buehne)raumBild('buehne',maleBuehne);else if(sceneT>1.9&&!RAUM.vorhang){raumBild('vorhang',maleVorhang,260,H);raumBild('oben',maleOben,W,170);raumBild('trommel',maleTrommel,200,170);}else fotoVorbereiten();   // Räume vorab malen, damit beim Kamerawechsel nichts ruckelt
+  if(sceneT>1&&!RAUM.saal)raumBild('saal',maleSpeisesaal);else if(sceneT>1.2&&!RAUM.ostflur)raumBild('ostflur',maleOstflur);else if(sceneT>1.4&&!RAUM.tuer)raumBild('tuer',maleTuer,240,480);else if(sceneT>1.6&&!RAUM.werk)raumBild('werk',maleWerkstatt);else if(sceneT>1.75&&!RAUM.buehne)raumBild('buehne',maleBuehne);else if(sceneT>1.9&&!RAUM.vorhang){raumBild('vorhang',maleVorhang,260,H);raumBild('oben',maleOben,W,170);raumBild('trommel',maleTrommel,200,170);}else if(sceneT>2.05&&!RAUM.teich)raumBild('teich',maleTeich);else fotoVorbereiten();   // Räume vorab malen, damit beim Kamerawechsel nichts ruckelt
   X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   const a=Math.min(1,sceneT)*Math.min(1,Math.max(0,2.8-sceneT));ctx.globalAlpha=a;
   txt('12:00 AM',640,320,56,'#fff','center');txt(G.night===7?'Custom Night':'Nacht '+G.night,640,390,32,'#ccc','center');

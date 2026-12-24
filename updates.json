@@ -210,9 +210,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-23T20:17:12+01:00",
-   "n14": 63,
+   "last": "2026-12-24T10:46:11+01:00",
+   "n14": 64,
    "items": [
+    {
+     "d": "2026-12-24",
+     "t": "Abspann mit gemalten Figuren-Kärtchen nach „Das Ende“ in den Erinnerungen, dazu ein Busfahrschein an der Büro-Pinnwand nach dem Ende",
+     "en": "Moonlight Theater: Credits with painted character cards after “The Ending” in Memories, plus a bus ticket on the office board after the ending"
+    },
     {
      "d": "2026-12-23",
      "t": "Otto und Eula an der Tür wirken jetzt echter – Schatten an der Flurwand, Licht von oben, sie zucken ertappt und legen den Kopf schief, und nach dem Ausschalten glühen ihre Augen kurz nach",
@@ -266,11 +271,6 @@
      "d": "2026-12-21",
      "t": "Dein Laden ist jetzt leicht in 3D von schräg oben zu sehen, und jede Sache hat beim Drehen ihre eigene Vorder-, Seiten- und Rückansicht",
      "en": "Moonlight Theater: Your shop is now shown in slight 3D from an angle, and every item has its own front, side and back view when rotated"
-    },
-    {
-     "d": "2026-12-21",
-     "t": "Im Laden ziehst du Sachen jetzt einfach mit Finger oder Maus in den Raum, die Bau-Karten zeigen Bilder, und Gäste reagieren auch beim Tippen auf ihre Sprechblase",
-     "en": "Moonlight Theater: In your shop you now simply drag items into the room by finger or mouse, the build cards show pictures, and guests also respond when you tap their speech bubble"
     }
    ]
   },
@@ -409,5 +409,5 @@
    ]
   }
  },
- "stand": "2026-12-24T08:29+00:00"
+ "stand": "2026-12-24T09:46+00:00"
 }

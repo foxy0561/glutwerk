@@ -210,9 +210,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-24T10:46:11+01:00",
-   "n14": 64,
+   "last": "2026-12-24T12:18:06+01:00",
+   "n14": 65,
    "items": [
+    {
+     "d": "2026-12-24",
+     "t": "Jeder Animatronic erschreckt dich jetzt auf eigene Art – Otto rennt durch die Tür, Eula breitet ihre Flügel aus, Kasimir sprengt das Lüftungsgitter, die Motte löscht das Licht",
+     "en": "Moonlight Theater: Every animatronic now has its own jumpscare – Otto charges through the door, Eula spreads her wings, Kasimir bursts through the vent grate, the Moth puts out the light"
+    },
     {
      "d": "2026-12-24",
      "t": "Abspann mit gemalten Figuren-Kärtchen nach „Das Ende“ in den Erinnerungen, dazu ein Busfahrschein an der Büro-Pinnwand nach dem Ende",
@@ -266,11 +271,6 @@
      "d": "2026-12-21",
      "t": "Im Laden gibt es jetzt jeden Tag ein Gericht des Tages mit doppeltem Trinkgeld, und beim Bauen macht ein neuer Knopf den letzten Schritt rückgängig",
      "en": "Moonlight Theater: Your shop now has a dish of the day with double tips, and a new button undoes your last building step"
-    },
-    {
-     "d": "2026-12-21",
-     "t": "Dein Laden ist jetzt leicht in 3D von schräg oben zu sehen, und jede Sache hat beim Drehen ihre eigene Vorder-, Seiten- und Rückansicht",
-     "en": "Moonlight Theater: Your shop is now shown in slight 3D from an angle, and every item has its own front, side and back view when rotated"
     }
    ]
   },
@@ -409,5 +409,5 @@
    ]
   }
  },
- "stand": "2026-12-24T09:46+00:00"
+ "stand": "2026-12-24T11:18+00:00"
 }

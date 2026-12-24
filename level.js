@@ -36,6 +36,7 @@
     ["/klarwasser/", "klarwasser", "Klarwasser", "Klarwasser"],
     ["/letzter-dreh/", "letzter-dreh", "Letzter Dreh", "Last Spin"],
     ["/mondschein/", "mondschein", "Mondschein-Theater", "Moonlight Theater"],
+    ["/funkenflug/", "funkenflug", "Funkenflug", "Funkenflug"],
     ["/kriminacht/", "kriminacht", "Kriminacht", "Kriminacht"],
     ["/chronicles/", "chronicles", "Chronicles of the Forgotten", "Chronicles of the Forgotten"],
     ["/karten/", "karten", "Kartenspiel & Duelle", "Card game & duels"],

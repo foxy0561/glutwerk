@@ -22,10 +22,10 @@
   const L = window.L || ((de, en) => (LANGNOW === "en" && en != null ? en : de));
 
   /* Alles, was dieser Webseite gehört (localStorage ist auf github.io mit anderen Projekten geteilt) */
-  const PREFIXES = ["glutwerk", "kiko", "td_", "rd_", "ld_", "drako", "ameisenbau", "kammerwerk", "thyrv", "shardfall", "cotf", "chronicles", "klarwasser", "riftward", "mondschein", "kriminacht"];
+  const PREFIXES = ["glutwerk", "kiko", "td_", "rd_", "ld_", "drako", "ameisenbau", "kammerwerk", "thyrv", "shardfall", "cotf", "chronicles", "klarwasser", "riftward", "mondschein", "kriminacht", "funkenflug"];
   const KEEP = ["glutwerk-device", "glutwerk-tags", "glutwerk-lang", "glutwerk-cards-vol", "glutwerk-cards-mute", "glutwerk-calm", "glutwerk-events-off",
     "ld_settings", "ld_muted", "drako-vol", "drako-cfg", "drako-keybinds-v2", "ameisenbau-snd", "ameisenbau-opts",
-    "td_audio", "td_display", "rd_music_track", "rd_music_muted", "thyrv-lang", "mondschein_lautstaerke", "mondschein_figurstil"];
+    "td_audio", "td_display", "rd_music_track", "rd_music_muted", "thyrv-lang", "mondschein_lautstaerke", "mondschein_figurstil", "funkenflug.lang"];
   const IDB_NAMES = ["chronicles_of_the_forgotten"];
 
   const ACC = "glutwerk-acc";   // Konten-Verwaltung (Liste + Zwischenspeicher): nie in Sicherung, nie beim Zurücksetzen

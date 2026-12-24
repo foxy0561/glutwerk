@@ -1,0 +1,127 @@
+# Funkenflug – Architektur & Plan
+
+Arbeitstitel: **Funkenflug** (EN: *Sparkflight*). Ein junger Drache fliegt durch das schwebende Reich
+**Nebelhorst** und holt die vier Elementar-Siegel zurück, die der **Aschenkönig Vorrak** gestohlen hat.
+Alle Namen, Figuren und Welten sind neu erfunden.
+
+## 1. Technik
+
+| Thema | Entscheidung |
+|---|---|
+| Rendering | three.js r170 als Datei in `lib/three.module.min.js`, eingebunden über eine Import-Map. Kein CDN. |
+| Code | Reine ES-Module ohne Build-Schritt → läuft direkt auf GitHub Pages im Unterordner (`/funkenflug/`). |
+| Grafik | Prozedural: Drachen, Gegner, Gelände, Bäume aus Grundformen. Keine Bild- oder Modelldateien nötig. |
+| Speichern | `localStorage` (Schlüssel `funkenflug.slot.1` bis `.3`): Drache, Kristalle, Siegel, Elemente, Erfolge, Einstellungen. Nur ein zufälliger Spitzname wie „Glutpfote-37“, keine echten Namen. |
+| Sprache | `js/i18n.js`, Deutsch/Englisch, wenig Text, viele Symbole. |
+| Ton | Kleine Synth-Effekte per WebAudio, keine Audiodateien. |
+
+### Module
+
+```
+index.html          Canvas, UI-Container, Import-Map
+css/style.css       Oberfläche, Touch-Steuerung
+lib/                three.module.min.js, peerjs.min.js (+ Lizenzen)
+js/main.js          Start, Bildschirme (Titel, Editor, Spiel, Pause), Spielschleife
+js/i18n.js          Texte DE/EN
+js/save.js          Spielstand, Spitznamen-Generator
+js/dragon.js        baut den Drachen aus einer Konfiguration (Editor, Spieler, Mitspieler)
+js/editor.js        Drachen-Editor mit 3D-Vorschau
+js/input.js         Tastatur+Maus, Gamepad, Touch → ein gemeinsamer Eingabezustand
+js/player.js        Bewegung: laufen, springen, gleiten, fliegen, rammen, Atem
+js/breath.js        Atem-Geschosse und Partikel je Element
+js/worlds.js        Welt-Daten (Stimmung, Gelände, Gegner, Boss) und Welt-Aufbau
+js/enemies.js       Gegnertypen, Bosse, KI
+js/net.js           Mehrspieler-Transport (PeerJS online, BroadcastChannel lokal zum Testen)
+js/achievements.js  Erfolge
+js/audio.js         Sound-Effekte
+```
+
+## 2. Welten
+
+| # | Welt | Stimmung | Gegner | Boss (Schwäche) | Belohnung |
+|---|---|---|---|---|---|
+| 0 | **Nebelhorst** (Hauptwelt) | Wiesen-Insel im Abendnebel, 4 Portale, Arena in der Mitte | wenige | **Aschenkönig Vorrak** (wechselt) – braucht 4 Siegel | Ende / Erfolg |
+| 1 | **Moosflüsterwald** | dichter grüner Wald, Glühpilze | Stachler, Panzerkäfer | **Borkenhüter** (Feuer) | Erd-Atem |
+| 2 | **Glutinsel** | schwarzer Fels, Lavasee, Vulkan | Stachler, Glutflatterer | **Magmakröte** (Erde) | Eis-Atem |
+| 3 | **Frostkluft** | Eisschlucht, Eiszapfen, Schnee | Panzerkäfer, Frostflatterer | **Eiszahnwurm** (Feuer) | Blitz-Atem |
+| 4 | **Wolkenzinn** | schwebende Inseln über Wolken, kein Boden | Flatterer | **Sturmgreif** (Blitz) | 4. Siegel |
+
+Jede Welt hat: Kristalle (am Boden und hoch in der Luft → Fliegen lohnt sich), Truhen, ein **Runen-Rätsel**
+(drei Runensteine, jeder will ein bestimmtes Element; alle drei aktiv → Schatztruhe erscheint) und einen Boss.
+Portal *n* öffnet sich mit *n−1* Siegeln. Gegner sind gegen bestimmte Elemente schwach (doppelter Schaden);
+Panzer bricht nur durch Rammen oder Erd-Atem.
+
+## 3. Steuerung
+
+| Aktion | Tastatur/Maus | Gamepad | Handy |
+|---|---|---|---|
+| Bewegen | WASD / Pfeile | linker Stick | linker Joystick |
+| Kamera | Maus (Klick = Maus fangen) | rechter Stick | rechte Bildschirmhälfte ziehen |
+| Springen / Gleiten (halten) / Steigen | Leertaste | A | ⤒ |
+| Fliegen an/aus | F | RB | 🪽 |
+| Sinken (im Flug) | C / Strg | LT | – |
+| Rammen | Umschalt / rechte Maustaste | B | 💥 |
+| Atem | E / linke Maustaste | X / RT | 🔥 |
+| Element wechseln | Q / Mausrad | Y | ↻ |
+| Pause | Esc / P | Start | ⏸ |
+
+Fliegen kostet Flugkraft (Leiste), die sich am Boden auflädt. Gleiten ist kostenlos.
+
+## 4. Netzwerk (bis 4 Spieler)
+
+* **Topologie:** Stern, der Gastgeber ist die Autorität (Host). Kein eigener Server nötig.
+* **Transport:** WebRTC-Datenkanäle über PeerJS. Nur der Verbindungsaufbau (Signalisierung) läuft über den
+  öffentlichen PeerJS-Vermittlungsserver; die Spieldaten gehen direkt von Browser zu Browser.
+  Die Bibliothek selbst liegt im Repo. Zum Testen gibt es `?net=local` (BroadcastChannel zwischen Tabs).
+* **Raumcode:** 5 Zeichen, z. B. `K7QXM`. Host-Peer-ID = `funkenflug-K7QXM`. Einladungslink: `…/funkenflug/?room=K7QXM`.
+* **Nachrichten (JSON):**
+
+| Richtung | Typ | Inhalt |
+|---|---|---|
+| Gast → Host | `hello` | Spitzname, Drachen-Konfiguration |
+| Host → Gast | `welcome` | Spieler-Slot, aktuelle Welt, Weltzustand (eingesammelte Kristalle, Truhen, Runen) |
+| Host → alle | `join` / `leave` | Spieler kommt/geht (mit Drachen-Konfiguration → jeder sieht die selbst gebauten Drachen) |
+| alle → Host | `ps` (15/s) | eigene Position, Blickrichtung, Modus, Atem |
+| Host → alle | `pss` (15/s) | alle Spielerpositionen |
+| Host → alle | `es` (10/s) | Gegnerpositionen und Lebenspunkte |
+| Gast → Host | `act` | Wunsch-Aktion: Treffer, Aufheben, Truhe, Rune, Reise |
+| Host → alle | `ev` | bestätigtes Ereignis: Kristall weg, Gegner besiegt, Rune an, Boss besiegt, Weltwechsel |
+
+* **Regeln:** Der Host simuliert Gegner und entscheidet über Ereignisse. Jeder Spieler bewegt seinen eigenen
+  Drachen selbst (kein Verzögerungsgefühl) und erleidet Schaden nur lokal. Gegner-Schüsse werden als Ereignis
+  verteilt und überall simuliert. Eingesammeltes zählt für **alle** im Raum (Fokus auf Zusammenspielen).
+  Betritt jemand ein Portal, reist die ganze Gruppe.
+* Im Einzelspiel ist man einfach Host ohne Gäste – derselbe Code-Pfad.
+
+## 5. Stufen
+
+1. Drachen-Editor + Speichern
+2. Bewegung: laufen, springen, gleiten, fliegen, rammen, Atem; Kamera; alle drei Eingabearten
+3. Gegner + Boss + Schaden
+4. Welten, Portale, Kristalle, Truhen, Rätsel, Erfolge
+5. Mehrspieler
+
+## 6. Einbau in Glutwerk
+
+Ordner `funkenflug/` unverändert ins Glutwerk-Repo kopieren und auf der Launcher-Seite auf
+`funkenflug/index.html` verlinken. Lokal testen mit `node serve.js` → http://localhost:8080
+
+## Update 2: Grafik, Nahkampf, Gegner, Bosse, Geschichte
+
+- **gfx.js**: ACES-Tone-Mapping, weiche Schatten (Sonne folgt dem Spieler), Bloom über `lib/addons/` (EffectComposer), Stimmungs-Partikel je Welt. Qualität hoch/niedrig im Pausemenü (Handy startet mit niedrig).
+- **worlds.js**: Welt entsteht aus Orten (Start, Portale, Truhen, Rätsel, Boss-Arena) und Wegen dazwischen. Kristalle liegen als Spuren auf Wegen und als Bögen über Plattform-Treppen, große Kristalle (5er) auf Belohnungsplattformen, Kisten/Vasen (zerbrechlich) an Wegen und Truhen, Gegnerlager an Wegen.
+- **Nahkampf (player.js)**: Kralle → Kralle → Schwanzwirbel, Springen+Angriff = Aufwärtshieb (schleudert hoch), Luft-Krallen (jonglieren, bis 3), Ducken+Angriff in der Luft = Stampfer. Ziel-Magnet, Hit-Stop, Kamerawackeln.
+- **Gegner (enemies.js)**: krabbler, hopser, stachler (Anlauf), grunz (Keule mit Warnfächer), panzer, werfer (Bombe mit Warnkreis), flatter. Rückstoß, Hochschleudern, Betäubung, Sterbe-Animation.
+- **Bosse**: Intro-Brüllen, 3 Phasen (66 %/33 %), Zielwahl (wer zuletzt traf), Angriffe nach Abstand ohne Wiederholung, Schwächemomente nach Sprung/Sturzflug.
+- **hazards.js**: Event `hz` {k: circle|arc|line}. Jeder Client prüft nur seinen eigenen Drachen.
+- **story.js**: Intro (5 Bilder, überspringbar), Mentorin Ahnin Brasa im Hub, Boss-Titelkarten, Ende.
+- Netz: Spielerzustand hat jetzt 10 Werte (+ Animation), Gegner-Schnappschuss 13 Werte (+ Animation, Angriff, Phase).
+
+## Update 3: Hornsturm, Spielstände, Übung, Weltflug
+
+- **Hornsturm** (player.js): Taste halten = Dauerlauf mit gesenkten Hörnern (Tempo 19, lenkbar, Springen möglich). Prallt an Wänden und Bossen ab (`bonk`). Treffer nur am Hornpunkt 1,3 m vor dem Kopf (main.js `onRam`).
+- **Spielstände** (save.js): 3 Plätze `funkenflug.slot.N`, aktiver Platz in `funkenflug.meta`. Alter Spielstand wird in Platz 1 übernommen. Titel: Weiterspielen / Neues Spiel / Laden (mit Löschen).
+- **Glutnest** (tutorial.js): Übungsinsel mit 7 Schritten (laufen, springen, gleiten, Krallen an Strohpuppen, Kistenwand nur per Hornsturm, Feuerschale, Portal). Danach Intro-Geschichte, dann Nebelhorst.
+- **Fliegen** erst nach dem ersten Boss (`save.canFly`).
+- **Weltflug**: Beim Portal fliegt der Drache davon (Blende), in der neuen Welt fliegt er von hinten ein und landet.
+- **Beine** (dragon.js): Hüfte im Bauch, Oberschenkel, Knie, Unterschenkel, Fuß mit Krallen.

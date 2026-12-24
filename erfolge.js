@@ -31,12 +31,15 @@
   const gw = () => json("glutwerk-glut-state", {}) || {};
   const cards = () => json("glutwerk-cards", {}) || {};
   const lvl = () => (json("glutwerk-level", {}) || {}).lv || 1;
+  // Funkenflug: 3 Speicherplätze, einer davon muss die Bedingung erfüllen
+  const ff = f => [1, 2, 3].some(n => { const s = json("funkenflug.slot." + n, null); try { return !!(s && s.stats && f(s)); } catch (e) { return false; } });
   const hat = id => !!(json("glutwerk-erfolge", {}) || {})[id];
 
   const SPIELE = {
     glutwerk: { name: "Glutwerk", c: ["#ff6a2b", "#ffb347"] },
     "letzter-dreh": { name: "Letzter Dreh", c: ["#5a0f12", "#e3443a"] },
     mondschein: { name: "Mondschein-Theater", c: ["#141030", "#e3b341"] },
+    funkenflug: { name: "Funkenflug", c: ["#3b3f9a", "#ff8a3c"] },
     kiko: { name: "Kiko Hüpft", c: ["#ff5f6d", "#ffc371"] },
     ameisenbau: { name: "Ameisenbau", c: ["#8e5a2b", "#d4a056"] },
     klarwasser: { name: "Klarwasser", c: ["#0f6e7a", "#f0b357"] },
@@ -69,6 +72,13 @@
     { id: "gw-duell25", spiel: "glutwerk", stufe: "schwer", name: "Duellmeister", desc: "Gewinne 25 Kartenduelle.", name_en: "Duel Master", desc_en: "Win 25 card duels.", check: () => num("glutwerk-duell-siege") >= 25 },
     { id: "gw-alle-gegner", spiel: "glutwerk", stufe: "schwer", name: "Alle bezwungen", desc: "Besiege jeden Gegner im Kartenduell mindestens einmal.", name_en: "All Defeated", desc_en: "Beat every card duel opponent at least once." },
     { id: "gw-feedback", spiel: "glutwerk", stufe: "leicht", geheim: true, name: "Danke!", desc: "Schick dem Entwickler Feedback.", name_en: "Thank You!", desc_en: "Send the developer feedback." },
+
+    // ---------- Funkenflug ----------
+    { id: "ff-nest", spiel: "funkenflug", stufe: "leicht", name: "Geschlüpft", desc: "Schließ die Übung im Glutnest ab.", name_en: "Hatched", desc_en: "Finish the training in the Ember Nest.", check: () => ff(s => s.tutorialDone && s.crystals > 0) },
+    { id: "ff-boss", spiel: "funkenflug", stufe: "mittel", name: "Flügge", desc: "Besiege deinen ersten Boss und lerne fliegen.", name_en: "Fledged", desc_en: "Defeat your first boss and learn to fly.", check: () => ff(s => s.stats.bosses >= 1) },
+    { id: "ff-hort", spiel: "funkenflug", stufe: "mittel", name: "Kristallhort", desc: "Sammle 400 Kristalle.", name_en: "Crystal Hoard", desc_en: "Collect 400 crystals.", check: () => ff(s => s.crystals >= 400) },
+    { id: "ff-siegel", spiel: "funkenflug", stufe: "schwer", name: "Vier Siegel", desc: "Hol alle vier Elementar-Siegel zurück.", name_en: "Four Seals", desc_en: "Recover all four elemental seals.", check: () => ff(s => s.sigils.length >= 4) },
+    { id: "ff-vorrak", spiel: "funkenflug", stufe: "legendaer", name: "Nebelhorst ist frei", desc: "Besiege den Aschenkönig Vorrak.", name_en: "Mistperch Is Free", desc_en: "Defeat the Ash King Vorrak.", check: () => ff(s => s.victory) },
 
     // ---------- Letzter Dreh ----------
     { id: "ld-schein", spiel: "letzter-dreh", stufe: "leicht", name: "Unterschrieben", desc: "Unterschreib einen Schuldschein.", name_en: "Signed", desc_en: "Sign a promissory note." },

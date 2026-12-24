@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b1430">
+<title>Funkenflug</title>
+<meta name="description" content="3D-Drachenabenteuer im Browser: Bau deinen eigenen Drachen, erkunde fünf Welten und besiege Bosse, allein oder mit bis zu 3 Freunden.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Glutwerk">
+<meta property="og:title" content="Funkenflug – Glutwerk">
+<meta property="og:description" content="3D-Drachenabenteuer im Browser: Bau deinen eigenen Drachen, erkunde fünf Welten und besiege Bosse, allein oder mit bis zu 3 Freunden.">
+<meta property="og:url" content="https://foxy0561.github.io/glutwerk/funkenflug/">
+<meta property="og:image" content="https://foxy0561.github.io/glutwerk/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Funkenflug – Glutwerk">
+<meta name="twitter:description" content="3D-Drachenabenteuer im Browser: Bau deinen eigenen Drachen, erkunde fünf Welten und besiege Bosse, allein oder mit bis zu 3 Freunden.">
+<meta name="twitter:image" content="https://foxy0561.github.io/glutwerk/og.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.json">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js", "three/addons/": "./lib/addons/" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="loading" class="screen show"><div class="logo">🐉</div><div class="spinner"></div></div>
+  <div id="title" class="screen"></div>
+  <div id="editor" class="screen"></div>
+  <div id="hud" class="hidden"></div>
+  <div id="pause" class="screen"></div>
+  <div id="fade"></div>
+  <div id="story"></div>
+  <div id="toasts"></div>
+  <div id="touch" class="hidden"></div>
+</div>
+<script src="lib/peerjs.min.js"></script>
+<script type="module" src="js/main.js"></script>
+<script src="../erfolge.js"></script>
+</body>
+</html>

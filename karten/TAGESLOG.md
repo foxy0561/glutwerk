@@ -1,3 +1,8 @@
+## 2026-12-24
+- Neu (gesamt 216): **Ameisenlarve** (Ameisenbau, common, Wesen, 2 Leben, Passiv Wachstum, Knabbern 1/1; Ameisenbau 15 → 16, Lebenszyklus fehlte) und **Level-Aufstieg** (Glutwerk, common, Zauber 2 Energie: Wesen heilt 3 und macht dauerhaft +1 Schaden; passt zum Level-Feature; Glutwerk 16 → 17). Eigene SVGs, EN-Texte in en.js. Nur 2 Karten, Kiko-Set (14) bewusst nicht angefasst (Spiel liegt in fremdem Repo, Sprites unbekannt).
+- Computer-Decks: „Ameisenvolk“ Heiltrank → Ameisenlarve, „Nebelwald“ 1. Gifttrank → Level-Aufstieg. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 316:283 bzw. 290:309. Screenshot PC geprüft, keine Konsolenfehler.
+- Keine Karten überarbeitet. Grafik geprüft: Ameisenlarve, Level-Aufstieg.
+
 ## 2026-12-23
 - Neu (gesamt 214): **Duftspur** (Ameisenbau, common, Zauber 2 Energie: ziehe 2; Ameisenbau hatte keinen Ziehzauber; Ameisenbau 14 → 15) und **Schildprojektor** (Riftward, common, Wesen, 2 Leben + Startschild, Lichtfunke 1/1, Schildwelle 2/2 mit Schild; Riftward 14 → 15). Eigene SVGs, EN-Texte inkl. Angriffe in en.js. Rissalarm (Alle 1 + Ziehen) verworfen: identisch mit Glutstaub.
 - Computer-Decks: „Ameisenvolk“ Türchen → Duftspur, „Turmwacht“ Bollwerk → Schildprojektor. Sim 600 Spiele PC: 0 Fehler, Siege 298:298. Screenshots PC + Handy ohne Konsolenfehler.
@@ -97,16 +102,18 @@
 ## 2026-12-06
 - Riftward 4 → 6 Karten: Reparaturdrohne, Regenerator.
 
-## Ideen für kommende Tage (Stand 12-20: Riftward 14, Kammerwerk 13, Mondschein 12, Drako 14, Ameisenbau 14, Glutwerk 14)
+## Ideen für kommende Tage (Stand 12-24: Ameisenbau 16, Glutwerk 17; Stand 12-20: Riftward 14, Kammerwerk 13, Mondschein 12, Drako 14, Ameisenbau 14, Glutwerk 14)
 1. Riftward (12): Gott-Turm (legendär) oder Eisturm mit neuer Mechanik; Taverne als Ort (braucht neuen Ort-Effekt).
 2. Glutwerk-Set (11): Ort „Die Esse“ (neuer Ort-Effekt nötig) oder Karte zu Erfolgen/Wochenbonus; Computer-Deck mit Glutwerk-Karten.
 3. Drako (11): Drachentempel als Ort, Lavasäule; Kammerwerk (12): Lift (Zauber), Energiekugel.
 4. Drako-Epic neu rendern (Playwright + three.js aus drako_models.glb); (Dreieck im Drachenkristall: erledigt 12-19).
+4a. Kiko-Set (14) mit Spielfiguren auffüllen (Flagge/Ziel), wenn Sprites erreichbar; Kammerwerk-Zauber „Notaus“/Lagerroboter.
+4c. Shop-Karte (Glutwerk), Freunde-Karte mit neuem Effekt.
 4b. Mehr Computer-Decks mit Riftward-/Glutwerk-Karten (z. B. „Rissfront“).
 5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.
 
 ## Grafik geprüft (bisher)
-Duftspur, Schildprojektor (12-23). Glutfreund, Doppel-XP (12-22). Überwachungskamera, Ausgangsaufzug (12-21). Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus, EMP-Turm, Lavasäule, Drako-Set (siehe 12-18), Ameisensäure, Funkenfuchs, Drachenkristall. Shardfall-Türme/Gegner (12-20). Als Nächstes: Kiko-Karten, restliche Shardfall-Gegner.
+Ameisenlarve, Level-Aufstieg (12-24). Duftspur, Schildprojektor (12-23). Glutfreund, Doppel-XP (12-22). Überwachungskamera, Ausgangsaufzug (12-21). Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus, EMP-Turm, Lavasäule, Drako-Set (siehe 12-18), Ameisensäure, Funkenfuchs, Drachenkristall. Shardfall-Türme/Gegner (12-20). Als Nächstes: Kiko-Karten, restliche Shardfall-Gegner.
 
 ## Offene Probleme
 - Drako-Karte (Epic): Grafik `fig/drako.webp` schwach, neu rendern aus glb.

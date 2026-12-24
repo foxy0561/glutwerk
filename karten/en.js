@@ -68,6 +68,8 @@ window.CARDS_EN = {
   "ameisensaeure": ["Formic Acid", "One squirt is enough. Almost anything dissolves."],
   "gw-fuchs": ["Spark Fox", "Wherever its tail brushes by, it stays warm."],
   "gw-freund": ["Ember Friend", "Together, the fire lasts longer."],
+  "ameisenlarve": ["Ant Larva", "Small and hungry today. A worker tomorrow."],
+  "gw-level": ["Level Up", "Ding! One more star, and everything feels stronger."],
   "duftspur": ["Scent Trail", "One ant finds the way. All the others follow."],
   "schildprojektor": ["Shield Projector", "A dome of light. The first hit bounces off."],
   "gw-xp": ["Double XP", "On weekends, everything counts twice."],

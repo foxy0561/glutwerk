@@ -276,7 +276,7 @@
       el.innerHTML = AVATARS.filter(avBesitz).map(a => `<button type="button" class="gw-pick${a.id === sel ? " on" : ""}" data-id="${a.id}" aria-pressed="${a.id === sel}" aria-label="${a[window.EN ? "en" : "de"]}">${avatarHTML(a.id, 56)}<span>${a[window.EN ? "en" : "de"]}</span></button>`).join("");
     }
     el.classList.add("gw-picks");
-    el.onclick = e => { const b = e.target.closest(".gw-pick"); if (!b) return; sel = b.dataset.id; draw(); onChange && onChange(sel); };
+    el.onclick = e => { const b = e.target.closest(".gw-pick"); if (!b) return; sel = b.dataset.id; draw(); try { const n = [...el.querySelectorAll(".gw-pick")].find(x => x.dataset.id === sel); if (n && e.detail === 0) n.focus({ preventScroll: true }); } catch (x) {} onChange && onChange(sel); };
     draw();
     return { get: () => sel };
   }

@@ -1,5 +1,20 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-24 – Schwerpunkt B/A (Tastatur: Profilbild-Auswahl; Letzter Dreh Handy)
+- `profil.js`: Profilbild-Auswahl (`picker`) behält nach Auswahl per Tastatur (Enter/Leertaste) den Fokus auf dem gewählten Bild (vorher sprang er weg, weil das Raster neu gezeichnet wird). Per Tab waren die Bilder schon erreichbar (die Notiz von gestern war zu pessimistisch).
+- Getestet auf 1366 und 390 px (Supabase gesperrt): Tab-Reihenfolge Bilder → Name, Enter wählt und hält den Fokus, keine Skriptfehler. Letzter Dreh (Titelbild, DE/EN, 390 und 1366 px): kein Überlauf, keine Fehler, keine Lücken.
+- Offen: Im laufenden Letzter Dreh nicht durchgespielt.
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Foxys Welt: Kopfleiste mit lang.js übersetzen.
+2. Kammerwerk: lang.js einbinden und Texte übersetzen.
+3. Letzter Dreh: im laufenden Spiel auf dem Handy Fehler suchen (A).
+4. Klarwasser oder Mondschein: `__gwMiss` im Spiel durchklicken (A).
+5. Profilbild-Raster: Pfeiltasten zum Wechseln (B).
+
 ## 2026-12-23 – Schwerpunkt B (Tastatur: Willkommens-Fenster, Tagesbonus)
 - `profil.js`: neue gemeinsame Funktion `GlutwerkProfil.fangen(fenster, name, esc)` (Tab bleibt im Fenster, Fokus kehrt zurück, Name für Screenreader, optional Esc). Willkommens-Fenster nutzt sie (bleibt weiterhin nicht wegklickbar).
 - `daily.js`: Tagesbonus-Fenster hat Dialog-Rolle, Fokus auf dem ersten Knopf, Tab bleibt im Fenster, Esc schließt.

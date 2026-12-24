@@ -41,7 +41,7 @@ window.GW_EN = { exact: {
 "🧱 Wand":"🧱 Wall","🟫 Boden":"🟫 Floor","✨ Schild":"✨ Sign","Stil +#":"Style +#","📐 Größe":"📐 Size","Tippen!":"Tap!","👆 Tippen!":"👆 Tap!","👆 Klick!":"👆 Click!","Klick!":"Click!","Erst die Stufe davor ausbauen.":"Expand to the size before first.",
 "Erinnerungen":"Memories","ERINNERUNGEN":"MEMORIES","Wie alles begann":"How It All Began","Heute":"Today","Heute Nacht":"Tonight","Samstagskonzert":"Saturday Concert",
 "Laternenfest":"Lantern Festival","LATERNENFEST":"LANTERN FESTIVAL","Henriks Lampe":"Henrik's Lamp","TEICHRAUM":"POND ROOM","MONDSCHEIN":"MOONLIGHT","Geheim":"Secret",
-"OPTIONEN":"OPTIONS","Jumpscares":"Jumpscares","Figuren-Stil: Neu (gruselig)":"Figure style: New (creepy)","Figuren-Stil: Klassisch (gezeichnet)":"Figure style: Classic (drawn)",
+"OPTIONEN":"OPTIONS","Jumpscares":"Jumpscares","Figuren-Stil: Neu (gruselig)":"Figure style: New (creepy)","Figuren-Stil: Klassisch (gezeichnet)":"Figure style: Classic (drawn)","Ton & Bild":"Sound & picture","Helligkeit":"Brightness","Wackeln & Blitze: normal":"Shaking & flashes: normal","Wackeln & Blitze: weniger":"Shaking & flashes: reduced",
 "EINGANG":"ENTRANCE","MEIN LADEN":"MY SHOP","Tag #":"Day #","🔨 Bauen":"🔨 Build","🍽️ Karte":"🍽️ Menu","🎭 Bühne":"🎭 Stage","👥 Team":"👥 Team","🎨 Stil":"🎨 Style",
 "Theke":"Counter","Tisch":"Table","Spielautomat":"Arcade machine","Ballonstand":"Balloon stand","Pflanze":"Plant","Laterne":"Lantern",
 "👆 In den Raum ziehen":"👆 Drag into the room","✥ Versetzen":"✥ Move","⟳ Drehen":"⟳ Rotate","Antippen: drehen":"Tap: rotate","Neuen Platz antippen":"Tap the new spot","Antippen: anheben":"Tap: pick up",

@@ -60,7 +60,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let AC=null,master=null,noiseBuf=null,amb=null,mbox=null;
 // Lautstärke (eigene Einstellung, bleibt beim Zurücksetzen erhalten)
 const VOL_KEY='mondschein_lautstaerke';
-let VOL={master:0.6,atmo:0.8,scare:0.6};
+let VOL={master:0.6,atmo:0.8,scare:0.6,hell:0.5};   // hell: Helligkeit (0,5 = normal)
 try{const v=JSON.parse(localStorage.getItem(VOL_KEY));if(v)VOL=Object.assign(VOL,v);}catch(e){}
 let atmoBus=null,scareBus=null;
 function applyVol(){if(master){master.gain.value=VOL.master;atmoBus.gain.value=VOL.atmo;scareBus.gain.value=VOL.scare;}try{localStorage.setItem(VOL_KEY,JSON.stringify(VOL));}catch(e){}}
@@ -1361,7 +1361,7 @@ function drawOffice(){
   // Die Motte
   if(g.motte.active){const k=clamp(1-g.motte.timer/2.6,0,1);drawAnim('motte',1150,520+(1-Math.min(1,k*2.2))*60,0.85+k*0.25,{flap:T*6,spread:Math.min(1,k*1.4),wing:T*1.6,mhead:Math.sin(T*1.1)*0.05,bright:0.95});}
   ctx.restore();
-  if(g.flash>0){ctx.fillStyle=`rgba(255,255,255,${g.flash*2})`;ctx.fillRect(0,0,W,H);}
+  if(g.flash>0){ctx.fillStyle=`rgba(255,255,255,${g.flash*(RUHIG?0.7:2)})`;ctx.fillRect(0,0,W,H);}
   ctx.drawImage(vig,0,0);
   // Kamera-Leiste
   if(!g.powerOut){X=ctx;X.fillStyle='rgba(255,255,255,0.12)';rr(CAMBAR.x,CAMBAR.y,CAMBAR.w,CAMBAR.h,6);
@@ -1397,7 +1397,10 @@ function table(x,y,s){X.fillStyle='#ddd8cc';ell(x,y,110*s,32*s);X.fillStyle='#bb
   X.fillStyle='#c33';poly([[x-40*s,y-6*s],[x-28*s,y-50*s],[x-16*s,y-6*s]]);X.fillStyle='#36c';poly([[x+20*s,y-6*s],[x+32*s,y-50*s],[x+44*s,y-6*s]]);}
 // ================= RÄUME MIT TIEFE (Fahrplan Hauptbereich H1) =================
 // Unbewegtes (Wände, Boden, Möbel) wird EINMAL in ein Bild gemalt und danach nur noch kopiert; bewegt sich etwas, kommt es live darüber.
-const RUHIG=(()=>{try{return localStorage.getItem('glutwerk-calm')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}})();
+// „Weniger Wackeln & Blitze“: eigene Wahl in den Optionen (mondschein_ruhig = '1'/'0'), sonst Glutwerk „Weniger Animationen“ bzw. System-Einstellung
+const RUHIG_KEY='mondschein_ruhig';
+const ruhigStandard=()=>{try{return localStorage.getItem('glutwerk-calm')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
+let RUHIG=(()=>{try{const v=localStorage.getItem(RUHIG_KEY);if(v==='1'||v==='0')return v==='1';}catch(e){}return ruhigStandard();})();
 const RAUM={};
 function raumBild(id,malen,w=W,h=H){if(RAUM[id])return RAUM[id];
   const c=document.createElement('canvas');c.width=w;c.height=h;const P=X,pS=SHADE,pO=OUTLINE;X=c.getContext('2d');SHADE=OUTLINE=false;
@@ -3316,31 +3319,41 @@ function memClick(x,y){for(let n=0;n<=MEM_N;n++)if(memOpen(n)&&inR(x,y,memRect(n
 
 // ================= OPTIONEN =================
 const OPT_ROWS=[{k:'master',t:'Gesamtlautstärke',test:()=>SFX.door()},{k:'atmo',t:'Atmosphäre (Brummen, Regen, Spieluhr)',test:()=>{tone(659,0.9,{type:'triangle',gain:0.09,dest:atmoBus});tone(784,0.9,{type:'triangle',gain:0.09,when:0.32,dest:atmoBus});}},
-  {k:'scare',t:'Jumpscares',test:()=>SFX.scream()}];
+  {k:'scare',t:'Jumpscares',test:()=>SFX.scream()},{k:'hell',t:'Helligkeit',hell:true}];
 let optReturn='menu',optDrag=-1;
-const OPT_BACK={x:540,y:620,w:200,h:50};
-const OPT_STIL={x:390,y:548,w:500,h:46};
-const optTrack=i=>({x:300,y:250+i*110,w:560,h:40});
+const OPT_BACK={x:540,y:640,w:200,h:50};
+const OPT_STIL={x:200,y:566,w:430,h:50};
+const OPT_RUHIG={x:650,y:566,w:430,h:50};
+const optTrack=i=>({x:300,y:222+i*90,w:560,h:40});
 function openOptions(from){optReturn=from;scene='options';}
 function optSet(i,px){const r=optTrack(i);VOL[OPT_ROWS[i].k]=Math.round(clamp((px-r.x)/r.w,0,1)*20)/20;applyVol();}
 function drawOptions(){
   X=ctx;SHADE=false;ctx.fillStyle='#0a0808';ctx.fillRect(0,0,W,H);drawNoise(0.05);
-  txt('OPTIONEN',640,110,46,'#e8e0c8','center');txt('Lautstärke',640,160,20,'#999','center');
+  txt('OPTIONEN',640,110,46,'#e8e0c8','center');txt('Ton & Bild',640,158,20,'#999','center');
   OPT_ROWS.forEach((row,i)=>{const r=optTrack(i),v=VOL[row.k];
     txt(row.t,r.x,r.y-22,IS_TOUCH?23:18,'#ccc');
     X.fillStyle='#2a2424';rr(r.x,r.y+14,r.w,12,6);X.fillStyle='#e3b341';rr(r.x,r.y+14,r.w*v,12,6);
     X.fillStyle='#fff';ell(r.x+r.w*v,r.y+20,15,15);X.fillStyle='#e3b341';ell(r.x+r.w*v,r.y+20,8,8);
-    txt(v===0?'aus':Math.round(v*100)+' %',r.x+r.w+40,r.y+20,20,'#fff');
+    txt(row.hell?Math.round(50+v*100)+' %':v===0?'aus':Math.round(v*100)+' %',r.x+r.w+40,r.y+20,20,'#fff');
+    if(row.hell){optHellProbe(r.x+r.w+130,r.y+2);return;}
     const tb={x:r.x+r.w+130,y:r.y+2,w:90,h:36};X.fillStyle=inR(mx,my,tb)?'#3a2a1a':'#221a12';rr(tb.x,tb.y,tb.w,tb.h,6);txt('Test',tb.x+45,tb.y+18,IS_TOUCH?22:16,'#fff','center');});
   {const r=OPT_STIL;X.fillStyle=inR(mx,my,r)?'#3a2a1a':'#221a12';rr(r.x,r.y,r.w,r.h,8);txt('Figuren-Stil: '+(KLASSISCH?'Klassisch (gezeichnet)':'Neu (gruselig)'),r.x+r.w/2,r.y+r.h/2,IS_TOUCH?22:18,'#fff','center');}
+  {const r=OPT_RUHIG;X.fillStyle=inR(mx,my,r)?'#3a2a1a':'#221a12';rr(r.x,r.y,r.w,r.h,8);txt('Wackeln & Blitze: '+(RUHIG?'weniger':'normal'),r.x+r.w/2,r.y+r.h/2,IS_TOUCH?22:18,RUHIG?'#9fd8a0':'#fff','center');}
   const b=OPT_BACK;X.fillStyle=inR(mx,my,b)?'#3a2a1a':'#221a12';rr(b.x,b.y,b.w,b.h,6);txt('← Zurück',b.x+b.w/2,b.y+b.h/2,IS_TOUCH?26:20,'#fff','center');
 }
 function optClick(x,y){
   OPT_ROWS.forEach((row,i)=>{const r=optTrack(i);if(x>=r.x-20&&x<=r.x+r.w+20&&y>=r.y&&y<=r.y+40){optDrag=i;optSet(i,x);}
-    const tb={x:r.x+r.w+130,y:r.y+2,w:90,h:36};if(inR(x,y,tb)){initAudio();row.test();}});
+    const tb={x:r.x+r.w+130,y:r.y+2,w:90,h:36};if(row.test&&inR(x,y,tb)){initAudio();row.test();}});
   if(inR(x,y,OPT_STIL)){KLASSISCH=!KLASSISCH;try{localStorage.setItem(STIL_KEY,KLASSISCH?'klassisch':'neu');}catch(e){}for(const k in thumbs)delete thumbs[k];SFX.click();}
+  if(inR(x,y,OPT_RUHIG)){RUHIG=!RUHIG;try{localStorage.setItem(RUHIG_KEY,RUHIG?'1':'0');}catch(e){}SFX.click();}
   if(inR(x,y,OPT_BACK))scene=optReturn;
 }
+// Helligkeits-Probe: fünf fast schwarze Felder – bei richtiger Einstellung ist das zweite gerade noch zu sehen
+function optHellProbe(x,y){X.fillStyle='#000';X.fillRect(x-2,y-2,94,40);['#000','#070707','#101010','#1c1c1c','#2c2c2c'].forEach((c,i)=>{X.fillStyle=c;X.fillRect(x+i*18,y,18,36);});}
+// Helligkeit über alles legen (nach dem Zeichnen jeder Szene): heller = aufhellen, dunkler = abdunkeln
+function hellAnwenden(){const v=VOL.hell;if(!(v>=0&&v<=1)||Math.abs(v-0.5)<0.01)return;ctx.setTransform(1,0,0,1,0,0);ctx.save();
+  if(v>0.5){ctx.globalCompositeOperation='screen';ctx.fillStyle=`rgba(255,246,232,${(v-0.5)*0.36})`;}else ctx.fillStyle=`rgba(0,0,0,${(0.5-v)*0.9})`;
+  ctx.fillRect(0,0,W,H);ctx.restore();}
 
 // ================= MEIN LADEN (Bauen + Arbeiten) =================
 // Freigeschaltet nach Nacht 5. Spielstand in save.laden (neues Feld, alte Spielstände bleiben gültig).
@@ -4696,14 +4709,14 @@ function drawScare(){
   if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade*0.85})`;ctx.fillRect(0,0,W,H);}
   drawNoise(0.08+Math.random()*0.14);ctx.drawImage(vig,0,0);
 }
-const OVER_BTNS=[{t:'Nochmal',x:440,y:540,w:180,h:50},{t:'Menü',x:660,y:540,w:180,h:50}];
+const OVER_BTNS=IS_TOUCH?[{t:'Nochmal',x:390,y:530,w:240,h:72},{t:'Menü',x:650,y:530,w:240,h:72}]:[{t:'Nochmal',x:440,y:540,w:180,h:50},{t:'Menü',x:660,y:540,w:180,h:50}];
 function drawOver(){
   X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   if(Math.random()<0.05){ctx.save();ctx.globalAlpha=0.25;const hy=headY(scareWho);renderAnim(ctx,scareWho,640,360+hy*2.4,2.4,{hollow:true});renderEyes(ctx,scareWho,640,360+hy*2.4,2.4);ctx.restore();}
   drawNoise(Math.max(0.15,1-sceneT));
   if(sceneT>0.8){txt('GAME OVER',640,260,72,'#d22','center');txt(NAMES[scareWho]+' hat dich erwischt.',640,340,24,'#bbb','center');
     if(overTip)txt('Tipp: '+overTip,640,400,20,'#888','center');
-    for(const b of OVER_BTNS){const h=inR(mx,my,b);X.fillStyle=h?'#333':'#1a1a1a';rr(b.x,b.y,b.w,b.h,6);txt(b.t,b.x+b.w/2,b.y+b.h/2,22,'#fff','center');}}
+    for(const b of OVER_BTNS){const h=inR(mx,my,b);X.fillStyle=h?'#333':'#1a1a1a';rr(b.x,b.y,b.w,b.h,6);txt(b.t,b.x+b.w/2,b.y+b.h/2,IS_TOUCH?28:22,'#fff','center');}}
 }
 function drawWin(){
   X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
@@ -4789,9 +4802,10 @@ function drawExtras(){X=ctx;SHADE=false;ctx.fillStyle='#0a0808';ctx.fillRect(0,0
   const b=CUST_BTNS.back;X.fillStyle=inR(mx,my,b)?'#3a2a1a':'#221a12';rr(b.x,b.y,b.w,b.h,6);txt('← Menü',b.x+b.w/2,b.y+b.h/2,IS_TOUCH?24:18,'#fff','center');
 }
 function drawPause(){drawPlay();ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(0,0,W,H);txt('PAUSE',640,280,60,'#fff','center');
-  for(const b of OVER_BTNS){X=ctx;X.fillStyle=inR(mx,my,b)?'#333':'#1a1a1a';rr(b.x,b.y-120,b.w,b.h,6);txt(b===OVER_BTNS[0]?'Weiter':'Menü',b.x+b.w/2,b.y-120+b.h/2,22,'#fff','center');}
-  const ob=PAUSE_OPT;X.fillStyle=inR(mx,my,ob)?'#333':'#1a1a1a';rr(ob.x,ob.y,ob.w,ob.h,6);txt('Optionen',ob.x+ob.w/2,ob.y+ob.h/2,22,'#fff','center');}
-const PAUSE_OPT={x:550,y:490,w:180,h:50};
+  PAUSE_BTNS.forEach((b,i)=>{X=ctx;X.fillStyle=inR(mx,my,b)?'#333':'#1a1a1a';rr(b.x,b.y,b.w,b.h,6);txt(['Weiter','Menü','Optionen'][i],b.x+b.w/2,b.y+b.h/2,IS_TOUCH?28:22,'#fff','center');});}
+// Pause-Knöpfe (Weiter, Menü, Optionen); auf Touch-Geräten größer
+const PAUSE_BTNS=IS_TOUCH?[{x:390,y:380,w:240,h:72},{x:650,y:380,w:240,h:72},{x:520,y:472,w:240,h:68}]:[{x:440,y:420,w:180,h:50},{x:660,y:420,w:180,h:50},{x:550,y:490,w:180,h:50}];
+const PAUSE_OPT=PAUSE_BTNS[2];
 
 function update(dt){
   sceneT+=dt;menuLock=Math.max(0,menuLock-dt);
@@ -4813,6 +4827,7 @@ function draw(){
   switch(scene){case'menu':drawMenu();break;case'intro':drawIntro();break;case'nightcard':drawNightCard();break;
     case'play':drawPlay();break;case'pause':drawPause();break;case'scare':drawScare();break;case'over':drawOver();break;
     case'win':drawWin();break;case'ending':drawEnding();break;case'custom':drawCustom();break;case'extras':drawExtras();break;case'cutscene':drawCS();break;case'memories':drawMemories();break;case'options':drawOptions();break;case'laden':drawLaden();break;}
+  hellAnwenden();
 }
 let last=performance.now();
 function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;T+=dt;update(dt);draw();requestAnimationFrame(loop);}
@@ -4864,7 +4879,7 @@ function onClick(x,y,pt){
     else if(inR(wx,y,BTN.vent))toggleVent();else if(inR(wx,y,BTN.lamp))lampOff();
     break;}
   case'options':optClick(x,y);break;
-  case'pause':{if(inR(x,y,PAUSE_OPT)){openOptions('pause');break;}if(inR(x,y+120,OVER_BTNS[0]))scene='play';else if(inR(x,y+120,OVER_BTNS[1])){stopAmb();stopMusicBox();scene='menu';}break;}
+  case'pause':{if(inR(x,y,PAUSE_OPT)){openOptions('pause');break;}if(inR(x,y,PAUSE_BTNS[0]))scene='play';else if(inR(x,y,PAUSE_BTNS[1])){stopAmb();stopMusicBox();scene='menu';}break;}
   case'over':if(sceneT>0.8){if(inR(x,y,OVER_BTNS[0]))startNight(G.night,G.ai);else if(inR(x,y,OVER_BTNS[1]))scene='menu';}break;
   case'win':if(sceneT>3)afterWin();break;
   case'ending':if(sceneT>ENDING_CLICK)scene='menu';break;

@@ -1252,7 +1252,15 @@ function drawFotos(){const da=save.fragmente.filter(n=>FOTO_POS[n]&&fotoBild(n))
     ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(-im.width*FOTO_S/2+4,5,im.width*FOTO_S,im.height*FOTO_S);
     ctx.drawImage(im,-im.width*FOTO_S/2,0,im.width*FOTO_S,im.height*FOTO_S);
     ctx.fillStyle='#8c6a42';ctx.fillRect(-3,-6,6,13);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-3,0,6,1.5);ctx.restore();}
+  if(save.endeGanz)busTicket(748,314);
   ctx.restore();SHADE=pS;X=ctx;}
+// nach dem Ende: der Fahrschein vom ersten Bus (Morgen-Szene, Linie 12) steckt neben den Fotos an der Wand
+function busTicket(x,y){X=ctx;ctx.save();ctx.translate(x,y);ctx.rotate(-0.12);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-20,-11,44,26);ctx.fillStyle='#d9cfa8';ctx.fillRect(-22,-13,44,26);
+  ctx.fillStyle='#b8452e';ctx.fillRect(-22,-13,10,26);ctx.fillStyle='#d9cfa8';for(let i=0;i<4;i++)ell(-12,-9+i*6,1.4,1.4);   // Abreiß-Kante
+  ctx.fillStyle='#3a3226';ctx.fillRect(-7,-8,14,8);ctx.fillStyle='#d9cfa8';ctx.fillRect(-5,-7,4,3);ctx.fillRect(1,-7,4,3);ctx.fillStyle='#3a3226';ell(-4,1,1.6,1.6);ell(4,1,1.6,1.6);   // kleiner Bus
+  txt('12',13,-4,10,'#3a3226','center');txt('06:14',6,8,8,'#5a4e3a','center');
+  ctx.fillStyle='#a83a2a';ell(0,-12,2.6,2.6);ctx.fillStyle='rgba(255,255,255,.5)';ell(-0.8,-12.8,0.9,0.9);ctx.restore();}
 // ================= BÜRO LEBT (Fahrplan Hauptbereich H6, nur Optik/Ton) =================
 // Bildschirm leuchtet auch im Dunkeln, Dampf über der Tasse (kühlt im Lauf der Nacht ab), Staub im Ventilator-Wind,
 // der Zettel flattert, Lampe flackert bei wenig Strom, ab und zu fernes Donnergrollen mit rieselndem Staub.
@@ -3177,6 +3185,83 @@ function morgenBus(x,door,fahrgast,t){X=ctx;ctx.save();ctx.translate(x,0);
 let csSkipped=false,csSkipAt=0;
 // die Morgen-Szene (letzte) zählt nicht mit: wer erst dort überspringt, hat das Ende trotzdem ganz gesehen
 function playEnding(onEnd){playCutscene(ENDE,()=>{if(!csSkipped||csSkipAt>=ENDE.length-1){if(!save.endeGanz){save.endeGanz=true;persist();}(window.glutwerkErfolg||function(){})('mt-ende');}onEnd&&onEnd();});}
+// ================= ABSPANN (Schritt 20) =================
+// Nur nach „Das Ende“ aus der Galerie: Otto trommelt die Eröffnungs-Melodie von 1987, gemalte Figuren-Kärtchen ziehen
+// nacheinander durchs Licht und hängen sich oben auf eine Schnur. Zuletzt ein Kärtchen von dir; die Lichtmotte setzt sich darauf. Kein Text.
+// k: Figur (renderAnim) oder 'lina' (Laterne), 'henrik' (Sturmlampe), 'du' (Silhouette); bg: Farbe des gemalten Hintergrunds
+const AB_CARDS=[{k:'eula',bg:'180,120,50'},{k:'kasi',bg:'40,110,90'},{k:'motte',bg:'110,70,120'},{k:'fidel',bg:'40,90,70'},{k:'lina',bg:'190,110,40'},{k:'henrik',bg:'50,70,110'},{k:'du',bg:'150,110,70'}];
+const AB_T0=1,AB_DT=2.7,AB_DUR=27,AB_DRUM_END=20,AB_LAST=AB_T0+6*AB_DT+0.4;
+// Figur im Bild: Skalierung und Fuß-Lage (Kopf und Oberkörper sichtbar)
+const AB_FIG={eula:[1.2,345],kasi:[1.42,330],motte:[1.36,335],fidel:[1.14,350]};
+const abSlot=i=>({x:640+(i-2.5)*172,y:158,s:0.42,r:(hash(i+1500)-0.5)*0.14});
+// Position eines Kärtchens zur Zeit t (null = noch nicht da)
+function abCardPos(i,t){const t0=i<6?AB_T0+i*AB_DT:AB_LAST,u=t-t0;if(u<0)return null;
+  const C={x:760,y:430,s:1,r:-0.035+(i%2)*0.07};
+  if(u<0.8){const e=1-(1-u/0.8)**3;return{x:1500+(C.x-1500)*e,y:C.y+60*(1-e),s:1,r:C.r+0.35*(1-e)};}
+  if(i===6||u<1.9)return{...C,y:C.y+Math.sin(u*1.6)*4};
+  const S=abSlot(i),m=clamp((u-1.9)/0.75,0,1),e=m*m*(3-2*m);
+  return{x:C.x+(S.x-C.x)*e,y:C.y+(S.y-C.y)*e-Math.sin(e*Math.PI)*60,s:1+(S.s-1)*e,r:C.r+(S.r-C.r)*e,hang:m>=1?u-2.65:-1};}
+function abCard(i,p,t,warm=0){const c=AB_CARDS[i];X=ctx;ctx.save();ctx.translate(p.x,p.y);
+  // gehängte Kärtchen pendeln kurz nach
+  const sw=p.hang>=0?Math.sin(p.hang*6)*0.06*Math.exp(-p.hang*1.5):0;ctx.rotate(p.r+sw);ctx.scale(p.s,p.s);
+  ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(-136,-172,288,364);
+  ctx.fillStyle='#e6dcc4';ctx.fillRect(-144,-182,288,364);
+  // Papierkörnung
+  ctx.fillStyle='rgba(120,90,50,.07)';for(let j=0;j<40;j++)ell(-140+hash(j+i*60+1510)*280,-178+hash(j+i*60+1530)*356,3+hash(j+1550)*6,2+hash(j+1560)*4);
+  ctx.save();ctx.beginPath();ctx.rect(-126,-164,252,290);ctx.clip();
+  // gemalter Hintergrund (Aquarell-Flecken)
+  const g=ctx.createRadialGradient(0,-20,10,0,-20,240);g.addColorStop(0,`rgb(${c.bg})`);g.addColorStop(1,'#1a120c');ctx.fillStyle=g;ctx.fillRect(-126,-164,252,290);
+  for(let j=0;j<9;j++){ctx.fillStyle=`rgba(${c.bg},${0.18+hash(j+i*9+1600)*0.2})`;ell(-110+hash(j+i*9+1620)*220,-150+hash(j+i*9+1640)*260,30+hash(j+1660)*50,24+hash(j+1670)*40,hash(j+1680)*3);}
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-126,60,252,70);
+  if(AB_FIG[c.k]){const[s,fy]=AB_FIG[c.k];renderAnim(ctx,c.k,0,fy,s,{look:Math.sin(t*0.8+i)*0.5,act:0.15,ph:i});}
+  else if(c.k==='lina'){glowAt(0,-10,170,0.6+0.15*Math.sin(t*2.2));mothLantern(0,-10,1.15,{p:1,lit:0.75+0.1*Math.sin(t*3)});}
+  else if(c.k==='henrik'){stormLamp(0,104,1.7,0.85);}
+  else{ // du: von hinten, vor dem dunklen Theater mit Schild
+    const sky=ctx.createLinearGradient(0,-164,0,40);sky.addColorStop(0,'#0c0b16');sky.addColorStop(1,'#262a44');ctx.fillStyle=sky;ctx.fillRect(-126,-164,252,290);ctx.fillStyle='rgba(230,220,190,.8)';ell(78,-130,12,12);ctx.fillStyle='#0f0e1a';ell(84,-134,11,11);   // Mond
+    ctx.fillStyle='#07060a';poly([[-110,40],[-110,-70],[0,-120],[110,-70],[110,40]]);   // das Theater
+    const fl=Math.sin(t*9+Math.sin(t*2.3)*3)>-0.7?1:0.25;glowAt(0,-62,110,0.4*fl,'255,170,90');ctx.fillStyle=`rgba(255,${150+60*fl|0},90,${0.45+0.45*fl})`;rr(-56,-74,112,22,5);
+    ctx.fillStyle=`rgba(60,20,10,${0.6+0.3*fl})`;ell(-30,-63,7,7);ctx.fillStyle=`rgba(255,${150+60*fl|0},90,1)`;ell(-27,-65,6,6);ctx.fillStyle=`rgba(60,20,10,${0.6+0.3*fl})`;for(let j=0;j<4;j++)ctx.fillRect(-14+j*16,-66,10,6);   // Schild: Mond + Lichter
+    for(const wx of[-70,70]){ctx.fillStyle='rgba(255,200,120,.22)';ctx.fillRect(wx-12,-36,24,30);}
+    ctx.fillStyle='rgba(255,200,130,.55)';ctx.fillRect(-30,-22,60,62);glowAt(0,20,110,0.45);ctx.fillStyle='#141016';ctx.fillRect(-126,40,252,90);ctx.fillStyle='rgba(255,190,120,.18)';poly([[-30,40],[30,40],[70,130],[-70,130]]);
+    person(0,250,0.82,{col:'#050408',rim:'rgba(255,200,130,.55)'});}
+  ctx.restore();
+  // warmes Licht auf dem Kärtchen (die Motte sitzt darauf)
+  if(warm>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=warm;ctx.fillStyle='rgba(255,190,110,.16)';ctx.fillRect(-144,-182,288,364);ctx.restore();}
+  ctx.strokeStyle='rgba(90,65,40,.35)';ctx.lineWidth=2;ctx.strokeRect(-126,-164,252,290);
+  // Wäscheklammer, sobald es hängt
+  if(p.hang>=0||p.s<0.99){const a=p.hang>=0?1:clamp((1-p.s)/0.58*3-2,0,1);if(a>0){ctx.globalAlpha=a;ctx.fillStyle='#8a6a40';ctx.fillRect(-10,-200,20,40);ctx.fillStyle='#6a5030';ctx.fillRect(-2,-200,4,40);ctx.globalAlpha=1;}}
+  ctx.restore();}
+// Flugbahn der Lichtmotte: vom Laternen-Kärtchen (oben) zu deinem Kärtchen
+function abMoth(t){const u=t-AB_DRUM_END-0.5;if(u<0)return null;const S=abSlot(4),Z={x:700,y:300},k=clamp(u/3.2,0,1),e=k*k*(3-2*k),f=Math.sin(k*Math.PI);
+  return{x:S.x+(Z.x-S.x)*e+Math.sin(u*5.3)*30*f,y:S.y+10+(Z.y-S.y-10)*e+Math.sin(e*Math.PI)*-40+Math.cos(u*4.1)*14*f,a:Math.min(1,u/0.6),sitzt:k>=1,u};}
+const ABSPANN=[
+ { dur:AB_DUR,
+   start(){const b=eb=csBus();if(b){b.gain.value=0.55;drumSounds(b,0.6,AB_DRUM_END);clapSounds(b,AB_DRUM_END-0.2,AB_DRUM_END+2.6,26);
+     for(let i=0;i<7;i++){const w=(i<6?AB_T0+i*AB_DT:AB_LAST);noise(0.5,{freq:900,q:0.4,gain:0.05,attack:0.12,when:w,dest:b});if(i<6)noise(0.06,{freq:2600,q:1.5,gain:0.08,when:w+2.62,dest:b});}}},
+   ev:[[AB_DRUM_END+3.7,()=>{tone(1568,1.6,{type:'triangle',gain:0.03,dest:eb});tone(2093,1.2,{type:'triangle',gain:0.015,when:0.2,dest:eb});}],
+       [AB_DRUM_END+4.4,()=>{laternSong(eb,0,2.6,0,0.6);}]],
+   draw(t,k){X=ctx;
+    // Samtvorhang im Dunkeln
+    const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#160606');bg.addColorStop(1,'#070202');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    for(let x=0;x<W;x+=64){const g=ctx.createLinearGradient(x,0,x+64,0);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(0.5,'rgba(120,20,20,.10)');g.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=g;ctx.fillRect(x,0,64,H);}
+    ctx.fillStyle='#0b0504';ctx.fillRect(0,640,W,H-640);ctx.fillStyle='rgba(150,90,50,.25)';ctx.fillRect(0,638,W,3);
+    // Lichtkegel auf die Mitte (Kärtchen) und auf Otto
+    ctx.save();ctx.globalCompositeOperation='lighter';for(const[sx,tx,a]of[[760,760,0.16],[230,210,0.13]]){const g=ctx.createLinearGradient(sx,0,tx,660);g.addColorStop(0,`rgba(255,225,160,${a})`);g.addColorStop(1,'rgba(255,225,160,0.01)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(sx-30,40);ctx.lineTo(sx+30,40);ctx.lineTo(tx+190,660);ctx.lineTo(tx-190,660);ctx.fill();}ctx.restore();
+    floorGlow(210,646,260,0.6);floorGlow(760,646,300,0.5);
+    // Schnur oben
+    const anyHang=t>AB_T0+1.9;if(anyHang){ctx.strokeStyle='rgba(160,60,40,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,92);ctx.quadraticCurveTo(640,128,W+10,92);ctx.stroke();}
+    // Otto trommelt (nickt im Takt), danach schaut er zu deinem Kärtchen
+    const d=t<AB_DRUM_END?drumPose(t,0.6):{hit:0},hit=d.hit,end=clamp((t-AB_DRUM_END)/1.5,0,1);
+    const mo=abMoth(t),lk=mo?clamp((mo.x-210)/400,-1,1)*0.8:0;
+    renderAnim(ctx,'otto',210,664+hit*6,0.95,{look:hit*1.4*(1-end)+lk,act:hit*0.6,tilt:hit*0.015+Math.sin(t*0.4)*0.02,jaw:t<AB_DRUM_END?0.2+0.15*Math.sin(t*6):0});
+    bassDrum(214,668,0.74,hit);
+    // Kärtchen: gehängte zuerst, das aktuelle in der Mitte zuletzt (oben drauf)
+    const ps=AB_CARDS.map((_,i)=>abCardPos(i,t));
+    for(let i=0;i<7;i++)if(ps[i]&&ps[i].hang>=0)abCard(i,ps[i],t,i===4&&mo&&mo.u<1?1-mo.u:0);
+    for(let i=0;i<7;i++)if(ps[i]&&!(ps[i].hang>=0))abCard(i,ps[i],t,i===6&&mo&&mo.sitzt?Math.min(1,(mo.u-3.2)*1.5):0);
+    if(mo)lightMoth(mo.x,mo.y,1.5,mo.sitzt?T*0.12:T,mo.a);
+   } }];
 // ---- Galerie „Erinnerungen“ ----
 const thumbs={};
 // Einträge der Galerie: 0 = Intro „Wie alles begann“, 1–5 = Fragmente
@@ -3226,7 +3311,7 @@ const memBack=()=>IS_TOUCH?{x:28,y:26,w:180,h:62}:CUST_BTNS.back;
 function memClick(x,y){for(let n=0;n<=MEM_N;n++)if(memOpen(n)&&inR(x,y,memRect(n))){
     if(n===0)playCutscene(INTRO,()=>{scene='memories';});else playFragment(n,()=>{scene='memories';});return;}
   for(let n=1;n<=MEM_N;n++)if(!memOpen(n)&&inR(x,y,memRect(n))){memShake={n,t:T};SFX.dead();return;}
-  if(endOpen()&&inR(x,y,MEM_END)){playEnding(()=>{scene='memories';});return;}
+  if(endOpen()&&inR(x,y,MEM_END)){playEnding(()=>{if(csSkipped){scene='memories';return;}playCutscene(ABSPANN,()=>{scene='memories';});});return;}
   if(inR(x,y,memBack()))scene='menu';}
 
 // ================= OPTIONEN =================

@@ -56,6 +56,17 @@
     }
    ]
   },
+  "funkenflug/": {
+   "last": "2026-12-24T14:07:35+01:00",
+   "n14": 1,
+   "items": [
+    {
+     "d": "2026-12-24",
+     "t": "Neu auf Glutwerk! 3D-Drachenabenteuer mit eigenem Drachen, fünf Welten, Bossen und Online-Koop",
+     "en": "Funkenflug: New on Glutwerk! 3D dragon adventure with your own dragon, five worlds, bosses and online co-op"
+    }
+   ]
+  },
   "kammerwerk/": {
    "last": "2026-12-22T06:42:44+01:00",
    "n14": 2,
@@ -409,5 +420,5 @@
    ]
   }
  },
- "stand": "2026-12-24T12:58+00:00"
+ "stand": "2026-12-24T13:07+00:00"
 }

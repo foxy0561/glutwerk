@@ -210,9 +210,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-24T12:18:06+01:00",
-   "n14": 65,
+   "last": "2026-12-24T13:57:59+01:00",
+   "n14": 66,
    "items": [
+    {
+     "d": "2026-12-24",
+     "t": "Neue Optionen für Helligkeit und weniger Wackeln & Blitze, größere Pause-Knöpfe auf dem Handy",
+     "en": "Moonlight Theater: New options for brightness and less shaking & flashes, bigger pause buttons on phones"
+    },
     {
      "d": "2026-12-24",
      "t": "Jeder Animatronic erschreckt dich jetzt auf eigene Art – Otto rennt durch die Tür, Eula breitet ihre Flügel aus, Kasimir sprengt das Lüftungsgitter, die Motte löscht das Licht",
@@ -266,11 +271,6 @@
      "d": "2026-12-21",
      "t": "Speisesaal und Ostflur sind auf den Kameras komplett neu, im Flur fällt manchmal das Licht aus, und die Bürotüren knallen jetzt zu, beben beim Klopfen und bekommen Dellen",
      "en": "Moonlight Theater: The dining hall and east hall look completely new on camera, the hallway lights sometimes cut out, and the office doors now slam shut, shake when knocked on and get dented"
-    },
-    {
-     "d": "2026-12-21",
-     "t": "Im Laden gibt es jetzt jeden Tag ein Gericht des Tages mit doppeltem Trinkgeld, und beim Bauen macht ein neuer Knopf den letzten Schritt rückgängig",
-     "en": "Moonlight Theater: Your shop now has a dish of the day with double tips, and a new button undoes your last building step"
     }
    ]
   },
@@ -409,5 +409,5 @@
    ]
   }
  },
- "stand": "2026-12-24T11:18+00:00"
+ "stand": "2026-12-24T12:58+00:00"
 }

@@ -1283,6 +1283,10 @@ function bueroTick(dt){const g=G;
   g.donK=Math.max(0,g.donK-dt*0.45);g.lfD=Math.max(0,g.lfD-dt);
   // Teichraum (H9): nasse Fußspuren, solange Kasimir draußen ist; trocknen in ~40 s
   {const kp=g.anims.kasi.pos;g.nass=kp>=3?Math.min(1,(g.nass||0)+dt*2):Math.max(0,(g.nass||0)-dt/40);}
+  // Lüftung (H10): Sekunden, seit Kasimir im Schacht ist (er kriecht näher, nur Optik)
+  g.kv=isAt('kasi','vent')?(g.kv||0)+dt:0;
+  {const n=g.kv>0?Math.floor(g.kv*2.4/Math.PI):-1;if(n!==g.kvN){g.kvN=n;if(n>=0&&g.camUp&&g.cam==='vent'&&AC&&atmoBus&&!g.powerOut){const k=1-Math.exp(-g.kv/2.6);   // Blech gibt unter ihm nach
+    tone(rnd(160,210),0.12,{type:'triangle',gain:0.02+0.03*k,slide:rnd(120,150),dest:atmoBus});noise(0.08,{freq:rnd(1800,2600),q:4,gain:0.025+0.035*k,when:0.03,dest:atmoBus});}}}
   if(g.powerOut){g.monK=Math.max(0,(g.monK==null?1:g.monK)-dt*0.8);return;}g.monK=1;
   // Tropfen aus dem Wasserspeier hört man nur auf CAM 7
   {const n=Math.floor((T-TE_TROPF.fall)/TE_TROPF.p);if(n!==g.tropfN){g.tropfN=n;if(g.camUp&&g.cam==='pond'&&AC&&atmoBus){const f=rnd(1100,1500);tone(f,0.09,{type:'sine',gain:0.03,slide:f*1.9,dest:atmoBus});tone(f*0.6,0.18,{type:'sine',gain:0.012,when:0.05,dest:atmoBus});}}}
@@ -1358,7 +1362,10 @@ function drawOffice(){
     X.fillStyle=g.vent?'#4af':'#333';rr(v.x+6,v.y+6,18,v.h-12,4);X.restore();txt('LÜFTUNG',v.x+66,v.y+v.h/2,13,'#ccc','center');
   }
   // Kasimir in der offenen Lüftung
-  if(isAt('kasi','vent')&&g.ventA<0.9){X.save();X.beginPath();X.rect(792,592,156,102);X.clip();drawAnim('kasi',870,735,0.42,{bright:0.3,glowEyes:true,shadow:false});X.restore();}
+  // H10: er kriecht im Schacht heran – erst tief drin klein und dunkel, dann füllt sein Kopf die Öffnung
+  if(isAt('kasi','vent')&&g.ventA<0.9){const k=1-Math.exp(-(g.kv||0)/2.6),cr=(g.kv||0)*2.4,sw=RUHIG?.3:1,s=.22+.3*k,ey=655-8*k+(1-Math.abs(Math.sin(cr)))*3*sw,fx=870+Math.sin(cr)*6*k*sw,tl=Math.sin(cr)*.05*sw;
+    X.save();X.beginPath();X.rect(792,592,156,102);X.clip();X.fillStyle=`rgba(0,0,0,${.35*(1-k)})`;X.fillRect(792,592,156,102);
+    if(useSpr('kasi',{}))kasiKopf(fx,ey+.9*SPR.kasi.H*s,s,.12+.16*k,tl);else drawAnim('kasi',fx,ey+242*s*.5,s*.5,{bright:.12+.16*k,glowEyes:true,shadow:false,tilt:tl});X.restore();}
   // Lüftungsklappe (fährt von oben herunter)
   if(g.ventA>0){const h=104*g.ventA;const pS=SHADE;SHADE=true;X.fillStyle='#5b6067';rr(792,590,156,h,2);
     X.fillStyle='rgba(0,0,0,0.35)';for(let y=590+h-14;y>590;y-=16)X.fillRect(792,y,156,2);
@@ -1887,6 +1894,71 @@ function maleTeich(){const t=TE;
   X.fillStyle=verl(0,0,W,0,'rgba(0,0,0,.6)','rgba(0,0,0,0)','rgba(0,0,0,0)','rgba(0,0,0,.6)');X.fillRect(0,0,W,H);
   X.fillStyle=verl(0,0,0,H,'rgba(0,0,0,.65)','rgba(0,0,0,0)','rgba(0,0,0,0)','rgba(0,0,0,.4)');X.fillRect(0,0,W,H);}
 // Unterwasserlampe: brummt ruhig, alle 19,1 s stottert sie kurz (dann leuchten fast nur noch Kasimirs Augen)
+// ================= LÜFTUNG (H10) =================
+// Foxys lueftung.png bleibt die Grundlage (Fluchtpunkt 640/360). Darüber: Rotor am Schachtende im Gegenlicht mit drehenden
+// Lichtfingern, Käfiglampe auf halber Tiefe (stottert alle 13,7 s), Staub im Luftzug. Kasimir kriecht: nur Kopf mit Krone und
+// Leuchtaugen, Schultern im Schatten; kommt mit der Zeit im Schacht (g.kv) näher – nur Optik, die Mechanik bleibt gleich.
+const LU={x:640,y:360,R:54,hh:316,lt:.52};   // Fluchtpunkt, Rotor-Radius, halbe Schachthöhe bei Tiefe 1, Tiefe der Lampe
+function luK(){const q=(T+7.3)%13.7;if(!RUHIG&&q<.8)return q<.08||(q>.25&&q<.33)||q>.7?.5:.05;return .86+.14*Math.sin(T*1.7)*Math.sin(T*.43);}
+let LUC=null;
+function luBilder(){if(LUC)return LUC;
+  const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const P=X;X=c.getContext('2d');X.translate(w/2,h/2);f();X=P;return c;};
+  const rotor=mk(140,140,()=>{for(let i=0;i<4;i++){X.save();X.rotate(i*Math.PI/2);X.beginPath();X.moveTo(-5,-7);X.bezierCurveTo(16,-28,42,-50,10,-66);X.bezierCurveTo(-12,-62,-16,-32,-5,-7);X.closePath();
+      X.fillStyle='#0a0b0c';X.fill();X.strokeStyle='rgba(130,135,125,.4)';X.lineWidth=1.4;X.stroke();X.restore();}
+    X.fillStyle='#141516';X.beginPath();X.arc(0,0,11,0,7);X.fill();X.fillStyle='#34363a';X.beginPath();X.arc(-3,-3,4,0,7);X.fill();});
+  const kaefig=mk(160,160,()=>{X.strokeStyle='#0e0f10';X.lineWidth=7;X.beginPath();X.arc(0,0,72,0,7);X.stroke();X.strokeStyle='rgba(140,145,135,.3)';X.lineWidth=1.5;X.beginPath();X.arc(0,0,75,Math.PI*1.1,Math.PI*1.75);X.stroke();
+    X.strokeStyle='rgba(14,15,16,.85)';X.lineWidth=2;for(const r of[24,46])X.beginPath(),X.arc(0,0,r,0,7),X.stroke();
+    for(let i=0;i<8;i++){const a=i*Math.PI/4+.2;X.beginPath();X.moveTo(Math.cos(a)*10,Math.sin(a)*10);X.lineTo(Math.cos(a)*70,Math.sin(a)*70);X.stroke();}});
+  const str=mk(512,512,()=>{for(let i=0;i<4;i++){const a=i*Math.PI/2,g=X.createRadialGradient(0,0,20,0,0,256);g.addColorStop(0,'rgba(190,205,190,.6)');g.addColorStop(.3,'rgba(190,205,190,.2)');g.addColorStop(1,'rgba(190,205,190,0)');
+    X.fillStyle=g;X.beginPath();X.moveTo(0,0);X.arc(0,0,256,a-.19,a+.19);X.closePath();X.fill();}});
+  return LUC={rotor,kaefig,str};}
+const LUK=document.createElement('canvas');LUK.width=700;LUK.height=420;const luk=LUK.getContext('2d');
+function raumLueftung(){const g=G,K=luK(),c=luBilder(),rot=T*(RUHIG?1.1:2.6),stro=.5+.5*Math.cos(rot*4),pS=SHADE;SHADE=false;
+  // Gegenlicht hinter dem Rotor, Lichtfinger zwischen den Flügeln
+  X.save();X.globalCompositeOperation='lighter';
+  fleck(LU.x,LU.y,150,95,'rgba(140,160,150,.2)','rgba(140,160,150,0)');fleck(LU.x,LU.y,LU.R+6,LU.R+6,'rgba(205,220,205,.55)','rgba(205,220,205,.05)');
+  X.globalAlpha=.12+.05*stro;X.translate(LU.x,LU.y);X.scale(1.55,1);X.rotate(rot+Math.PI/4);X.drawImage(c.str,-420,-420,840,840);X.restore();
+  X.save();X.translate(LU.x,LU.y);X.save();X.rotate(rot);const rs=LU.R/66*140;X.drawImage(c.rotor,-rs/2,-rs/2,rs,rs);X.restore();
+  const ks=(LU.R+8)/75*160;X.drawImage(c.kaefig,-ks/2,-ks/2,ks,ks);X.restore();
+  // Käfiglampe auf halber Tiefe: Lichtsee am Boden, Schein an Decke und Wänden
+  const ly=LU.y-LU.hh*LU.lt+8,fl=LU.y+LU.hh*LU.lt;
+  X.save();X.globalCompositeOperation='lighter';
+  fleck(LU.x,fl-6,200,30,`rgba(215,205,160,${.16*K})`,'rgba(215,205,160,0)');fleck(LU.x,ly-4,210,26,`rgba(215,205,160,${.1*K})`,'rgba(215,205,160,0)');
+  for(const sd of[-1,1])fleck(LU.x+sd*292,LU.y+10,34,150,`rgba(215,205,160,${.06*K})`,'rgba(215,205,160,0)');
+  X.restore();
+  X.strokeStyle='#1a1b1c';X.lineWidth=2;ln(LU.x,ly-12,LU.x,ly-2);glowAt(LU.x,ly+5,80,K,'235,225,175');
+  X.fillStyle=`rgba(${Math.round(120+120*K)},${Math.round(110+115*K)},${Math.round(80+90*K)},1)`;ell(LU.x,ly+5,5,6);
+  X.strokeStyle='#121314';X.lineWidth=1.3;for(const dx of[-6,-2,2,6])ln(LU.x+dx*.7,ly-2,LU.x+dx,ly+12);ln(LU.x-7,ly+12,LU.x+7,ly+12);
+  // Staub im Luftzug vom Rotor zur Kamera
+  X.save();X.globalCompositeOperation='lighter';const nD=RUHIG?14:34,kv=isAt('kasi','vent')?g.kv||0:0;
+  for(let i=0;i<nD;i++){const z=(hash(i+700)+T*(.05+hash(i+701)*.06))%1,a=hash(i+702)*7,d=z*z*(500+hash(i+703)*260),x=LU.x+Math.cos(a)*d*1.05,y=LU.y+Math.sin(a)*d*.56,sz=1+z*2.6;
+    X.fillStyle=`rgba(205,210,195,${.4*Math.sin(Math.PI*z)*(.5+.5*K)})`;X.fillRect(x,y,sz,sz);}
+  X.restore();
+  if(kv>0)luKasi(kv,K,stro);
+  // leichte Abdunklung zu den Rändern
+  X.fillStyle=`rgba(0,0,0,${.18*(1-K)})`;X.fillRect(-60,-60,W+120,H+120);
+  SHADE=pS;}
+// Kasimirs Kopf (Bild-Stil) mit Krone und Leuchtaugen, Schultern versinken im Schatten; fy = Fußpunkt wie bei drawAnim
+function kasiKopf(fx,fy,s,bright,tl){const H=SPR.kasi.H,w=sprDims('kasi').w,cw=Math.min(700,Math.ceil(w*s*1.2)+40),ch=Math.min(420,Math.ceil(.38*H*s)+40),lx=cw/2,ly=20+H*s;
+    luk.setTransform(1,0,0,1,0,0);luk.globalCompositeOperation='source-over';luk.clearRect(0,0,700,420);
+    renderAnim(luk,'kasi',lx,ly,s,{tilt:tl});
+    luk.globalCompositeOperation='source-atop';luk.fillStyle=`rgba(0,0,0,${1-bright})`;luk.fillRect(0,0,cw,ch);
+    const gr=luk.createLinearGradient(0,ch*.55,0,ch);gr.addColorStop(0,'rgba(2,3,3,0)');gr.addColorStop(1,'rgba(2,3,3,1)');luk.fillStyle=gr;luk.fillRect(0,0,cw,ch);
+    luk.globalCompositeOperation='destination-out';const go=luk.createLinearGradient(0,ch*.72,0,ch);go.addColorStop(0,'rgba(0,0,0,0)');go.addColorStop(1,'rgba(0,0,0,1)');luk.fillStyle=go;luk.fillRect(0,0,cw,ch);
+    luk.globalCompositeOperation='source-over';renderEyes(luk,'kasi',lx,ly,s,{tilt:tl});
+    X.drawImage(LUK,0,0,cw,ch,fx-lx,fy-ly,cw,ch);}
+// Kasimir kriecht im Schacht: nur Kopf mit Krone, Schultern verschwinden im Schatten
+function luKasi(kv,K,stro){const k=1-Math.exp(-kv/2.6),sc=.24+.7*k,cr=kv*2.4,sw=RUHIG?.3:1,s=Math.min(2.3,2.35*sc),tl=Math.sin(cr)*.05*sw,
+    fx=LU.x+Math.sin(cr)*16*sc*sw,fl=LU.y+LU.hh*sc,amL=Math.exp(-(((sc-LU.lt)/.12)**2))*K,bright=.09+.16*k+.3*amL;
+  const spr=useSpr('kasi',{}),H=spr?SPR.kasi.H:300,eyeUp=spr?.9*H:242,eyeY=fl-LU.hh*sc*.62+(1-Math.abs(Math.sin(cr)))*6*sc*sw,fy=eyeY+eyeUp*s;
+  glowAt(fx,fl,110*sc,.55,'150,255,80');   // Augenschein auf dem Schachtboden
+  if(spr){kasiKopf(fx,fy,s,bright,tl);const w=sprDims('kasi').w;
+    // Krone blitzt im Takt der Rotorflügel und unter der Lampe
+    const ga=Math.pow(stro,6)*(.35+.4*(1-k))+amL*.5;if(ga>.03){const gx=fx+(.55-.5)*w*s,gy=fy-.97*H*s,r=(6+10*sc);X.save();X.globalCompositeOperation='lighter';
+      glowAt(gx,gy,r*2.2,ga,'255,215,120');X.strokeStyle=`rgba(255,235,170,${ga})`;X.lineWidth=1.4;ln(gx-r,gy,gx+r,gy);ln(gx,gy-r*.8,gx,gy+r*.8);X.restore();}}
+  else{const sC=s*.5,fC=eyeY+242*sC;X.save();X.beginPath();X.rect(0,eyeY-120*sC,W,150*sC);X.clip();drawAnim('kasi',fx,fC,sC,{bright:bright*.7,glowEyes:true,shadow:false,tilt:tl});X.restore();
+    const gr=X.createLinearGradient(0,eyeY-10*sC,0,eyeY+30*sC);gr.addColorStop(0,'rgba(2,3,3,0)');gr.addColorStop(1,'rgba(2,3,3,.9)');X.fillStyle=gr;X.fillRect(fx-200*sC,eyeY-10*sC,400*sC,40*sC);}
+}
 function teichK(){const q=(T+4.2)%19.1;if(q<.9)return q<.1||(q>.3&&q<.38)||q>.8?.55:.08;return .92+.08*Math.sin(T*2.1)*Math.sin(T*.7);}
 let teNebel=null;
 function teichNebel(){if(teNebel)return teNebel;const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(128,32,4,128,32,128);
@@ -1976,7 +2048,7 @@ function drawRoom(cam){
     if(IMG.lueftung)camBg(IMG.lueftung);else{
     for(let i=0;i<7;i++){const k=1-i*0.13;X.strokeStyle=`rgba(120,120,130,${0.5-i*0.06})`;X.lineWidth=4;X.strokeRect(640-560*k,360-300*k,1120*k,600*k);}
     X.strokeStyle='rgba(120,120,130,.3)';ln(80,60,640,360);ln(1200,60,640,360);ln(80,660,640,360);ln(1200,660,640,360);}
-    if(isAt('kasi','vent'))drawAnim('kasi',640,700,1.2,{bright:0.45,glowEyes:true});
+    raumLueftung();
     break;}
   }
   camHints(cam);

@@ -33,6 +33,8 @@
   const lvl = () => (json("glutwerk-level", {}) || {}).lv || 1;
   // Funkenflug: 3 Speicherplätze, einer davon muss die Bedingung erfüllen
   const ff = f => [1, 2, 3].some(n => { const s = json("funkenflug.slot." + n, null); try { return !!(s && s.stats && f(s)); } catch (e) { return false; } });
+  const rg = () => json("rummelgrab", {}) || {};
+  const rgS = k => (rg().st || {})[k] || 0;
   const hat = id => !!(json("glutwerk-erfolge", {}) || {})[id];
 
   const SPIELE = {
@@ -40,6 +42,7 @@
     "letzter-dreh": { name: "Letzter Dreh", c: ["#5a0f12", "#e3443a"] },
     mondschein: { name: "Mondschein-Theater", c: ["#141030", "#e3b341"] },
     funkenflug: { name: "Funkenflug", c: ["#3b3f9a", "#ff8a3c"] },
+    rummelgrab: { name: "Rummelgrab", c: ["#1d3738", "#9c3428"] },
     kiko: { name: "Kiko Hüpft", c: ["#ff5f6d", "#ffc371"] },
     ameisenbau: { name: "Ameisenbau", c: ["#8e5a2b", "#d4a056"] },
     klarwasser: { name: "Klarwasser", c: ["#0f6e7a", "#f0b357"] },
@@ -79,6 +82,20 @@
     { id: "ff-hort", spiel: "funkenflug", stufe: "mittel", name: "Kristallhort", desc: "Sammle 400 Kristalle.", name_en: "Crystal Hoard", desc_en: "Collect 400 crystals.", check: () => ff(s => s.crystals >= 400) },
     { id: "ff-siegel", spiel: "funkenflug", stufe: "schwer", name: "Vier Siegel", desc: "Hol alle vier Elementar-Siegel zurück.", name_en: "Four Seals", desc_en: "Recover all four elemental seals.", check: () => ff(s => s.sigils.length >= 4) },
     { id: "ff-vorrak", spiel: "funkenflug", stufe: "legendaer", name: "Nebelhorst ist frei", desc: "Besiege den Aschenkönig Vorrak.", name_en: "Mistperch Is Free", desc_en: "Defeat the Ash King Vorrak.", check: () => ff(s => s.victory) },
+    // ---------- Rummelgrab ----------
+    { id: "rg-schicht1", spiel: "rummelgrab", stufe: "leicht", name: "Stempelkarte", desc: "Überstehe Schicht 1 in Rummelgrab.", name_en: "Punched In", desc_en: "Survive shift 1 in Rummelgrab.", check: () => (rg().night || 1) >= 2 },
+    { id: "rg-schicht3", spiel: "rummelgrab", stufe: "mittel", name: "Nachtmensch", desc: "Überstehe Schicht 3.", name_en: "Night Owl", desc_en: "Survive shift 3.", check: () => (rg().night || 1) >= 4 },
+    { id: "rg-schicht4", spiel: "rummelgrab", stufe: "schwer", name: "Letzte Fahrt", desc: "Überstehe alle vier Schichten.", name_en: "Last Ride", desc_en: "Survive all four shifts.", check: () => (rg().night || 1) >= 5 },
+    { id: "rg-endlos15", spiel: "rummelgrab", stufe: "legendaer", name: "Überstunden bis Neujahr", desc: "Schaff in der Endlosschicht 15 Aufgaben.", name_en: "Overtime till New Year's", desc_en: "Finish 15 tasks in the endless shift.", check: () => (rg().best || 0) >= 15 },
+    { id: "rg-heil", spiel: "rummelgrab", stufe: "schwer", name: "Kein Kratzer", desc: "Überstehe eine Schicht, ohne getroffen zu werden.", name_en: "Not a Scratch", desc_en: "Survive a shift without being hit.", check: () => rgS("heil") >= 1 },
+    { id: "rg-strom", spiel: "rummelgrab", stufe: "leicht", name: "Licht an!", desc: "Bring im Keller den Strom zurück.", name_en: "Lights On!", desc_en: "Restore the power in the basement.", check: () => rgS("strom") >= 1 },
+    { id: "rg-tor", spiel: "rummelgrab", stufe: "leicht", name: "Geschlossene Gesellschaft", desc: "Sitz im Büro, während eine Maschine gegen das Rolltor hämmert.", name_en: "Private Party", desc_en: "Sit in the office while a machine hammers on the shutter.", check: () => rgS("tor") >= 1 },
+    { id: "rg-auf50", spiel: "rummelgrab", stufe: "mittel", name: "Fleißige Hände", desc: "Erledige im Einzelspieler 50 Aufgaben.", name_en: "Busy Hands", desc_en: "Finish 50 tasks in single player.", check: () => rgS("auf") >= 50 },
+    { id: "rg-online", spiel: "rummelgrab", stufe: "mittel", name: "Gemeinsam raus", desc: "Entkomme in einer Online-Runde.", name_en: "Out Together", desc_en: "Escape in an online round.", check: () => rgS("siege") >= 1 },
+    { id: "rg-jagd", spiel: "rummelgrab", stufe: "mittel", name: "Jetzt bist du dran", desc: "Gewinne online als Maschine.", name_en: "Your Turn Now", desc_en: "Win online as a machine.", check: () => rgS("jagd") >= 1 },
+    { id: "rg-tod-hauer", spiel: "rummelgrab", stufe: "leicht", geheim: true, name: "Platzkonzert", desc: "Werde von Hauer erwischt.", name_en: "Brass Band", desc_en: "Get caught by Tusker." },
+    { id: "rg-tod-stelz", spiel: "rummelgrab", stufe: "leicht", geheim: true, name: "Kurz geblinzelt", desc: "Werde von Stelz erwischt.", name_en: "Just Blinked", desc_en: "Get caught by Stilts." },
+    { id: "rg-tod-motte", spiel: "rummelgrab", stufe: "leicht", geheim: true, name: "Lichtgestalt", desc: "Werde von Motte erwischt.", name_en: "Shining Example", desc_en: "Get caught by Moth." },
 
     // ---------- Letzter Dreh ----------
     { id: "ld-schein", spiel: "letzter-dreh", stufe: "leicht", name: "Unterschrieben", desc: "Unterschreib einen Schuldschein.", name_en: "Signed", desc_en: "Sign a promissory note." },

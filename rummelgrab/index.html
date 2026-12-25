@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Rummelgrab</title>
+<meta name="description" content="3D-Horror im Browser: Nachtschicht im Winterlager der Kirmes und im alten Gasthaus. Erledige Aufgaben, versteck dich vor vier Maschinen oder spiel sie selbst gegen deine Freunde.">
+<meta name="theme-color" content="#0b1517">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Glutwerk">
+<meta property="og:title" content="Rummelgrab – Glutwerk">
+<meta property="og:description" content="3D-Horror im Browser: Nachtschicht im Winterlager der Kirmes und im alten Gasthaus. Erledige Aufgaben, versteck dich vor vier Maschinen oder spiel sie selbst gegen deine Freunde.">
+<meta property="og:url" content="https://foxy0561.github.io/glutwerk/rummelgrab/">
+<meta property="og:image" content="https://foxy0561.github.io/glutwerk/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rummelgrab – Glutwerk">
+<meta name="twitter:description" content="3D-Horror im Browser: Nachtschicht im Winterlager der Kirmes und im alten Gasthaus. Erledige Aufgaben, versteck dich vor vier Maschinen oder spiel sie selbst gegen deine Freunde.">
+<meta name="twitter:image" content="https://foxy0561.github.io/glutwerk/og.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.json">
+<script src="../lang.js"></script><script src="../uebersetzer.js"></script><script src="en.js"></script><script src="../einladung.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="lib/fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#0b1517;--ink:#f3e4c2;--red:#9c3428;--brass:#d6ac5c;--teal:#1d3738}
+*{box-sizing:border-box;min-width:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 18px/1.35 "Barlow Condensed",Arial Narrow,sans-serif;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+input[type=text]{user-select:text;-webkit-user-select:text}
+.b{min-height:46px;padding:8px 18px;border:0;border-radius:6px;background:var(--red);color:var(--ink);font-weight:700;font-size:20px;cursor:pointer;text-align:left}
+.b:hover{background:#b8432f}.b:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.b.q{background:#1d3738e6}.b.q:hover{background:#2b5152}.b:disabled{opacity:.45;cursor:default}.b.on,.b.on:hover{background:var(--brass);color:#1a130a}
+.scr{position:fixed;inset:0;z-index:20;overflow-y:auto;padding:max(20px,4vh) clamp(18px,5vw,64px);display:flex;flex-direction:column;gap:12px;background:linear-gradient(90deg,#071012f2,#071012a8 55%,#07101200)}
+.scr.full{background:#081214ee}
+.scr>*{width:min(100%,460px)}.scr.wide>*{width:min(100%,900px)}
+h1{font:400 clamp(50px,11vw,100px)/.95 Sancreek,serif;margin:0;color:var(--ink);text-shadow:0 4px 0 #6d2118;width:auto!important}
+h2{font:400 38px/1 Sancreek,serif;margin:0}p{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>.b{flex:1 1 auto}
+.push{margin-top:auto}
+label.o{display:grid;grid-template-columns:140px 1fr;align-items:center;gap:12px;min-height:44px}input[type=range]{width:100%;accent-color:var(--brass);height:44px}
+input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border:2px solid #3f6160;border-radius:6px;font-size:20px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px}.pick .b{display:block;font-size:20px;line-height:1.15}.pick small{display:block;font-weight:500;font-size:15px;margin-top:4px}
+#plist div{padding:5px 0;border-bottom:1px solid #ffffff22;display:flex;justify-content:space-between;gap:10px}
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none}
+#tasks{position:absolute;left:14px;top:12px;font-weight:600;text-shadow:0 1px 4px #000;max-width:52vw}
+#tasks div.d{opacity:.5;text-decoration:line-through}#tasks div::before{content:"○ "}#tasks div.d::before{content:"● "}
+#tasks b{display:block;color:var(--brass);font-size:16px}
+#bars{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(200px,28vw)}#bars div{height:9px;background:#000a;margin-bottom:6px;border-radius:3px;overflow:hidden}#bars i{display:block;height:100%;background:var(--brass)}#sta{background:#7fb7b2!important}
+#dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff9}
+#ask{position:absolute;left:50%;top:60%;transform:translateX(-50%);background:#0b1517d9;padding:6px 14px;border-radius:6px;font-weight:700;font-size:20px;text-align:center;white-space:nowrap}
+#msg{position:absolute;left:50%;top:39%;transform:translateX(-50%);width:min(90vw,560px);text-align:center;font-size:25px;font-weight:700;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .35s}
+.planauf #tasks,.planauf #msg,.planauf #ask,#hud.busy #tasks,#hud.busy #msg,#hud.busy #ask,#hud.busy #bars{visibility:hidden}
+#vig{position:absolute;inset:0;box-shadow:inset 0 0 130px 30px #000;}#red{position:absolute;inset:0;background:radial-gradient(#0000 35%,#a31a10);opacity:0}
+#slit{position:absolute;inset:0;background:repeating-linear-gradient(#0a1111 0 7vh,#0a111166 7vh 7.6vh,#0000 7.6vh 11vh,#0a111166 11vh 11.4vh)}
+#marks{position:absolute;inset:0}#marks i{position:absolute;width:22px;height:22px;margin:-11px;border:3px solid #ffd86b;border-radius:50%}#marks i.n{border-color:#ff8f6b;border-radius:3px;transform:rotate(45deg)}
+#team{position:absolute;right:14px;top:66px;text-align:right;font-weight:600;font-size:16px;text-shadow:0 1px 4px #000}
+#topb{position:fixed;right:12px;top:10px;z-index:7;min-height:44px;padding:4px 14px;font-size:17px}
+#mini{position:fixed;inset:0;z-index:12;display:grid;place-items:center;align-content:center;gap:6px;background:#0006;touch-action:none}
+#mini>div{width:min(92vw,82vh*.9,400px);display:flex;justify-content:space-between;align-items:center;gap:10px}#mini .b{flex:none}#mini p{font-size:17px;line-height:1.15;font-weight:600;text-shadow:0 1px 3px #000}
+#mc{width:min(92vw,68vh*.9,400px);aspect-ratio:9/10;border:4px solid var(--brass);border-radius:12px;touch-action:none}
+#plan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#4a2a20;border-radius:4px;opacity:.94}
+#touch{position:fixed;inset:0;z-index:6;pointer-events:none}#touch button{position:absolute;pointer-events:auto;width:70px;height:70px;border-radius:50%;border:2px solid #ffffff55;background:#10201fb0;font-weight:700;font-size:16px;padding:0;touch-action:none}
+#touch button.on{background:var(--brass);color:#1a130a}#stick{position:absolute;width:110px;height:110px;border-radius:50%;border:2px solid #ffffff44;margin:-55px}#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#ffffff55}
+#black{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:15}
+#load{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg);font:400 48px Sancreek,serif}
+@media(max-height:480px){.scr{padding-block:12px;gap:8px}h1{font-size:46px}#touch button{width:60px;height:60px;font-size:14px}}
+@media(max-width:700px) and (orientation:portrait){#menu{background:linear-gradient(#07101299,#07101200 28%,#07101200 42%,#071012ee 64%)}}
+@media(max-width:700px) and (orientation:portrait){#bars{left:auto;right:14px;top:62px;transform:none;width:92px}#team{top:98px}#tasks{max-width:66vw}}
+@media(orientation:portrait){.planauf #touch button:not(#tM){visibility:hidden}.planauf #touch #tM{right:14px!important;bottom:14px!important}.planauf #plan{top:47%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="load">Rummelgrab</div>
+<div id="hud" hidden>
+  <div id="vig"></div><div id="slit" hidden></div><div id="red"></div><div id="marks"></div>
+  <div id="tasks"></div><div id="bars"><div><i id="bat"></i></div><div><i id="sta"></i></div></div>
+  <div id="team"></div><div id="dot"></div><div id="ask" hidden></div><div id="msg"></div><canvas id="plan" width="930" height="690" hidden></canvas>
+</div>
+<div id="touch" hidden><div id="stick" hidden><i></i></div>
+  <button id="tE" style="right:22px;bottom:104px;width:88px;height:88px">Aktion</button><button id="tQ" style="right:122px;bottom:98px">Kraft</button>
+  <button id="tF" style="right:118px;bottom:18px">Licht</button><button id="tC" style="right:28px;bottom:18px">Ducken</button>
+  <button id="tR" style="right:18px;bottom:206px">Kurbel</button><button id="tM" style="right:102px;bottom:186px">Plan</button></div>
+<button id="topb" class="b q" hidden>Pause</button>
+<div id="mini" hidden><div><p id="mh"></p><button class="b q" id="mx">Zurück</button></div><canvas id="mc" width="720" height="800"></canvas></div>
+<div id="black"></div>
+
+<section class="scr" id="menu"><h1>Rummelgrab</h1><p>Nachtschicht im Winterlager der Kirmes und im Gasthaus nebenan. Mach deine Arbeit, öffne das Tor, bleib am Leben.</p>
+  <span class="push"></span><button class="b" id="play">Schicht 1 beginnen</button><div class="row" id="nights"></div>
+  <button class="b" id="mpb">Mit Freunden spielen</button><div class="row"><button class="b q" id="figb">Figuren</button><button class="b q" id="helpb">Steuerung</button><button class="b q" id="optb">Optionen</button></div></section>
+
+<section class="scr" id="figs" hidden><h2 id="fn"></h2><p id="fd"></p><span class="push"></span><div class="row"><button class="b q" id="fp">Vorige</button><button class="b q" id="fx">Nächste</button><button class="b q" id="fs">Erschrecken</button></div><button class="b" data-menu>Zurück</button></section>
+
+<section class="scr full" id="help" hidden><h2>Steuerung</h2>
+  <p><b>PC:</b> WASD laufen, Umschalt rennen, C ducken, Maus schauen, E Aktion, F Licht, R halten zum Kurbeln (lädt die Lampe), Q Kraft, M Plan, Esc Pause. Als Maschine: Klick greift an.</p>
+  <p><b>Handy:</b> Linke Hälfte laufen (ganz nach außen: rennen), rechte Hälfte schauen, Knöpfe rechts.</p>
+  <p><b>Ziel:</b> Sammle glänzende Teile, erledige alle Aufgaben und zieh dann den Hebel am Tor. Der Plan zeigt dir, wo du hinmusst.</p>
+  <p>Rennen, Kurbeln und Fehler machen Lärm. In Spinden findet dich kaum jemand, außer er sieht dich hineingehen.</p>
+  <p><b>Büro und Strom:</b> Das Büro hat zwei Rolltore mit Hebel innen. Geschlossene Tore verlieren Druck, bei Stromausfall gehen sie auf. Strom holst du im Keller zurück: erst Generator, dann Hauptsicherung.</p><button class="b" data-menu>Zurück</button></section>
+
+<section class="scr full" id="opt" hidden><h2>Optionen</h2><label class="o">Lautstärke<input type="range" id="oV" min="0" max="1" step=".05"></label><label class="o">Empfindlichkeit<input type="range" id="oS" min=".3" max="2.5" step=".1"></label><label class="o">Helligkeit<input type="range" id="oB" min=".7" max="2" step=".05"></label>
+  <button class="b q" id="oG"></button><button class="b q" id="oJ"></button><button class="b" id="oX">Zurück</button></section>
+
+<section class="scr full wide" id="mp" hidden><h2>Mit Freunden spielen</h2>
+  <div id="mpin" class="row" style="flex-direction:column"><label>Dein Name<input type="text" id="nm" maxlength="14" autocomplete="off"></label><button class="b" id="mk">Raum erstellen</button><label>Raum-Code<input type="text" id="cd" maxlength="4" autocomplete="off" autocapitalize="characters"></label><button class="b" id="jn">Beitreten</button><p id="mpm"></p></div>
+  <div id="lob" hidden><p style="font-size:24px">Raum-Code: <b id="code" style="color:var(--brass);font-size:34px"></b></p><button class="b q" id="inv">Freunde einladen</button><div id="plist"></div><p style="margin:12px 0 6px">Überlebende</p><div class="pick" id="ps"></div><p style="margin:12px 0 6px">Maschinen</p><div class="pick" id="pm"></div>
+   <div class="row" style="margin-top:14px"><button class="b q" id="bots"></button><button class="b" id="go">Runde starten</button></div><p id="lm" style="margin-top:8px"></p></div>
+  <button class="b q" id="mpx">Zurück ins Menü</button></section>
+
+<section class="scr" id="pause" hidden><h2>Pause</h2><button class="b" id="pc">Weiter</button><button class="b q" id="po">Optionen</button><button class="b q" id="pq">Aufgeben</button></section>
+<section class="scr full" id="end" hidden><h2 id="eh"></h2><p id="ep"></p><button class="b" id="e1"></button><button class="b q" id="e2">Hauptmenü</button></section>
+
+<script src="lib/three.min.js"></script><script src="lib/peerjs.min.js"></script><script src="netz.js"></script>
+<script src="figuren.js"></script><script src="map.js"></script><script src="klang.js"></script><script src="aufgaben.js"></script><script src="gasthaus.js"></script><script src="welt.js"></script><script src="spiel.js"></script>
+<script src="../erfolge.js"></script>
+</body>
+</html>

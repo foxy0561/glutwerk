@@ -1,0 +1,122 @@
+{
+ "hinweis": "Gedächtnis der täglichen Verbesserung. Reihum: Hauer, Stelz, Motte, Pfennig, Überlebende.",
+ "eintraege": [
+  {
+   "datum": "2026-12-25",
+   "figur": "Stelz",
+   "aenderung": [
+    "Komplett überarbeitet: Schirmflügel, Tropfenrumpf, Fersengelenke, Linse mit Blende, Schal, Schopf; Beinhaltung hängt nur an step, angesehen erstarrt er im Schritt",
+    "Hilfen in figuren.js: merge() und plates(). Figuren-Ansicht drehbar; HUD im Schreckmoment ausgeblendet"
+   ],
+   "test": "4 Schichten je 60 s, 4 Schreckmomente, Menü, Figuren, PC und Handy, Mehrspieler mit zwei simulierten Seiten: keine Fehler. Füße gleiten nicht und stehen am Boden. 89 Teile.",
+   "offen": [
+    "Überlebende: sehr schlicht, Schultern offen, Lampe in der Hand prüfen, Rollen sehen bis auf die Farbe gleich aus",
+    "Echter Mehrspieler und echte Geräte ungeprüft"
+   ]
+  },
+  {
+   "datum": "2026-12-25",
+   "figur": "Hauer",
+   "aenderung": [
+    "Behoben: Füße drehten sich in den Boden, keine Knie; Stoßzähne steckten im Bauch, Maul verdeckt; Rückenpfeifen schwebten mit abgeschnittenen Enden; Stufe am Unterarm; Texturnaht vorn; Pranken im Schreckmoment aus dem Bild",
+    "Neu: Beine mit Knien und abrollenden Schuhen (Fuß wird in anim() auf den Boden gerechnet, Aufsetzen passt zum Schrittton), Kopf weiter vorn mit Faltenbalghals, Maul mit Zähnen und Zunge, gebogene Zähne und Schnurrhaare, Augen mit Pupille, Lid und Braue, Messingplatte am Kopf, Orgelfront mit Glut und Tasten, Druckmesser steigt bei Gefahr, Windlade, Dampf, Horchen im Leerlauf",
+    "Spiel: Im Schreckmoment sind andere Maschinen und der Zielpunkt ausgeblendet; Text von Stelz stimmt jetzt"
+   ],
+   "test": "4 Schichten je 60 s, 4 Schreckmomente, Menü, Figuren, PC und Handy, Mehrspieler mit zwei simulierten Seiten: keine Fehler. Standfuß gleitet nicht, tiefster Punkt unter 1 mm im Boden. 98 Teile (vorher 89), 34000 Dreiecke (vorher 13000).",
+   "offen": [
+    "Hauer: Bildrate auf schwachen Handys nicht gemessen, notfalls Kugeln und Ringe gröber machen"
+   ]
+  },
+  {
+   "datum": "2026-12-25",
+   "figur": "Motte",
+   "aenderung": [
+    "Behoben: Augen kantig und überstrahlt, Rumpf und Kopf glatte Kugeln, Kragen aus harten Stacheln, Flügelmuster unten abgeknickt (Textur lief über den Rand), Beine alle parallel, Vorderbeine im Schreckmoment vor dem Gesicht",
+    "Neu: Fell aus Strähnen in einer Geometrie (fell()), Stoffflügel an Zeltstangen, die sich beim Schlag biegen (wing(), bend()), mit Saum, Flicken und Mottenlöchern, Facettenaugen mit Pupille und pelzigen Lidern, gefiederte Fühler, Zangen aus Zelthaken, Taster, Rollrüssel, sieben Hinterleibsglieder, drei Beinpaare, Flügelstaub, putzt im Leerlauf einen Fühler",
+    "Spiel: Schreckmoment dreht dorthin, wo vorn und seitlich Platz ist; gesteuerte Motte flattert statt Schritte zu machen; Licht in der Figuren-Ansicht für die Motte gedämpft"
+   ],
+   "test": "4 Schichten und Endlos je 66 s, 4 Schreckmomente, Menü, Figuren, PC und Handy, Mehrspieler mit zwei simulierten Seiten (Motte gesteuert, Treffer kommt an): keine Fehler. Hinterflügel nie vor den Vorderflügeln. 61 Teile (vorher 71), 30000 Dreiecke (vorher 5600), anim 0,12 ms.",
+   "offen": [
+    "Motte: Bildrate auf schwachen Handys nicht gemessen, notfalls Anzahl der Strähnen senken",
+    "Gesteuerte Motte verdeckt wie bisher viel Sicht, Kamera höher oder seitlich versetzen",
+    "Brustfell im Schreckmoment unten noch recht hell"
+   ]
+  },
+  {
+   "datum": "2026-12-25",
+   "figur": "Pfennig",
+   "aenderung": [
+    "Behoben: Münzschlitz als Klotz, Bauch im offenen Maul sichtbar, Finger als schwarze Kugeln, Füße hingen beim Hüpfen in der Luft, Ton kam am höchsten Punkt statt beim Aufsetzen",
+    "Neu: Rumpf und Kopf als durchgehende Formen mit Patina und Warzen (kit(), surf()), bündiges Münzschild, Brustschloss, Aufziehschlüssel rastet, Münz-Iris mit zwei Lidern, Zähne, Rachen, durchgehende Zunge mit geprägter Münze, Schallblase, Arme und Beine mit Gelenken (aim()), Sprung mit Landen, Stauchen, Abstoßen, Flug; im Schreckmoment richtet er sich auf",
+    "Spiel: eigener Sprungton huepf() mit Münzklimpern statt Dauerquaken; Quaken bleibt für Flucht, Biss und Angriff"
+   ],
+   "test": "4 Schichten und Endlos je 66 s gerechnet, 4 Schreckmomente, Menü, Figuren, PC und Handy, Mehrspieler mit zwei simulierten Seiten (Pfennig gesteuert, Treffer und Strom aus kommen an): keine Fehler. Standfuß gleitet nicht, tiefster Punkt 6 mm im Boden. 45 Teile (vorher 88), 43000 Dreiecke (vorher 16500), anim 0,08 ms.",
+   "offen": [
+    "Pfennig: Bildrate auf schwachen Handys nicht gemessen, notfalls Warzen und Ringe gröber machen",
+    "Beim Lecken ist seitlich im Maul noch ein schmaler Streifen Brust zu sehen",
+    "Klang huepf() läuft fehlerfrei, wurde aber nicht angehört"
+   ]
+  },
+  {
+   "datum": "2026-12-25",
+   "figur": "keine (Karte)",
+   "aenderung": [
+    "Neu: Gastraum, Küche, Büro, Keller mit zwei Treppen, vier Aufgaben (Teller, Tresor, Rohre, Punsch), Plan mit Raumnamen und im Hochformat gedreht",
+    "Startorte: Hauer Lager, Stelz Gastraum, Motte Keller, Pfennig Küche"
+   ],
+   "test": "Schichten 1 bis 4 simuliert, neue Aufgaben per Maus gelöst (Rohre nur auf Lösbarkeit), Mehrspieler mit zwei simulierten Seiten, PC und Handyformat: keine Fehler.",
+   "offen": [
+    "Bildrate auf echten Handys im Gastraum nicht gemessen",
+    "Laufwege sind länger, Schwierigkeit ab Schicht 2 mit echten Spielern prüfen"
+   ]
+  },
+  {
+   "datum": "2026-12-25",
+   "figur": "keine (Karte und Strom)",
+   "aenderung": [
+    "Büro durch Flur von der Küche getrennt, zwei Rolltore mit Hebel, Druckanzeige und Warnlampe",
+    "Stromausfall wird im Keller behoben: Generator, dann Hauptsicherung. Pfennig schaltet jetzt dort ab. B im Lager ist eine normale Aufgabe"
+   ],
+   "test": "Tore, Hämmern, Druck, Ausfall, beide Minispiele per Maus, Schichten 1 bis 4, Mehrspieler mit zwei simulierten Seiten: keine Fehler.",
+   "offen": [
+    "Balance der Tore (38 s Druck bei einem Tor) mit echten Spielern prüfen"
+   ]
+  }
+ ],
+ "ideen": [
+  "Stelz hinterlässt dreizehige Fußspuren im Schneematsch, die kurz verraten, wo er war",
+  "Spieluhr zum Aufziehen: einmal pro Schicht hinstellen, Hauer läuft dem Klang nach",
+  "Karussell-Spiegel zeigen Stelz auch hinter dir, ein Blick in den Spiegel hält ihn ebenfalls an",
+  "Motte setzt sich ohne Lampenlicht an Deckenlampen und verdunkelt den Raum darunter",
+  "Pfennig lässt auf der Flucht eine Münze fallen, die man in der Kasse als Joker einwerfen kann",
+  "Überlebende mit eigenem Werkzeug am Gürtel je Rolle: Schraubenschlüssel, Stoppuhr, Kamera, Verbandstasche",
+  "Schneesturm-Schicht: Schnee weht durchs Dach, Schritte sind leiser, die Sicht ist kürzer",
+  "Hauers Druckmesser pfeift bei vollem Zeiger, dann muss er kurz Dampf ablassen und bleibt stehen",
+  "Altes Telefon im Lager klingelt zufällig: Abheben macht es still, sonst kommt Hauer",
+  "Schneehaufen am Tor zum Freischaufeln als neue Aufgabe mit Ziehbewegung",
+  "Fernbediente Lichterkette: einen Gang kurz hell blinken lassen und Motte dorthin locken",
+  "Fotowand im Menü: Jede überstandene Schicht hängt ein Bild einer Figur auf",
+  "Hauer schiebt beim Volldampf leichte Kisten zur Seite und öffnet neue Wege",
+  "Motte frisst Löcher in Zeltplanen: Durch die Löcher kann man kurz in den Nebenraum spähen",
+  "Mottenstaub am Boden leuchtet im Lampenlicht und zeigt ihre letzte Flugbahn",
+  "Taschenlampe ablegen: Sie bleibt an und lockt Motte weg, man steht so lange im Dunkeln",
+  "Wollschal als Fundstück: Motte knabbert zuerst den Schal an, das rettet einmal vor einem Treffer",
+  "Nähkasten-Aufgabe: einen Riss in der Karussellplane im Takt zunähen, dabei wird Motte neugierig",
+  "Schattenspiel: Motte wirft vor der Lampe einen riesigen Flügelschatten an die Wand, bevor man sie sieht",
+  "Münzspur: Nach dem Stromklau klimpert Pfennig ein paar Sekunden lauter, man kann ihm mit den Ohren folgen",
+  "Pfennigs Schlüssel läuft ab: Nach langer Flucht wird er langsam und bleibt stehen, bis er sich selbst wieder aufzieht",
+  "Waage am Eingang: Ausschlag des Zeigers verrät, welche Maschine gerade durch den Nachbarraum läuft",
+  "Brustschloss: Wer Pfennig von hinten erwischt und den passenden Schlüssel hat, schaltet ihn für eine Schicht aus",
+  "Froschkonzert: Quakt Pfennig in der Ruhe, antwortet die Orgel leise und verrät Hauers Richtung",
+  "Fundbüro-Regal im Menü mit kleinen Sammelstücken, die man in den Schichten versteckt findet",
+  "Kalter Atem: In ungeheizten Räumen sieht man den eigenen Atem, bei Angst schneller und dichter",
+  "Speiseaufzug zwischen Küche und Keller: Teile verschicken oder selbst hineinklettern",
+  "Tischglocken: anstoßen lockt Maschinen an, vorsichtig vorbeigehen nicht",
+  "Kellerflut: Das Wasser steigt langsam, bis jemand die Pumpe bedient",
+  "Telefon im Büro verbindet zwei Räume, Mitspieler können sich warnen",
+  "Kühlraum als Versteck: sicher, aber man friert und muss bald wieder raus",
+  "Schürze oder Kochmütze als Verkleidung, die Hauer einmal täuscht"
+ ],
+ "karte": "Lager (Spalten 0-30), Gasthaus Zur schiefen Gondel (Gastraum, Küche), Flur, Büro und Keller, 3,4 m tiefer. Einrichtung in gasthaus.js, Bereiche über zone(), Bodenhöhe immer über gy(x, z). Büro-Rolltore: Zellen 1 und 2, DOORS und shut[] in welt.js, W.dr (zu) und W.dp (Druck) beim Host, Bots hämmern in go(). Strom: W.pw, W.gs; zurück über N Generator, dann O Hauptsicherung im Keller. Zufälliger Ausfall ab Schicht 2 über hs.out.",
+ "ort": "Seit 25.12.2026 ist glutwerk/rummelgrab/ die Hauptversion. Online läuft über netz.js (PeerJS). Englisch über en.js, Erfolge rg-... in erfolge.js lesen localStorage rummelgrab (night, best, st)."
+}

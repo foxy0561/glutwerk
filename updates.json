@@ -221,9 +221,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-25T13:58:52+01:00",
-   "n14": 70,
+   "last": "2026-12-25T20:18:36+01:00",
+   "n14": 71,
    "items": [
+    {
+     "d": "2026-12-25",
+     "t": "Beim Stromausfall flackert eine Notleuchte und stirbt, dann leuchten Eulas Augen in der Tür im Takt der Spieluhr",
+     "en": "Moonlight Theater: During a power outage an emergency light flickers and dies, then Eula's eyes glow in the doorway to the beat of the music box"
+    },
     {
      "d": "2026-12-25",
      "t": "Auf dem Handy gibt es große Tür- und Licht-Knöpfe am Rand, Umschauen per Wischen und Vibration beim Jumpscare; Custom Night lässt sich leichter antippen",
@@ -277,11 +282,6 @@
      "d": "2026-12-23",
      "t": "Neue Morgen-Szene am Ende – der erste Bus des Tages",
      "en": "Five Nights at Moonlight Theater: new morning scene at the end – the first bus of the day"
-    },
-    {
-     "d": "2026-12-22",
-     "t": "Die Bühne auf Kamera 1 ist komplett neu – mit Samtvorhängen, Glühbirnen-Schild, Scheinwerfern und einem Suchscheinwerfer, wenn sie leer ist; in der Küche blitzt jetzt ab und zu ein Bild durch",
-     "en": "Moonlight Theater: The stage on camera 1 is completely new – with velvet curtains, a light-bulb sign, spotlights and a searching spotlight when it is empty; the kitchen camera now flickers to a clear picture now and then"
     }
    ]
   },
@@ -420,5 +420,5 @@
    ]
   }
  },
- "stand": "2026-12-25T12:59+00:00"
+ "stand": "2026-12-25T19:18+00:00"
 }

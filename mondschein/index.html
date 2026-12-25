@@ -123,6 +123,8 @@ function stopAmb(){if(!amb)return;try{amb.hum.stop();amb.fs.stop();amb.lb.stop()
 // Spieluhr-Melodie (eigene Komposition)
 function playMusicBox(){
   if(!AC)return;stopMusicBox();mbox=AC.createGain();mbox.gain.value=1;mbox.connect(atmoBus);
+  // wer Fragment 2 kennt, erkennt die Melodie: Eulas Walzer vom Samstagskonzert (sie steht ja vor der Tür)
+  if(Array.isArray(save.fragmente)&&save.fragmente.includes(2)){walzerSpieluhr(mbox,0.42,0.08,0);return;}
   const mel=[659,0,784,659,587,523,0,494,523,587,0,523,440,0,392,440,494,523,0,659,587,523,494,440];
   let t=0;for(let r=0;r<3;r++)for(const n of mel){if(n)tone(n,0.9,{type:'triangle',gain:0.09,when:t,dest:mbox});t+=0.32;}
 }
@@ -1928,7 +1930,7 @@ function raumTeich(){const g=G,t=TE,pS=SHADE;SHADE=false;
     X.strokeStyle=i%3?'#2f5a26':'#3d6a2a';X.lineWidth=4-hash(i+x0)*1.5;X.beginPath();X.moveTo(bx,by);X.quadraticCurveTo(bx+sd*2,by-hh*.5,tx,ty);X.stroke();
     if(i%3===1){X.fillStyle='#4a2e1c';ell(tx,ty+14,4,13,(tx-bx)/hh);}}
   // Licht aus dem Ende (PLAN.md Schritt 18)
-  const PL=pondLightPos(wy);if(PL)pondLight(PL.x,PL.y,PL.a);
+  const PL=pondLightPos(wy);if(PL){pondLight(PL.x,PL.y,PL.a);teichLiedNoten(PL.x,PL.y);}
   // Nasse Fußspuren: kommen, wenn Kasimir den Teich verlassen hat, trocknen langsam
   const na=g.nass||0;if(na>.02){const f=teichFuss();X.save();X.globalAlpha=Math.min(1,na)*(.55+.45*K);
     for(const[x,y,s,r,lr]of TE_SPUR){X.save();X.translate(x+(lr?7:-7)*s,y);X.rotate(Math.PI+r);X.scale(s*(lr?-1:1),s*.6);X.drawImage(f,-24,-30);X.restore();}X.restore();}
@@ -1998,6 +2000,30 @@ function pondLight(x,y,a){const fk=0.8+0.12*Math.sin(T*3.3)+0.08*Math.sin(T*9.7)
   ctx.fillStyle='#8a7a52';ctx.beginPath();ctx.moveTo(-7,-4);ctx.lineTo(0,-1);ctx.lineTo(7,-4);ctx.closePath();ctx.fill();
   ctx.fillStyle=`rgba(255,226,160,${fk})`;ell(0,-8,2.6,4.2);ctx.fillStyle='rgba(255,250,230,.9)';ell(0,-7,1.2,2);ctx.restore();
   glowAt(x,y-11,160,1.3*fk,"255,190,110");glowAt(x,y-11,34,1.6*fk,'255,230,170');}
+// ---- Schritt 21: Teichlied – wer das Teichlicht 10 s am Stück auf CAM 7 ansieht, hört Eulas Walzer ganz leise als Spieluhr ----
+// Läuft nur bei offener Kamera auf dem Teichraum (nach dem ganzen Ende), verklingt sofort beim Wegschalten/Schließen.
+// Einmal ganz angehört → save.teichLied (neues Feld) + geheimer Erfolg „Teichlied“.
+const TL_B=0.62; // langsamer als im Fragment, wie eine müde Spieluhr
+let TL=null;     // {bus,t0,end}
+function teichLiedAn(){const g=G;return !!(save.endeGanz&&scene==='play'&&g&&g.camUp&&g.camAnim>=0.9&&g.cam==='pond'&&!g.powerOut&&!g.attacker&&g.camGlitch<0.6);}
+function teichLiedStop(){if(!TL)return;const b=TL.bus;TL=null;if(!AC)return;try{const t=AC.currentTime;b.gain.cancelScheduledValues(t);b.gain.setValueAtTime(b.gain.value,t);b.gain.linearRampToValueAtTime(0,t+0.6);setTimeout(()=>{try{b.disconnect();}catch(e){}},900);}catch(e){}}
+function teichLiedStart(){if(!AC||!atmoBus)return;const b=AC.createGain();b.gain.setValueAtTime(0,AC.currentTime);b.gain.linearRampToValueAtTime(1,AC.currentTime+2.5);b.connect(atmoBus);
+  const s=walzerSpieluhr(b,TL_B,0.035,0.2);TL={bus:b,t0:T,end:T+s+0.4};}
+// Eulas Walzer (SONG) als Spieluhr: eine Oktave höher, kurz gezupft wie Kamm und Walze; gibt das Ende (s) zurück. Auch beim Stromausfall.
+function walzerSpieluhr(bus,beat,gain,s){for(const[n,l]of SONG){const d=l*beat;if(n!==null){const f=880*Math.pow(2,n/12);
+      tone(f,Math.min(1.6,d*1.6),{type:'triangle',gain,attack:0.004,when:s,dest:bus});tone(f*2.003,0.5,{type:'sine',gain:gain*0.34,attack:0.003,when:s,dest:bus});
+      if(l>=2)tone(f,0.4,{type:'triangle',gain:gain*0.5,when:s+beat,dest:bus});}   // lange Töne: Walze tippt nochmal an
+    s+=d;}return s;}
+function teichLied(dt){const g=G;
+  if(!teichLiedAn()){if(g)g.teichT=0;teichLiedStop();return;}
+  g.teichT=(g.teichT||0)+dt;
+  if(!TL&&g.teichT>=10)teichLiedStart();
+  if(TL&&T>=TL.end){teichLiedStop();g.teichT=4;   // nach einer Pause von 6 s spielt sie wieder
+    if(!save.teichLied){save.teichLied=true;persist();}(window.glutwerkErfolg||function(){})('mt-teichlied');}}
+// kleine Noten steigen aus dem Licht, solange die Spieluhr spielt
+function teichLiedNoten(x,y){if(!TL)return;const u=clamp((T-TL.t0)/2.5,0,1)*clamp((TL.end-T)/1.5,0,1);if(u<=0)return;X=ctx;ctx.save();
+  for(let i=0;i<4;i++){const ph=((T-TL.t0)*0.18+i*0.25)%1,nx=x+Math.sin(ph*5+i*2)*18+(hash(i+230)-0.5)*30,ny=y-24-ph*120;
+    ctx.globalAlpha=Math.sin(ph*Math.PI)*0.55*u;txt(i%2?'♪':'♫',nx,ny,13+hash(i+240)*6,'#ffd9a0','center','Georgia,serif');}ctx.restore();}
 // ================= VERSTECKTE HINWEISE (Schritt 15) =================
 // Jede Erinnerung hinterlässt eine kleine Spur in einer Kamera – sichtbar erst, wenn man das Fragment gesehen hat.
 // Wer eine Spur 1,5 s auf der Kamera hat, „findet“ sie (save.hinweise, neues Feld). Alle 7 → geheimer Erfolg „Spurensucher“.
@@ -4928,6 +4954,7 @@ function update(dt){
   if(FTEST&&scene==='menu')fidelTestEnd();
   if(scene==='laden')updateLaden(dt);
   if(scene==='menu')menuMemUpdate(dt);
+  teichLied(dt);
   if(scene==='nightcard'&&sceneT>2.9){scene='play';sceneT=0;startAmb();if(G.tape)SFX.ring();}
   else if(scene==='play')updatePlay(dt);
   else if(scene==='cutscene')updateCS(dt);

@@ -124,11 +124,16 @@ function stopAmb(){if(!amb)return;try{amb.hum.stop();amb.fs.stop();amb.lb.stop()
 function playMusicBox(){
   if(!AC)return;stopMusicBox();mbox=AC.createGain();mbox.gain.value=1;mbox.connect(atmoBus);
   // wer Fragment 2 kennt, erkennt die Melodie: Eulas Walzer vom Samstagskonzert (sie steht ja vor der Tür)
-  if(Array.isArray(save.fragmente)&&save.fragmente.includes(2)){walzerSpieluhr(mbox,0.42,0.08,0);return;}
+  const ac=AC.state==='running',z=[];mbN={t0:ac?AC.currentTime:T,ac,z};   // H11: Notenzeiten merken – Eulas Augen leuchten im Takt
+  if(Array.isArray(save.fragmente)&&save.fragmente.includes(2)){let s=0;for(const[n,l]of SONG){if(n!==null)z.push(s);s+=l*0.42;}walzerSpieluhr(mbox,0.42,0.08,0);return;}
   const mel=[659,0,784,659,587,523,0,494,523,587,0,523,440,0,392,440,494,523,0,659,587,523,494,440];
-  let t=0;for(let r=0;r<3;r++)for(const n of mel){if(n)tone(n,0.9,{type:'triangle',gain:0.09,when:t,dest:mbox});t+=0.32;}
+  let t=0;for(let r=0;r<3;r++)for(const n of mel){if(n){tone(n,0.9,{type:'triangle',gain:0.09,when:t,dest:mbox});z.push(t);}t+=0.32;}
 }
-function stopMusicBox(){if(mbox){try{mbox.gain.value=0;mbox.disconnect();}catch(e){}mbox=null;}}
+function stopMusicBox(){mbN=null;if(mbox){try{mbox.gain.value=0;mbox.disconnect();}catch(e){}mbox=null;}}
+// H11: 0–1, wie frisch der letzte Spieluhr-Ton ist (ohne Ton: gleichmäßiger Takt aus T)
+let mbN=null;
+function mbPuls(){if(!mbN||!mbN.z.length)return Math.pow(0.5+0.5*Math.cos(T*Math.PI*2/0.64),3);const t=(mbN.ac&&AC?AC.currentTime:T)-mbN.t0;let l=-1;
+  for(const v of mbN.z){if(v>t)break;l=v;}return l<0?0:Math.exp(-(t-l)/0.3);}
 
 // ================= ZEICHEN-HELFER =================
 let X=ctx;
@@ -564,7 +569,7 @@ function attack(id){const g=G;g.attacker=id;g.attackTimer=3;g.lightL=g.lightR=fa
 function brumm(m){if(RUHIG||!navigator.vibrate)return;try{navigator.vibrate(m);}catch(e){}}   // B2: Handy vibriert beim Jumpscare (nicht bei „weniger Wackeln“)
 function jumpscare(who){scene='scare';brumm([70,40,260]);sceneT=0;scareWho=who;(window.glutwerkErfolg||function(){})(G.powerOut?'mt-tod-strom':'mt-tod-'+who);stopAmb();stopMusicBox();podHumStop();if(who==='fidel'){G.foxScreamed=G.foxShut=false;G.foxTadaa=false;noise(0.45,{freq:500,q:0.4,gain:0.4});tone(70,0.8,{type:'sawtooth',gain:0.12,slide:40});}else G.scf={};   // H8: Töne je Figur in scareTick
   overTip=TIPS[who==='eula'&&G.powerOut?'power':who]||TIPS[who]||'';}
-function powerOut(){const g=G;g.powerOut=true;g.doorL=g.doorR=g.lightL=g.lightR=g.vent=false;g.camUp=false;g.attacker=null;g.motte.active=false;
+function powerOut(){const g=G;g.powerOut=true;g.usage=0;g.doorL=g.doorR=g.lightL=g.lightR=g.vent=false;g.camUp=false;g.attacker=null;g.motte.active=false;
   g.poTimer=rnd(3,6);g.poStage=0;SFX.powerdown();if(amb){amb.hg.gain.value=0;amb.fg.gain.value=0;amb.lg.gain.value=0;}}
 function winNight(){
   const g=G;scene='win';sceneT=0;stopAmb();stopMusicBox();SFX.chime();
@@ -601,7 +606,7 @@ function updatePlay(dt){
     g.poTimer-=dt;
     if(g.poTimer<=0){
       if(g.poStage===0){g.poStage=1;g.poTimer=rnd(8,16);playMusicBox();}
-      else if(g.poStage===1){g.poStage=2;g.poTimer=rnd(1,3);stopMusicBox();}
+      else if(g.poStage===1){g.poStage=2;g.poTimer=rnd(1,3);stopMusicBox();tone(50,.45,{gain:.2,slide:34,when:.4});noise(.18,{freq:300,type:'lowpass',gain:.25,when:.4});}   // H11: Stille, ein einzelner schwerer Schritt
       else jumpscare('eula');
     }
     return;
@@ -1065,7 +1070,7 @@ function drawFan(cover){
 function drawOfficeImg(){
   X.drawImage(IMG.buero,0,0);
   drawZettel();
-  drawFotos();
+  drawFotos();drawNotBox();
   drawFan(true);
   if(G.halluc>0){X.save();X.translate(1265,160);X.rotate(0.08);X.fillStyle='rgba(225,215,190,0.95)';X.fillRect(-48,-72,96,24);txt('GIB ES ZURÜCK',0,-60,11,'#8a0a0a','center','"Comic Sans MS",cursive');X.restore();}
 }
@@ -1159,9 +1164,7 @@ function drawDoorLit(x0,side){
     }
   }else if(!g.powerOut&&g.ta&&g.ta[side]>0){const who=tuerWer(side);   // H7: Augen glühen nach dem Ausschalten kurz nach und gehen dann zu
     if(who){const q=g.ta[side]/TUER_NACH,po=tuerPose(side,3);po.eyeK=Math.min(1,q*1.6);po.blink=q<0.3?Math.min(1,(0.3-q)/0.12):0;X.save();X.beginPath();X.rect(x0,120,240,480);X.clip();renderEyes(X,who,x0+120,640,0.95,po);X.restore();}
-  }else if(g.powerOut&&g.poStage>=1&&side==='L'){
-    if(Math.sin(T*9)>-0.2){X.save();X.shadowColor='#ffc233';X.shadowBlur=25;X.fillStyle='#ffc233';ell(x0+95,300,9,9);ell(x0+145,300,9,9);X.restore();}
-  }
+  }else if(g.powerOut&&g.poStage>=1&&side==='L'){drawPoEula(x0);}
   const a=side==='L'?g.doorLA:g.doorRA;
   if(a>0)tuerPlatte(x0,side,a);
 }
@@ -1303,6 +1306,13 @@ function bueroTick(dt){const g=G;
   g.kv=isAt('kasi','vent')?(g.kv||0)+dt:0;
   {const n=g.kv>0?Math.floor(g.kv*2.4/Math.PI):-1;if(n!==g.kvN){g.kvN=n;if(n>=0&&g.camUp&&g.cam==='vent'&&AC&&atmoBus&&!g.powerOut){const k=1-Math.exp(-g.kv/2.6);   // Blech gibt unter ihm nach
     tone(rnd(160,210),0.12,{type:'triangle',gain:0.02+0.03*k,slide:rnd(120,150),dest:atmoBus});noise(0.08,{freq:rnd(1800,2600),q:4,gain:0.025+0.035*k,when:0.03,dest:atmoBus});}}}
+  // H11: Notleuchte (Akku) über der linken Tür – geht beim Stromausfall an, wird schwächer, stottert und stirbt, wenn die Spieluhr beginnt
+  if(g.poStage!==g.poS0){g.poS0=g.poStage;g.poSt=0;}g.poSt=(g.poSt||0)+dt;
+  if(g.powerOut){g.poT=(g.poT||0)+dt;let k=0;
+    if(g.poStage===0&&g.poT>0.7){if(!g.notAn){g.notAn=1;notKlick(1);}k=0.85-0.3*clamp((g.poT-0.7)/5,0,1);
+      if(g.poTimer<1.4&&hash(Math.floor(T*14)+77)<0.2+0.65*(1-g.poTimer/1.4))k*=0.12;}
+    if(g.poStage>=1&&g.notAn===1){g.notAn=2;notKlick(0);}
+    g.notK=k;}else g.notK=0;
   if(g.powerOut){g.monK=Math.max(0,(g.monK==null?1:g.monK)-dt*0.8);return;}g.monK=1;
   // Tropfen aus dem Wasserspeier hört man nur auf CAM 7
   {const n=Math.floor((T-TE_TROPF.fall)/TE_TROPF.p);if(n!==g.tropfN){g.tropfN=n;if(g.camUp&&g.cam==='pond'&&AC&&atmoBus){const f=rnd(1100,1500);tone(f,0.09,{type:'sine',gain:0.03,slide:f*1.9,dest:atmoBus});tone(f*0.6,0.18,{type:'sine',gain:0.012,when:0.05,dest:atmoBus});}}}
@@ -1314,6 +1324,39 @@ function bueroTick(dt){const g=G;
     noise(3.4,{freq:85,type:'lowpass',gain:0.55,attack:0.7,dest:atmoBus});noise(1.4,{freq:150,type:'lowpass',gain:0.22,attack:0.06,when:0.35,dest:atmoBus});}
 }
 // Helligkeit der Schreibtischlampe 0..1 (nur Optik)
+// ---- H11: Stromausfall – Notleuchte (zwei Strahler über der linken Tür) und Eula im Takt der Spieluhr (nur Optik/Ton) ----
+const NOTL={x:380,y:122,k:[[364,135,-1],[396,135,1]]};let NOTIMG=null;
+function notKlick(an){if(!AC)return;if(an){tone(2300,.03,{type:'square',gain:.035});tone(95,.5,{type:'sawtooth',gain:.012,when:.02});}
+  else{noise(.22,{freq:2600,q:.6,gain:.12});tone(1500,.03,{type:'square',gain:.03,when:.18});}}
+// Lichtkegel einmal vorab: Ausschnitt aus Foxys buero.png, mit weichem Kegel ausmaskiert (Bild selbst bleibt unverändert)
+function notBild(){if(NOTIMG||!IMG.buero||!IMG.buero.complete)return NOTIMG;const w=760,h=620,c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');
+  q.drawImage(IMG.buero,0,-100);q.globalCompositeOperation='destination-in';
+  // Maske klein malen und weich hochskalieren = weiche Kegelränder ohne ctx.filter (iPhone)
+  const sc=1/10,m=document.createElement('canvas');m.width=Math.ceil(w*sc);m.height=Math.ceil(h*sc);const mq=m.getContext('2d');mq.scale(sc,sc);
+  for(const[hx,hy,d]of NOTL.k){const y0=hy-100,tx=hx+d*160,ang=Math.atan2(540,tx-hx);mq.save();mq.beginPath();mq.moveTo(hx,y0-10);
+    mq.lineTo(hx+Math.cos(ang-0.42)*720,y0+Math.sin(ang-0.42)*720);mq.lineTo(hx+Math.cos(ang+0.42)*720,y0+Math.sin(ang+0.42)*720);mq.closePath();mq.clip();
+    const gr=mq.createRadialGradient(hx,y0,4,hx,y0,600);gr.addColorStop(0,'rgba(0,0,0,.8)');gr.addColorStop(0.35,'rgba(0,0,0,.42)');gr.addColorStop(1,'rgba(0,0,0,0)');mq.fillStyle=gr;mq.fillRect(0,0,w,h);mq.restore();}
+  q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(m,0,0,m.width/sc,m.height/sc);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(255,236,205,.22)';q.fillRect(0,0,w,h);NOTIMG=c;return c;}
+// Gehäuse (vor der Dunkelheit gemalt): kleiner Kasten mit zwei Strahlern, grüne Lade-LED (beim Stromausfall rot)
+function drawNotBox(){const n=NOTL,po=G&&G.powerOut,pS=SHADE;X=ctx;SHADE=true;
+  X.fillStyle='rgba(0,0,0,.35)';X.fillRect(n.x-27,n.y-11,58,20);
+  X.fillStyle='#3a3732';rr(n.x-29,n.y-15,58,18,4);X.fillStyle='#24221f';X.fillRect(n.x-25,n.y+1,50,3);
+  for(const[hx,hy,d]of n.k){X.save();X.translate(hx,hy-4);X.rotate(d*0.5);X.fillStyle='#4a463f';rr(-6,-2,12,13,3);X.fillStyle='#16140f';ell(0,11,5,2.5);X.restore();}
+  SHADE=pS;X.fillStyle=po?'#5a1410':'#1c4a22';ell(n.x,n.y-7,2,2);}
+function drawNotlicht(){const g=G,k=g.notK||0;
+  if(!g.powerOut){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(80,255,120,${.35+.15*Math.sin(T*1.3)})`;ctx.beginPath();ctx.arc(NOTL.x,NOTL.y-7,1.6,0,7);ctx.fill();ctx.restore();return;}
+  if(g.poStage===0&&g.notK===0&&g.poT<0.7){ctx.fillStyle='rgba(255,60,40,.6)';ctx.beginPath();ctx.arc(NOTL.x,NOTL.y-7,1.6,0,7);ctx.fill();}
+  if(k<=0)return;const im=notBild();
+  if(im){ctx.save();ctx.globalAlpha=Math.min(1,k);ctx.drawImage(im,0,100);ctx.restore();}
+  for(const[hx,hy,d]of NOTL.k){glowAt(hx+d*4,hy+8,70,k*0.9,'255,236,200');ctx.fillStyle=`rgba(255,246,225,${0.5+0.5*k})`;X=ctx;ell(hx+d*3,hy+7,4.5,2.2);}
+  glowAt(200,640,170,k*0.35,'255,226,180');glowAt(580,560,150,k*0.25,'255,226,180');}
+// Eula vor der linken Tür, solange die Spieluhr spielt: kaum sichtbar, die Augen leuchten mit jedem Ton auf; in der Stille gehen sie zu
+function drawPoEula(x0){const g=G,st=g.poSt||0,k=g.poStage===2?0.75:mbPuls(),ein=g.poStage===1?clamp(st/1.2,0,1):1,aus=g.poStage===2?clamp(1-st/0.7,0,1):1;if(ein*aus<=0)return;
+  const po=tuerPose('L',3),sw=RUHIG?0:Math.sin(T*2.2)*0.035;po.htilt=(po.htilt||0)+sw;po.tilt=sw*0.3;po.unten=0.6;po.seite=1;
+  X.save();X.beginPath();X.rect(x0,120,240,480);X.clip();
+  glowAt(x0+120,300,160,0.24*k*ein*aus,'255,194,51');
+  drawAnim('eula',x0+120,640,0.95,Object.assign({},po,{bright:(0.03+0.07*k)*ein*aus}));
+  po.eyeK=(0.3+0.7*k)*ein*Math.min(1,aus*1.5);po.blink=g.poStage===2?clamp((st-0.15)/0.45,0,1):0;renderEyes(X,'eula',x0+120,640,0.95,po);X.restore();}
 function lampeK(){const g=G;if(!g||!g.lamp||g.powerOut)return 0;if(g.lfD>0)return 0.25+0.35*hash(Math.floor(T*40));return 1;}
 function drawBueroLeben(dark){const g=G;if(!IMG.buero)return;const lit=g.lamp&&!g.powerOut,mk=g.powerOut?(g.monK||0):1;
   ctx.save();
@@ -1363,7 +1406,7 @@ function drawOffice(){
   if(g.lamp&&!g.powerOut){ctx.save();ctx.globalCompositeOperation='lighter';const gr=ctx.createRadialGradient(1210,380,10,1210,420,520);
     gr.addColorStop(0,`rgba(255,220,150,${0.35*lk})`);gr.addColorStop(1,'rgba(255,220,150,0)');ctx.fillStyle=gr;ctx.fillRect(700,0,1000,720);ctx.restore();
     ctx.fillStyle=lk<1?`rgba(255,233,176,${0.3+0.7*lk})`:'#ffe9b0';ell(1210,362,22,7);}
-  drawBueroLeben(dark);
+  drawBueroLeben(dark);drawNotlicht();
   drawDoorLit(60,'L');drawDoorLit(1400,'R');
   if(!g.powerOut){ctx.save();ctx.globalCompositeOperation='lighter';
     for(const[on,x0,dir]of[[g.lightL,60,1],[g.lightR,1400,-1]]){if(!on)continue;const cx=x0+120;
@@ -1390,6 +1433,7 @@ function drawOffice(){
   // Die Motte
   if(g.motte.active){const k=clamp(1-g.motte.timer/2.6,0,1);drawAnim('motte',1150,520+(1-Math.min(1,k*2.2))*60,0.85+k*0.25,{flap:T*6,spread:Math.min(1,k*1.4),wing:T*1.6,mhead:Math.sin(T*1.1)*0.05,bright:0.95});}
   ctx.restore();
+  if(g.powerOut&&g.poStage===1)glowAt(0,330,300,0.09*mbPuls()*clamp((g.poSt||0)/1.2,0,1),'255,194,51');   // H11: Schein am linken Rand, auch wenn man nicht hinsieht
   if(g.flash>0){ctx.fillStyle=`rgba(255,255,255,${g.flash*(RUHIG?0.7:2)})`;ctx.fillRect(0,0,W,H);}
   ctx.drawImage(vig,0,0);
   // Kamera-Leiste

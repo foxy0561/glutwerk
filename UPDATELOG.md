@@ -1,5 +1,20 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-25 – Schwerpunkt A/B (Foxys Welt: Sprache und Knopf-Überlappung)
+- `thyrvenna/index.html`: Die Kopfleiste (Spiele, Karten, Foxys Welt) blieb auf Englisch deutsch (`I18N` ergänzt). Ohne eigene Wahl (`thyrv-lang`) folgt Foxys Welt jetzt der Glutwerk-Sprache (`glutwerk-lang`). Der DE/EN-Schalter lag unter dem Melden-Knopf und war nicht klickbar (PC und Handy): jetzt 62 px höher. Änderungen auch in der eingebetteten Quellkopie (`pagesrc`) nachgezogen.
+- Getestet auf 1366 und 390 px (Supabase gesperrt): DE/EN-Wechsel per Klick, Screenshot, Startseite/Karten/Foxys Welt ohne Skriptfehler.
+- Offen: Rest der Seite hat weiter eigene Übersetzung (nicht durchgeprüft).
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Kammerwerk: lang.js einbinden und Texte übersetzen.
+2. Letzter Dreh: im laufenden Spiel auf dem Handy Fehler suchen (A).
+3. Klarwasser oder Mondschein: `__gwMiss` im Spiel durchklicken (A).
+4. Profilbild-Raster: Pfeiltasten zum Wechseln (B).
+5. Minecraft-Tab auf Handy auf Überlappung mit dem Melden-Knopf prüfen (A).
+
 ## 2026-12-24 – Schwerpunkt B/A (Tastatur: Profilbild-Auswahl; Letzter Dreh Handy)
 - `profil.js`: Profilbild-Auswahl (`picker`) behält nach Auswahl per Tastatur (Enter/Leertaste) den Fokus auf dem gewählten Bild (vorher sprang er weg, weil das Raster neu gezeichnet wird). Per Tab waren die Bilder schon erreichbar (die Notiz von gestern war zu pessimistisch).
 - Getestet auf 1366 und 390 px (Supabase gesperrt): Tab-Reihenfolge Bilder → Name, Enter wählt und hält den Fokus, keine Skriptfehler. Letzter Dreh (Titelbild, DE/EN, 390 und 1366 px): kein Überlauf, keine Fehler, keine Lücken.

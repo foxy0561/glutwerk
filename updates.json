@@ -221,9 +221,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-24T20:21:40+01:00",
-   "n14": 67,
+   "last": "2026-12-25T10:46:28+01:00",
+   "n14": 68,
    "items": [
+    {
+     "d": "2026-12-25",
+     "t": "Das Licht im Teichraum spielt eine leise Spieluhr-Melodie, wenn man ihm lange zusieht"
+    },
     {
      "d": "2026-12-24",
      "t": "Der Teichraum ist neu – Grotte mit Mosaik-Krone, tropfender Wasserspeier, Lichtwellen an der Wand, Nebel und nasse Fußspuren, wenn Kasimir den Teich verlassen hat",
@@ -278,10 +282,6 @@
      "d": "2026-12-22",
      "t": "Die Werkstatt auf Kamera 3 ist komplett neu – mit pendelnder Lampe, Werkzeugwand, einem zuckenden halbfertigen Arm und Köpfen im Regal, die sich drehen, wenn man wegschaut",
      "en": "Moonlight Theater: The workshop on camera 3 is completely new – with a swinging lamp, a tool wall, a twitching half-built arm and heads on the shelf that turn when you look away"
-    },
-    {
-     "d": "2026-12-22",
-     "t": "Nach dem Ende treibt ein kleines Licht im Teichraum, Kasimir schaut ihm nach"
     }
    ]
   },
@@ -420,5 +420,5 @@
    ]
   }
  },
- "stand": "2026-12-25T03:23+00:00"
+ "stand": "2026-12-25T09:46+00:00"
 }

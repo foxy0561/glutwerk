@@ -561,7 +561,8 @@ function tryMove(a){
   if(nl==='pond1'||nl==='pond3')SFX.splash();
 }
 function attack(id){const g=G;g.attacker=id;g.attackTimer=3;g.lightL=g.lightR=false;}
-function jumpscare(who){scene='scare';sceneT=0;scareWho=who;(window.glutwerkErfolg||function(){})(G.powerOut?'mt-tod-strom':'mt-tod-'+who);stopAmb();stopMusicBox();podHumStop();if(who==='fidel'){G.foxScreamed=G.foxShut=false;G.foxTadaa=false;noise(0.45,{freq:500,q:0.4,gain:0.4});tone(70,0.8,{type:'sawtooth',gain:0.12,slide:40});}else G.scf={};   // H8: Töne je Figur in scareTick
+function brumm(m){if(RUHIG||!navigator.vibrate)return;try{navigator.vibrate(m);}catch(e){}}   // B2: Handy vibriert beim Jumpscare (nicht bei „weniger Wackeln“)
+function jumpscare(who){scene='scare';brumm([70,40,260]);sceneT=0;scareWho=who;(window.glutwerkErfolg||function(){})(G.powerOut?'mt-tod-strom':'mt-tod-'+who);stopAmb();stopMusicBox();podHumStop();if(who==='fidel'){G.foxScreamed=G.foxShut=false;G.foxTadaa=false;noise(0.45,{freq:500,q:0.4,gain:0.4});tone(70,0.8,{type:'sawtooth',gain:0.12,slide:40});}else G.scf={};   // H8: Töne je Figur in scareTick
   overTip=TIPS[who==='eula'&&G.powerOut?'power':who]||TIPS[who]||'';}
 function powerOut(){const g=G;g.powerOut=true;g.doorL=g.doorR=g.lightL=g.lightR=g.vent=false;g.camUp=false;g.attacker=null;g.motte.active=false;
   g.poTimer=rnd(3,6);g.poStage=0;SFX.powerdown();if(amb){amb.hg.gain.value=0;amb.fg.gain.value=0;amb.lg.gain.value=0;}}
@@ -582,7 +583,7 @@ function updatePlay(dt){
   if(hour>=6){winNight();return;}
   if(hour!==g.lastHour){g.lastHour=hour;if(hour>=2&&hour<=4)for(const k in g.anims){const a=g.anims[k];if(a.ai>0)a.ai=Math.min(20,a.ai+1);}if(g.fox.ai>0)g.fox.ai=Math.min(20,g.fox.ai+1);}
   // Umschauen
-  if(!g.camUp&&(pointerType==='mouse'||pDown)){
+  if(!g.camUp&&(pointerType==='mouse'||pDown&&swipe&&!swipe.zieh)){   // Touch: Rand-Halten nur auf freier Fläche, beim Wischen schwenkt der Finger selbst
     if(mx<200)g.pan-=(200-mx)/200*900*dt;else if(mx>1080)g.pan+=(mx-1080)/200*900*dt;
     g.pan=clamp(g.pan,0,420);
   }
@@ -997,6 +998,21 @@ function drawBack(){const g=G,f=g.fox;drawBackScene(true);drawPodest();
   if(g.shockResT>0){ctx.globalAlpha=Math.min(1,g.shockResT*2);ctx.font='bold 26px "Courier New",monospace';const tw=ctx.measureText(g.shockRes).width+36,sx=PODEST.x+PODEST.w/2;ctx.fillStyle='rgba(0,0,0,.65)';rr(sx-tw/2,328,tw,42,10);txt(g.shockRes,sx,350,26,g.shockRes==='Volltreffer!'?'#7cf':g.shockRes==='Kein Effekt!'?'#f77':'#fd6','center');ctx.globalAlpha=1;}
   drawNoise(0.04);ctx.drawImage(vig,0,0);
 }
+// B2: große Tür/Licht-Knöpfe am Bildschirmrand (nur Touch). Fest am Rand, schwenken nicht mit.
+const TOUCH_BTN={dL:{x:12,y:206,w:104,h:100},lL:{x:12,y:318,w:104,h:100},dR:{x:1164,y:206,w:104,h:100},lR:{x:1164,y:318,w:104,h:100}};
+const touchUI=()=>IS_TOUCH||pointerType==='touch';
+function touchBtnsAn(){const g=G;return touchUI()&&scene==='play'&&g&&!g.camUp&&g.camAnim<0.05&&!g.back&&!g.powerOut;}
+function touchBtnAt(x,y){if(!touchBtnsAn())return null;for(const k in TOUCH_BTN)if(inR(x,y,TOUCH_BTN[k]))return k;return null;}
+function drawTouchBtns(){if(!touchBtnsAn())return;const g=G;X=ctx;
+  for(const k in TOUCH_BTN){const r=TOUCH_BTN[k],tuer=k[0]==='d',sd=k[1],on=tuer?(sd==='L'?g.doorL:g.doorR):(sd==='L'?g.lightL:g.lightR),p=g.pr&&g.pr.k===k?1:0,col=tuer?'#ff4a3a':'#ffe08a';
+    ctx.save();ctx.translate(r.x+r.w/2,r.y+r.h/2);if(p)ctx.scale(.94,.94);ctx.translate(-r.w/2,-r.h/2);
+    X.fillStyle=on?(tuer?'rgba(90,16,12,.82)':'rgba(84,70,30,.82)'):'rgba(8,8,10,.62)';rr(0,0,r.w,r.h,14);
+    X.strokeStyle=on?col:'rgba(255,255,255,.22)';X.lineWidth=on?3:2;X.beginPath();X.roundRect?X.roundRect(1,1,r.w-2,r.h-2,13):X.rect(1,1,r.w-2,r.h-2);X.stroke();
+    if(on){X.shadowColor=col;X.shadowBlur=16;}
+    const cx=r.w/2,cy=r.h/2-10;X.fillStyle=on?col:'#8a8a8e';X.strokeStyle=X.fillStyle;
+    if(tuer){X.fillRect(cx-17,cy-22,34,44);X.fillStyle=on?'#5a100c':'#1a1a1c';X.fillRect(cx-12,cy-17,24,39);if(on){X.fillStyle=col;for(let i=0;i<4;i++)X.fillRect(cx-12,cy-15+i*10,24,4);}else{X.fillStyle='#8a8a8e';ell(cx+7,cy+3,2.6,2.6);}}
+    else{ell(cx,cy-4,15,15);X.fillRect(cx-8,cy+9,16,9);X.fillStyle=on?'#a07a20':'#444';X.fillRect(cx-8,cy+13,16,2);if(on){X.lineWidth=3;X.lineCap='round';for(let i=0;i<5;i++){const a=-Math.PI*(.1+i*.2);X.beginPath();X.moveTo(cx+Math.cos(a)*21,cy-4+Math.sin(a)*21);X.lineTo(cx+Math.cos(a)*28,cy-4+Math.sin(a)*28);X.stroke();}}}
+    X.shadowBlur=0;txt(tuer?'TÜR':'LICHT',cx,r.h-14,17,on?'#fff':'#bbb','center');ctx.restore();}}
 function drawTurnBtn(){const g=G;if(g.camUp||g.camAnim>0.05)return;const r=TURNBTN,h=inR(mx,my,r);X=ctx;
   X.fillStyle=h?'rgba(255,255,255,.22)':'rgba(255,255,255,.12)';rr(r.x,r.y,r.w,r.h,8);
   const k=pointerType==='mouse'&&!IS_TOUCH;txt((g.back?'↺ Nach vorne':'↻ Umdrehen')+(k?'  [S]':''),r.x+r.w/2+(IS_TOUCH?14:0),r.y+r.h/2+1,IS_TOUCH?25:17,'#eee','center');
@@ -4149,7 +4165,7 @@ function nFigReset(f,wait){f.door=nTuerWahl();f.pts=f.routes[f.door]||f.routes.E
 function nGesehen(f){return L.nCam&&Math.hypot(f.x-L.nSpot.x,f.y-30-L.nSpot.y)<NSPOT;}
 function nTuer(t){if(L.mode!=='nacht'||L.strom<=0)return;if(t==='P'&&L.nPR<0)return;L.nTuer[t]=!L.nTuer[t];SFX.door();}
 function nCam(on){if(L.mode!=='nacht')return;if(L.strom<=0){SFX.dead();return;}L.nCam=on===undefined?!L.nCam:on;SFX.camSwitch();}
-function nGefangen(id){if(L.mode!=='nacht')return;L.mode='nscare';L.nWho=id;L.nT=0;SFX.scream();}
+function nGefangen(id){if(L.mode!=='nacht')return;brumm([70,40,260]);L.mode='nscare';L.nWho=id;L.nT=0;SFX.scream();}
 function nEnde(ok){const l=save.laden,e=L.einnahmen||0,n=L.nFig.length;delete l.nachtOffen;
   if(ok){const bonus=20*n;l.geld+=bonus;l.naechte=(l.naechte||0)+1;L.nErg={ok,bonus};SFX.chime();
     (window.glutwerkErfolg||function(){})('mt-laden-nacht');if(l.naechte>=5)(window.glutwerkErfolg||function(){})('mt-laden-nacht5');}
@@ -4758,7 +4774,7 @@ function drawMenu(){
   menuItems.forEach((m,i)=>{const y=menuY(i);const h=menuHover===i;txt((h?'>> ':'')+m.t,80,y,menuItems.length>7?28:30,h?'#fff':'#999');
     if(m.t==='Erinnerungen'&&memNew()){const x=80+X.measureText((h?'>> ':'')+m.t).width+14;X.fillStyle='#c23a2a';rr(x,y-11,46,22,5);txt('NEU',x+23,y+1,13,'#fff','center');}});
   const touch=pointerType==='touch'||pointerType==='pen'||(pointerType==='mouse'&&IS_TOUCH);
-  txt(touch?'Finger halten und ziehen: umschauen · Knöpfe antippen · Leiste unten: Kamera · Unten rechts: umdrehen':'A/D Türen · Q/E Licht · W Lüftung · F Lampe · Leertaste Kamera · 1–8 Kameras · S Umdrehen · X Schock · Esc Pause',640,698,touch?17:15,'#666','center');
+  txt(touch?'Wischen: umschauen · Knöpfe antippen · Leiste unten: Kamera · Nach unten wischen: umdrehen':'A/D Türen · Q/E Licht · W Lüftung · F Lampe · Leertaste Kamera · 1–8 Kameras · S Umdrehen · X Schock · Esc Pause',640,698,touch?17:15,'#666','center');
   if(menuLock>0){ctx.globalAlpha=Math.min(1,menuLock*2);X.fillStyle='rgba(0,0,0,.8)';rr(60,628,560,38,8);txt('Überlebe zuerst alle 5 Nächte, dann gehört dir ein eigener Laden.',340,647,14,'#e3b341','center');ctx.globalAlpha=1;}
 }
 function drawIntro(){
@@ -4789,7 +4805,7 @@ function drawPlay(){
     txt('VERBINDE …',0,0,26,'rgba(160,230,180,0.7)','center');X.fillStyle='#444';ell(0,-H/2+22,5,5);ctx.restore();}
   if(g.camUp&&g.camAnim>=1){X=ctx;X.fillStyle='rgba(255,255,255,0.1)';rr(CAMBAR.x,CAMBAR.y,CAMBAR.w,CAMBAR.h,6);
     X.strokeStyle='rgba(255,255,255,0.5)';X.lineWidth=3;for(const o of[-30,30]){X.beginPath();X.moveTo(640+o-14,686);X.lineTo(640+o,700);X.lineTo(640+o+14,686);X.stroke();}}
-  drawHUD();drawTurnBtn();drawFidelAdmin();
+  drawHUD();drawTouchBtns();drawTurnBtn();drawFidelAdmin();
 }
 function officeZoom(sx,sy,sw,extra){const z=W/sw;ctx.save();ctx.scale(z,z);ctx.translate(-sx,-sy);X=ctx;
   if(IMG.buero)ctx.drawImage(IMG.buero,0,0);else drawOfficeBase();
@@ -4946,13 +4962,14 @@ function drawEnding(){X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);drawNoise
   ENDING.forEach((s,i)=>{const ap=clamp((sceneT-1-i*0.9)*2,0,1);if(ap>0){ctx.globalAlpha=ap;txt(s,640,360+i*56,i===2?26:23,i===2?'#e3b341':i===1?'#9a917f':'#e8e0cc','center');ctx.globalAlpha=1;}});
   if(sceneT>ENDING_CLICK)txt(IS_TOUCH?'Tippen für das Menü':'Klicken für das Menü',640,640,IS_TOUCH?22:18,'#888','center');}
 const ENDING_CLICK=3.8;
-function customRects(){return[0,1,2,3,4].map(i=>({minus:{x:55+i*245,y:480,w:50,h:50},plus:{x:195+i*245,y:480,w:50,h:50}}));}
-const CUST_BTNS={start:{x:520,y:590,w:240,h:56},all:{x:820,y:600,w:160,h:40},back:{x:40,y:40,w:120,h:40}};
+// Auf dem Handy größere −/+ und Knöpfe (vorher ~27 px, schwer zu treffen)
+function customRects(){return[0,1,2,3,4].map(i=>IS_TOUCH?{minus:{x:42+i*245,y:474,w:64,h:62},plus:{x:194+i*245,y:474,w:64,h:62}}:{minus:{x:55+i*245,y:480,w:50,h:50},plus:{x:195+i*245,y:480,w:50,h:50}});}
+const CUST_BTNS=IS_TOUCH?{start:{x:500,y:584,w:280,h:68},all:{x:812,y:590,w:210,h:58},back:{x:28,y:26,w:180,h:62}}:{start:{x:520,y:590,w:240,h:56},all:{x:820,y:600,w:160,h:40},back:{x:40,y:40,w:120,h:40}};
 function drawCustom(){X=ctx;ctx.fillStyle='#0a0808';ctx.fillRect(0,0,W,H);txt('CUSTOM NIGHT',640,80,44,'#e8e0c8','center');
   const ids=['otto','eula','kasi','motte','fidel'],max=[20,20,20,5,20];const R=customRects();
   ids.forEach((id,i)=>{const cx=150+i*245;X.fillStyle='#151212';rr(cx-110,130,220,330,10);
     drawAnim(id,cx,410,id==='motte'?0.75:id==='fidel'?0.5:0.6,{bright:0.9});txt(NAMES[id],cx,440,18,'#ccc','center');
-    for(const[k,s]of[['minus','–'],['plus','+']]){const r=R[i][k];X.fillStyle='#2a2a2a';rr(r.x,r.y,r.w,r.h,6);txt(s,r.x+25,r.y+25,30,'#fff','center');}
+    for(const[k,s]of[['minus','–'],['plus','+']]){const r=R[i][k];X.fillStyle='#2a2a2a';rr(r.x,r.y,r.w,r.h,6);txt(s,r.x+r.w/2,r.y+r.h/2,IS_TOUCH?36:30,'#fff','center');}
     txt(String(customAI[i])+'/'+max[i],cx,505,28,'#fff','center');});
   for(const[k,t]of[['start','START'],['all','Alle max'],['back','← Menü']]){const b=CUST_BTNS[k];X.fillStyle=inR(mx,my,b)?'#3a2a1a':'#221a12';rr(b.x,b.y,b.w,b.h,6);txt(t,b.x+b.w/2,b.y+b.h/2,k==='start'?28:IS_TOUCH?24:18,'#fff','center');}
   if(save.beatCustom)txt('★ 20/20/20/5 geschafft!',640,690,18,'#e3b341','center');
@@ -5052,6 +5069,7 @@ requestAnimationFrame(loop);
 let mx=640,my=360,pointerType='mouse',pDown=false,inBar=false,swipe=null;
 function toCanvas(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
 cv.addEventListener('pointermove',e=>{if(scene==='laden'&&L&&L.zieh&&e.pointerId!==L.zieh.pid)return;const p=toCanvas(e);mx=p.x;my=p.y;pointerType=e.pointerType;
+  if(swipe&&scene==='play'&&G&&!G.camUp&&!G.back){const dx=p.x-swipe.x;if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(p.y-swipe.y))swipe.zieh=true;if(swipe.zieh)G.pan=clamp(swipe.pan-dx*1.1,0,420);}   // B2: Wischen zum Umschauen
   if(scene==='laden'&&L&&L.zieh)lZiehMove(mx,my);
   if(scene==='menu'){menuHover=-1;menuItems.forEach((m,i)=>{const y=menuY(i);if(my>y-19&&my<y+19&&mx>60&&mx<620)menuHover=i;});}
   if(scene==='options'&&pDown&&optDrag>=0)optSet(optDrag,mx);
@@ -5060,19 +5078,19 @@ cv.addEventListener('pointermove',e=>{if(scene==='laden'&&L&&L.zieh&&e.pointerId
 cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus();initAudio();const p=toCanvas(e);
   if(scene==='laden'&&L&&L.zieh&&e.pointerId!==L.zieh.pid){lZiehStart(p.x,p.y,e);return;}
   mx=p.x;my=p.y;pointerType=e.pointerType;pDown=true;
-  swipe=(scene==='play'&&e.pointerType!=='mouse'&&!playHitAt(p.x,p.y))?{x:p.x,y:p.y,t:performance.now()}:null;
+  swipe=(scene==='play'&&e.pointerType!=='mouse'&&!playHitAt(p.x,p.y))?{x:p.x,y:p.y,t:performance.now(),pan:G.pan,zieh:false}:null;
   if(scene==='laden'&&e.button<=0&&lZiehStart(p.x,p.y,e))return;
   onClick(p.x,p.y,e.pointerType);});
 addEventListener('pointerup',e=>{
   if(scene==='laden'&&L&&L.zieh){if(e.pointerId!==L.zieh.pid)return;const p=toCanvas(e);lZiehEnde(p.x,p.y);}
   pDown=false;optDrag=-1;
-  if(swipe&&scene==='play'){const p=toCanvas(e),dx=p.x-swipe.x,dy=p.y-swipe.y;if(dy>70&&Math.abs(dx)<dy*0.8&&performance.now()-swipe.t<700)toggleTurn();}swipe=null;
+  if(swipe&&scene==='play'&&!swipe.zieh){const p=toCanvas(e),dx=p.x-swipe.x,dy=p.y-swipe.y;if(dy>70&&Math.abs(dx)<dy*0.8&&performance.now()-swipe.t<700)toggleTurn();}swipe=null;
   if(e.pointerType!=='mouse'){if(scene==='laden'&&!lNachtModus())mx=my=-99;else mx=640;}});   // im Laden: kein Finger = keine Vorschau
 addEventListener('pointercancel',()=>{swipe=null;if(L)L.zieh=null;});
 // Trifft ein Tipp im Spiel einen Knopf? Dann zählt er nicht als Wischen (sonst würde z. B. eine Tür zugehen UND man dreht sich um)
 function playHitAt(x,y){const g=G;if(!g||g.camUp||g.camAnim>=0.05)return true;
   if(FTEST&&g.back&&FADMIN.some((b,i)=>inR(x,y,fAdminRect(i))))return true;
-  if(g.tape&&g.tapeT>2&&inR(x,y,tapeMute()))return true;if(inR(x,y,TURNBTN))return true;
+  if(g.tape&&g.tapeT>2&&inR(x,y,tapeMute()))return true;if(inR(x,y,TURNBTN))return true;if(touchBtnAt(x,y))return true;
   if(g.back)return inR(x,y,PODEST_HIT);
   if(inR(x,y,CAMBAR))return true;const wx=x+g.pan;return Object.values(BTN).some(r=>inR(wx,y,r));}
 function onClick(x,y,pt){
@@ -5087,6 +5105,7 @@ function onClick(x,y,pt){
     if(!g.camUp&&g.camAnim<0.05&&inR(x,y,TURNBTN)){toggleTurn();return;}
     if(g.back){if(inR(x,y,PODEST_HIT))foxShock();return;}
     if(inR(x,y,CAMBAR)){if(pt!=='mouse')toggleCam();return;}
+    {const tk=touchBtnAt(x,y);if(tk){if(tk[0]==='d')toggleDoor(tk[1]);else toggleLight(tk[1]);return;}}
     if(g.camUp){for(const c of CAMS)if(Math.abs(x-c.x)<32&&Math.abs(y-c.y)<14)setCam(c.id);return;}
     const wx=x+g.pan;
     if(inR(wx,y,BTN.dL))toggleDoor('L');else if(inR(wx,y,BTN.lL))toggleLight('L');

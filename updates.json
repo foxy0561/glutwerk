@@ -221,9 +221,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-25T12:18:52+01:00",
-   "n14": 69,
+   "last": "2026-12-25T13:58:52+01:00",
+   "n14": 70,
    "items": [
+    {
+     "d": "2026-12-25",
+     "t": "Auf dem Handy gibt es große Tür- und Licht-Knöpfe am Rand, Umschauen per Wischen und Vibration beim Jumpscare; Custom Night lässt sich leichter antippen",
+     "en": "Moonlight Theater: On phones there are big door and light buttons at the edges, swipe to look around and vibration on jumpscares; Custom Night is easier to tap"
+    },
     {
      "d": "2026-12-25",
      "t": "Kasimir kriecht jetzt durch die Lüftung – Rotor im Gegenlicht, flackernde Käfiglampe, Staub im Luftzug, nur Krone und Leuchtaugen kommen näher",
@@ -277,11 +282,6 @@
      "d": "2026-12-22",
      "t": "Die Bühne auf Kamera 1 ist komplett neu – mit Samtvorhängen, Glühbirnen-Schild, Scheinwerfern und einem Suchscheinwerfer, wenn sie leer ist; in der Küche blitzt jetzt ab und zu ein Bild durch",
      "en": "Moonlight Theater: The stage on camera 1 is completely new – with velvet curtains, a light-bulb sign, spotlights and a searching spotlight when it is empty; the kitchen camera now flickers to a clear picture now and then"
-    },
-    {
-     "d": "2026-12-22",
-     "t": "Dein Laden hat jetzt jede Woche ein Wochenziel mit Geld-Belohnung, und der Ruf steigt nicht mehr an Tagen ohne Gäste",
-     "en": "Moonlight Theater: Your shop now has a weekly goal with a cash reward, and your reputation no longer rises on days without guests"
     }
    ]
   },
@@ -420,5 +420,5 @@
    ]
   }
  },
- "stand": "2026-12-25T11:19+00:00"
+ "stand": "2026-12-25T12:59+00:00"
 }

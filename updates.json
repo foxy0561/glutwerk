@@ -56,6 +56,17 @@
     }
    ]
   },
+  "rummelgrab/": {
+   "last": "2026-12-25T21:47:54+01:00",
+   "n14": 1,
+   "items": [
+    {
+     "d": "2026-12-25",
+     "t": "Neu auf Glutwerk – 3D-Horror zwischen Karussell, Gasthaus und Keller, allein oder online gegen Freunde als Maschinen; der Staub schwebt jetzt fest in der Welt",
+     "en": "New on Glutwerk – 3D horror between carousel, inn and basement, alone or online against friends as machines; the dust now floats in the world instead of following you"
+    }
+   ]
+  },
   "funkenflug/": {
    "last": "2026-12-24T14:07:35+01:00",
    "n14": 1,
@@ -420,5 +431,5 @@
    ]
   }
  },
- "stand": "2026-12-25T19:18+00:00"
+ "stand": "2026-12-25T20:48+00:00"
 }

@@ -221,9 +221,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-25T10:46:28+01:00",
-   "n14": 68,
+   "last": "2026-12-25T12:18:52+01:00",
+   "n14": 69,
    "items": [
+    {
+     "d": "2026-12-25",
+     "t": "Kasimir kriecht jetzt durch die Lüftung – Rotor im Gegenlicht, flackernde Käfiglampe, Staub im Luftzug, nur Krone und Leuchtaugen kommen näher",
+     "en": "Moonlight Theater: Kasimir now crawls through the vent – a fan in the backlight, a flickering cage lamp, dust in the draft, only his crown and glowing eyes creep closer"
+    },
     {
      "d": "2026-12-25",
      "t": "Das Licht im Teichraum spielt eine leise Spieluhr-Melodie, wenn man ihm lange zusieht"
@@ -277,11 +282,6 @@
      "d": "2026-12-22",
      "t": "Dein Laden hat jetzt jede Woche ein Wochenziel mit Geld-Belohnung, und der Ruf steigt nicht mehr an Tagen ohne Gäste",
      "en": "Moonlight Theater: Your shop now has a weekly goal with a cash reward, and your reputation no longer rises on days without guests"
-    },
-    {
-     "d": "2026-12-22",
-     "t": "Die Werkstatt auf Kamera 3 ist komplett neu – mit pendelnder Lampe, Werkzeugwand, einem zuckenden halbfertigen Arm und Köpfen im Regal, die sich drehen, wenn man wegschaut",
-     "en": "Moonlight Theater: The workshop on camera 3 is completely new – with a swinging lamp, a tool wall, a twitching half-built arm and heads on the shelf that turn when you look away"
     }
    ]
   },
@@ -420,5 +420,5 @@
    ]
   }
  },
- "stand": "2026-12-25T09:46+00:00"
+ "stand": "2026-12-25T11:19+00:00"
 }

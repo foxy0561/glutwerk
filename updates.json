@@ -180,7 +180,7 @@
   },
   "letzter-dreh/": {
    "last": "2026-12-12T13:19:32+01:00",
-   "n14": 2,
+   "n14": 0,
    "items": [
     {
      "d": "2026-12-12",
@@ -233,9 +233,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-26T12:17:32+01:00",
-   "n14": 73,
+   "last": "2026-12-26T13:59:50+01:00",
+   "n14": 74,
    "items": [
+    {
+     "d": "2026-12-26",
+     "t": "Neue Statistik-Seite (📊 auf der Animatronics-Seite) – wer dich wie oft erwischt hat, überlebte Nächte, Spielzeit, beste Custom Night; zwei neue Erfolge; Game-Over-Tipp auf dem Handy größer",
+     "en": "Moonlight Theater: New stats page (📊 on the Animatronics page) – who caught you how often, nights survived, play time, best Custom Night; two new achievements; Game Over tip bigger on phones"
+    },
     {
      "d": "2026-12-26",
      "t": "Um 6 Uhr geht im Büro der Morgen auf – Flurlichter springen an, warmes Licht und Staub in den Strahlen, Vögel zwitschern",
@@ -289,11 +294,6 @@
      "d": "2026-12-23",
      "t": "Otto und Eula an der Tür wirken jetzt echter – Schatten an der Flurwand, Licht von oben, sie zucken ertappt und legen den Kopf schief, und nach dem Ausschalten glühen ihre Augen kurz nach",
      "en": "Moonlight Theater: Otto and Eula at the doors look more real – shadows on the hallway wall, light from above, they flinch when caught and tilt their heads, and their eyes keep glowing for a moment after the light goes off"
-    },
-    {
-     "d": "2026-12-23",
-     "t": "Den Spielautomaten im eigenen Laden kann man jetzt selbst spielen – Mondfang mit Jackpot und neuem Erfolg; die Steckbriefe der Animatronics sind auf dem Handy besser lesbar",
-     "en": "Moonlight Theater: You can now play the arcade machine in your own place yourself – Moon Catch with a jackpot and a new achievement; the animatronic profiles are easier to read on phones"
     }
    ]
   },
@@ -432,5 +432,5 @@
    ]
   }
  },
- "stand": "2026-12-26T11:17+00:00"
+ "stand": "2026-12-26T13:00+00:00"
 }

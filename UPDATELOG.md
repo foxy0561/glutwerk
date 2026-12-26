@@ -1,5 +1,20 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-26 – Schwerpunkt A (Minecraft-Tab auf dem Handy)
+- `minecraft/index.html`: Der Melden-Knopf unten rechts verdeckte auf dem Handy den Link „Alle Versionen auf GitHub“ im Seitenfuß. Footer hat jetzt unten 96 px Abstand.
+- Getestet auf 390 und 1366 px (Supabase gesperrt): Launcher- und Mods-Tab, ganz nach unten gescrollt, Screenshot geprüft, keine Skriptfehler, kein Seitenüberlauf.
+- Offen: Karten-Tab und Foxys Welt nicht auf dieselbe Fuß-Überdeckung geprüft.
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Karten-Tab und Foxys Welt: Seitenfuß auf Handy gegen den Melden-Knopf prüfen (A).
+2. Kammerwerk: lang.js einbinden und Texte übersetzen.
+3. Letzter Dreh: im laufenden Spiel auf dem Handy Fehler suchen (A).
+4. Klarwasser oder Mondschein: `__gwMiss` im Spiel durchklicken (A).
+5. Profilbild-Raster: Pfeiltasten zum Wechseln (B).
+
 ## 2026-12-25 – Schwerpunkt A/B (Foxys Welt: Sprache und Knopf-Überlappung)
 - `thyrvenna/index.html`: Die Kopfleiste (Spiele, Karten, Foxys Welt) blieb auf Englisch deutsch (`I18N` ergänzt). Ohne eigene Wahl (`thyrv-lang`) folgt Foxys Welt jetzt der Glutwerk-Sprache (`glutwerk-lang`). Der DE/EN-Schalter lag unter dem Melden-Knopf und war nicht klickbar (PC und Handy): jetzt 62 px höher. Änderungen auch in der eingebetteten Quellkopie (`pagesrc`) nachgezogen.
 - Getestet auf 1366 und 390 px (Supabase gesperrt): DE/EN-Wechsel per Klick, Screenshot, Startseite/Karten/Foxys Welt ohne Skriptfehler.

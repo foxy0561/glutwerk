@@ -233,9 +233,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-26T10:42:18+01:00",
-   "n14": 72,
+   "last": "2026-12-26T12:17:32+01:00",
+   "n14": 73,
    "items": [
+    {
+     "d": "2026-12-26",
+     "t": "Um 6 Uhr geht im Büro der Morgen auf – Flurlichter springen an, warmes Licht und Staub in den Strahlen, Vögel zwitschern",
+     "en": "Moonlight Theater: At 6 AM morning comes to the office – hallway lights flicker on, warm light and dust in the beams, birds chirp"
+    },
     {
      "d": "2026-12-26",
      "t": "Im Abspann reagieren die Figuren-Kärtchen aufs Antippen, neuer Vorhang-Knopf in den Erinnerungen",
@@ -289,11 +294,6 @@
      "d": "2026-12-23",
      "t": "Den Spielautomaten im eigenen Laden kann man jetzt selbst spielen – Mondfang mit Jackpot und neuem Erfolg; die Steckbriefe der Animatronics sind auf dem Handy besser lesbar",
      "en": "Moonlight Theater: You can now play the arcade machine in your own place yourself – Moon Catch with a jackpot and a new achievement; the animatronic profiles are easier to read on phones"
-    },
-    {
-     "d": "2026-12-23",
-     "t": "Das Büro lebt – der Bildschirm leuchtet im Dunkeln, Kaffee dampft, der Ventilator weht Staub, die Lampe flackert bei wenig Strom und in der Ferne grollt Donner",
-     "en": "Moonlight Theater: The office comes alive – the monitor glows in the dark, coffee steams, the fan blows dust, the lamp flickers on low power and thunder rumbles in the distance"
     }
    ]
   },
@@ -432,5 +432,5 @@
    ]
   }
  },
- "stand": "2026-12-26T09:42+00:00"
+ "stand": "2026-12-26T11:17+00:00"
 }

@@ -2211,7 +2211,7 @@ function drawCams(){
   ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.strokeRect(24,24,W-48,H-48);
   const c=CAMS.find(c=>c.id===g.cam);txt(c.n+' · '+c.name,48,62,30,'#fff');
   if((T%1.2)<0.7){ctx.fillStyle='#e22';ell(56,104,10,10);}txt('REC',76,104,20,'#fff');
-  if(g.camGlitch>0.6)txt('SIGNAL GESTÖRT',640,560,26,'#fff','center');
+  if(g.camGlitch>0.6){const tz=g.tape&&g.tapeT>2&&Math.floor((g.tapeT-2)/4.6)<g.tape.length;X.fillStyle='rgba(0,0,0,0.45)';rr(500,(tz?505:560)-20,280,40,8);txt('SIGNAL GESTÖRT',640,tz?505:560,26,'#fff','center');}   // läuft ein Anruf, steht der Untertitel bei y 560 → darüber ausweichen
   // Karte
   X.fillStyle='rgba(0,0,0,.38)';rr(895,385,360,300,8);
   X.strokeStyle='#777';X.lineWidth=10;X.lineCap='round';
@@ -5034,13 +5034,73 @@ function drawOver(){
     if(overTip)txt('Tipp: '+overTip,640,400,20,'#888','center');
     for(const b of OVER_BTNS){const h=inR(mx,my,b);X.fillStyle=h?'#333':'#1a1a1a';rr(b.x,b.y,b.w,b.h,6);txt(b.t,b.x+b.w/2,b.y+b.h/2,IS_TOUCH?28:22,'#fff','center');}}
 }
+// ================= H13: Sieg-Bild – der Morgen kommt ins Büro =================
+// Statt Text auf Schwarz: das Büro (Ausschnitt wie zuletzt gesehen) ganz dunkel, die Uhr rollt auf 6 AM,
+// dann springen die Flurlichter hinter beiden Türöffnungen stotternd an, warmes Morgenlicht füllt den Raum,
+// Staub tanzt im Licht, draußen zwitschern Vögel. Alles einmal je Sieg vorgemalt (winPrep), pro Bild nur drawImage.
+let winC=null;
+const WIN_TUER=[[[60,145],[274,160],[300,600],[60,600]],[[1426,160],[1640,145],[1640,600],[1400,600]]];   // Türöffnungen in buero.png
+function winPrep(){const g=G;if(winC&&winC.g===g)return winC;
+  const pan=clamp(g.pan||0,0,420),mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+  const base=mk(W,H),b=base.getContext('2d');
+  if(IMG.buero)b.drawImage(IMG.buero,pan,0,W,H,0,0,W,H);else{b.fillStyle='#2c2420';b.fillRect(0,0,W,H);}
+  const vign=c=>{const v=c.createRadialGradient(640,380,220,640,380,820);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,0.55)');c.fillStyle=v;c.fillRect(0,0,W,H);};
+  const night=mk(W,H),n=night.getContext('2d');n.drawImage(base,0,0);n.fillStyle='rgba(0,0,0,0.86)';n.fillRect(0,0,W,H);vign(n);
+  const morn=mk(W,H),m=morn.getContext('2d');m.drawImage(base,0,0);
+  m.globalCompositeOperation='multiply';m.fillStyle='#e0bf98';m.fillRect(0,0,W,H);
+  m.globalCompositeOperation='source-over';m.fillStyle='rgba(20,10,0,0.22)';m.fillRect(0,0,W,H);vign(m);
+  // Licht aus den Türen: klein gemalt (320×180) und weich hochskaliert
+  const lite=mk(320,180),l=lite.getContext('2d');l.scale(0.25,0.25);
+  const tueren=[];
+  WIN_TUER.forEach((q,i)=>{const pts=q.map(([x,y])=>[x-pan,y]),x0=pts[0][0],x1=pts[1][0];if(x1<-80||x0>W+80)return;
+    const cx=(Math.min(...pts.map(p=>p[0]))+Math.max(...pts.map(p=>p[0])))/2,dir=i?-1:1;tueren.push({cx,dir});
+    // Flur dahinter: hinten hell, Boden heller als Decke
+    l.save();l.beginPath();pts.forEach(([x,y],k)=>k?l.lineTo(x,y):l.moveTo(x,y));l.closePath();l.clip();
+    let gr=l.createLinearGradient(0,145,0,600);gr.addColorStop(0,'rgba(150,130,100,0.5)');gr.addColorStop(0.45,'rgba(255,236,196,0.95)');gr.addColorStop(1,'rgba(240,200,140,0.75)');
+    l.fillStyle=gr;l.fillRect(cx-200,140,400,470);
+    l.fillStyle='rgba(255,250,230,0.72)';l.fillRect(cx-38+dir*18,300,76,170);   // hellstes Rechteck: Fenster am Flurende
+    l.restore();
+    // Lichtteppich auf dem Boden vor der Tür
+    gr=l.createLinearGradient(0,600,0,720);gr.addColorStop(0,'rgba(255,214,150,0.55)');gr.addColorStop(1,'rgba(255,214,150,0)');l.fillStyle=gr;
+    l.beginPath();l.moveTo(pts[3][0],600);l.lineTo(pts[2][0],600);l.lineTo(pts[2][0]+dir*170,720);l.lineTo(pts[3][0]+dir*40,720);l.closePath();l.fill();
+    // schräger Lichtstrahl in den Raum (sichtbar im Staub)
+    gr=l.createLinearGradient(cx,0,cx+dir*520,0);gr.addColorStop(0,'rgba(255,224,170,0.22)');gr.addColorStop(1,'rgba(255,224,170,0)');l.fillStyle=gr;
+    l.beginPath();l.moveTo(pts[1][0],230);l.lineTo(pts[2][0],600);l.lineTo(pts[2][0]+dir*470,720);l.lineTo(pts[1][0]+dir*420,330);l.closePath();l.fill();
+    // Schein um den Rahmen
+    gr=l.createRadialGradient(cx,380,30,cx,380,260);gr.addColorStop(0,'rgba(255,210,150,0.35)');gr.addColorStop(1,'rgba(255,210,150,0)');l.fillStyle=gr;l.fillRect(cx-260,120,520,520);});
+  const staub=[];for(let i=0;i<46;i++)staub.push({u:hash(i*3.1),v:hash(i*7.7+1),r:0.8+hash(i*5.3)*1.8,p:hash(i*9.9)*6.28,s:0.3+hash(i*2.2)*0.7,t:tueren.length?tueren[i%tueren.length]:null});
+  return winC={g,night,morn,lite,staub,leer:!tueren.length};}
+// Helligkeit der Flurlichter: Leuchtstoffröhren stottern beim Anspringen
+function winTuerK(t){if(t<1.65)return 0;if(RUHIG)return clamp((t-1.65)/0.6,0,1);if(t>2.25)return 1;
+  const st=[[1.65,1.72,0.8],[1.72,1.8,0],[1.8,1.86,0.55],[1.86,2.0,0.08],[2.0,2.08,1],[2.08,2.13,0.3]];for(const[a,b,k]of st)if(t>=a&&t<b)return k;return 0.95;}
+function winTick(){const t=sceneT,f=G.wf||(G.wf={}),at=(k,tt,fn)=>{if(t>=tt&&!f[k]){f[k]=1;fn();}};
+  at('a',1.65,()=>{noise(0.05,{freq:3000,q:1,gain:0.12});tone(118,1.4,{type:'sawtooth',gain:0.012});});   // Röhre klickt, summt kurz
+  at('b',1.8,()=>noise(0.04,{freq:2600,q:1,gain:0.08}));at('c',2.0,()=>{noise(0.05,{freq:2800,q:1,gain:0.1});tone(236,0.9,{type:'sine',gain:0.008});});
+  const vogel=(w,n,f0)=>{for(let i=0;i<n;i++){const f=f0*(1+hash(w*13+i)*0.25);tone(f,0.07,{type:'sine',gain:0.022,when:i*0.11,slide:f*1.35});}};
+  at('v1',2.7,()=>vogel(1,3,2600));at('v2',3.25,()=>vogel(2,2,3100));at('v3',4.4,()=>vogel(3,4,2400));at('v4',6.2,()=>vogel(4,2,2900));}
 function drawWin(){
-  X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-  const t=sceneT;const roll=clamp((t-0.8)/0.8,0,1);
+  X=ctx;const t=sceneT,c=winPrep(),roll=clamp((t-0.8)/0.8,0,1);
+  const kT=c.leer?0:winTuerK(t),kR=scEase?scEase(clamp((t-1.8)/2.4,0,1)):clamp((t-1.8)/2.4,0,1);
+  ctx.globalAlpha=1;ctx.drawImage(c.night,0,0);
+  if(kR>0){ctx.globalAlpha=kR;ctx.drawImage(c.morn,0,0);ctx.globalAlpha=1;}
+  if(kT>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=kT*(0.55+0.45*kR);ctx.drawImage(c.lite,0,0,W,H);
+    // Staub im Licht: treibt langsam aus der Tür in den Raum
+    ctx.globalAlpha=1;for(const d of c.staub){if(!d.t)continue;const tt=RUHIG?0:T;const ph=(d.u+tt*0.025*d.s)%1;
+      const x=d.t.cx+d.t.dir*(ph*430-40)+Math.sin(tt*0.7*d.s+d.p)*14,y=230+d.v*420+ph*60+Math.cos(tt*0.5+d.p)*10;
+      const a=kT*Math.sin(ph*Math.PI)*0.55;if(a<0.02)continue;ctx.fillStyle=`rgba(255,236,190,${a})`;ctx.beginPath();ctx.arc(x,y,d.r,0,6.283);ctx.fill();}
+    ctx.restore();}
+  // Uhr: dunkle Tafel mit rollenden Ziffern, ab 6 AM warm
+  const warm=clamp((t-1.6)/0.5,0,1);
+  ctx.fillStyle='rgba(0,0,0,0.5)';rr(392,262,496,136,14);
+  ctx.strokeStyle=`rgba(255,215,150,${0.12+0.35*warm})`;ctx.lineWidth=2;ctx.stroke();
+  if(warm>0)glowAt(640,330,260,0.18*warm,'255,200,130');
   ctx.save();ctx.beginPath();ctx.rect(400,270,480,120);ctx.clip();
-  txt('5 AM',640,330-roll*120,84,'#fff','center');txt('6 AM',640,450-roll*120,84,'#fff','center');ctx.restore();
-  if(t>2){txt(G.night===5?'Du hast die letzte Nacht überlebt.':'Schicht überstanden!',640,460,26,'#ccc','center');}
-  if(t>3)txt(IS_TOUCH?'Tippen zum Weitermachen':'Klicken zum Weitermachen',640,620,IS_TOUCH?23:18,'#888','center');
+  const col=warm>0?`rgb(255,${Math.round(255-24*warm)},${Math.round(255-80*warm)})`:'#fff';
+  txt('5 AM',640,330-roll*120,84,'#fff','center');txt('6 AM',640,450-roll*120,84,col,'center');ctx.restore();
+  // Text unten mit weichem dunklen Band, damit er vor dem hellen Büro lesbar bleibt
+  if(t>2){const a=clamp((t-2)*2.5,0,1);ctx.globalAlpha=a;const gb=ctx.createLinearGradient(0,420,0,500);gb.addColorStop(0,'rgba(0,0,0,0)');gb.addColorStop(0.5,'rgba(0,0,0,0.55)');gb.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gb;ctx.fillRect(260,420,760,80);
+    txt(G.night===5?'Du hast die letzte Nacht überlebt.':'Schicht überstanden!',640,460,26,'#f2e6cc','center');ctx.globalAlpha=1;}
+  if(t>3){ctx.fillStyle='rgba(0,0,0,0.45)';rr(400,598,480,44,10);txt(IS_TOUCH?'Tippen zum Weitermachen':'Klicken zum Weitermachen',640,620,IS_TOUCH?23:18,'#cfc3aa','center');}
 }
 const ENDING=['Fünf Nächte überlebt.','Irgendwo im Theater summt jemand ein Lied.','★ Nacht 6 und Custom Night freigeschaltet'];
 function drawEnding(){X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);drawNoise(0.04);
@@ -5138,6 +5198,7 @@ function update(dt){
     if(sceneT>0.4&&!G.foxTadaa){G.foxTadaa=true;tone(392,0.12,{type:'triangle',gain:0.09});for(const[f,d]of[[523,0],[659,6],[770,-14]])tone(f,0.5,{type:'triangle',gain:0.07,when:0.13,slide:f*0.82+d});}   // schiefes „Tadaa!“
     if(sceneT>0.75&&!G.foxScreamed){G.foxScreamed=true;SFX.scream();noise(0.35,{freq:1400,q:0.7,gain:0.25});for(let i=0;i<6;i++)noise(0.08,{freq:4000,q:2,gain:0.2,when:i*0.07});}}
   else if(scene==='scare'&&scareWho!=='fidel'&&sceneT<=(SCARE_DUR[scareWho]||1.4)){if(G)scareTick();}
+  else if(scene==='win'&&G&&sceneT<7)winTick();
   else if(scene==='scare'&&sceneT>(scareWho==='fidel'?1.4:(SCARE_DUR[scareWho]||1.4))){scene='over';sceneT=0;}
 }
 function draw(){

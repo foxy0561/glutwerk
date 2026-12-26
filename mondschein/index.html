@@ -53,6 +53,13 @@ function persist(){
   // Im Admin-Test wird der echte Laden gespeichert, der Test-Laden nur in dieser Sitzung
   if(typeof LTEST!=='undefined'&&LTEST){const t=save.laden;try{sessionStorage.setItem('mondschein-admin-testladen',JSON.stringify(t));}catch(e){}save.laden=echtLaden;try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}save.laden=t;return;}
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+// B5: Statistik (neues Feld save.stat: tode je Figur + 'strom', siege, zeitN/zeitL in Sekunden, custom {s, ai}); fehlt bei alten Spielständen, wird hier angelegt
+function stat(){if(!save.stat||typeof save.stat!=='object')save.stat={};const st=save.stat;if(!st.tode||typeof st.tode!=='object')st.tode={};
+  for(const k of['siege','zeitN','zeitL'])st[k]=+st[k]||0;return st;}
+let statPersistT=0;
+function statZeit(dt){if((typeof FTEST!=='undefined'&&FTEST)||(typeof LTEST!=='undefined'&&LTEST))return;const st=stat();
+  if(scene==='play')st.zeitN+=dt;else if(scene==='laden')st.zeitL+=dt;else return;
+  statPersistT+=dt;if(statPersistT>30){statPersistT=0;persist();if(st.zeitN+st.zeitL>=3600)(window.glutwerkErfolg||function(){})('mt-stammgast');}}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -159,6 +166,10 @@ function poly(p){X.beginPath();X.moveTo(p[0][0],p[0][1]);let y0=1e9,y1=-1e9;for(
   finish(c,y1-y0);}
 function ln(a,b,c,d){X.beginPath();X.moveTo(a,b);X.lineTo(c,d);X.stroke();}
 function txt(s,x,y,size,col,align='left',font='"Courier New",monospace'){X.font=`bold ${size}px ${font}`;X.fillStyle=col;X.textAlign=align;X.textBaseline='middle';X.fillText(s,x,y);}
+// Zentrierter Text mit Zeilenumbruch: erst übersetzen (uebersetzer.js kennt nur ganze Sätze), dann nach Breite umbrechen; Mitte bleibt bei y
+function txtUmbruch(s,x,y,size,col,maxW,lh){if(window.GWtr)s=window.GWtr(s);X.font=`bold ${size}px "Courier New",monospace`;const zl=[];let a='';
+  for(const w of s.split(' ')){const t=a?a+' '+w:w;if(a&&X.measureText(t).width>maxW){zl.push(a);a=w;}else a=t;}if(a)zl.push(a);
+  zl.forEach((z,i)=>txt(z,x,y+(i-(zl.length-1)/2)*lh,size,col,'center'));return zl.length;}
 function inR(px,py,r){return px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h;}
 
 // Rauschen vorberechnen
@@ -567,13 +578,15 @@ function tryMove(a){
 }
 function attack(id){const g=G;g.attacker=id;g.attackTimer=3;g.lightL=g.lightR=false;}
 function brumm(m){if(RUHIG||!navigator.vibrate)return;try{navigator.vibrate(m);}catch(e){}}   // B2: Handy vibriert beim Jumpscare (nicht bei „weniger Wackeln“)
-function jumpscare(who){scene='scare';brumm([70,40,260]);sceneT=0;scareWho=who;(window.glutwerkErfolg||function(){})(G.powerOut?'mt-tod-strom':'mt-tod-'+who);stopAmb();stopMusicBox();podHumStop();if(who==='fidel'){G.foxScreamed=G.foxShut=false;G.foxTadaa=false;noise(0.45,{freq:500,q:0.4,gain:0.4});tone(70,0.8,{type:'sawtooth',gain:0.12,slide:40});}else G.scf={};   // H8: Töne je Figur in scareTick
+function jumpscare(who){if(!FTEST){const st=stat(),k=G.powerOut?'strom':who;st.tode[k]=(st.tode[k]||0)+1;persist();}scene='scare';brumm([70,40,260]);sceneT=0;scareWho=who;(window.glutwerkErfolg||function(){})(G.powerOut?'mt-tod-strom':'mt-tod-'+who);stopAmb();stopMusicBox();podHumStop();if(who==='fidel'){G.foxScreamed=G.foxShut=false;G.foxTadaa=false;noise(0.45,{freq:500,q:0.4,gain:0.4});tone(70,0.8,{type:'sawtooth',gain:0.12,slide:40});}else G.scf={};   // H8: Töne je Figur in scareTick
   overTip=TIPS[who==='eula'&&G.powerOut?'power':who]||TIPS[who]||'';}
 function powerOut(){const g=G;g.powerOut=true;g.usage=0;g.doorL=g.doorR=g.lightL=g.lightR=g.vent=false;g.camUp=false;g.attacker=null;g.motte.active=false;
   g.poTimer=rnd(3,6);g.poStage=0;SFX.powerdown();if(amb){amb.hg.gain.value=0;amb.fg.gain.value=0;amb.lg.gain.value=0;}}
 function winNight(){
   const g=G;scene='win';sceneT=0;stopAmb();stopMusicBox();SFX.chime();
   if(FTEST)return;   // Admin-Test: Sieg zählt nicht
+  {const st=stat();st.siege++;if(st.siege>=25)(window.glutwerkErfolg||function(){})('mt-nachtschwaermer');
+    if(g.night===7){const sum=g.ai.reduce((a,b)=>a+(+b||0),0);if(!st.custom||sum>st.custom.s)st.custom={s:sum,ai:g.ai.slice(0,5)};}}
   if(g.night<=5){if(g.night===5)save.beat5=true;save.night=Math.max(save.night,Math.min(5,g.night+1));}
   if(g.night===6)save.beat6=true;
   if(g.night===1)(window.glutwerkErfolg||function(){})('mt-nacht1');
@@ -3591,7 +3604,8 @@ function memCurtain(b,h){X.fillStyle=h?'#3a2a1a':'#221a12';rr(b.x,b.y,b.w,b.h,8)
 let lastCur='';
 function updCursor(){let c='';
   if(pointerType==='mouse'){if(scene==='memories'){for(let n=0;n<=MEM_N;n++)if(memOpen(n)&&inR(mx,my,memRect(n)))c='pointer';if((endOpen()&&inR(mx,my,MEM_END))||(abOpen()&&inR(mx,my,MEM_AB))||inR(mx,my,memBack()))c='pointer';}
-    else if(scene==='cutscene'&&CS&&CS.list===ABSPANN&&abHit(CS.t,mx,my)>=0)c='pointer';}
+    else if(scene==='cutscene'&&CS&&CS.list===ABSPANN&&abHit(CS.t,mx,my)>=0)c='pointer';
+    else if((scene==='extras'&&inR(mx,my,STAT_BTN))||(scene==='stats'&&inR(mx,my,CUST_BTNS.back)))c='pointer';}
   if(c!==lastCur){lastCur=c;cv.style.cursor=c;}}
 // Fragment 7 noch verschlossen (nach Fragment 6): verschnürt, mit rotem Siegel in Mottenform
 function memSeal(t){X=ctx;ctx.strokeStyle='#5a4a32';ctx.lineWidth=2.5;ln(-90,-38,90,30);ln(-90,30,90,-38);
@@ -5030,8 +5044,8 @@ function drawOver(){
   X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   if(Math.random()<0.05){ctx.save();ctx.globalAlpha=0.25;const hy=headY(scareWho);renderAnim(ctx,scareWho,640,360+hy*2.4,2.4,{hollow:true});renderEyes(ctx,scareWho,640,360+hy*2.4,2.4);ctx.restore();}
   drawNoise(Math.max(0.15,1-sceneT));
-  if(sceneT>0.8){txt('GAME OVER',640,260,72,'#d22','center');txt(NAMES[scareWho]+' hat dich erwischt.',640,340,24,'#bbb','center');
-    if(overTip)txt('Tipp: '+overTip,640,400,20,'#888','center');
+  if(sceneT>0.8){txt('GAME OVER',640,260,72,'#d22','center');txt(NAMES[scareWho]+' hat dich erwischt.',640,IS_TOUCH?328:340,IS_TOUCH?30:24,'#bbb','center');
+    if(overTip)txtUmbruch('Tipp: '+overTip,640,IS_TOUCH?392:400,IS_TOUCH?27:20,IS_TOUCH?'#aaa':'#888',IS_TOUCH?1040:1160,IS_TOUCH?36:28);   // Handy: Tipp war winzig (~9 px) → größer, zweizeilig
     for(const b of OVER_BTNS){const h=inR(mx,my,b);X.fillStyle=h?'#333':'#1a1a1a';rr(b.x,b.y,b.w,b.h,6);txt(b.t,b.x+b.w/2,b.y+b.h/2,IS_TOUCH?28:22,'#fff','center');}}
 }
 // ================= H13: Sieg-Bild – der Morgen kommt ins Büro =================
@@ -5132,6 +5146,7 @@ const extRect=i=>({x:137+i*251-120,y:110,w:240,h:540});
 function extLocked(id){return(id==='motte'&&!(save.night>=4||save.beat5))||(id==='fidel'&&!(save.night>=3||save.beat5));}
 function extClick(x,y){for(let i=0;i<5;i++)if(inR(x,y,extRect(i))){const id=EXT_IDS[i];if(extLocked(id)){SFX.dead();return;}EXT_T0[i]=T;
   ({otto:()=>SFX.knock(),eula:()=>SFX.hoot(),kasi:()=>{SFX.splash();tone(110,0.4,{type:'square',gain:0.06,slide:80});},motte:()=>SFX.flutter(),fidel:()=>{SFX.zap();for(let k=0;k<5;k++)tone(1400+k*220,0.12,{gain:0.04,when:k*0.06});}})[id]();return;}
+  if(inR(x,y,STAT_BTN)){scene='stats';sceneT=0;SFX.camSwitch();return;}
   if(inR(x,y,CUST_BTNS.back))scene='menu';}
 function drawExtras(){X=ctx;SHADE=false;ctx.fillStyle='#0a0808';ctx.fillRect(0,0,W,H);drawNoise(0.03);txt('ANIMATRONICS',640,70,40,'#e8e0c8','center');
   EXT_IDS.forEach((id,i)=>{const r=extRect(i),cx=r.x+r.w/2,lock=extLocked(id),hov=!lock&&inR(mx,my,r),act=T-EXT_T0[i],ac=act<1.2?1-act/1.2:0,col=EXT_COL[id],ph=i*1.7;
@@ -5177,7 +5192,38 @@ function drawExtras(){X=ctx;SHADE=false;ctx.fillStyle='#0a0808';ctx.fillRect(0,0
     ctx.restore();});
   txt(IS_TOUCH?'Antippen für eine Reaktion':'Drüberfahren und anklicken für eine Reaktion',640,680,IS_TOUCH?19:14,'#665','center');
   const b=CUST_BTNS.back;X.fillStyle=inR(mx,my,b)?'#3a2a1a':'#221a12';rr(b.x,b.y,b.w,b.h,6);txt('← Menü',b.x+b.w/2,b.y+b.h/2,IS_TOUCH?24:18,'#fff','center');
+  const sb=STAT_BTN;X.fillStyle=inR(mx,my,sb)?'#3a2a1a':'#221a12';rr(sb.x,sb.y,sb.w,sb.h,6);txt('📊 Statistik',sb.x+sb.w/2,sb.y+sb.h/2,IS_TOUCH?22:17,'#fff','center');
 }
+// ===== B5: Statistik-Seite (von „Animatronics“ aus) – nur Bilder und Zahlen =====
+// Oben: wer dich wie oft erwischt hat (der häufigste leuchtet rot), unten: Nächte überlebt, Spielzeit, beste Custom Night, Laden.
+const STAT_BTN=IS_TOUCH?{x:1052,y:26,w:200,h:62}:{x:1080,y:40,w:160,h:40};
+const STAT_IDS=['otto','eula','kasi','motte','fidel','strom'];
+function statZahl(v){return Math.round(v*clamp(sceneT/0.9,0,1));}   // zählt beim Öffnen kurz hoch
+function statDauer(sek){const m=Math.floor(sek/60),h=Math.floor(m/60);return h?h+' h '+String(m%60).padStart(2,'0')+' min':m+' min';}
+function drawStats(){X=ctx;SHADE=false;ctx.fillStyle='#0a0808';ctx.fillRect(0,0,W,H);drawNoise(0.03);const st=stat(),T0=IS_TOUCH;
+  txt('STATISTIK',640,62,40,'#e8e0c8','center');
+  const max=Math.max(1,...STAT_IDS.map(k=>st.tode[k]||0)),top=STAT_IDS.filter(k=>(st.tode[k]||0)===max&&max>0&&st.tode[k]);
+  STAT_IDS.forEach((id,i)=>{const r={x:35+i*204,y:104,w:190,h:268},cx=r.x+r.w/2,n=st.tode[id]||0,lock=id!=='strom'&&extLocked(id),hot=top.includes(id);
+    const bg=ctx.createLinearGradient(0,r.y,0,r.y+r.h);bg.addColorStop(0,hot?'#2a1212':'#171313');bg.addColorStop(1,'#0e0b0b');ctx.fillStyle=bg;rr(r.x,r.y,r.w,r.h,10);
+    if(hot){ctx.strokeStyle=`rgba(230,60,50,${0.55+0.25*Math.sin(T*3)})`;ctx.lineWidth=2.5;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(r.x+1,r.y+1,r.w-2,r.h-2,10);else ctx.rect(r.x,r.y,r.w,r.h);ctx.stroke();}
+    ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h-80);ctx.clip();
+    if(id==='strom'){const fl=Math.sin(T*9)>0.85?0.35:1;txt('⚡',cx,r.y+105,86,`rgba(255,220,90,${0.75*fl})`,'center','sans-serif');}
+    else drawAnim(id,cx,r.y+188,id==='motte'?0.44:id==='fidel'?0.33:0.36,{bright:lock?0:0.95,glowEyes:true,ph:i*1.7});
+    ctx.restore();
+    txt(lock?'???':id==='strom'?'Stromausfall':NAMES[id],cx,r.y+r.h-62,T0?22:17,'#ccc','center');
+    txt('💀 '+statZahl(n),cx,r.y+r.h-26,T0?32:30,n?(hot?'#ff6a5a':'#fff'):'#555','center');});
+  const ld=(typeof LTEST!=='undefined'&&LTEST?echtLaden:save.laden)||null,c=st.custom;
+  const kacheln=[
+    ['🌙',String(statZahl(st.siege)),'Nächte überlebt'],
+    ['⏱',statDauer((st.zeitN+st.zeitL)*clamp(sceneT/0.9,0,1)),'Spielzeit'],
+    ['🏆',c?statZahl(c.s)+'/85':'–','Beste Custom Night',c?c.ai.join(' · '):''],
+    save.beat5?['🏪',ld?'🍽️ '+statZahl(ld.bedient||0):'–','Mein Laden',ld?'Tag '+(ld.tag||1):'']:['🔒','?','Mein Laden']];
+  kacheln.forEach(([ic,v,lab,sub],i)=>{const r={x:36+i*306,y:392,w:290,h:T0?272:220},cx=r.x+r.w/2;ctx.fillStyle='#151111';rr(r.x,r.y,r.w,r.h,10);
+    txt(ic,cx,r.y+50,44,'#fff','center','sans-serif');txt(v,cx,r.y+112,v.length>9?(T0?30:28):(T0?40:38),'#f2e6c8','center');
+    if(sub)txt(sub,cx,r.y+(T0?162:152),T0?24:16,'#998','center');txt(lab,cx,r.y+r.h-(T0?34:28),T0?24:16,T0?'#998':'#887','center');});
+  const b=CUST_BTNS.back;X.fillStyle=inR(mx,my,b)?'#3a2a1a':'#221a12';rr(b.x,b.y,b.w,b.h,6);txt('← Zurück',b.x+b.w/2,b.y+b.h/2,IS_TOUCH?24:18,'#fff','center');
+}
+function statsClick(x,y){if(inR(x,y,CUST_BTNS.back)){scene='extras';SFX.camSwitch();}}
 function drawPause(){drawPlay();ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(0,0,W,H);txt('PAUSE',640,280,60,'#fff','center');
   PAUSE_BTNS.forEach((b,i)=>{X=ctx;X.fillStyle=inR(mx,my,b)?'#333':'#1a1a1a';rr(b.x,b.y,b.w,b.h,6);txt(['Weiter','Menü','Optionen'][i],b.x+b.w/2,b.y+b.h/2,IS_TOUCH?28:22,'#fff','center');});}
 // Pause-Knöpfe (Weiter, Menü, Optionen); auf Touch-Geräten größer
@@ -5189,6 +5235,7 @@ function update(dt){
   if(FTEST&&scene==='menu')fidelTestEnd();
   if(scene==='laden')updateLaden(dt);
   if(scene==='menu')menuMemUpdate(dt);
+  statZeit(dt);
   teichLied(dt);
   if(scene==='nightcard'&&sceneT>2.9){scene='play';sceneT=0;startAmb();if(G.tape)SFX.ring();}
   else if(scene==='play')updatePlay(dt);
@@ -5205,7 +5252,7 @@ function draw(){
   X=ctx;ctx.setTransform(1,0,0,1,0,0);
   switch(scene){case'menu':drawMenu();break;case'intro':drawIntro();break;case'nightcard':drawNightCard();break;
     case'play':drawPlay();break;case'pause':drawPause();break;case'scare':drawScare();break;case'over':drawOver();break;
-    case'win':drawWin();break;case'ending':drawEnding();break;case'custom':drawCustom();break;case'extras':drawExtras();break;case'cutscene':drawCS();break;case'memories':drawMemories();break;case'options':drawOptions();break;case'laden':drawLaden();break;}
+    case'win':drawWin();break;case'ending':drawEnding();break;case'custom':drawCustom();break;case'extras':drawExtras();break;case'stats':drawStats();break;case'cutscene':drawCS();break;case'memories':drawMemories();break;case'options':drawOptions();break;case'laden':drawLaden();break;}
   hellAnwenden();
 }
 let last=performance.now();
@@ -5271,6 +5318,7 @@ function onClick(x,y,pt){
     if(inR(x,y,CUST_BTNS.start))startNight(7,customAI);
     if(inR(x,y,CUST_BTNS.back))scene='menu';break;}
   case'extras':extClick(x,y);break;
+  case'stats':statsClick(x,y);break;
   }
 }
 addEventListener('keyup',e=>{csKey=false;});
@@ -5295,6 +5343,7 @@ addEventListener('keydown',e=>{
   else if(scene==='laden'&&(k==='enter'||k===' ')&&L&&(L.mode==='nstart'||L.mode==='nbericht')){e.preventDefault();nachtClick(N_LOS.x+5,N_LOS.y+5);}
   else if(scene==='laden'&&k==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();lUndo();}
   else if(scene==='laden'&&k==='r'&&L&&L.mode==='bau'){if(!lDreh()){const[cx,cy]=lCell(...lW(mx,my)),it=lItemAt(cx,cy);if(it)lDrehItem(it);}}
+  else if(scene==='stats'&&k==='escape')scene='extras';
   else if((scene==='memories'||scene==='extras'||scene==='custom')&&k==='escape')scene='menu';
   // Weiter mit Enter/Leertaste statt nur per Klick
   else if(k==='enter'||k===' '){e.preventDefault();if(scene==='win'||scene==='ending')onClick(-1,-1,'key');else if(scene==='over'&&sceneT>0.8)startNight(G.night,G.ai);}

@@ -300,6 +300,237 @@
      ]
     }
    ]
+  },
+  {
+   "von": "2026-12-20",
+   "bis": "2026-12-26",
+   "kopf": {
+    "de": "Zwei neue 3D-Spiele (Funkenflug und Rummelgrab), vier neue Event-Kalender und viele Mondschein-Verbesserungen – dazu 12 neue Karten.",
+    "en": "Two new 3D games (Funkenflug and Rummelgrab), four new event calendars and lots of Moonlight Theater improvements – plus 12 new cards."
+   },
+   "highlights": [
+    {
+     "de": "Funkenflug: 3D-Drachenabenteuer mit eigenem Drachen, fünf Welten, Bossen und Online-Koop.",
+     "en": "Funkenflug: 3D dragon adventure with your own dragon, five worlds, bosses and online co-op."
+    },
+    {
+     "de": "Rummelgrab: 3D-Horror zwischen Karussell, Gasthaus und Keller, allein oder online gegen Freunde als Maschinen.",
+     "en": "Rummelgrab: 3D horror between carousel, inn and basement, alone or online against friends as machines."
+    },
+    {
+     "de": "Neue Events: Ostern, Halloween, Sommerfest und Silvester-Feuerwerk.",
+     "en": "New events: Easter, Halloween, Summer Fest and New Year fireworks."
+    },
+    {
+     "de": "Mondschein-Theater: neuer Teichraum, eigene Schreck-Momente je Figur und Wochenziel im Laden.",
+     "en": "Moonlight Theater: new pond room, a unique jumpscare per character and a weekly goal in your shop."
+    },
+    {
+     "de": "12 neue Karten, jetzt 219 insgesamt.",
+     "en": "12 new cards, 219 in total."
+    }
+   ],
+   "bereiche": [
+    {
+     "name": "Startseite / Glutwerk",
+     "neu": [
+      {
+       "de": "Neue Events mit Deko und Türchen: Ostereiersuche, Gruselnacht, Sommerfest und Silvester-Feuerwerk.",
+       "en": "New events with decorations and doors: Easter egg hunt, Spooky Night, Summer Fest and New Year fireworks."
+      },
+      {
+       "de": "Neue Shop-Kosmetik für Halloween und Sommer.",
+       "en": "New shop cosmetics for Halloween and summer."
+      },
+      {
+       "de": "Zwei neue Erfolge: Türchen-Öffner und Jahreskreis.",
+       "en": "Two new achievements: Door Opener and Year Round."
+      }
+     ],
+     "besser": [
+      {
+       "de": "Willkommens-Fenster und Tagesbonus lassen sich besser mit der Tastatur bedienen.",
+       "en": "Welcome window and daily bonus are easier to use with the keyboard."
+      },
+      {
+       "de": "Die Profilbild-Auswahl behält per Tastatur den Fokus auf dem gewählten Bild.",
+       "en": "The profile picture picker keeps keyboard focus on the chosen picture."
+      },
+      {
+       "de": "Der Schalter für Event-Deko nennt jetzt auch Blüten und weitere Deko.",
+       "en": "The event decoration switch now also mentions petals and other decorations."
+      }
+     ]
+    },
+    {
+     "name": "Konten / Einstellungen",
+     "besser": [
+      {
+       "de": "Nachrichten-Fenster und Pflicht-Namensfenster bleiben per Tastatur im Fenster.",
+       "en": "Message window and required-name window keep keyboard focus inside."
+      },
+      {
+       "de": "Einstellungen und Datenschutz kennen die neuen Spiele (Sicherung, Zurücksetzen, Hinweise zum Online-Spielen).",
+       "en": "Settings and privacy page cover the new games (backup, reset, notes on online play)."
+      }
+     ]
+    },
+    {
+     "name": "Funkenflug",
+     "neu": [
+      {
+       "de": "Neues Spiel: 3D-Drachenabenteuer mit eigenem Drachen, fünf Welten und Bossen.",
+       "en": "New game: 3D dragon adventure with your own dragon, five worlds and bosses."
+      },
+      {
+       "de": "Online-Koop mit Freunden per Raumcode.",
+       "en": "Online co-op with friends using a room code."
+      },
+      {
+       "de": "5 Erfolge, bis zum legendären „Nebelhorst ist frei“.",
+       "en": "5 achievements, up to the legendary “Mistperch Is Free”."
+      }
+     ]
+    },
+    {
+     "name": "Rummelgrab",
+     "neu": [
+      {
+       "de": "Neues Spiel: 3D-Horror in einem verlassenen Rummel mit vier Schichten und Endlosschicht.",
+       "en": "New game: 3D horror in an abandoned fairground with four shifts and an endless shift."
+      },
+      {
+       "de": "Online-Runden mit bis zu 8 Leuten, bei denen Freunde als Maschinen jagen.",
+       "en": "Online rounds with up to 8 people where friends hunt as machines."
+      },
+      {
+       "de": "13 Erfolge, darunter geheime für die verschiedenen Todesarten.",
+       "en": "13 achievements, including secret ones for the different ways to die."
+      }
+     ],
+     "besser": [
+      {
+       "de": "Der Staub schwebt jetzt fest in der Welt, statt dir zu folgen.",
+       "en": "Dust now floats in the world instead of following you."
+      }
+     ]
+    },
+    {
+     "name": "Mondschein-Theater",
+     "neu": [
+      {
+       "de": "Neuer Teichraum: Grotte mit Mosaik-Krone, tropfendem Wasserspeier, Nebel und nassen Fußspuren.",
+       "en": "New pond room: a grotto with a mosaic crown, dripping gargoyle, mist and wet footprints."
+      },
+      {
+       "de": "Jede Figur erschreckt auf eigene Art: Otto, Eula, Kasimir und die Motte.",
+       "en": "Every character has its own jumpscare: Otto, Eula, Kasimir and the Moth."
+      },
+      {
+       "de": "Kasimir kriecht durch die Lüftung; beim Stromausfall flackert eine Notleuchte.",
+       "en": "Kasimir crawls through the vent; during a power outage an emergency light flickers."
+      },
+      {
+       "de": "Abspann mit gemalten Figuren-Kärtchen und neue Morgen-Szene mit dem ersten Bus.",
+       "en": "Credits with painted character cards and a new morning scene with the first bus."
+      },
+      {
+       "de": "Im eigenen Laden: Wochenziel mit Belohnung und spielbarer Automat „Mondfang“ mit Jackpot.",
+       "en": "In your shop: a weekly goal with a reward and a playable “Moon Catch” machine with a jackpot."
+      },
+      {
+       "de": "Neues Geheimnis am Teichlicht und 4 neue Erfolge.",
+       "en": "A new secret at the pond light and 4 new achievements."
+      }
+     ],
+     "besser": [
+      {
+       "de": "Bühne auf Kamera 1 komplett neu gestaltet, die Küchenkamera flackert ab und zu klar.",
+       "en": "Stage on camera 1 completely redesigned, the kitchen camera now flickers to a clear picture now and then."
+      },
+      {
+       "de": "Das Büro lebt: leuchtender Bildschirm, dampfender Kaffee, Ventilator, Donner.",
+       "en": "The office comes alive: glowing monitor, steaming coffee, fan, thunder."
+      },
+      {
+       "de": "Otto und Eula an der Tür wirken echter, mit Schatten und Nachglühen.",
+       "en": "Otto and Eula at the doors look more real, with shadows and afterglow."
+      },
+      {
+       "de": "Neue Optionen für Helligkeit und weniger Wackeln und Blitze.",
+       "en": "New options for brightness and less shaking and flashes."
+      },
+      {
+       "de": "Auf dem Handy: große Tür- und Licht-Knöpfe, Umschauen per Wischen, Vibration beim Jumpscare, größere Pause-Knöpfe.",
+       "en": "On phones: big door and light buttons, swipe to look around, vibration on jumpscares, bigger pause buttons."
+      }
+     ],
+     "fix": [
+      {
+       "de": "Der Ruf steigt nicht mehr an Tagen ohne Gäste.",
+       "en": "Your reputation no longer rises on days without guests."
+      }
+     ]
+    },
+    {
+     "name": "Karten",
+     "neu": [
+      {
+       "de": "12 neue Karten, jetzt 219 insgesamt: Bollwerk, Überwachungskamera, Ausgangsaufzug, Glutfreund, Doppel-XP, Duftspur, Schildprojektor, Ameisenlarve, Level-Aufstieg, Der Glut-Shop, Notaus und Der Schneemann.",
+       "en": "12 new cards, 219 in total: Bulwark, Security Camera, Exit Elevator, Ember Friend, Double XP, Scent Trail, Shield Projector, Ant Larva, Level Up, Glut Shop, Emergency Stop and The Snowman."
+      },
+      {
+       "de": "Der Schneemann ist eine neue Wächterkarte zum Weihnachts-Event.",
+       "en": "The Snowman is a new guardian card for the Christmas event."
+      }
+     ],
+     "besser": [
+      {
+       "de": "Computer-Decks um die neuen Karten ergänzt und in Testspielen ausgewogen.",
+       "en": "Computer decks updated with the new cards and balanced in test games."
+      }
+     ]
+    },
+    {
+     "name": "Erfolge",
+     "neu": [
+      {
+       "de": "Kammerwerk: 3 neue Erfolge (Ersatz bereitgestellt, Saubere Arbeit, Testreihe abgeschlossen).",
+       "en": "Kammerwerk: 3 new achievements (Replacement Provided, Clean Work, Test Series Complete)."
+      },
+      {
+       "de": "Neue Erfolge für Funkenflug (5), Rummelgrab (13) und Mondschein (4).",
+       "en": "New achievements for Funkenflug (5), Rummelgrab (13) and Moonlight Theater (4)."
+      }
+     ]
+    },
+    {
+     "name": "Sprache (Englisch)",
+     "besser": [
+      {
+       "de": "Ameisenbau: ein paar Texte, die auf Englisch noch deutsch waren, sind übersetzt.",
+       "en": "Ameisenbau: a few texts that were still German in English are now translated."
+      },
+      {
+       "de": "Foxys Welt: die Kopfleiste ist auf Englisch übersetzt und folgt der Glutwerk-Sprache.",
+       "en": "Foxy's World: the header bar is translated to English and follows the Glutwerk language."
+      }
+     ]
+    },
+    {
+     "name": "Minecraft-Tab / Foxys Welt",
+     "fix": [
+      {
+       "de": "Minecraft: Auf dem Handy verdeckt der Melden-Knopf nicht mehr den Link im Seitenfuß.",
+       "en": "Minecraft: on phones the report button no longer covers the link in the page footer."
+      },
+      {
+       "de": "Foxys Welt: Der DE/EN-Schalter war vom Melden-Knopf verdeckt und lässt sich wieder antippen.",
+       "en": "Foxy's World: the DE/EN switch was hidden behind the report button and can be tapped again."
+      }
+     ]
+    }
+   ]
   }
  ]
 }

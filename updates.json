@@ -1,9 +1,14 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-25T04:22:49+01:00",
+   "last": "2026-12-26T04:20:09+01:00",
    "n14": 17,
    "items": [
+    {
+     "d": "2026-12-26",
+     "t": "Der Schneemann – neue Wächterkarte zum Weihnachts-Event (Glutwerk)",
+     "en": "Cards: The Snowman – new guardian card for the Christmas event (Glutwerk)"
+    },
     {
      "d": "2026-12-25",
      "t": "Der Glut-Shop und Notaus – zwei neue Zauberkarten (Glutwerk, Kammerwerk)"
@@ -49,10 +54,6 @@
     {
      "d": "2026-12-16",
      "t": "Das Türchen, Drachenjunges"
-    },
-    {
-     "d": "2026-12-15",
-     "t": "Flugameise"
     }
    ]
   },
@@ -114,7 +115,7 @@
   },
   "ameisenbau/": {
    "last": "2026-12-21T06:45:04+01:00",
-   "n14": 2,
+   "n14": 1,
    "items": [
     {
      "d": "2026-12-21",
@@ -179,7 +180,7 @@
   },
   "letzter-dreh/": {
    "last": "2026-12-12T13:19:32+01:00",
-   "n14": 9,
+   "n14": 2,
    "items": [
     {
      "d": "2026-12-12",
@@ -320,7 +321,7 @@
   },
   "glutwerk/": {
    "last": "2026-12-24T09:28:48+01:00",
-   "n14": 34,
+   "n14": 31,
    "items": [
     {
      "d": "2026-12-24",
@@ -431,5 +432,5 @@
    ]
   }
  },
- "stand": "2026-12-25T20:48+00:00"
+ "stand": "2026-12-26T03:20+00:00"
 }

@@ -1,3 +1,8 @@
+## 2026-12-26
+- Neu (gesamt 219): **Der Schneemann** (Glutwerk, common, Wächter, 4 Leben, Schneeball 1/1 mit Frost; passt zum Weihnachts-Event; Glutwerk 18 → 19). Eigenes SVG, EN-Text + Angriff in en.js. Nur 1 Karte: Silvesterrakete wäre fast identisch mit vorhandenen Flächenzaubern, verworfen.
+- Computer-Deck „Nebelwald“: Phantom → Schneemann. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 287:312 bzw. 274:325. Screenshot PC, keine Konsolenfehler.
+- Keine Karten überarbeitet. Grafik geprüft: Der Schneemann.
+
 ## 2026-12-25
 - Neu (gesamt 218): **Der Glut-Shop** (Glutwerk, common, Zauber 2 Energie: ein eigenes Wesen bekommt Schild, ziehe 1; passt zum Glut-Shop der Seite; Glutwerk 17 → 18) und **Notaus** (Kammerwerk, common, Zauber 1 Energie: 1 Schaden auf ein gegnerisches Wesen + Frost; roter Knopf im gelben Rahmen; Kammerwerk 15 → 16). Eigene SVGs, EN-Texte in en.js. Nur Commons, nur Zauber (keine neue Mechanik).
 - Computer-Decks: „Nebelwald“ Doppel-XP → Glut-Shop, „Turmwacht“ Ausgangsaufzug → Notaus. Sim 300 Spiele PC + Handy: 0 Fehler, Siege 135:165 bzw. 150:150. Screenshots PC + Handy ohne Konsolenfehler.

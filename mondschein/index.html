@@ -545,6 +545,8 @@ function toggleCam(){
   const g=G;if(!g||g.powerOut||scene!=='play'||g.back||g.turnA>0.05)return;
   g.camUp=!g.camUp;SFX.cam();
   if(g.camUp)g.camGlitch=0.25;
+  if(AC){if(g.camUp){tone(70,0.16,{type:'sine',gain:0.05,when:0.04,slide:45});tone(7600,0.22,{type:'sine',gain:0.004,when:0.06,attack:0.04});}   // H13: Röhre springt an (dumpfer Puls, feines Pfeifen)
+    else tone(520,0.14,{type:'sine',gain:0.025,slide:90});}   // … und fällt beim Runternehmen in sich zusammen
 }
 function setCam(id){if(G.cam!==id){if(G.cam==='workshop')wsWeg();G.cam=id;G.camGlitch=0.3;SFX.camSwitch();
   // nach dem Ende: leises Wasserglöckchen, wenn man zum Licht im Teichraum schaltet (höchstens alle 20 s)
@@ -2224,7 +2226,7 @@ function drawCams(){
   ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.strokeRect(24,24,W-48,H-48);
   const c=CAMS.find(c=>c.id===g.cam);txt(c.n+' · '+c.name,48,62,30,'#fff');
   if((T%1.2)<0.7){ctx.fillStyle='#e22';ell(56,104,10,10);}txt('REC',76,104,20,'#fff');
-  if(g.camGlitch>0.6){const tz=g.tape&&g.tapeT>2&&Math.floor((g.tapeT-2)/4.6)<g.tape.length;X.fillStyle='rgba(0,0,0,0.45)';rr(500,(tz?505:560)-20,280,40,8);txt('SIGNAL GESTÖRT',640,tz?505:560,26,'#fff','center');}   // läuft ein Anruf, steht der Untertitel bei y 560 → darüber ausweichen
+  if(g.camGlitch>0.6){const tz=g.tape&&g.tapeT>2&&Math.floor((g.tapeT-2)/4.6)<g.tape.length;const sx=tz?616:640;X.fillStyle='rgba(0,0,0,0.45)';rr(sx-140,(tz?505:560)-20,280,40,8);txt('SIGNAL GESTÖRT',sx,tz?505:560,26,'#fff','center');}   // mit Anruf etwas nach links, sonst berührt die Tafel „stumm“ (x 772)   // läuft ein Anruf, steht der Untertitel bei y 560 → darüber ausweichen
   // Karte
   X.fillStyle='rgba(0,0,0,.38)';rr(895,385,360,300,8);
   X.strokeStyle='#777';X.lineWidth=10;X.lineCap='round';
@@ -4894,15 +4896,71 @@ function drawNightCard(){
   txt('12:00 AM',640,320,56,'#fff','center');txt(G.night===7?'Custom Night':'Nacht '+G.night,640,390,32,'#ccc','center');
   ctx.globalAlpha=1;drawNoise(0.06);
 }
+// H13 Teil 2: Kamera-Tablet beim Hoch-/Runternehmen. Gehäuse einmal vorgemalt (TABC), Bildschirm schaltet wie ein alter Röhrenmonitor
+// an (Lichtstrich öffnet sich, Rauschen) und beim Runternehmen wieder ab (fällt zu Strich und Punkt zusammen). Nur Optik.
+let TABC=null;
+function tabletBild(){if(TABC)return TABC;const c=document.createElement('canvas');c.width=1280;c.height=760;const x=c.getContext('2d'),o=X;X=x;
+  x.translate(640,380);const bw=1240,bh=740,L=-bw/2,Tp=-bh/2;
+  let gr=x.createLinearGradient(0,Tp,0,Tp+bh);gr.addColorStop(0,'#2c2c32');gr.addColorStop(0.08,'#1f1f24');gr.addColorStop(1,'#121215');x.fillStyle=gr;rp(X,L,Tp,bw,bh,30);x.fill();
+  x.strokeStyle='rgba(255,255,255,0.10)';x.lineWidth=2;rp(X,L+1,Tp+1,bw-2,bh-2,29);x.stroke();
+  x.strokeStyle='rgba(0,0,0,0.6)';x.lineWidth=3;rp(X,L+8,Tp+8,bw-16,bh-16,24);x.stroke();
+  // Kratzer und abgegriffene Stellen am Rand
+  x.strokeStyle='rgba(255,255,255,0.07)';x.lineWidth=1;for(let i=0;i<26;i++){const a=hash(i*7.3),b=hash(i*3.1+2),xx=L+20+a*(bw-40),yy=b<0.5?Tp+6+b*40:Tp+bh-30;x.beginPath();x.moveTo(xx,yy);x.lineTo(xx+12+hash(i)*30,yy+(hash(i+9)-0.5)*6);x.stroke();}
+  fleckAuf(x,L+60,Tp+18,120,'rgba(255,255,255,0.035)');fleckAuf(x,L+bw-90,Tp+20,140,'rgba(255,255,255,0.03)');
+  // Schrauben
+  for(const[sx,sy]of[[L+22,Tp+22],[L+bw-22,Tp+22]]){x.fillStyle='#0b0b0d';ep(X,sx,sy,6);x.fill();x.fillStyle='#3a3a40';ep(X,sx-0.5,sy-0.5,4.5);x.fill();x.strokeStyle='#151518';x.lineWidth=1.5;x.beginPath();x.moveTo(sx-3,sy-2);x.lineTo(sx+3,sy+2);x.stroke();}
+  // Kamera-Linse oben Mitte
+  x.fillStyle='#08080a';ep(X,0,Tp+18,7);x.fill();x.fillStyle='#1b2a3a';ep(X,0,Tp+18,4);x.fill();x.fillStyle='rgba(255,255,255,0.5)';ep(X,-1.5,Tp+16.5,1.2);x.fill();
+  // Kreppband-Streifen über der rechten oberen Ecke (jemand hat es mal geklebt)
+  x.save();x.translate(L+bw-70,Tp+30);x.rotate(0.62);x.fillStyle='rgba(214,196,140,0.85)';x.fillRect(-46,-11,92,22);x.fillStyle='rgba(120,100,60,0.25)';for(let i=-46;i<46;i+=5)x.fillRect(i,-11,1,22);
+  x.fillStyle='rgba(255,255,255,0.12)';x.fillRect(-46,-11,92,4);x.restore();
+  // Bildschirm-Vertiefung
+  const sx=-588,sy=Tp+36,sw=1176,sh=bh-50;x.fillStyle='#030504';rp(X,sx-6,sy-6,sw+12,sh+12,14);x.fill();
+  x.fillStyle='#000';rp(X,sx,sy,sw,sh,10);x.fill();
+  c.scr={x:sx,y:sy,w:sw,h:sh};
+  // Spiegelung (eigene Ebene, liegt über dem Bildschirm-Inhalt)
+  const gl=document.createElement('canvas');gl.width=1176;gl.height=690;const y=gl.getContext('2d');
+  let g2=y.createLinearGradient(0,0,1176,690);g2.addColorStop(0,'rgba(255,255,255,0)');g2.addColorStop(0.32,'rgba(255,255,255,0)');g2.addColorStop(0.38,'rgba(255,255,255,0.07)');g2.addColorStop(0.46,'rgba(255,255,255,0.025)');g2.addColorStop(0.5,'rgba(255,255,255,0)');
+  g2.addColorStop(0.56,'rgba(255,255,255,0.035)');g2.addColorStop(0.6,'rgba(255,255,255,0)');y.fillStyle=g2;y.fillRect(0,0,1176,690);
+  const g3=y.createRadialGradient(588,-40,10,588,-40,520);g3.addColorStop(0,'rgba(255,220,170,0.10)');g3.addColorStop(1,'rgba(255,220,170,0)');y.fillStyle=g3;y.fillRect(0,0,1176,690);   // Lampe über dem Tisch spiegelt sich
+  c.glanz=gl;X=o;TABC=c;return c;}
+function rp(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);}
+function ep(c,x,y,r){c.beginPath();c.arc(x,y,r,0,Math.PI*2);}
+function fleckAuf(x,cx,cy,r,col){const g=x.createRadialGradient(cx,cy,1,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2);}
+function drawTablet(g){const k=g.camAnim,up=g.camUp,tb=tabletBild(),s=tb.scr;
+  const e=1-Math.pow(1-k,3),y=H*(1-e)*1.05,sc=0.88+0.12*e,rot=RUHIG?0:(1-e)*(up?0.07:-0.05);
+  // Raum dahinter wird dunkler, Bildschirm wirft grünen Schein nach oben
+  ctx.fillStyle=`rgba(0,0,0,${0.45*e})`;ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.translate(640,y+H/2);ctx.scale(sc,sc);ctx.rotate(rot);X=ctx;
+  ctx.fillStyle='rgba(0,0,0,0.5)';rp(X,-626,-H/2+26,1252,H,30);ctx.fill();
+  ctx.drawImage(tb,-640,-H/2-20);
+  // Bildschirm: an = Lichtstrich öffnet sich, aus = fällt zusammen
+  const cy=s.y+s.h/2;   // Mittelpunkt des Bildschirms
+  let a;if(up)a=clamp((k-0.18)/0.6,0,1);else a=clamp((k-0.4)/0.5,0,1);
+  const ea=up?1-Math.pow(1-a,2):a*a,hh=Math.max(2,s.h*ea),ww=up?s.w:s.w*clamp(0.08+k*2.2,0.08,1);
+  ctx.save();rp(X,s.x,s.y,s.w,s.h,10);ctx.clip();
+  if(up?k>0.18:k>0.02){
+    if(a>0){ctx.globalAlpha=0.75;ctx.imageSmoothingEnabled=false;ctx.drawImage(noiseFrames[(performance.now()/45|0)%5],-ww/2,cy-hh/2,ww,hh);ctx.imageSmoothingEnabled=true;ctx.globalAlpha=1;
+      ctx.fillStyle=`rgba(10,40,24,${0.5+0.2*ea})`;ctx.fillRect(-ww/2,cy-hh/2,ww,hh);
+      ctx.fillStyle='rgba(120,200,150,0.10)';for(let yy=Math.max(s.y+4,cy-hh/2);yy<cy+hh/2;yy+=6)ctx.fillRect(-ww/2,yy,ww,2);}
+    // heller Strich (an: blendet weg, aus: bleibt am Ende als Punkt)
+    const st=up?Math.max(0,1-a*1.6):1-a,sw2=up?s.w:(a>0?ww:s.w*Math.max(0.004,k/0.4*0.6));
+    if(st>0){ctx.globalCompositeOperation='lighter';const lh=up?2+a*30:2+a*14;const lg=ctx.createLinearGradient(0,cy-lh*2,0,cy+lh*2);lg.addColorStop(0,'rgba(140,255,190,0)');lg.addColorStop(0.5,`rgba(200,255,220,${0.9*st})`);lg.addColorStop(1,'rgba(140,255,190,0)');
+      ctx.fillStyle=lg;ctx.fillRect(-sw2/2,cy-lh*2,sw2,lh*4);ctx.globalCompositeOperation='source-over';}
+    if(up&&a>0.55)txt('VERBINDE …',0,cy,26,`rgba(160,230,180,${0.75*clamp((a-0.55)/0.3,0,1)})`,'center');}
+  ctx.drawImage(tb.glanz,s.x,s.y);
+  ctx.restore();
+  // Betriebs-LED: grün, solange das Tablet an ist
+  const on=up?k>0.15:k>0.4;ctx.fillStyle=on?'#3f6':'#232';ep(X,-560,-352,3.5);ctx.fill();if(on)glowAt(-560,-352,14,0.5,'80,255,120');
+  ctx.restore();
+  // grüner Schein des Bildschirms auf dem Raum über dem Tablet
+  if(a>0&&y>40){ctx.save();ctx.globalCompositeOperation='lighter';const gg=ctx.createLinearGradient(0,y-120,0,y+10);gg.addColorStop(0,'rgba(40,120,70,0)');gg.addColorStop(1,`rgba(40,120,70,${0.16*a})`);ctx.fillStyle=gg;ctx.fillRect(0,y-120,W,130);ctx.restore();}
+}
 function drawPlay(){
   const g=G;
   if(g.camAnim<1){const bb=bebenAn();if(g.turnA>=0.5)drawBack();else drawOffice();if(bb)ctx.restore();const tf=1-Math.abs(g.turnA*2-1);if(tf>0.01){ctx.fillStyle=`rgba(0,0,0,${tf*0.92})`;ctx.fillRect(0,0,W,H);}}
   if(g.camAnim>=1)drawCams();
-  else if(g.camAnim>0){const k=g.camAnim,y=H*(1-k)*1.05;ctx.save();ctx.translate(640,y+H/2);const sc=0.86+0.14*k;ctx.scale(sc,sc);ctx.rotate((1-k)*0.06);X=ctx;
-    X.fillStyle='rgba(0,0,0,.5)';X.fillRect(-630,-H/2+20,1260,H);X.fillStyle='#1d1d20';rr(-620,-H/2,1240,H+20,28);X.fillStyle='#2a2a2e';rr(-612,-H/2+6,1224,8,4);
-    const sg=ctx.createLinearGradient(0,-H/2+36,0,H/2);sg.addColorStop(0,'#0f1d16');sg.addColorStop(1,'#050a07');X.fillStyle=sg;rr(-588,-H/2+36,1176,H-50,10);
-    X.fillStyle='rgba(120,200,150,0.12)';for(let yy=-H/2+40;yy<H/2;yy+=6)X.fillRect(-588,yy,1176,2);
-    txt('VERBINDE …',0,0,26,'rgba(160,230,180,0.7)','center');X.fillStyle='#444';ell(0,-H/2+22,5,5);ctx.restore();}
+  else if(g.camAnim>0)drawTablet(g);
   if(g.camUp&&g.camAnim>=1){X=ctx;X.fillStyle='rgba(255,255,255,0.1)';rr(CAMBAR.x,CAMBAR.y,CAMBAR.w,CAMBAR.h,6);
     X.strokeStyle='rgba(255,255,255,0.5)';X.lineWidth=3;for(const o of[-30,30]){X.beginPath();X.moveTo(640+o-14,686);X.lineTo(640+o,700);X.lineTo(640+o+14,686);X.stroke();}}
   drawHUD();drawTouchBtns();drawTurnBtn();drawFidelAdmin();

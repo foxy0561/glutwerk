@@ -101,8 +101,8 @@ const SFX={
   dead(){tone(160,0.12,{type:'square',gain:0.06});},
   cam(){noise(0.25,{freq:2500,q:0.5,gain:0.22});tone(900,0.06,{type:'square',gain:0.04});},
   camSwitch(){noise(0.12,{freq:4000,q:0.4,gain:0.16});},
-  steps(vol=0.5){for(let i=0;i<4;i++)noise(0.18,{freq:120,type:'lowpass',gain:vol,when:i*0.45+rnd(0,0.08)});},
-  knock(){for(let i=0;i<3;i++)noise(0.14,{freq:220,type:'lowpass',gain:0.9,when:i*0.22});},
+  steps(vol=0.5,dest=null){for(let i=0;i<4;i++)noise(0.18,{freq:120,type:'lowpass',gain:vol,when:i*0.45+rnd(0,0.08),dest});},
+  knock(dest=null){for(let i=0;i<3;i++)noise(0.14,{freq:220,type:'lowpass',gain:0.9,when:i*0.22,dest});},
   bang(){noise(0.5,{freq:180,type:'lowpass',gain:1});tone(55,0.4,{type:'square',gain:0.2});},
   vent(vol=0.18){for(let i=0;i<8;i++)noise(0.1,{freq:rnd(800,2200),q:3,gain:vol,when:i*0.13+rnd(0,0.05)});},
   hoot(){tone(420,0.35,{gain:0.1,slide:360});tone(400,0.5,{gain:0.1,when:0.45,slide:330});},
@@ -126,7 +126,11 @@ function startAmb(){
   const lb=AC.createOscillator();lb.type='square';lb.frequency.value=120;const lf=AC.createBiquadFilter();lf.type='lowpass';lf.frequency.value=900;const lg=AC.createGain();lg.gain.value=0;lb.connect(lf);lf.connect(lg);lg.connect(atmoBus);lb.start();
   amb={hum,hg,fs,fg,lb,lg};
 }
-function stopAmb(){if(!amb)return;try{amb.hum.stop();amb.fs.stop();amb.lb.stop();}catch(e){}amb=null;}
+function stopAmb(){if(!amb)return;try{amb.hum.stop();amb.fs.stop();amb.lb.stop();}catch(e){}if(amb.rk)try{amb.rk.s.stop();amb.rk.o.stop();}catch(e){}amb=null;}
+// H12: Schritte und Klopfen kommen von der Seite, auf der die Tür ist (umgedreht zu Fidel: gespiegelt). Zwei feste Panner, keine neuen Knoten je Geräusch.
+let SEITE_P=null;
+function seiteD(side){if(!AC||!AC.createStereoPanner)return null;if(!SEITE_P){SEITE_P={};for(const k of['L','R']){const n=AC.createStereoPanner();n.connect(master);SEITE_P[k]=n;}}
+  const d=(side==='L'?-1:1)*(G&&G.back?-1:1),n=SEITE_P[side];n.pan.setValueAtTime(d*0.7,AC.currentTime);return n;}
 // Spieluhr-Melodie (eigene Komposition)
 function playMusicBox(){
   if(!AC)return;stopMusicBox();mbox=AC.createGain();mbox.gain.value=1;mbox.connect(atmoBus);
@@ -568,13 +572,13 @@ function tryMove(a){
   if(Math.floor(Math.random()*20)+1>a.ai)return;
   const path=PATHS[a.id],loc=path[a.pos];
   if(a.id==='eula'&&g.camUp&&camOf(loc)===g.cam){if(Math.random()<0.3)SFX.hoot();return;} // Eula erstarrt beim Beobachten
-  if(loc==='westdoor'){if(g.doorL){a.pos=1;SFX.knock();tuerHieb('L');}else attack(a.id);return;}
-  if(loc==='eastdoor'){if(g.doorR){a.pos=1;SFX.knock();tuerHieb('R');}else attack(a.id);return;}
+  if(loc==='westdoor'){if(g.doorL){a.pos=1;SFX.knock(seiteD('L'));tuerHieb('L');}else attack(a.id);return;}
+  if(loc==='eastdoor'){if(g.doorR){a.pos=1;SFX.knock(seiteD('R'));tuerHieb('R');}else attack(a.id);return;}
   if(loc==='vent'){if(g.vent){a.pos=0;SFX.bang();SFX.splash();}else attack(a.id);return;}
   const prevCam=camOf(loc);a.pos++;const nl=path[a.pos],nc=camOf(nl);
   if(g.camUp&&(g.cam===prevCam||g.cam===nc))g.camGlitch=1.3;
-  if(nl==='westhall'||nl==='easthall')SFX.steps(0.35);
-  if(nl==='westdoor'||nl==='eastdoor')SFX.steps(0.7);
+  if(nl==='westhall'||nl==='easthall')SFX.steps(0.35,seiteD(nl==='westhall'?'L':'R'));
+  if(nl==='westdoor'||nl==='eastdoor')SFX.steps(0.7,seiteD(nl==='westdoor'?'L':'R'));
   if(nl==='vent')SFX.vent(0.35);
   if(nl==='pond1'||nl==='pond3')SFX.splash();
 }
@@ -1310,7 +1314,54 @@ function drawZettel(){const g=G;if(!g||scene!=='play')return;
   if(!RUHIG&&g.fanW>3){const w=(g.fanW/25)*(Math.sin(T*9.3)*0.6+Math.sin(T*15.7)*0.4),z=ZETTEL;
     for(let y=z.h*0.45;y<z.h;y+=4){const k=(y-z.h*0.45)/(z.h*0.55);ctx.drawImage(zettelCv,0,y,z.w,4,z.x+w*k*k*1.6,z.y+y-w*k*k*0.6,z.w,4);}ctx.globalAlpha=1;}
 }
-function bueroTick(dt){const g=G;
+// ---- H12: Raumklang – jede Kamera hat ein eigenes leises Grundgeräusch, gekoppelt an ihr Licht, dazu seltene Einzelgeräusche (nur Ton) ----
+// n: Rauschen [Mitte Hz, Q, Lautstärke], o: Summen [Hz, Wellenform, Lautstärke], e: Abstand der Einzelgeräusche [min, max] s
+const RK={
+  stage:{n:[170,0.7,0.05],o:[60,'sine',0.014],e:[9,16]},
+  dining:{n:[420,0.6,0.032],o:[0,'sine',0],e:[8,14]},
+  workshop:{n:[2600,0.5,0.01],o:[100,'sawtooth',0.009],e:[6,11]},
+  westhall:{n:[900,0.4,0.01],o:[120,'square',0.0055],e:[10,18],f:0},
+  easthall:{n:[900,0.4,0.01],o:[120,'square',0.0055],e:[10,18],f:5},
+  kitchen:{n:[5200,0.5,0.028],o:[50,'sine',0.03],e:[7,13]},
+  pond:{n:[650,0.8,0.032],o:[0,'sine',0],e:[11,19]},
+  vent:{n:[380,0.5,0.065],o:[0,'sine',0],e:[7,12]},
+};
+function rkEinzel(cam){if(!AC||!atmoBus)return;const d=atmoBus;
+  if(cam==='stage'){if(Math.random()<0.4){const f=[1568,1319,1175][Math.random()*3|0];   // Spieluhr-Reste: ein, zwei verstimmte Töne aus dem Dunkel
+      tone(f*0.985,1.4,{type:'triangle',gain:0.012,dest:d});tone(f*0.74,1.6,{type:'triangle',gain:0.008,when:0.5,dest:d});}
+    else{tone(rnd(85,110),0.7,{type:'triangle',gain:0.022,attack:0.15,slide:rnd(60,75),dest:d});noise(0.5,{freq:600,q:2,gain:0.02,attack:0.12,dest:d});}}   // Dielen knarren
+  else if(cam==='dining'){const v=(isAt('otto','dining')||isAt('eula','dining'))?1.6:1;   // Lampenkette quietscht
+    for(let i=0;i<2;i++)tone(rnd(1900,2300),0.18,{type:'sine',gain:0.008*v,attack:0.05,slide:rnd(1700,1900),when:i*0.55,dest:d});}
+  else if(cam==='kitchen'){const f=rnd(1700,2400);tone(f,0.5,{type:'triangle',gain:0.014,dest:d});tone(f*1.52,0.35,{type:'sine',gain:0.006,when:0.01,dest:d});}   // Topf klirrt
+  else if(cam==='pond'){for(let i=0;i<3;i++){const f=rnd(260,380);tone(f,0.07,{type:'sine',gain:0.014,slide:f*2.2,when:i*rnd(0.08,0.16),dest:d});}}   // Blasen
+  else if(cam==='vent'){tone(rnd(560,720),0.9,{type:'sine',gain:0.012,slide:rnd(520,540),dest:d});noise(0.05,{freq:3000,q:3,gain:0.03,dest:d});}   // Blech dehnt sich
+  else if(cam==='westhall'||cam==='easthall'){noise(1.1,{freq:140,type:'lowpass',gain:0.06,attack:0.3,dest:d});tone(rnd(70,90),0.9,{type:'triangle',gain:0.012,attack:0.2,slide:55,dest:d});}   // fernes Knarren
+}
+function raumKlang(g,dt){if(!amb||!AC)return;
+  if(!amb.rk){const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';const ng=AC.createGain();ng.gain.value=0;
+    const o=AC.createOscillator();o.frequency.value=60;const of=AC.createBiquadFilter();of.type='lowpass';of.frequency.value=1300;const og=AC.createGain();og.gain.value=0;
+    s.connect(f);f.connect(ng);ng.connect(atmoBus);o.connect(of);of.connect(og);og.connect(atmoBus);s.start(0,Math.random());o.start();amb.rk={s,f,ng,o,og,cam:null,eT:3};}
+  const r=amb.rk,an=g.camUp&&g.camAnim>=1&&!g.powerOut&&scene==='play',p=an?RK[g.cam]:null,t=AC.currentTime;
+  if(!p){r.ng.gain.setTargetAtTime(0,t,0.08);r.og.gain.setTargetAtTime(0,t,0.08);r.cam=null;return;}
+  if(r.cam!==g.cam){r.cam=g.cam;r.f.frequency.setTargetAtTime(p.n[0],t,0.05);r.f.Q.setTargetAtTime(p.n[1],t,0.05);if(p.o[2]){r.o.type=p.o[1];r.o.frequency.setTargetAtTime(p.o[0],t,0.05);}r.eT=rnd(p.e[0]*0.4,p.e[1]*0.6);r.kw=r.kf0=r.kf5=r.kk=null;}
+  // an das Licht der Kamera gekoppelt: geht die Röhre aus, verstummt auch ihr Summen
+  let kn=1,ko=1;const c=g.cam;
+  if(c==='stage')ko=buehneK();
+  else if(c==='workshop')ko=werkLicht();
+  else if(c==='westhall'||c==='easthall'){const k=flurK(p.f);ko=k>0.9?1:k*0.25;}
+  else if(c==='kitchen'){if(kuecheBlitz())kn=0.3;}
+  else if(c==='pond')kn=0.8+0.2*Math.sin(T*0.9)*Math.sin(T*0.37);
+  else if(c==='vent'){const rot=T*(RUHIG?1.1:2.6);kn=0.7+0.3*(0.5+0.5*Math.cos(rot*4));}   // Rauschen im Flügeltakt
+  const gl=g.camGlitch>0?0.5:1;
+  r.ng.gain.setTargetAtTime(p.n[2]*kn*gl,t,c==='vent'?0.03:0.06);r.og.gain.setTargetAtTime(p.o[2]*ko*gl,t,0.02);
+  // Ereignisse, die man sieht, auch hören: Funke in der Werkstatt, Röhre im Flur fällt aus, Küchenbild blitzt
+  const kante=(id,v)=>{const a=r['k'+id];r['k'+id]=v;return a!=null&&v!==a;};
+  if(c==='workshop'&&kante('w',Math.floor((T+2.1)/6.7)))for(let i=0;i<3;i++)noise(0.04,{freq:rnd(3500,5500),q:1.2,gain:0.035,when:i*rnd(0.03,0.07),dest:atmoBus});
+  if((c==='westhall'||c==='easthall')&&kante('f'+p.f,Math.floor((T+p.f*3.3)/16))){tone(2900,0.04,{type:'square',gain:0.01,dest:atmoBus});noise(0.12,{freq:4200,q:0.8,gain:0.03,when:0.02,dest:atmoBus});}
+  if(c==='kitchen'&&kante('k',kuecheBlitz()?1:0)&&kuecheBlitz())noise(0.06,{freq:1800,q:0.7,gain:0.05,dest:atmoBus});
+  r.eT-=dt;if(r.eT<=0){r.eT=rnd(p.e[0],p.e[1]);rkEinzel(c);}
+}
+function bueroTick(dt){const g=G;raumKlang(g,dt);
   // Ventilator: dreht sich mit Strom, läuft beim Stromausfall langsam aus
   if(g.fanA==null){g.fanA=Math.random()*7;g.fanW=25;g.lfT=rnd(2,5);g.lfD=0;g.donT=rnd(45,90);g.donK=0;}
   g.fanW=g.powerOut?Math.max(0,g.fanW-dt*7):Math.min(25,g.fanW+dt*12);g.fanA+=g.fanW*dt;

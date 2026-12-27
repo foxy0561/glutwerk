@@ -4970,10 +4970,41 @@ function drawIntro(){
 function drawNightCard(){
   if(sceneT>1&&!RAUM.saal)raumBild('saal',maleSpeisesaal);else if(sceneT>1.2&&!RAUM.ostflur)raumBild('ostflur',maleOstflur);else if(sceneT>1.4&&!RAUM.tuer)raumBild('tuer',maleTuer,240,480);else if(sceneT>1.6&&!RAUM.werk)raumBild('werk',maleWerkstatt);else if(sceneT>1.75&&!RAUM.buehne)raumBild('buehne',maleBuehne);else if(sceneT>1.9&&!RAUM.vorhang){raumBild('vorhang',maleVorhang,260,H);raumBild('oben',maleOben,W,170);raumBild('trommel',maleTrommel,200,170);}else if(sceneT>2.05&&!RAUM.teich)raumBild('teich',maleTeich);else fotoVorbereiten();   // Räume vorab malen, damit beim Kamerawechsel nichts ruckelt
   X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-  const a=Math.min(1,sceneT)*Math.min(1,Math.max(0,2.8-sceneT));ctx.globalAlpha=a;
-  txt('12:00 AM',640,320,56,'#fff','center');txt(G.night===7?'Custom Night':'Nacht '+G.night,640,390,32,'#ccc','center');
-  ctx.globalAlpha=1;drawNoise(0.06);
+  const t=sceneT,b=ncBild(),L=ncLampe(t),pan=G.pan||210;
+  // Büro taucht aus dem Schwarz auf (Mondlicht), der Bildschirm fährt hoch, dann flackert die Schreibtischlampe an –
+  // am Ende sieht es aus wie das erste Spielbild, der Übergang in die Nacht ist also fließend.
+  if(b){const dk=t<0.3?1:Math.max(0.36,0.9+0.1*clamp(1-(t-0.3)/0.7,0,1)-0.54*L);ctx.drawImage(b,0,0);
+    const mk=t<0.9?0:clamp((t-0.9)/0.25,0,1),mh=MON.h*(mk<1?Math.max(0.03,mk*mk):1);
+    ctx.fillStyle=`rgba(0,0,0,${dk})`;ctx.fillRect(0,0,W,H);
+    if(mk>0){const mx=MON.x-pan,my=MON.y+MON.h/2,fl=0.85+0.15*hash(Math.floor(t*14));   // Bildschirm: Strich öffnet sich, leuchtet selbst
+      ctx.save();ctx.globalAlpha=0.62*fl*(mk<1?0.6+mk*0.4:1);ctx.drawImage(b,mx,my-mh/2,MON.w,mh,mx,my-mh/2,MON.w,mh);ctx.globalAlpha=1;
+      ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(60,200,120,${(mk<1?0.5:0.05)*fl})`;ctx.fillRect(mx,my-mh/2,MON.w,mh);ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(0,0,0,0.22)';for(let yy=my-mh/2;yy<my+mh/2;yy+=4)ctx.fillRect(mx,yy,MON.w,1.5);
+      ctx.restore();glowAt(mx+MON.w/2,my+20,210,0.16*mk*fl*(1-L*0.5),'80,220,140');
+      if(mk>=1){const by=MON.y+((t-1.15)*70%MON.h);ctx.fillStyle='rgba(170,255,200,0.07)';ctx.fillRect(mx,by,MON.w,10);}}
+    if(L>0){ctx.save();ctx.globalCompositeOperation='lighter';const lx=1210-pan,gr=ctx.createRadialGradient(lx,380,10,lx,420,520);
+      gr.addColorStop(0,`rgba(255,220,150,${0.35*L})`);gr.addColorStop(1,'rgba(255,220,150,0)');ctx.fillStyle=gr;ctx.fillRect(lx-510,0,1020,720);ctx.restore();
+      ctx.fillStyle=`rgba(255,233,176,${L})`;X.beginPath();X.ellipse(lx,362,22,7,0,0,7);X.fill();}
+    const v=ctx.createRadialGradient(640,360,260,640,360,760);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,`rgba(0,0,0,${0.55-0.3*clamp((t-2.2)/0.6,0,1)})`);ctx.fillStyle=v;ctx.fillRect(0,0,W,H);}
+  // Uhr springt von 11:59 PM auf 12:00 AM
+  const a=clamp((t-0.15)/0.5,0,1)*clamp((2.65-t)/0.55,0,1);
+  if(a>0){ctx.globalAlpha=a;const z=t<0.75?'11:59 PM':'12:00 AM',pop=RUHIG?0:Math.max(0,1-(t-0.75)/0.25)*(t>=0.75?1:0);
+    ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(0,262,W,170);
+    ctx.save();ctx.translate(640,320);ctx.scale(1+pop*0.08,1+pop*0.08);txt(z,0,0,56,pop>0.5?'#e8ffe8':'#fff','center');ctx.restore();
+    txt(G.night===7?'Custom Night':'Nacht '+G.night,640,390,32,'#ccc','center');ctx.globalAlpha=1;}
+  drawNoise(0.06*(1-L*0.6));
 }
+// Nachtkarte: Büro-Ausschnitt (wie beim Start der Nacht) einmal je Nacht vorgemalt
+let NCB=null;
+function ncBild(){if(NCB&&NCB.g===G)return NCB;try{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),o=X;X=x;
+  x.translate(-(G.pan||210),0);if(IMG.buero)x.drawImage(IMG.buero,0,0);else drawOfficeBase();X=o;c.g=G;NCB=c;return c;}catch(e){X=ctx;return null;}}
+// Schreibtischlampe 0–1: flackert zweimal, dann an (bei „Weniger Animationen“ sanft)
+function ncLampe(t){if(t<1.85)return 0;if(RUHIG)return clamp((t-1.85)/0.4,0,1);
+  if(t<1.92)return 0.8;if(t<2.02)return 0.08;if(t<2.06)return 0.6;if(t<2.14)return 0.1;return clamp(0.75+(t-2.14)*1.2,0,1);}
+function ncTick(){const t=sceneT,f=G.ncf||(G.ncf={}),at=(k,tt,fn)=>{if(t>=tt&&!f[k]){f[k]=1;fn();}};
+  at('uhr',0.75,()=>{tone(1900,0.025,{type:'square',gain:0.035});noise(0.06,{freq:700,q:2,gain:0.12});});
+  at('mon',0.9,()=>{tone(90,0.35,{type:'sine',gain:0.09,slide:170});tone(7600,0.5,{type:'sine',gain:0.006,attack:0.08});});
+  for(const[k,tt]of[['l1',1.85],['l2',2.02],['l3',2.14]])at(k,tt,()=>{tone(2300,0.03,{type:'square',gain:0.03});noise(0.04,{freq:3500,gain:0.08});});
+  at('brumm',2.14,()=>tone(118,0.6,{type:'sawtooth',gain:0.012,attack:0.05}));}
 // H13 Teil 2: Kamera-Tablet beim Hoch-/Runternehmen. Gehäuse einmal vorgemalt (TABC), Bildschirm schaltet wie ein alter Röhrenmonitor
 // an (Lichtstrich öffnet sich, Rauschen) und beim Runternehmen wieder ab (fällt zu Strich und Punkt zusammen). Nur Optik.
 let TABC=null;
@@ -5178,7 +5209,7 @@ function drawScare(){
 const OVER_BTNS=IS_TOUCH?[{t:'Nochmal',x:390,y:530,w:240,h:72},{t:'Menü',x:650,y:530,w:240,h:72}]:[{t:'Nochmal',x:440,y:540,w:180,h:50},{t:'Menü',x:660,y:540,w:180,h:50}];
 function drawOver(){
   X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-  if(Math.random()<0.05){ctx.save();ctx.globalAlpha=0.25;const hy=headY(scareWho);renderAnim(ctx,scareWho,640,360+hy*2.4,2.4,{hollow:true});renderEyes(ctx,scareWho,640,360+hy*2.4,2.4);ctx.restore();}
+  if(hash(Math.floor(T*24)+7)<0.06){ctx.save();ctx.globalAlpha=0.25;const hy=headY(scareWho);renderAnim(ctx,scareWho,640,360+hy*2.4,2.4,{hollow:true});renderEyes(ctx,scareWho,640,360+hy*2.4,2.4);ctx.restore();}
   drawNoise(Math.max(0.15,1-sceneT));
   if(sceneT>0.8){txt('GAME OVER',640,260,72,'#d22','center');txt(NAMES[scareWho]+' hat dich erwischt.',640,IS_TOUCH?328:340,IS_TOUCH?30:24,'#bbb','center');
     if(overTip)txtUmbruch('Tipp: '+overTip,640,IS_TOUCH?392:400,IS_TOUCH?27:20,IS_TOUCH?'#aaa':'#888',IS_TOUCH?1040:1160,IS_TOUCH?36:28);   // Handy: Tipp war winzig (~9 px) → größer, zweizeilig
@@ -5375,6 +5406,7 @@ function update(dt){
   statZeit(dt);
   teichLied(dt);
   if(scene==='nightcard'&&sceneT>2.9){scene='play';sceneT=0;startAmb();if(G.tape)SFX.ring();}
+  else if(scene==='nightcard'&&G)ncTick();
   else if(scene==='play')updatePlay(dt);
   else if(scene==='cutscene')updateCS(dt);
   else if(scene==='scare'&&scareWho==='fidel'&&sceneT<2.65){

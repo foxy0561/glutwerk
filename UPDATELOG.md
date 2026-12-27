@@ -1,5 +1,21 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-27 – Schwerpunkt A (Karten-Tab und Foxys Welt auf dem Handy)
+- `karten/index.html`: In der Set-Liste (Handy, 390 px) liefen die Fortschrittsbalken bei langen Set-Namen über den Rand und verdeckten den Pfeil rechts. `.setbar` darf jetzt schrumpfen (`min-width:24px`, `flex:0 1 auto`).
+- Geprüft: Seitenfuß im Karten-Tab wird vom Melden-Knopf nicht überdeckt (Text steht links davon). Foxys Welt: unten liegt der DE/EN-Schalter über dem Melden-Knopf, nichts verdeckt.
+- Getestet auf 390 und 1366 px (Supabase/Fonts gesperrt): Startseite und Karten ohne Skriptfehler, kein Seitenüberlauf, Screenshot nach Fix geprüft.
+- Offen: Foxys Welt nur oberflächlich (Kopf und Unterteil), Rest nicht durchgeklickt.
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Kammerwerk: lang.js einbinden und Texte übersetzen.
+2. Letzter Dreh: im laufenden Spiel auf dem Handy Fehler suchen (A).
+3. Klarwasser oder Mondschein: `__gwMiss` im Spiel durchklicken (A).
+4. Profilbild-Raster: Pfeiltasten zum Wechseln (B).
+5. Foxys Welt: Tabs (Magie, Reiche, Völker …) auf dem Handy durchklicken (A).
+
 ## 2026-12-26 – Schwerpunkt A (Minecraft-Tab auf dem Handy)
 - `minecraft/index.html`: Der Melden-Knopf unten rechts verdeckte auf dem Handy den Link „Alle Versionen auf GitHub“ im Seitenfuß. Footer hat jetzt unten 96 px Abstand.
 - Getestet auf 390 und 1366 px (Supabase gesperrt): Launcher- und Mods-Tab, ganz nach unten gescrollt, Screenshot geprüft, keine Skriptfehler, kein Seitenüberlauf.

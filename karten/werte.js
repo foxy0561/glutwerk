@@ -177,6 +177,7 @@ window.WERTE = {
   "gw-freund":     { t: "wesen", hp: 3, atk: [["Winken", 1, 1], ["Rückendeckung", 2, 2, "schild"]] },
   "ameisenlarve":  { t: "wesen", hp: 2, pas: "wachstum", atk: [["Knabbern", 1, 1]] },
   "gw-schneemann": { t: "wesen", hp: 4, waechter: true, atk: [["Schneeball", 1, 1, "frost"]] },
+  "kristallwurm":  { t: "wesen", hp: 3, atk: [["Steinbiss", 1, 1], ["Splitterregen", 2, 2, "kette"]] },
   "gw-shop":       { t: "zauber", kosten: 2, ziel: "eigenesWesen", schild: true, ziehe: 1 },
   "gw-level":      { t: "zauber", kosten: 2, ziel: "eigenesWesen", heile: 3, dauerSchaden: 1 },
   "duftspur":      { t: "zauber", kosten: 2, ziehe: 2 },
@@ -353,5 +354,5 @@ window.GEGNER_DECKS = [
   { name: "Klarwasser", deck: ["kw-neon", "kw-neon", "kw-guppy", "kw-guppy", "kw-cory", "kw-shrimp", "kw-gourami", "kw-loach", "kw-pleco", "kw-betta", "kw-malawi", "kw-angel", "kw-root", "kw-holey", "kw-cave", "kw-castle", "kw-leaves", "kw-fern", "kw-wreck", "kw-becken"] },
   { name: "Wildnis", deck: ["w-schwein", "w-schwein", "w-huhn", "w-kuh", "w-wolf", "w-wolf", "w-zombie", "w-zombie", "w-skelett", "w-hoehlenspinne", "w-drache", "w-spitzhacke", "w-spitzhacke", "w-fackel", "w-eisen", "w-gold", "w-werkbank", "w-diamant", "w-dschungel", "heiltrank"] },
   { name: "Mondscheinschicht", deck: ["mt-henrik", "mt-henrik", "mt-otto", "mt-otto", "mt-eula", "mt-eula", "mt-kasimir", "mt-kasimir", "mt-motte", "mt-motte", "mt-lina", "mt-lampe", "mt-lampe", "mt-lueftung", "mt-lueftung", "mt-tuer", "mt-strom", "mt-teich", "mt-theater", "funke"] },
-  { name: "Drachenfeuer", deck: ["drako", "kiko", "gruenling", "drachenjunges", "lavasaeule", "kristallfalter", "rissbestie", "lavaechse", "golem", "phantom", "feueratem", "feueratem", "funke", "gw-fuchs", "drachenkristall", "kristalltal", "drachenschuppe", "heiltrank", "gw-post", "glut"] },
+  { name: "Drachenfeuer", deck: ["drako", "kiko", "kristallwurm", "drachenjunges", "lavasaeule", "kristallfalter", "rissbestie", "lavaechse", "golem", "phantom", "feueratem", "feueratem", "funke", "gw-fuchs", "drachenkristall", "kristalltal", "drachenschuppe", "heiltrank", "gw-post", "glut"] },
 ];

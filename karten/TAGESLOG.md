@@ -1,3 +1,8 @@
+## 2026-12-27
+- Neu (gesamt 220): **Kristallwurm** (Drako, common, Wesen, 3 Leben, Steinbiss 1/1, Splitterregen 2/2 mit Kette; Drako 14 → 15, Drako-Set war mit am dünnsten). Eigenes SVG (violetter Wurm mit Kristallen), EN-Text + Angriffe in en.js. Nur 1 Karte: weitere Ideen (Riftward-Zauber, Drako-Zauber) wären Kopien von Gifttrank/Glutstaub.
+- Computer-Deck „Drachenfeuer“: Grünling → Kristallwurm. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 304:295 bzw. 291:309. Screenshot PC, keine Konsolenfehler.
+- Keine Karten überarbeitet. Grafik geprüft: Kristallwurm.
+
 ## 2026-12-26
 - Neu (gesamt 219): **Der Schneemann** (Glutwerk, common, Wächter, 4 Leben, Schneeball 1/1 mit Frost; passt zum Weihnachts-Event; Glutwerk 18 → 19). Eigenes SVG, EN-Text + Angriff in en.js. Nur 1 Karte: Silvesterrakete wäre fast identisch mit vorhandenen Flächenzaubern, verworfen.
 - Computer-Deck „Nebelwald“: Phantom → Schneemann. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 287:312 bzw. 274:325. Screenshot PC, keine Konsolenfehler.

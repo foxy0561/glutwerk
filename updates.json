@@ -234,9 +234,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-27T10:48:34+01:00",
-   "n14": 69,
+   "last": "2026-12-27T12:15:59+01:00",
+   "n14": 70,
    "items": [
+    {
+     "d": "2026-12-27",
+     "t": "Vor jeder Nacht taucht jetzt das Büro aus dem Dunkel auf – die Uhr springt auf Mitternacht, der Bildschirm fährt hoch und die Lampe flackert an",
+     "en": "Moonlight Theater: Before each night the office now emerges from the dark – the clock jumps to midnight, the monitor boots up and the lamp flickers on"
+    },
     {
      "d": "2026-12-27",
      "t": "Im Hauptmenü regnet und blitzt es jetzt hinter einem hohen Fenster – nach dem Ende klart der Himmel auf und der Mond scheint herein",
@@ -290,11 +295,6 @@
      "d": "2026-12-24",
      "t": "Neue Optionen für Helligkeit und weniger Wackeln & Blitze, größere Pause-Knöpfe auf dem Handy",
      "en": "Moonlight Theater: New options for brightness and less shaking & flashes, bigger pause buttons on phones"
-    },
-    {
-     "d": "2026-12-24",
-     "t": "Jeder Animatronic erschreckt dich jetzt auf eigene Art – Otto rennt durch die Tür, Eula breitet ihre Flügel aus, Kasimir sprengt das Lüftungsgitter, die Motte löscht das Licht",
-     "en": "Moonlight Theater: Every animatronic now has its own jumpscare – Otto charges through the door, Eula spreads her wings, Kasimir bursts through the vent grate, the Moth puts out the light"
     }
    ]
   },
@@ -433,5 +433,5 @@
    ]
   }
  },
- "stand": "2026-12-27T09:48+00:00"
+ "stand": "2026-12-27T11:16+00:00"
 }

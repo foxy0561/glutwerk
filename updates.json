@@ -234,9 +234,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-26T20:16:39+01:00",
+   "last": "2026-12-27T10:48:34+01:00",
    "n14": 69,
    "items": [
+    {
+     "d": "2026-12-27",
+     "t": "Im Hauptmenü regnet und blitzt es jetzt hinter einem hohen Fenster – nach dem Ende klart der Himmel auf und der Mond scheint herein",
+     "en": "Moonlight Theater: It now rains and storms behind a tall window in the main menu – after the ending the sky clears and moonlight shines in"
+    },
     {
      "d": "2026-12-26",
      "t": "Das Kamera-Tablet springt jetzt wie ein alter Röhrenbildschirm an und aus – mit Rahmen, Spiegelung und eigenem Klang",
@@ -290,11 +295,6 @@
      "d": "2026-12-24",
      "t": "Jeder Animatronic erschreckt dich jetzt auf eigene Art – Otto rennt durch die Tür, Eula breitet ihre Flügel aus, Kasimir sprengt das Lüftungsgitter, die Motte löscht das Licht",
      "en": "Moonlight Theater: Every animatronic now has its own jumpscare – Otto charges through the door, Eula spreads her wings, Kasimir bursts through the vent grate, the Moth puts out the light"
-    },
-    {
-     "d": "2026-12-24",
-     "t": "Abspann mit gemalten Figuren-Kärtchen nach „Das Ende“ in den Erinnerungen, dazu ein Busfahrschein an der Büro-Pinnwand nach dem Ende",
-     "en": "Moonlight Theater: Credits with painted character cards after “The Ending” in Memories, plus a bus ticket on the office board after the ending"
     }
    ]
   },
@@ -433,5 +433,5 @@
    ]
   }
  },
- "stand": "2026-12-27T06:29+00:00"
+ "stand": "2026-12-27T09:48+00:00"
 }

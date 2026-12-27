@@ -2132,8 +2132,12 @@ function drawRoom(cam){
 // ================= TEICHRAUM NACH DEM ENDE (Schritt 18) =================
 // Wer das ganze Ende gesehen hat (save.endeGanz), sieht im Teichraum ein kleines warmes Licht auf dem Wasser treiben
 // (Linas Laterne ist „zu Hause“). Es gleitet langsam über die vordere Teichhälfte, Kasimir dreht den Kopf danach.
+// Läuft ein Anruf, liegen seine Untertitel über der vorderen Teichhälfte – dann treibt das Licht langsam nach hinten (PLB 0…1) und kommt danach zurück
+let PLB=0,PLBt=0;
 function pondLightPos(wy){if(!save.endeGanz)return null;const a=Math.sin(T*0.09)*1.15+Math.sin(T*0.23)*0.12;
-  return{x:640+Math.sin(a)*230,y:wy+14+Math.cos(a)*48+Math.sin(T*1.1)*1.5,a};}
+  if(T!==PLBt){const d=clamp(T-PLBt,0,0.1),z=G&&G.tape&&G.tapeT>1.5&&scene==='play'?1:0;PLBt=T;PLB+=(z-PLB)*Math.min(1,d*0.7);}
+  const c=Math.cos(a),ce=c-PLB*Math.max(0,c)*1.6;
+  return{x:640+Math.sin(a)*230,y:wy+14+ce*48+Math.sin(T*1.1)*1.5,a};}
 // Kopf/Augen zum Licht (leicht verzögert, als würde er ihm nachschauen)
 function pondLightLook(P,kx){const lag=Math.sin(Math.sin((T-0.8)*0.09)*1.15)*230+640,d=clamp((lag-kx)/300,-1,1);return{look:d,htilt:d*0.2};}
 function pondLight(x,y,a){const fk=0.8+0.12*Math.sin(T*3.3)+0.08*Math.sin(T*9.7);X=ctx;
@@ -4862,12 +4866,86 @@ function drawMenuMemory(){
   floorGlow(L.x,L.y+44,170,0.5+0.5*pre);
   mothLantern(L.x,L.y,L.s,{lit});
   if(m.mT>=0){const p=menuMothPos(m.mT);lightMoth(p.x,p.y,1.4,p.sitzt?T*0.1:T,p.a);}}
+// ===== Menü-Wetter (Phase 5, Schritt 23) =====
+// Hohes Bogenfenster oben rechts hinter Otto. Vor dem ganzen Ende: Regen, Tropfen rinnen am Glas, ab und zu ein Blitz (Donner leise hinterher).
+// Nach dem Ende (save.endeGanz): klare Nacht, Sterne, Vollmond, ein kühler Mondstrahl mit Staub fällt auf Otto und Linas Laterne.
+const MW={x:1090,top:52,w:176,bot:312},mwet={blitz:rnd(6,12),bT:-1,don:0,rain:null,rg:null};
+function mwKlar(){return!!save.endeGanz;}
+let MWC=null;
+function mwRahmen(){if(MWC)return MWC;const c=document.createElement('canvas');c.width=240;c.height=300;const x=c.getContext('2d'),o=X;X=x;
+  const r=MW.w/2,cx=120,ty=12,cy=ty+r,by=ty+(MW.bot-MW.top);
+  const loch=()=>{x.beginPath();x.moveTo(cx-r,by);x.lineTo(cx-r,cy);x.arc(cx,cy,r,Math.PI,0);x.lineTo(cx+r,by);x.closePath();};
+  // Mauerlaibung (dunkler Rand ums Fenster)
+  x.save();x.translate(0,0);x.lineJoin='round';x.strokeStyle='#0d0a08';x.lineWidth=26;loch();x.stroke();x.strokeStyle='#1d1712';x.lineWidth=14;loch();x.stroke();
+  x.strokeStyle='rgba(255,230,190,0.07)';x.lineWidth=2;x.beginPath();x.arc(cx,cy,r+6,Math.PI*1.05,Math.PI*1.6);x.stroke();
+  // Sprossen: Kreuz + drei Speichen im Bogen
+  x.strokeStyle='#17110d';x.lineWidth=7;x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx,by);x.moveTo(cx-r,cy+58);x.lineTo(cx+r,cy+58);
+  x.moveTo(cx-r,cy);x.lineTo(cx+r,cy);for(const a of[-0.75,-0.25])x.moveTo(cx,cy),x.lineTo(cx+Math.cos(a*Math.PI)*r,cy+Math.sin(a*Math.PI)*r);x.stroke();
+  x.strokeStyle='rgba(255,230,190,0.06)';x.lineWidth=1.5;x.beginPath();x.moveTo(cx-2.5,cy-r+4);x.lineTo(cx-2.5,by);x.stroke();
+  // Fensterbank
+  x.fillStyle='#120e0b';x.fillRect(cx-r-18,by+2,2*r+36,12);x.fillStyle='rgba(255,230,190,0.08)';x.fillRect(cx-r-18,by+2,2*r+36,2);
+  x.restore();X=o;c.ox=MW.x-cx;c.oy=MW.top-ty;MWC=c;return c;}
+function mwClip(){const r=MW.w/2,cx=MW.x,cy=MW.top+r;ctx.beginPath();ctx.moveTo(cx-r,MW.bot);ctx.lineTo(cx-r,cy);ctx.arc(cx,cy,r,Math.PI,0);ctx.lineTo(cx+r,MW.bot);ctx.closePath();ctx.clip();}
+// Blitz-Helligkeit 0…1 (zwei kurze Zuckungen); bei „Weniger Wackeln & Blitze“ nur ein sanftes Aufhellen
+function mwBlitz(){const t=mwet.bT;if(mwKlar()||t<0)return 0;if(RUHIG)return Math.max(0,Math.sin(Math.min(1,t/0.9)*Math.PI))*0.35;
+  return t<0.08?1:t<0.16?0.25:t<0.26?0.85:Math.max(0,1-(t-0.26)/0.5)*0.5;}
+function menuWetterUpdate(dt){const m=mwet,klar=mwKlar();
+  if(!klar){if(m.bT<0){m.blitz-=dt;if(m.blitz<=0){m.bT=0;m.don=rnd(0.9,1.8);m.blitz=rnd(14,26);}}else{m.bT+=dt;if(m.bT>1.2)m.bT=-1;}
+    if(m.don>0){m.don-=dt;if(m.don<=0&&AC&&atmoBus){noise(2.6,{freq:90,type:'lowpass',gain:0.32,attack:0.12,dest:atmoBus});noise(1.1,{freq:380,type:'lowpass',gain:0.08,when:0.1,dest:atmoBus});}}}
+  else m.bT=-1;
+  // leises Regenrauschen nur im Menü und nur vor dem Ende (eine Schleife, weich ein- und ausgeblendet)
+  const ziel=scene==='menu'&&!klar?0.035:0;
+  if(AC&&atmoBus&&noiseBuf){if(!m.rain&&ziel>0){const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=2400;f.Q.value=0.5;
+      const g=AC.createGain();g.gain.value=0.0001;s.connect(f);f.connect(g);g.connect(atmoBus);s.start();m.rain=s;m.rg=g;}
+    if(m.rg)m.rg.gain.setTargetAtTime(Math.max(0.0001,ziel),AC.currentTime,0.6);}}
+function drawMenuWetter(){const r=MW.w/2,cx=MW.x,cy=MW.top+r,klar=mwKlar(),bl=mwBlitz();
+  ctx.save();mwClip();
+  const g=ctx.createLinearGradient(0,MW.top,0,MW.bot);
+  if(klar){g.addColorStop(0,'#0b1634');g.addColorStop(1,'#1c2c52');}else{g.addColorStop(0,'#1b2230');g.addColorStop(1,'#283140');}
+  ctx.fillStyle=g;ctx.fillRect(cx-r,MW.top,MW.w,MW.bot-MW.top);
+  if(klar){
+    for(let i=0;i<26;i++){const sx=cx-r+hash(i*3.7)*MW.w,sy=MW.top+hash(i*5.3+1)*(MW.bot-MW.top)*0.8,tw=0.45+0.55*Math.sin(T*(0.8+hash(i)*1.6)+i*2.1);
+      ctx.fillStyle=`rgba(230,236,255,${0.25+0.5*tw})`;ctx.fillRect(sx,sy,hash(i+7)<0.2?2:1.3,hash(i+7)<0.2?2:1.3);}
+    const mx=cx+42,my=MW.top+119;glowAt(mx,my,120,0.9,'190,210,255');
+    ctx.fillStyle='#e9ecf2';ctx.beginPath();ctx.arc(mx,my,24,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(150,160,185,0.45)';for(const[a,b,s]of[[-8,-6,6],[7,4,4.5],[-3,10,3.5],[10,-11,3],[-12,6,2.5]]){ctx.beginPath();ctx.arc(mx+a,my+b,s,0,Math.PI*2);ctx.fill();}
+    const sh=ctx.createRadialGradient(mx-8,my-8,4,mx,my,25);sh.addColorStop(0,'rgba(255,255,255,0.25)');sh.addColorStop(1,'rgba(40,50,80,0.25)');ctx.fillStyle=sh;ctx.beginPath();ctx.arc(mx,my,24,0,Math.PI*2);ctx.fill();
+    // ein Wolkenschleier zieht ganz langsam vorbei
+    const wx=cx-r-120+((T*6)%(MW.w+240));ctx.fillStyle='rgba(30,44,80,0.35)';ell(wx,MW.top+150,70,10);ctx.fill();ell(wx+40,MW.top+142,40,8);ctx.fill();
+  }else{
+    // ferne Dächer als Silhouette, im Blitz kurz sichtbar
+    ctx.fillStyle=`rgb(${12+bl*60|0},${15+bl*64|0},${21+bl*74|0})`;ctx.beginPath();ctx.moveTo(cx-r,MW.bot);ctx.lineTo(cx-r,250);ctx.lineTo(cx-60,250);ctx.lineTo(cx-60,232);ctx.lineTo(cx-20,232);ctx.lineTo(cx-20,262);ctx.lineTo(cx+22,262);ctx.lineTo(cx+40,236);ctx.lineTo(cx+58,262);ctx.lineTo(cx+r,262);ctx.lineTo(cx+r,MW.bot);ctx.fill();
+    if(bl>0){ctx.fillStyle=`rgba(200,215,255,${0.55*bl})`;ctx.fillRect(cx-r,MW.top,MW.w,MW.bot-MW.top);}
+    // Regenfäden draußen
+    ctx.strokeStyle=`rgba(175,195,225,${0.3+bl*0.3})`;ctx.lineWidth=1;ctx.beginPath();
+    for(let i=0;i<46;i++){const sp=520+hash(i)*260,yy=MW.top-30+((T*sp+hash(i*2.3)*900)%(MW.bot-MW.top+60)),xx=cx-r+hash(i*1.9)*(MW.w+40)-(yy-MW.top)*0.18;ctx.moveTo(xx,yy);ctx.lineTo(xx-4,yy+18);}ctx.stroke();
+    // Tropfen rinnen am Glas herunter (bleiben kurz hängen, rutschen dann weiter)
+    for(let i=0;i<14;i++){const per=5+hash(i*4.1)*6,ph=((T+hash(i*8.7)*per)%per)/per,k=ph<0.45?ph*0.3:0.135+(ph-0.45)*1.6,dy=MW.top+14+(hash(i*2.2)*0.55+k)*(MW.bot-MW.top-14),dx=cx-r+8+hash(i*6.1)*(MW.w-16);
+      if(dy>MW.bot)continue;ctx.strokeStyle='rgba(190,205,230,0.12)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(dx,Math.max(MW.top,dy-40*k));ctx.lineTo(dx,dy);ctx.stroke();
+      ctx.fillStyle=`rgba(210,225,245,${0.35+bl*0.4})`;ell(dx,dy,2.2,3);ctx.fill();ctx.fillStyle='rgba(255,255,255,0.5)';ctx.fillRect(dx-1,dy-1.5,1,1);}
+  }
+  ctx.restore();
+  const c=mwRahmen();ctx.drawImage(c,c.ox,c.oy);}
+// Licht aus dem Fenster liegt über Otto: Mondstrahl mit Staub (nach dem Ende) oder Blitz-Schein (davor)
+function drawMenuWetterLicht(){const r=MW.w/2,bl=mwBlitz(),klar=mwKlar();
+  if(klar){ctx.save();ctx.globalCompositeOperation='lighter';const a=0.11+0.015*Math.sin(T*0.7);
+    const g=ctx.createLinearGradient(MW.x,MW.bot,MW.x-170,H);g.addColorStop(0,`rgba(170,195,255,${a})`);g.addColorStop(1,'rgba(170,195,255,0)');ctx.fillStyle=g;
+    ctx.beginPath();ctx.moveTo(MW.x-r+4,MW.top+r);ctx.lineTo(MW.x+r-4,MW.top+r);ctx.lineTo(MW.x+r-110,H);ctx.lineTo(MW.x-r-250,H);ctx.closePath();ctx.fill();
+    for(let i=0;i<22;i++){const u=(T*0.025+hash(i*2.9))%1,v=hash(i*7.7),yy=MW.bot+u*(H-MW.bot),w=(MW.w+(yy-MW.bot)*0.36),xx=MW.x-r-(yy-MW.bot)*0.42+v*w+Math.sin(T*0.6+i)*6;
+      ctx.fillStyle=`rgba(220,230,255,${0.22*Math.sin(u*Math.PI)})`;ctx.fillRect(xx,yy,1.6,1.6);}
+    ctx.restore();}
+  else if(bl>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(170,190,240,${0.07*bl})`;ctx.fillRect(0,0,W,H);
+    const g=ctx.createLinearGradient(MW.x,MW.bot,MW.x-200,H);g.addColorStop(0,`rgba(200,215,255,${0.18*bl})`);g.addColorStop(1,'rgba(200,215,255,0)');ctx.fillStyle=g;
+    ctx.beginPath();ctx.moveTo(MW.x-r,MW.top+r);ctx.lineTo(MW.x+r,MW.top+r);ctx.lineTo(MW.x+r-120,H);ctx.lineTo(MW.x-r-260,H);ctx.closePath();ctx.fill();ctx.restore();}}
 function drawMenu(){
   X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   const tw=Math.random()<0.04,dh=menuDrumOn()?menuDrumHit():0,mo=menuLantOn()&&menuMem.mT>=0?menuMothPos(menuMem.mT):null;
   // schaut Otto der Motte nach? (Kopf leicht in ihre Richtung)
   const lk=mo?Math.max(-1,Math.min(1,(mo.x-930)/260))*mo.a:0;
-  drawAnim('otto',930+Math.sin(T*0.5)*8,1050+dh*7,1.9,{bright:tw?0.6:0.28+dh*0.05,glowEyes:tw,hollow:tw,tilt:Math.sin(T*0.3)*0.04+dh*0.012,look:lk+dh*1.4,act:dh*0.6});
+  drawMenuWetter();X=ctx;
+  const bl=mwBlitz(),mk=mwKlar()?0.04:0,gl=mwet.bT>=0?Math.sin(Math.min(1,mwet.bT/1.2)*Math.PI)*0.8:0;   // Otto schaut beim Blitz kurz zum Fenster
+  drawAnim('otto',930+Math.sin(T*0.5)*8,1050+dh*7,1.9,{bright:tw?0.6:0.28+dh*0.05+bl*0.22+mk,glowEyes:tw,hollow:tw,tilt:Math.sin(T*0.3)*0.04+dh*0.012,look:lk+dh*1.4+gl,act:dh*0.6});
+  drawMenuWetterLicht();
   drawMenuMemory();
   drawNoise(0.13);scanlines(0.2);ctx.drawImage(vig,0,0);
   txt('Fünf Nächte im',80,130,30,'#bbb');txt('MONDSCHEIN-',80,200,64,'#e8e0c8');txt('THEATER',80,262,64,'#e8e0c8');
@@ -5293,6 +5371,7 @@ function update(dt){
   if(FTEST&&scene==='menu')fidelTestEnd();
   if(scene==='laden')updateLaden(dt);
   if(scene==='menu')menuMemUpdate(dt);
+  menuWetterUpdate(dt);
   statZeit(dt);
   teichLied(dt);
   if(scene==='nightcard'&&sceneT>2.9){scene='play';sceneT=0;startAmb();if(G.tape)SFX.ring();}

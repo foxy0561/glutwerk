@@ -1,9 +1,14 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-27T06:42:57+01:00",
+   "last": "2026-12-28T04:20:25+01:00",
    "n14": 16,
    "items": [
+    {
+     "d": "2026-12-28",
+     "t": "Ameisenpuppe und Lagerroboter – zwei neue Wesen für Ameisenbau und Kammerwerk",
+     "en": "Cards: Ant Pupa and Warehouse Bot – two new creatures for Ameisenbau and Kammerwerk"
+    },
     {
      "d": "2026-12-27",
      "t": "Set-Liste auf dem Handy – Fortschrittsbalken verdeckt den Pfeil nicht mehr, behoben"
@@ -51,10 +56,6 @@
     {
      "d": "2026-12-19",
      "t": "Ameisensäure, Funkenfuchs"
-    },
-    {
-     "d": "2026-12-18",
-     "t": "EMP-Turm, Lavasäule"
     }
    ]
   },
@@ -235,7 +236,7 @@
   },
   "mondschein/": {
    "last": "2026-12-27T20:16:16+01:00",
-   "n14": 62,
+   "n14": 57,
    "items": [
     {
      "d": "2026-12-27",
@@ -322,7 +323,7 @@
   },
   "glutwerk/": {
    "last": "2026-12-24T09:28:48+01:00",
-   "n14": 26,
+   "n14": 25,
    "items": [
     {
      "d": "2026-12-24",
@@ -433,5 +434,5 @@
    ]
   }
  },
- "stand": "2026-12-27T22:37+00:00"
+ "stand": "2026-12-28T03:20+00:00"
 }

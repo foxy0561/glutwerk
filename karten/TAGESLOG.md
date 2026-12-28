@@ -1,3 +1,8 @@
+## 2026-12-28
+- Neu (gesamt 222): **Ameisenpuppe** (Ameisenbau, common, Wesen, 3 Leben + Startschild, Zucken 1/1; Lebenszyklus Larve → Puppe; Ameisenbau 16 → 17) und **Lagerroboter** (Kammerwerk, common, Wesen, 4 Leben, Kistenstoß 1/1, Kistenwurf 3/3; Idee aus der Ideenliste; Kammerwerk 16 → 17). Eigene SVGs, EN-Texte + Angriffe in en.js.
+- Computer-Decks: „Ameisenvolk“ Zahnrad → Ameisenpuppe, „Turmwacht“ Burg → Lagerroboter. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 313:286 bzw. 312:288. Screenshot PC, keine Konsolenfehler.
+- Keine Karten überarbeitet. Grafik geprüft (ohne Änderung): Blaues/Oranges Portal, Wachposten, Katapult, Glaskäfig, Sprung-Gel, Bodenknopf, Pilzgarten, Rivalenkolonie, Ameisenpuppe, Lagerroboter.
+
 ## 2026-12-27
 - Neu (gesamt 220): **Kristallwurm** (Drako, common, Wesen, 3 Leben, Steinbiss 1/1, Splitterregen 2/2 mit Kette; Drako 14 → 15, Drako-Set war mit am dünnsten). Eigenes SVG (violetter Wurm mit Kristallen), EN-Text + Angriffe in en.js. Nur 1 Karte: weitere Ideen (Riftward-Zauber, Drako-Zauber) wären Kopien von Gifttrank/Glutstaub.
 - Computer-Deck „Drachenfeuer“: Grünling → Kristallwurm. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 304:295 bzw. 291:309. Screenshot PC, keine Konsolenfehler.
@@ -117,7 +122,7 @@
 ## 2026-12-06
 - Riftward 4 → 6 Karten: Reparaturdrohne, Regenerator.
 
-## Ideen für kommende Tage (Stand 12-25: Glutwerk 18, Kammerwerk 16; Stand 12-24: Ameisenbau 16, Glutwerk 17; Stand 12-20: Riftward 14, Kammerwerk 13, Mondschein 12, Drako 14, Ameisenbau 14, Glutwerk 14)
+## Ideen für kommende Tage (Stand 12-28: Ameisenbau 17, Kammerwerk 17; Stand 12-25: Glutwerk 18, Kammerwerk 16; Stand 12-24: Ameisenbau 16, Glutwerk 17; Stand 12-20: Riftward 14, Kammerwerk 13, Mondschein 12, Drako 14, Ameisenbau 14, Glutwerk 14)
 1. Riftward (12): Gott-Turm (legendär) oder Eisturm mit neuer Mechanik; Taverne als Ort (braucht neuen Ort-Effekt).
 2. Glutwerk-Set (11): Ort „Die Esse“ (neuer Ort-Effekt nötig) oder Karte zu Erfolgen/Wochenbonus; Computer-Deck mit Glutwerk-Karten.
 3. Drako (11): Drachentempel als Ort, Lavasäule; Kammerwerk (12): Lift (Zauber), Energiekugel.
@@ -125,11 +130,12 @@
 4a. Kiko-Set (14) mit Spielfiguren auffüllen (Flagge/Ziel), wenn Sprites erreichbar; Kammerwerk-Zauber „Notaus“/Lagerroboter.
 4c. Freunde-Karte mit neuem Effekt (Shop-Karte erledigt 12-25).
 4d. Neues Set „Funkenflug“ (3D-Drachenspiel hat noch keine Karten; braucht SETS-Eintrag + Bilder aus dem Spiel, ggf. mit Foxy abstimmen).
+4e. Mondschein (12) mit weiteren Spielfiguren aus dem Spiel auffüllen (Sprites rendern); Drako/Riftward je 15: Ort „Drachentempel“ oder Riftward-Zauber mit neuem Effekt.
 4b. Mehr Computer-Decks mit Riftward-/Glutwerk-Karten (z. B. „Rissfront“).
 5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.
 
 ## Grafik geprüft (bisher)
-Der Glut-Shop, Notaus (12-25). Ameisenlarve, Level-Aufstieg (12-24). Duftspur, Schildprojektor (12-23). Glutfreund, Doppel-XP (12-22). Überwachungskamera, Ausgangsaufzug (12-21). Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus, EMP-Turm, Lavasäule, Drako-Set (siehe 12-18), Ameisensäure, Funkenfuchs, Drachenkristall. Shardfall-Türme/Gegner (12-20). Als Nächstes: Kiko-Karten, restliche Shardfall-Gegner.
+Ameisenpuppe, Lagerroboter, Portale, Wachposten, Katapult, Glaskäfig, Sprung-Gel, Bodenknopf, Pilzgarten, Rivalenkolonie (12-28). Der Glut-Shop, Notaus (12-25). Ameisenlarve, Level-Aufstieg (12-24). Duftspur, Schildprojektor (12-23). Glutfreund, Doppel-XP (12-22). Überwachungskamera, Ausgangsaufzug (12-21). Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus, EMP-Turm, Lavasäule, Drako-Set (siehe 12-18), Ameisensäure, Funkenfuchs, Drachenkristall. Shardfall-Türme/Gegner (12-20). Als Nächstes: Kiko-Karten, restliche Shardfall-Gegner.
 
 ## Offene Probleme
 - Drako-Karte (Epic): Grafik `fig/drako.webp` schwach, neu rendern aus glb.

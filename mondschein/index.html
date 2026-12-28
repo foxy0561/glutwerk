@@ -1640,6 +1640,8 @@ function raumSpeisesaal(){const g=G,wer=isAt('otto','dining')||isAt('eula','dini
   fleck(lx,ly,230,200,`rgba(255,205,130,${.26*L})`,'rgba(255,180,100,0)');X.restore();
   // Luftballons unter der Decke
   for(const[i,x,y,c]of[[0,330,30,'#7d2f2c'],[1,352,52,'#2f527c'],[2,905,34,'#3d6b46'],[3,1062,48,'#80702f'],[4,1085,26,'#6d3358']])ballon(x+Math.sin(T*.5+i*2)*5,y+Math.sin(T*.8+i)*4,1,c,96);
+  if(isAt('otto','dining'))bodenSchatten('otto',300,650,.88,lx,L,.3);
+  if(isAt('eula','dining'))bodenSchatten('eula',765,612,.86,lx,L,.3);
   if(isAt('otto','dining'))drawAnim('otto',300,650,.88,{bright:.3+.42*L,glowEyes:true,look:Math.sin(T*.6)});
   if(isAt('eula','dining'))drawAnim('eula',765,612,.86,{bright:.3+.42*L,look:Math.sin(T*.5+1),htilt:Math.sin(T*.4)*.05});
   X.drawImage(raumBild('saaltisch',()=>{stuhl(66,196,1.25,{f:'#3c2617'});stuhl(396,200,1.25,{flip:1,f:'#3c2617'});festtisch(230,96,1.25,4);},460,260),310,520);
@@ -1761,6 +1763,10 @@ function westLicht(){const k=flurK(0),e=wfExitK(),pS=SHADE;SHADE=false;wfIn();co
     X.restore();
     if(d<.25){X.fillStyle=`rgba(200,215,225,${.5*(.3+.7*k)})`;X.fillRect(WF_LECK[0]-1,WF_LECK[1]+8+d*d*16*(y-WF_LECK[1]-8),2,8);}}
   X.restore();SHADE=pS;}
+// Schatten auf dem Boden (H15): Licht kommt von oben bei lx, also fällt der Umriss nach hinten und von der Lampe weg; dazu ein weicher Fleck unter den Füßen
+function bodenSchatten(kind,x,y,s,lx,k,lang){if(k<=.02)return;X.save();X.globalAlpha=Math.min(1,.8*k);fleck(x,y-4,95*s,18*s,'rgba(0,0,0,.75)','rgba(0,0,0,0)');X.restore();
+  if(KLASSISCH)return;const c=silOf(kind);if(!c)return;const{w,h}=sprDims(kind),sh=-Math.max(-1.7,Math.min(1.7,(x-lx)/150));
+  X.save();X.translate(x,y-5);X.transform(1,0,sh,1,0,0);X.scale(s*1.04,s*lang);X.globalAlpha=Math.min(1,.8*k);silDraw(c,w,h);X.restore();}
 // Ottos Schatten auf dem Boden: die vordere Röhre steht über ihm, also fällt er nach hinten in den Flur (gestaucht); geht mit der Röhre aus
 function westOttoSchatten(x,y,s){if(KLASSISCH)return;const c=silOf('otto');if(!c)return;const k=flurK(0);if(k<.2)return;const{w,h}=sprDims('otto');
   X.save();X.translate(x,y-6);X.transform(1,0,.85,1,0,0);X.scale(s*1.06,s*.4);X.globalAlpha=.62*k;silDraw(c,w,h);X.restore();}
@@ -1985,6 +1991,8 @@ function raumBuehne(){const o=isAt('otto','stage'),e=isAt('eula','stage'),pS=SHA
   ak*=L;bk*=L;
   bueSpot(250,ax,ak);bueSpot(1030,bx,bk);
   const hell=(x,k,tx)=>k*Math.max(0,1-Math.abs(x-tx)/240);
+  if(o){bodenSchatten('otto',BUE.o[0],BUE.o[1],.95,250,hell(470,ak,ax),.3);bodenSchatten('otto',BUE.o[0],BUE.o[1],.95,1030,hell(470,bk,bx),.3);}
+  if(e){bodenSchatten('eula',BUE.e[0],BUE.e[1],.92,250,hell(790,ak,ax),.3);bodenSchatten('eula',BUE.e[0],BUE.e[1],.92,1030,hell(790,bk,bx),.3);}
   if(o)drawAnim('otto',BUE.o[0],BUE.o[1],.95,{bright:.38+.5*Math.max(hell(470,ak,ax),hell(470,bk,bx)),look:Math.sin(T*.7)>.9?1:0});
   if(e)drawAnim('eula',BUE.e[0],BUE.e[1],.92,{bright:.38+.5*Math.max(hell(790,ak,ax),hell(790,bk,bx)),htilt:Math.sin(T*.37)*.04});
   X.drawImage(raumBild('trommel',maleTrommel,200,170),365,460);

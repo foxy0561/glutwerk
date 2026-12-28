@@ -235,9 +235,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-28T10:41:38+01:00",
+   "last": "2026-12-28T12:18:13+01:00",
    "n14": 58,
    "items": [
+    {
+     "d": "2026-12-28",
+     "t": "Der Westflur lebt – Kabel hängen aus der Decke, es tropft in eine Pfütze, ein grünes Ausgangsschild flackert am Flurende und Otto wirft einen Schatten",
+     "en": "Moonlight Theater: The west hall comes alive – cables hang from the ceiling, water drips into a puddle, a green exit sign flickers at the end and Otto casts a shadow"
+    },
     {
      "d": "2026-12-28",
      "t": "Nach dem Ende sitzt im Intro-Bus eine kleine Lichtmotte am Fenster, und vor dem Theater hört der Regen auf",
@@ -292,11 +297,6 @@
      "d": "2026-12-25",
      "t": "Auf dem Handy gibt es große Tür- und Licht-Knöpfe am Rand, Umschauen per Wischen und Vibration beim Jumpscare; Custom Night lässt sich leichter antippen",
      "en": "Moonlight Theater: On phones there are big door and light buttons at the edges, swipe to look around and vibration on jumpscares; Custom Night is easier to tap"
-    },
-    {
-     "d": "2026-12-25",
-     "t": "Kasimir kriecht jetzt durch die Lüftung – Rotor im Gegenlicht, flackernde Käfiglampe, Staub im Luftzug, nur Krone und Leuchtaugen kommen näher",
-     "en": "Moonlight Theater: Kasimir now crawls through the vent – a fan in the backlight, a flickering cage lamp, dust in the draft, only his crown and glowing eyes creep closer"
     }
    ]
   },
@@ -435,5 +435,5 @@
    ]
   }
  },
- "stand": "2026-12-28T09:41+00:00"
+ "stand": "2026-12-28T11:18+00:00"
 }

@@ -235,9 +235,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-27T20:16:16+01:00",
-   "n14": 57,
+   "last": "2026-12-28T10:41:38+01:00",
+   "n14": 58,
    "items": [
+    {
+     "d": "2026-12-28",
+     "t": "Nach dem Ende sitzt im Intro-Bus eine kleine Lichtmotte am Fenster, und vor dem Theater hört der Regen auf",
+     "en": "Moonlight Theater: After the ending, a little light moth rides along in the intro bus, and the rain stops outside the theater"
+    },
     {
      "d": "2026-12-27",
      "t": "Jede Kamera klingt jetzt anders – summende Röhren, die beim Flackern verstummen, knarrende Dielen, Blasen im Teich – und Schritte kommen von links oder rechts",
@@ -292,10 +297,6 @@
      "d": "2026-12-25",
      "t": "Kasimir kriecht jetzt durch die Lüftung – Rotor im Gegenlicht, flackernde Käfiglampe, Staub im Luftzug, nur Krone und Leuchtaugen kommen näher",
      "en": "Moonlight Theater: Kasimir now crawls through the vent – a fan in the backlight, a flickering cage lamp, dust in the draft, only his crown and glowing eyes creep closer"
-    },
-    {
-     "d": "2026-12-25",
-     "t": "Das Licht im Teichraum spielt eine leise Spieluhr-Melodie, wenn man ihm lange zusieht"
     }
    ]
   },
@@ -434,5 +435,5 @@
    ]
   }
  },
- "stand": "2026-12-28T05:42+00:00"
+ "stand": "2026-12-28T09:41+00:00"
 }

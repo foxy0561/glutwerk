@@ -1714,6 +1714,56 @@ function flurLaternen(){const pS=SHADE;SHADE=false;const k=flurK(5);
   if(d<.32){X.fillStyle='rgba(190,205,215,.6)';X.fillRect(404,200+d*d*3750,2,9);}
   else if(d<.7){const q=(d-.32)/.38;X.strokeStyle=`rgba(200,215,225,${.4*(1-q)})`;X.lineWidth=1.5;X.beginPath();X.ellipse(404,591,8+q*54,2+q*9,0,0,7);X.stroke();}
   SHADE=pS;}
+// ---- Westflur (H14): nur Ebenen über Foxys westflur.png (das Bild selbst bleibt unverändert) ----
+// Alles hier in Bild-Koordinaten von westflur.png; wfIn() legt den gleichen Maßstab wie camBg an.
+const WF_EXIT=[640,258],WF_PF=[468,506],WF_LECK=[468,166],WF_KABEL=[440,150];
+function wfIn(){const k=1.05/1.08;X.save();X.translate(640,360);X.scale(k,k);X.translate(-640,-360);}
+function maleWestDeko(){
+  // offene Deckenplatte links (schwarzes Loch, aus dem es tropft), Wasserfleck daneben
+  X.fillStyle='rgba(4,3,3,.95)';poly([[420,132],[492,132],[500,162],[414,162]]);X.fillStyle='rgba(255,240,210,.12)';poly([[420,130],[492,130],[492,133],[420,133]]);
+  X.fillStyle=verl(0,162,0,214,'#3c3833','#24211e');poly([[414,162],[436,162],[452,214],[424,218]]);X.fillStyle='rgba(0,0,0,.5)';poly([[414,162],[424,218],[420,219],[411,164]]);
+  fleck(520,150,40,12,'rgba(30,22,12,.45)','rgba(30,22,12,0)');
+  // Kinderzeichnung (Otto mit Trommel) und ein Dienstplan-Zettel an der rechten Wand – oberhalb der Kamera-Karte
+  {X.save();X.translate(1138,246);X.transform(.86,-.46,0,1,0,0);X.rotate(-.04);paper(94,118,'#d9cfae');
+    X.save();X.globalAlpha=.88;renderAnim(X,'otto',-8,44,.19,{flat:true});X.restore();SHADE=OUTLINE=false;
+    X.fillStyle='#b8402e';ell(26,34,15,9);X.fillRect(11,34,30,14);X.fillStyle='#d9cfae';ell(26,34,11,6);X.strokeStyle='#7a2a1c';X.lineWidth=2;ln(12,25,34,12);ln(40,27,46,10);
+    X.strokeStyle='rgba(60,40,140,.7)';X.lineWidth=1.6;X.beginPath();X.moveTo(-36,-46);X.quadraticCurveTo(-20,-54,-6,-46);X.stroke();X.fillStyle='#e0b030';ell(34,-40,9,9);
+    tape(-30,-60,-.3);tape(32,-60,.3);X.restore();}
+  {X.save();X.translate(1046,206);X.transform(.86,-.46,0,1,0,0);X.rotate(.06);paper(46,58,'#cfc9b8');X.strokeStyle='rgba(40,50,90,.45)';X.lineWidth=1;
+    for(let i=0;i<6;i++){ln(-16,-16+i*8,16,-16+i*8);}X.strokeStyle='rgba(150,30,30,.6)';X.lineWidth=1.5;ln(-18,-24,8,-24);X.fillStyle='#8a2a22';ell(0,-30,3,3);X.restore();}
+  // Ausgangsschild am Flurende (Gehäuse; das Leuchten kommt live dazu)
+  {const[x,y]=WF_EXIT;X.fillStyle='#0d0f0d';X.fillRect(x-38,y-14,76,28);X.fillStyle='#173a22';X.fillRect(x-34,y-11,68,22);X.fillStyle='#050605';X.fillRect(x-3,240,6,y-254);}
+  // Pfütze unter der offenen Platte
+  {const[x,y]=WF_PF;fleck(x,y+2,84,16,'rgba(0,0,0,.35)','rgba(0,0,0,0)');X.fillStyle='rgba(12,14,18,.58)';X.beginPath();X.ellipse(x,y,58,10,.02,0,7);X.ellipse(x+46,y+5,22,5,0,0,7);X.fill();
+    X.strokeStyle='rgba(190,200,210,.12)';X.lineWidth=1.5;X.beginPath();X.ellipse(x,y,58,10,.02,Math.PI*1.05,Math.PI*1.95);X.stroke();}
+}
+// Ausgangsschild: brennt ruhig, setzt alle ~23 s kurz aus; ab 3 Uhr öfter (summendes Vorschaltgerät)
+function wfExitK(){const t=T+5.7,q=t%23,spät=G&&G.t>=3*HOUR;if(q<.5)return q<.08||(q>.2&&q<.27)?.25:.9;
+  if(spät&&!RUHIG&&Math.sin(t*1.7)>.93)return Math.sin(t*40)>0?.3:1;return 1;}
+function westDeko(){const pS=SHADE;SHADE=false;wfIn();X.drawImage(raumBild('westDeko',maleWestDeko),0,0);X.restore();SHADE=pS;}
+function westLicht(){const k=flurK(0),e=wfExitK(),pS=SHADE;SHADE=false;wfIn();const[ex,ey]=WF_EXIT;
+  // Kabel aus der offenen Platte: zwei Stränge pendeln langsam
+  {const[cx,cy]=WF_KABEL,s=RUHIG?0:Math.sin(T*.7)*7;X.strokeStyle='#080706';X.lineWidth=2.6;X.beginPath();X.moveTo(cx-10,cy);X.bezierCurveTo(cx-12,cy+40,cx+s-4,cy+70,cx+s-2,cy+96);X.stroke();
+    X.lineWidth=2;X.beginPath();X.moveTo(cx+12,cy+2);X.bezierCurveTo(cx+16,cy+30,cx+s*.6+18,cy+48,cx+s*.6+10,cy+62);X.stroke();
+    X.fillStyle='#2a2a26';X.fillRect(cx+s-6,cy+94,8,6);X.fillStyle='#b08a40';X.fillRect(cx+s-5,cy+100,2,4);X.fillRect(cx+s-1,cy+100,2,4);}
+  X.globalCompositeOperation='lighter';
+  // Ausgangsschild: grünes Feld mit weißem Laufmann + Pfeil, grüner Schein an Decke, Wänden und Boden
+  fleck(ex,ey,150,70,`rgba(40,210,110,${.16*e})`,'rgba(40,210,110,0)');fleck(ex,446,130,14,`rgba(40,210,110,${.12*e})`,'rgba(40,210,110,0)');
+  X.fillStyle=`rgba(40,190,90,${.75*e})`;X.fillRect(ex-34,ey-11,68,22);
+  X.fillStyle=`rgba(235,255,240,${.85*e})`;X.save();X.translate(ex-12,ey);ell(3,-6,2.6,2.6);X.lineWidth=2.6;X.strokeStyle=X.fillStyle;
+  X.beginPath();X.moveTo(2,-3);X.lineTo(-1,3);X.lineTo(-6,8);X.moveTo(-1,3);X.lineTo(4,8);X.moveTo(-6,-1);X.lineTo(0,-2);X.lineTo(5,1);X.stroke();X.restore();
+  X.beginPath();X.moveTo(ex+4,ey);X.lineTo(ex+22,ey);X.moveTo(ex+16,ey-5);X.lineTo(ex+23,ey);X.lineTo(ex+16,ey+5);X.lineWidth=2.6;X.stroke();
+  // Pfütze spiegelt die Röhre (weiß) und das Schild (grün); Tropfen aus dem Leck alle 4,7 s
+  {const[x,y]=WF_PF;X.save();X.beginPath();X.ellipse(x,y,58,10,.02,0,7);X.clip();
+    X.fillStyle=verl(x-60,0,x+60,0,'rgba(255,245,215,0)',`rgba(255,245,215,${.22*k})`,'rgba(255,245,215,0)');X.fillRect(x-52,y-3,104,4);
+    fleck(x+30,y+1,18,4,`rgba(60,230,120,${.18*e})`,'rgba(60,230,120,0)');
+    const d=(T+1.1)%4.7/4.7;if(d>.25&&d<.75){const q=(d-.25)/.5;X.strokeStyle=`rgba(210,220,230,${.4*(1-q)*(.3+.7*k)})`;X.lineWidth=1.3;X.beginPath();X.ellipse(x+4,y,5+q*42,1.2+q*7,0,0,7);X.stroke();}
+    X.restore();
+    if(d<.25){X.fillStyle=`rgba(200,215,225,${.5*(.3+.7*k)})`;X.fillRect(WF_LECK[0]-1,WF_LECK[1]+8+d*d*16*(y-WF_LECK[1]-8),2,8);}}
+  X.restore();SHADE=pS;}
+// Ottos Schatten auf dem Boden: die vordere Röhre steht über ihm, also fällt er nach hinten in den Flur (gestaucht); geht mit der Röhre aus
+function westOttoSchatten(x,y,s){if(KLASSISCH)return;const c=silOf('otto');if(!c)return;const k=flurK(0);if(k<.2)return;const{w,h}=sprDims('otto');
+  X.save();X.translate(x,y-6);X.transform(1,0,.85,1,0,0);X.scale(s*1.06,s*.4);X.globalAlpha=.62*k;silDraw(c,w,h);X.restore();}
 // ---- Werkstatt (Fahrplan Hauptbereich H3) ----
 // Werkzeug an der Lochwand mit gemalten Umrissen (einer ist leer), Werkbank mit Schraubstock und halbfertigem Arm, Regal mit Köpfen.
 function werkWerkzeug(){const sh=(f)=>{X.save();X.translate(5,7);X.fillStyle='rgba(0,0,0,.45)';f(true);X.restore();f(false);};
@@ -2149,10 +2199,10 @@ function drawRoom(cam){
   case'dining':raumSpeisesaal();break;
   case'workshop':raumWerkstatt();break;
   case'westhall':{
-    if(IMG.westflur){camBg(IMG.westflur);flurLicht(0);}
+    if(IMG.westflur){camBg(IMG.westflur);westDeko();flurLicht(0);westLicht();}
     else{corridor('#2d2a3a','#24212e');
     {const pS=SHADE;SHADE=false;X.save();X.translate(180,285);X.transform(0.8,0.36,0,1,0,0);paper(130,160,'#c9b98a');txt('OTTOS',0,-40,17,'#522','center');txt('TROMMEL-',0,-15,17,'#522','center');txt('SHOW!',0,10,17,'#522','center');tape(-50,-78,-0.4);tape(50,-78,0.4);X.restore();SHADE=pS;}}
-    if(isAt('otto','westhall'))drawAnim('otto',620,690,1.15,{bright:0.12+0.45*flurK(0),glowEyes:true});flurStaub(0);
+    if(isAt('otto','westhall')){if(IMG.westflur)westOttoSchatten(620,690,1.15);drawAnim('otto',620,690,1.15,{bright:0.12+0.45*flurK(0),glowEyes:true});}flurStaub(0);
     break;}
   case'easthall':{
     X.drawImage(raumBild('ostflur',maleOstflur),0,0);flurLicht(5);flurLaternen();

@@ -2407,7 +2407,7 @@ const INTRO=[
       const px=940+Math.cos(a)*190,py=355+Math.sin(a)*140,fade=t<3.6?1:Math.max(0,1-(t-3.6));if(fade>0){ctx.save();ctx.globalAlpha=fade;ctx.translate(px,py);ctx.rotate(0.6);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(10,-6,240,18);ctx.fillStyle='#b22';ctx.fillRect(0,-8,230,16);ctx.fillStyle='#ddd';ctx.fillRect(170,-8,8,16);ctx.fillStyle='#222';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(-18,0);ctx.lineTo(0,8);ctx.fill();ctx.restore();}}
     const lg=ctx.createRadialGradient(900,350,40,800,380,700);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(1,'rgba(0,0,0,0.6)');ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);
    } },
- { dur:8, sub:'Endhaltestelle: Mondscheinallee.', start(){rainLoop(0.07);csTone(46,'sawtooth',0.05);csNoise(180,'lowpass',0.12);}, ev:[[6.9,()=>{noise(1.1,{freq:5200,q:0.6,gain:0.18});noise(0.5,{freq:150,type:'lowpass',gain:0.4,when:0.9});}]],
+ { dur:8, sub:'Endhaltestelle: Mondscheinallee.', start(){rainLoop(0.07);csTone(46,'sawtooth',0.05);csNoise(180,'lowpass',0.12);}, ev:[[1.6,()=>{if(save.endeGanz){tone(1319,1.4,{type:'sine',gain:0.022});tone(1760,1.8,{type:'sine',gain:0.016,when:0.35});}}],[6.9,()=>{noise(1.1,{freq:5200,q:0.6,gain:0.18});noise(0.5,{freq:150,type:'lowpass',gain:0.4,when:0.9});}]],
    draw(t,k){ctx.fillStyle='#07080b';ctx.fillRect(0,0,W,H);
     const t0=4.4,D=8,d=Math.max(0,t-t0),dist=t<t0?t:t0+d-d*d/(2*(D-t0)),moving=t<t0?1:Math.max(0,1-d/(D-t0));
     const bob=Math.sin(t*9)*1.5*moving;ctx.translate(0,bob);
@@ -2424,11 +2424,12 @@ const INTRO=[
     X=ctx;SHADE=true;ctx.fillStyle='#2b2d33';rr(150,90,980,24,6);rr(150,536,980,30,6);rr(150,90,26,476,6);rr(1104,90,26,476,6);
     ctx.fillStyle='#1c1a22';rr(60,600,500,160,20);ctx.fillStyle='#26232e';rr(60,600,500,30,12);SHADE=false;
     ctx.fillStyle='#d8d8d8';rr(1160,140,14,300,6);
+    if(save.endeGanz)busMotte(t);   // nach dem Ende: in der letzten Reihe sitzt eine kleine Lichtmotte am Fenster
    } },
- { dur:9, start(){rainLoop(0.1);csTone(100,'square',0.025);}, ev:[[1.2,()=>SFX.steps(0.25)],[3.6,()=>SFX.steps(0.3)],[5,thunder],[6,()=>SFX.steps(0.35)]],
-   draw(t,k){camPush(640,330,1+k*0.12);ctx.translate(Math.sin(t*2.1)*3,Math.sin(t*3.3)*2);const fl=(t>5&&t<5.15)||(t>5.3&&t<5.38);
+ { dur:9, start(){rainLoop(save.endeGanz?0.035:0.1);csTone(100,'square',0.025);}, ev:[[1.2,()=>SFX.steps(0.25)],[3.6,()=>SFX.steps(0.3)],[5,()=>{if(!save.endeGanz)thunder();}],[6,()=>SFX.steps(0.35)]],
+   draw(t,k){camPush(640,330,1+k*0.12);ctx.translate(Math.sin(t*2.1)*3,Math.sin(t*3.3)*2);const klar=save.endeGanz?clamp((t-1.5)/5,0,1):0,fl=!klar&&((t>5&&t<5.15)||(t>5.3&&t<5.38));   // nach dem Ende: Regen hört auf, Mond kommt heraus
     const sk=ctx.createLinearGradient(0,0,0,500);sk.addColorStop(0,'#05060c');sk.addColorStop(1,'#151826');ctx.fillStyle=sk;ctx.fillRect(0,0,W,H);
-    ctx.fillStyle='rgba(220,215,180,.85)';ell(1080,110,26,26);ctx.fillStyle='rgba(20,24,40,.8)';ell(1050,100,90,22);ell(1120,124,80,16);
+    if(klar)glowAt(1080,110,150,klar*0.9,'200,210,235');ctx.fillStyle='rgba(220,215,180,.85)';ell(1080,110,26,26);ctx.fillStyle='rgba(20,24,40,.8)';{const kw=klar*klar*(3-2*klar);ell(1050-kw*190,100-kw*8,90,22);ell(1120+kw*170,124+kw*10,80,16);}
     // Fassade
     ctx.fillStyle='#2a1d1a';ctx.fillRect(220,130,840,420);
     ctx.fillStyle='rgba(0,0,0,.35)';for(let y=140;y<550;y+=18)for(let x=220+((y/18)%2)*18;x<1060;x+=36)ctx.fillRect(x,y,34,2);
@@ -2444,8 +2445,9 @@ const INTRO=[
     ctx.fillStyle='#0b0c10';ctx.fillRect(0,550,W,H-550);
     ctx.save();ctx.globalAlpha=0.18;ctx.translate(0,1100);ctx.scale(1,-1);ctx.fillStyle='#ffb347';ctx.fillRect(330,844,620,40);ctx.restore();
     for(let i=0;i<6;i++){ctx.fillStyle='rgba(255,190,110,.07)';ctx.fillRect(330+hash(i)*600,600+i*18,80+hash(i+1)*120,3);}
-    ctx.strokeStyle='rgba(180,200,230,.25)';ctx.lineWidth=1.2;for(let i=0;i<10;i++){const ph=(T*0.9+hash(i+70))%1;ctx.beginPath();ctx.ellipse(120+hash(i+80)*1040,590+hash(i+90)*110,4+ph*26,(4+ph*26)*0.25,0,0,7);ctx.globalAlpha=1-ph;ctx.stroke();}ctx.globalAlpha=1;
-    rainFx(120,0.28,1000);
+    ctx.strokeStyle='rgba(180,200,230,.25)';ctx.lineWidth=1.2;for(let i=0,nr=Math.round(10*(1-klar*0.8));i<nr;i++){const ph=(T*0.9+hash(i+70))%1;ctx.beginPath();ctx.ellipse(120+hash(i+80)*1040,590+hash(i+90)*110,4+ph*26,(4+ph*26)*0.25,0,0,7);ctx.globalAlpha=1-ph;ctx.stroke();}ctx.globalAlpha=1;
+    rainFx(Math.round(120*(1-klar*0.92)),0.28,1000);
+    if(klar>0.3){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(150,170,210,${(klar-0.3)*0.06})`;ctx.fillRect(0,0,W,H);ctx.restore();}   // kühles Mondlicht
     if(fl){ctx.fillStyle='rgba(210,220,255,0.35)';ctx.fillRect(-50,-50,W+100,H+100);}
     // Person geht hin
     const yy=780-k*170,s=1.35-k*0.7;person(640+Math.sin(k*3)*8,yy,s,{walk:t*6,rim:'rgba(255,190,110,.35)'});
@@ -2479,6 +2481,14 @@ const INTRO=[
     ctx.fillStyle=`rgba(0,0,0,${on?0.25:0.72})`;ctx.fillRect(0,0,W,H);
    } },
 ];
+// Schritt 24: Nach dem ganzen Ende (save.endeGanz) sitzt im Intro-Bus ganz hinten am Fenster eine kleine leuchtende Motte.
+// Sie glimmt langsam auf, ihr Licht spiegelt sich in der Scheibe; an der Endhaltestelle hebt sie ab und flattert dir voraus zur Tür.
+function busMotte(t){const a=clamp((t-0.8)/1.6,0,1);if(a<=0)return;
+  const x0=1052,y0=526,flug=clamp((t-6.5)/1.4,0,1),e=flug*flug*(3-2*flug);
+  const x=x0+e*150+Math.sin(t*5)*10*e,y=y0-e*190+Math.sin(t*7)*12*e,wt=flug>0?t:0.42+Math.sin(t*0.9)*0.025;
+  ctx.save();ctx.beginPath();ctx.rect(170,110,940,430);ctx.clip();glowAt(x0,y0-60,120,0.35*a*(1-e),'255,225,160');   // Spiegelung in der Scheibe
+  ctx.globalAlpha=0.22*a*(1-e);tinyMoth(x0,y0-96,0.9,0.42);ctx.restore();
+  glowAt(x,y,70,(0.8+Math.sin(T*2.1)*0.15)*a,'255,225,160');lightMoth(x,y,1.35,wt,a);}
 function startIntro(){playCutscene(INTRO,()=>{save.introSeen=true;persist();(window.glutwerkErfolg||function(){})('mt-intro');startNight(1);});}
 
 // ================= ERINNERUNGS-FRAGMENTE =================

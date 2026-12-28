@@ -1,5 +1,19 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-28 – Schwerpunkt B (Profilbild-Raster per Pfeiltasten)
+- `profil.js` (`picker`): Pfeiltasten, Pos1 und Ende bewegen den Fokus im Profilbild-Raster (Hoch/Runter springt eine Reihe, Spaltenzahl wird aus dem Layout gelesen); Enter/Leertaste wählt wie bisher. Gilt in Willkommens-Fenster, Startseite und Einstellungen.
+- Getestet auf 1366 und 390 px (Supabase/Fonts gesperrt): Links/Rechts/Hoch/Runter/Pos1/Ende, keine Skriptfehler. Mehrzeiliges Raster (mit gekauften Bildern) nicht getestet, Logik nutzt `offsetTop`.
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Kammerwerk: lang.js einbinden und Texte übersetzen.
+2. Letzter Dreh: im laufenden Spiel auf dem Handy Fehler suchen (A).
+3. Klarwasser oder Mondschein: `__gwMiss` im Spiel durchklicken (A).
+4. Foxys Welt: Tabs (Magie, Reiche, Völker …) auf dem Handy durchklicken (A).
+5. Shop-Fenster: Tastatur/Fokus-Falle prüfen (B).
+
 ## 2026-12-27 – Schwerpunkt A (Karten-Tab und Foxys Welt auf dem Handy)
 - `karten/index.html`: In der Set-Liste (Handy, 390 px) liefen die Fortschrittsbalken bei langen Set-Namen über den Rand und verdeckten den Pfeil rechts. `.setbar` darf jetzt schrumpfen (`min-width:24px`, `flex:0 1 auto`).
 - Geprüft: Seitenfuß im Karten-Tab wird vom Melden-Knopf nicht überdeckt (Text steht links davon). Foxys Welt: unten liegt der DE/EN-Schalter über dem Melden-Knopf, nichts verdeckt.

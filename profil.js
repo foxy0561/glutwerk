@@ -277,6 +277,15 @@
     }
     el.classList.add("gw-picks");
     el.onclick = e => { const b = e.target.closest(".gw-pick"); if (!b) return; sel = b.dataset.id; draw(); try { const n = [...el.querySelectorAll(".gw-pick")].find(x => x.dataset.id === sel); if (n && e.detail === 0) n.focus({ preventScroll: true }); } catch (x) {} onChange && onChange(sel); };
+    el.onkeydown = e => {
+      const k = e.key; if (!/^(Arrow(Left|Right|Up|Down)|Home|End)$/.test(k)) return;
+      const bs = [...el.querySelectorAll(".gw-pick")], i = bs.indexOf(document.activeElement); if (i < 0) return;
+      let cols = 1; while (cols < bs.length && bs[cols].offsetTop === bs[0].offsetTop) cols++;
+      let n = i;
+      if (k === "ArrowRight") n = i + 1; else if (k === "ArrowLeft") n = i - 1; else if (k === "ArrowDown") n = i + cols; else if (k === "ArrowUp") n = i - cols; else if (k === "Home") n = 0; else n = bs.length - 1;
+      if (n < 0 || n >= bs.length) return;
+      e.preventDefault(); bs[n].focus();
+    };
     draw();
     return { get: () => sel };
   }

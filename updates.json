@@ -235,9 +235,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-28T12:18:13+01:00",
-   "n14": 58,
+   "last": "2026-12-28T14:00:23+01:00",
+   "n14": 57,
    "items": [
+    {
+     "d": "2026-12-28",
+     "t": "Im eigenen Laden gibt es jetzt einen Foto-Knopf (Reiter Stil) – ein Polaroid deines Ladens zum Teilen oder Speichern, mit neuem Erfolg; Hauptmenü auf dem Handy leichter antippbar",
+     "en": "Moonlight Theater: Your own place now has a photo button (Style tab) – a polaroid of your place to share or save, with a new achievement; main menu easier to tap on phones"
+    },
     {
      "d": "2026-12-28",
      "t": "Der Westflur lebt – Kabel hängen aus der Decke, es tropft in eine Pfütze, ein grünes Ausgangsschild flackert am Flurende und Otto wirft einen Schatten",
@@ -292,11 +297,6 @@
      "d": "2026-12-25",
      "t": "Beim Stromausfall flackert eine Notleuchte und stirbt, dann leuchten Eulas Augen in der Tür im Takt der Spieluhr",
      "en": "Moonlight Theater: During a power outage an emergency light flickers and dies, then Eula's eyes glow in the doorway to the beat of the music box"
-    },
-    {
-     "d": "2026-12-25",
-     "t": "Auf dem Handy gibt es große Tür- und Licht-Knöpfe am Rand, Umschauen per Wischen und Vibration beim Jumpscare; Custom Night lässt sich leichter antippen",
-     "en": "Moonlight Theater: On phones there are big door and light buttons at the edges, swipe to look around and vibration on jumpscares; Custom Night is easier to tap"
     }
    ]
   },
@@ -435,5 +435,5 @@
    ]
   }
  },
- "stand": "2026-12-28T11:18+00:00"
+ "stand": "2026-12-28T13:00+00:00"
 }

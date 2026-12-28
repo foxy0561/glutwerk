@@ -235,9 +235,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-28T14:00:23+01:00",
+   "last": "2026-12-28T20:16:44+01:00",
    "n14": 57,
    "items": [
+    {
+     "d": "2026-12-28",
+     "t": "Otto und Eula werfen im Speisesaal und auf der Bühne jetzt Schatten auf den Boden, die mit Lampe und Scheinwerfer mitwandern",
+     "en": "Moonlight Theater: Otto and Eula now cast shadows on the floor in the dining hall and on stage that move with the lamp and spotlights"
+    },
     {
      "d": "2026-12-28",
      "t": "Im eigenen Laden gibt es jetzt einen Foto-Knopf (Reiter Stil) – ein Polaroid deines Ladens zum Teilen oder Speichern, mit neuem Erfolg; Hauptmenü auf dem Handy leichter antippbar",
@@ -292,11 +297,6 @@
      "d": "2026-12-26",
      "t": "Im Abspann reagieren die Figuren-Kärtchen aufs Antippen, neuer Vorhang-Knopf in den Erinnerungen",
      "en": "Moonlight Theater: The character cards in the credits now react when tapped, new curtain button in Memories"
-    },
-    {
-     "d": "2026-12-25",
-     "t": "Beim Stromausfall flackert eine Notleuchte und stirbt, dann leuchten Eulas Augen in der Tür im Takt der Spieluhr",
-     "en": "Moonlight Theater: During a power outage an emergency light flickers and dies, then Eula's eyes glow in the doorway to the beat of the music box"
     }
    ]
   },
@@ -435,5 +435,5 @@
    ]
   }
  },
- "stand": "2026-12-28T13:00+00:00"
+ "stand": "2026-12-28T19:17+00:00"
 }

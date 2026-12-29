@@ -362,7 +362,7 @@ h2.sec small{font-size:15px;color:var(--muted);letter-spacing:0}
 .rslot.vorn{cursor:pointer}
 .rslot.vorn.in:not(.flipped):hover{transform:translateY(-10px)}
 .rslot.in.out{opacity:0;transform:translateY(46vh) scale(.45) rotate(14deg);transition:opacity .5s .1s,transform .55s ease-in;pointer-events:none}
-.rrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:min(760px,94vw);min-height:12px}
+.rrow.many{max-height:40vh;overflow-y:auto;padding:4px;gap:6px}.rrow.many .rthumb{width:clamp(34px,6.5vw,52px)}.gs-list{display:flex;flex-direction:column;gap:8px;align-items:flex-end}.gs-grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}.gs-n{font-weight:800;font-size:13px;margin-right:4px}.rrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:min(760px,94vw);min-height:12px}
 .rthumb{--rc:var(--common);container-type:inline-size;position:relative;width:clamp(44px,9vw,72px);aspect-ratio:63/88;cursor:pointer;border-radius:5% / 3.6%;box-shadow:0 0 0 2px var(--rc),0 4px 12px rgba(0,0,0,.5);animation:thumbIn .45s cubic-bezier(.2,1.3,.4,1)}
 .rthumb.r-rare{--rc:var(--rare)}.rthumb.r-epic{--rc:var(--epic)}.rthumb.r-legendary{--rc:var(--legendary)}.rthumb.r-mythic{--rc:var(--mythic)}
 .rthumb[data-tag]::after{content:attr(data-tag);position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);white-space:nowrap;font-size:9px;font-weight:800;letter-spacing:.5px;padding:1px 5px;border-radius:4px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#140800}
@@ -1209,12 +1209,18 @@ function bisMorgen() {
   return min >= 60 ? `${Math.floor(min / 60)} ${L("Std", "h")} ${min % 60} min` : `${min} min`;
 }
 const geschenkGet = () => { try { const p = JSON.parse(store("glutwerk-geschenkpacks") || "{}") || {}; return { glut: Math.max(0, p.glut | 0), inferno: Math.max(0, p.inferno | 0) }; } catch (e) { return { glut: 0, inferno: 0 }; } };
+const GS_MAX = 20;   // so viele Packs höchstens auf einmal
 function geschenkRow() {
   const p = geschenkGet();
   if (!p.glut && !p.inferno) return "";
   return `<div class="free-row ready"><div class="free-ic">🎄</div>
     <div class="free-t"><b>${L("Geschenk-Packs", "Gift packs")}</b><span>${L("Geschenke aus Events und Level-Belohnungen, zufällige Karten.", "Gifts from events and level rewards, random cards.")}</span></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">${["glut", "inferno"].filter(k => p[k]).map(k => `<button class="buy free-b" data-geschenk="${k}">${p[k]}× ${esc(PACKS[k].name)}</button>`).join("")}</div></div>`;
+    <div class="gs-list">${["glut", "inferno"].filter(k => p[k]).map(k => {
+      const n = p[k], mx = Math.min(n, GS_MAX), zahlen = [1];
+      if (n >= 5) zahlen.push(5);
+      if (mx > 1 && !zahlen.includes(mx)) zahlen.push(mx);
+      return `<div class="gs-grp"><span class="gs-n">${n}× ${esc(PACKS[k].name)}</span>${zahlen.map(c => `<button class="buy free-b" data-geschenk="${k}" data-cnt="${c}">${c === 1 ? L("1 öffnen", "Open 1") : c === mx && c !== 5 ? L(`Alle öffnen (${c})`, `Open all (${c})`) : L(`${c} auf einmal`, `Open ${c} at once`)}</button>`).join("")}</div>`;
+    }).join("")}</div></div>`;
 }
 window.addEventListener("glutwerk-events", () => { try { renderGlut(); } catch (e) {} });
 function renderShop() {
@@ -1343,7 +1349,7 @@ document.addEventListener("click", e => {
   const sb = e.target.closest("[data-staub]");
   if (sb && !sb.disabled) { buyPack(sb.dataset.staub, false, true); return; }
   const gb = e.target.closest("[data-geschenk]");
-  if (gb) { buyPack(gb.dataset.geschenk, false, false, true); return; }
+  if (gb) { buyPack(gb.dataset.geschenk, false, false, true, +gb.dataset.cnt || 1); return; }
   const fb = e.target.closest("[data-free]");
   if (fb && !fb.disabled) { buyPack("glut", true); return; }
   const c = e.target.closest(".grid [data-card]");
@@ -1394,11 +1400,13 @@ function pickCard(r) {
   for (const c of list) { x -= (c.w || 1); if (x <= 0) return c; }
   return list[0];
 }
-function buyPack(key, free, staub, geschenk) {
+function buyPack(key, free, staub, geschenk, cnt) {
   const p = PACKS[key];
+  const want = cnt | 0 || 1; cnt = 1;   // nur Geschenk-Packs lassen sich gebündelt öffnen
   if (geschenk) {
     const gp = geschenkGet(); if (!gp[key]) return;
-    gp[key]--; store("glutwerk-geschenkpacks", JSON.stringify(gp));
+    cnt = Math.max(1, Math.min(want, gp[key], GS_MAX));
+    gp[key] -= cnt; store("glutwerk-geschenkpacks", JSON.stringify(gp));
     renderShop();
   } else if (staub) {
     if (staubGet() < p.staub) return;
@@ -1413,7 +1421,7 @@ function buyPack(key, free, staub, geschenk) {
     glutSet(glutGet() - p.price, "minus");
   }
   const pulls = [];
-  for (let i = 0; i < p.size; i++) {
+  for (let k = 0; k < cnt; k++) for (let i = 0; i < p.size; i++) {
     const r = rollRarity(p.odds, i === p.size - 1 ? p.guarantee : null);
     pulls.push({ c: pickCard(r), foil: Math.random() < p.foil });
   }
@@ -1434,21 +1442,21 @@ function buyPack(key, free, staub, geschenk) {
     if (coll.sets[k]) return;
     if (CARDS.filter(c => c.set === k).every(c => owned(c.id))) { coll.sets[k] = true; sets.push(k); }
   });
-  coll.packs++;
+  coll.packs += cnt;
   saveColl();
   const bonus = refund + sets.length * SET_BONUS;
   if (bonus) store("glutwerk-glut", String(glutGet() + bonus));
   // spannend: die besten Karten zuletzt
   pulls.sort((a, b) => RORDER.indexOf(a.c.r) - RORDER.indexOf(b.c.r) || (a.foil - b.foil));
-  startOpening(key, pulls, refund, sets);
+  startOpening(key, pulls, refund, sets, cnt);
 }
 
 /* =========================================================
    ÖFFNEN – Animation, Effekte, Ton
    ========================================================= */
 let op = null;
-function startOpening(key, pulls, refund, sets) {
-  op = { key, pulls, refund, sets, flipped: 0, stage: "pack", top: 0, tp: 0 };
+function startOpening(key, pulls, refund, sets, cnt) {
+  op = { key, pulls, refund, sets, flipped: 0, stage: "pack", top: 0, tp: 0, count: cnt || 1 };
   const best = pulls[pulls.length - 1].c.r;
   $("opening").classList.toggle("mythic-bg", best === "mythic");
   $("opPack").innerHTML = packHTML(key, true) + `<div class="tear-guide"><i></i><b>➜</b></div>`;
@@ -1461,7 +1469,9 @@ function startOpening(key, pulls, refund, sets) {
   $("opGlow").style.display = "";
   $("reveal").className = "reveal"; $("reveal").innerHTML = "";
   $("opSummary").innerHTML = ""; $("opActions").innerHTML = "";
-  $("opHint").textContent = L("Zieh das Pack oben von links nach rechts auf", "Rip the pack open along the top, from left to right");
+  $("opHint").textContent = L("Zieh das Pack oben von links nach rechts auf", "Rip the pack open along the top, from left to right") + (op.count > 1 ? L(` (${op.count} Packs, alle Karten kommen zusammen)`, ` (${op.count} packs, all cards come together)`) : "");
+  $("opActions").innerHTML = skipBtn();
+  const sk = $("opSkip"); if (sk) sk.onclick = skipAll;
   $("opening").classList.add("open");
   document.body.style.overflow = "hidden";
   fxResize(); audio();
@@ -1565,6 +1575,7 @@ function layoutStack() {
   });
 }
 function dealCards() {
+  if (op.skipping) return;
   op.stage = "cards"; op.top = 0; op.auto = false;
   setTimeout(() => { $("opPack").style.display = "none"; }, 600);
   $("opGlow").style.display = "none";
@@ -1576,6 +1587,7 @@ function dealCards() {
       <div class="rtag ${x.dup ? "dup" : "new"}">${x.isNew ? L("Neu!", "New!") : x.newFoil ? L("Neu: Glanz!", "New: shiny!") : `+${x.refund} Glut`}</div>
     </div>`).join("")}</div><div class="rrow" id="rrow"></div>`;
   rv.classList.add("on");
+  $("rrow").classList.toggle("many", n > 12);
   layoutStack();
   /* untere Karten fliegen zuerst ein, die oberste zuletzt */
   [...rv.querySelectorAll(".rslot")].reverse().forEach((s, k) => setTimeout(() => { if (!op) return; s.classList.add("in"); sfx("deal"); }, 150 + k * 140));
@@ -1647,12 +1659,42 @@ function bigWord(t, c, small) {
   w.style.textShadow = `0 0 30px ${c}, 0 0 60px ${c}, 0 4px 0 rgba(0,0,0,.4)`;
   w.classList.remove("go"); void w.offsetWidth; w.classList.add("go");
 }
+const skipBtn = () => `<button class="op-btn" id="opSkip">⏭ ${L("Überspringen", "Skip")}</button>`;
+/* alles sofort aufdecken und direkt zur Übersicht springen */
+function skipAll() {
+  if (!op || op.stage === "done" || op.skipping) return;
+  op.skipping = true; op.auto = false; tear = null;
+  const n = op.pulls.length, from = op.stage === "cards" ? op.top : 0;
+  if (op.stage !== "cards") {
+    $("opPack").style.display = "none"; $("opGlow").style.display = "none"; $("opPack").classList.remove("drag");
+    $("reveal").innerHTML = `<div class="rrow" id="rrow"></div>`; $("reveal").classList.add("on");
+  }
+  op.stage = "cards";
+  document.querySelectorAll(".rslot").forEach(sl => sl.remove());
+  $("rrow").classList.toggle("many", n > 12);
+  for (let i = from; i < n; i++) {
+    const x = op.pulls[i];
+    if (window.glutwerkErfolg) { if (x.foil) glutwerkErfolg("gw-glanz"); if (x.c.r === "mythic") glutwerkErfolg("gw-mythisch"); }
+    op.flipped++;
+    const th = document.createElement("div");
+    th.className = `rthumb r-${x.c.r}`; th.dataset.i = i;
+    if (x.isNew || x.newFoil) th.dataset.tag = x.newFoil && !x.isNew ? L("GLANZ", "SHINY") : L("NEU", "NEW");
+    th.innerHTML = cardHTML(x.c, x.foil);
+    $("rrow").appendChild(th);
+  }
+  op.top = n;
+  const best = op.pulls[n - 1], col = { common: "#cfd6e4", rare: "#4da3ff", epic: "#b26bff", legendary: "#ffc443", mythic: "#ff6ad5" }[best.c.r];
+  sfx(best.c.r);
+  if (best.c.r === "legendary" || best.c.r === "mythic") { bigWord((best.c.special || RARITY[best.c.r].name) + "!", col); burst(innerWidth / 2, innerHeight / 2, col, 120, 9); }
+  finish();
+}
 function showActions() {
   if (op.stage !== "cards") return;
-  $("opActions").innerHTML = `<button class="op-btn" id="flipAll">${L("Alle nacheinander aufdecken", "Reveal all, one by one")}</button>`;
+  $("opActions").innerHTML = `<button class="op-btn" id="flipAll">${L("Alle nacheinander aufdecken", "Reveal all, one by one")}</button>` + skipBtn();
+  $("opSkip").onclick = skipAll;
   $("flipAll").onclick = () => {
     op.auto = true;
-    $("opActions").innerHTML = "";
+    $("opActions").innerHTML = skipBtn(); $("opSkip").onclick = skipAll;
     $("opHint").textContent = "";
     (function step() {
       if (!op || op.stage !== "cards") return;
@@ -1664,6 +1706,7 @@ function showActions() {
   };
 }
 function finish() {
+  if (op.stage === "done") return;
   op.stage = "done"; op.auto = false;
   $("opHint").textContent = "";
   const lines = [];

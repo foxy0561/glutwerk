@@ -1,9 +1,14 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-29T04:20:37+01:00",
-   "n14": 16,
+   "last": "2026-12-30T00:02:53+01:00",
+   "n14": 17,
    "items": [
+    {
+     "d": "2026-12-30",
+     "t": "Mehrere Geschenk-Packs auf einmal öffnen und Überspringen-Knopf zur Übersicht",
+     "en": "Open several gift packs at once and a skip button straight to the overview"
+    },
     {
      "d": "2026-12-29",
      "t": "Drachenzahn und Raketenwerfer – neue Karten für Drako und Riftward",
@@ -53,10 +58,6 @@
     {
      "d": "2026-12-20",
      "t": "Bollwerk (neue Riftward-Karte: Wächter-Mauer mit 6 Leben)"
-    },
-    {
-     "d": "2026-12-19",
-     "t": "Grafik verbessert beim Drachenkristall (kleines Dreieck links oben entfernt)"
     }
    ]
   },
@@ -449,5 +450,5 @@
    ]
   }
  },
- "stand": "2026-12-29T22:58+00:00"
+ "stand": "2026-12-29T23:03+00:00"
 }

@@ -48,7 +48,7 @@ const pending = new Set();
 let travelCd = 2, hurtFlash = 0, saveT = 0, sendT = 0, esT = 0, ramHits = new Map(), ramCounted = false, remoteBreathT = 0;
 
 // ---------- Sitzung ----------
-const sess = { role: 'solo', code: null, transport: null, slot: 0, conns: new Map(), hostConn: null };
+const sess = { role: 'solo', code: null, transport: null, slot: 0, conns: new Map(), hostConn: null, sig: 0 };
 const remotes = new Map(); // slot -> Mitspieler
 const startWorld = () => (WORLDS[save.world] ? save.world : 'hub');
 let trav = null; const tut = { step: 0 };
@@ -90,7 +90,7 @@ function renderTitle(view = 'main', status = '') {
     let rows = '';
     for (let k = 1; k <= SLOTS; k++) {
       const info = slotInfo(k);
-      const label = info ? `<span class="sdot" style="background:${esc(info.dragon ? info.dragon.body : '#888')}"></span>${t('slot')} ${k} · 🔱${info.sigils.length} · 💎${info.crystals} · ${WORLD_ICON[info.world] || '🥚'} <small>${info.savedAt ? new Date(info.savedAt).toLocaleDateString() : ''}</small>`
+      const label = info && mode === 'overwrite' && status.confirm === k ? `${t('slot')} ${k} · ${t('sureNew')}` : info ? `<span class="sdot" style="background:${esc(info.dragon ? info.dragon.body : '#888')}"></span>${t('slot')} ${k} · 🔱${info.sigils.length} · 💎${info.crystals} · ${WORLD_ICON[info.world] || '🥚'} <small>${info.savedAt ? new Date(info.savedAt).toLocaleDateString() : ''}</small>`
         : `${t('slot')} ${k} <small>${t('empty')}</small>`;
       rows += `<div class="row"><button class="slotbtn ${k === slot && info ? '' : 'ghost'}" data-n="${k}">${label}</button>${info && mode === 'load' ? `<button class="small ghost sdel" data-n="${k}">${status.confirm === k ? t('sure') : t('del')}</button>` : ''}</div>`;
     }
@@ -98,7 +98,9 @@ function renderTitle(view = 'main', status = '') {
       <div class="col">${rows}<button class="ghost" id="tBack">${t('back')}</button></div>`;
     el.querySelectorAll('.slotbtn').forEach((b) => b.onclick = () => {
       const k = Number(b.dataset.n), info = slotInfo(k);
-      if (mode === 'load' && info) { useSlot(k); afterSlotChange(); withDragon(startSolo); } else beginNew(k);
+      if (mode === 'load' && info) { useSlot(k); afterSlotChange(); withDragon(startSolo); }
+      else if (info && status.confirm !== k) renderTitle('slots', { mode, confirm: k });
+      else beginNew(k);
     });
     el.querySelectorAll('.sdel').forEach((b) => b.onclick = () => {
       const k = Number(b.dataset.n);
@@ -182,7 +184,7 @@ async function startHosting(fromTitle) {
     catch (e) { if (e.message !== 'taken') { toast(t('netErr')); if (fromTitle) renderTitle('friends', { msg: t('netErr') }); return; } }
   }
   if (!code) return;
-  Object.assign(sess, { role: 'host', code, transport: tr, slot: 0 });
+  Object.assign(sess, { role: 'host', code, transport: tr, slot: 0 }); paused = false;
   if (fromTitle) { enterGame(); loadWorld(startWorld()); flyIn(); }
   history.replaceState(null, '', roomUrl());
   toast(t('roomCode') + ': ' + code, 5000);
@@ -207,7 +209,7 @@ async function startJoin(code) {
     const conn = await tr.joinRoom(code);
     Object.assign(sess, { role: 'guest', code, transport: tr, hostConn: conn });
     conn.onData = onHostMsg;
-    conn.onClose = () => { toast(t('hostLeft'), 4000); leaveRoom(); };
+    conn.onClose = () => { if (sess.hostConn !== conn) return; toast(t('hostLeft'), 4000); leaveRoom(); };
     conn.send({ t: 'hello', nick: save.nick, dragon: save.dragon, sig: save.sigils.length });
   } catch (e) {
     tr.destroy();
@@ -216,10 +218,11 @@ async function startJoin(code) {
 }
 
 function leaveRoom() {
-  if (sess.transport) sess.transport.destroy();
+  const wasGuest = sess.role === 'guest', tr = sess.transport;
   for (const s of [...remotes.keys()]) removeRemote(s);
-  const wasGuest = sess.role === 'guest';
-  Object.assign(sess, { role: 'solo', code: null, transport: null, slot: 0, hostConn: null }); sess.conns.clear();
+  // Erst abmelden, dann trennen: sonst meldet das eigene Schließen "Gastgeber ist weg"
+  Object.assign(sess, { role: 'solo', code: null, transport: null, slot: 0, hostConn: null, sig: 0 }); sess.conns.clear();
+  if (tr) tr.destroy();
   history.replaceState(null, '', location.pathname + (NET_KIND === 'local' ? '?net=local' : ''));
   if (wasGuest && screen !== 'title') loadWorld('hub');
   buildHud();
@@ -273,11 +276,11 @@ function onHostMsg(m) {
       history.replaceState(null, '', roomUrl());
       save.stats.coop = Math.max(save.stats.coop, remotes.size); achCheck(); sfx('join');
       break;
-    case 'full': toast(t('full'), 4000); sess.transport.destroy(); sess.role = 'solo'; renderTitle('friends', { msg: t('full') }); break;
+    case 'full': toast(t('full'), 4000); leaveRoom(); renderTitle('friends', { msg: t('full') }); break;
     case 'join': { const r = addRemote(m.p.slot, cleanNick(m.p.nick), sanitizeDragon(m.p.dragon)); onJoinedPlayer(r); break; }
     case 'leave': { const r = remotes.get(m.slot); if (r) toast(t('left', { n: r.nick })); removeRemote(m.slot); buildHud(); break; }
-    case 'pss': for (const row of m.l || []) { if (row[0] === sess.slot) continue; const r = remotes.get(row[0]); if (r) setRemoteState(r, row.slice(1)); } break;
-    case 'es': if (world && Array.isArray(m.l)) enemies.applySnapshot(m.l); break;
+    case 'pss': sess.sig = Math.min(4, Number(m.sig) || 0); for (const row of m.l || []) { if (row[0] === sess.slot) continue; const r = remotes.get(row[0]); if (r) setRemoteState(r, row.slice(1)); } break;
+    case 'es': if (world && (!m.w || m.w === world.id) && Array.isArray(m.l)) enemies.applySnapshot(m.l); break;
     case 'ev': if (m.ev) applyEvent(m.ev); break;
     case 'dragon': { const r = remotes.get(m.slot); if (r) { r.cfg = sanitizeDragon(m.dragon); rebuildRemote(r); } break; }
   }
@@ -331,7 +334,7 @@ function updateRemotes(dt) {
 }
 
 // ---------- Weltzustand / Aktionen / Ereignisse ----------
-function roomSigils() { let n = save.sigils.length; for (const r of remotes.values()) n = Math.max(n, r.sig || 0); return n; }
+function roomSigils() { let n = Math.max(save.sigils.length, sess.sig); for (const r of remotes.values()) n = Math.max(n, r.sig || 0); return n; }
 function worldState(id) {
   const pick = (obj) => { const o = {}; for (const k in obj) if (k.startsWith(id + ':')) o[k] = 1; return o; };
   return {
@@ -735,22 +738,33 @@ function gameUpdate(dt) {
   world.update(dt, player.pos);
   ambient.update(dt, camera.position);
 
-  // Netzwerk
-  sendT -= dt; esT -= dt;
-  if (sess.role !== 'solo' && sendT <= 0) {
-    sendT = 1 / 15;
-    const s = player.state(elIdx >= 0 ? ELEMENTS.indexOf(el) : -1);
-    if (sess.role === 'guest') sess.hostConn.send({ t: 'ps', s });
-    else {
-      const l = [[0, ...s]]; for (const r of remotes.values()) l.push([r.slot, ...[r.target.x, r.target.y, r.target.z, r.tyaw, MODES.indexOf(r.mode), r.el, r.bank, r.pitch, r.anim, r.animT]]);
-      broadcast({ t: 'pss', l });
-    }
-  }
-  if (sess.role === 'host' && esT <= 0) { esT = 0.1; broadcast({ t: 'es', l: enemies.snapshot() }); }
+  netSend(dt, ELEMENTS.indexOf(el));
 
   saveT -= dt; if (saveT <= 0) { saveT = 5; persist(); achCheck(); }
   updateCamera(dt);
   updateHud(hint);
+}
+
+// Netzwerk: eigener Zustand 15/s, Gegner 10/s (nur Host)
+function netSend(dt, el = -1) {
+  sendT -= dt; esT -= dt;
+  if (sess.role !== 'solo' && sendT <= 0) {
+    sendT = 1 / 15;
+    const s = player.state(el);
+    if (sess.role === 'guest') sess.hostConn.send({ t: 'ps', s });
+    else {
+      const l = [[0, ...s]]; for (const r of remotes.values()) l.push([r.slot, ...[r.target.x, r.target.y, r.target.z, r.tyaw, MODES.indexOf(r.mode), r.el, r.bank, r.pitch, r.anim, r.animT]]);
+      broadcast({ t: 'pss', l, sig: roomSigils() });
+    }
+  }
+  if (sess.role === 'host' && esT <= 0) { esT = 0.1; broadcast({ t: 'es', w: world.id, l: enemies.snapshot() }); }
+}
+// Menü, Editor oder Zwischenbild offen: Der eigene Drache steht, der Raum läuft für die anderen weiter
+function idleUpdate(dt) {
+  if (isHost()) enemies.hostUpdate(dt, hostPlayers(), world, emitEvent);
+  enemies.visualUpdate(dt, isHost());
+  updateRemotes(dt); fx.update(dt, world.groundAt, {}); hazards.update(dt, () => {});
+  if (!trav) netSend(dt);
 }
 
 // Versteckter Tab: Browser pausieren requestAnimationFrame. Damit der Raum für die Gäste
@@ -759,13 +773,9 @@ let lastBg = performance.now();
 setInterval(() => {
   const now = performance.now(), dt = Math.min(1, (now - lastBg) / 1000); lastBg = now;
   const stalled = now - lastFrame > 300; // rAF läuft nicht (Tab versteckt)
-  if (!stalled || screen !== 'game' || sess.role !== 'host' || !world || !player) return;
-  enemies.hostUpdate(dt, hostPlayers(), world, emitEvent);
-  enemies.visualUpdate(dt, true);
-  for (const r of remotes.values()) r.pos.copy(r.target);
-  const l = [[0, ...player.state(-1)]]; for (const r of remotes.values()) l.push([r.slot, ...[r.target.x, r.target.y, r.target.z, r.tyaw, MODES.indexOf(r.mode), r.el, r.bank, r.pitch, r.anim, r.animT]]);
-  broadcast({ t: 'pss', l });
-  broadcast({ t: 'es', l: enemies.snapshot() });
+  if (!stalled || screen === 'title' || sess.role !== 'host' || !world || !player) return;
+  if (trav) travelUpdate(dt); // Gäste reisen schon: nicht in der alten Welt stehen bleiben
+  idleUpdate(dt);
 }, 100);
 
 // ---------- Übung im Glutnest ----------
@@ -796,6 +806,7 @@ function tutUpdate() {
 function startTravel(to, state) {
   if (screen !== 'game' || !player || !world) { loadWorld(to, state); return; }
   sfx('portal'); document.exitPointerLock?.();
+  if ($('pause').classList.contains('show')) closePause(); // die Gruppe reist: Menü zu, sonst bleibt man zurück
   trav = { phase: 'out', t: 0, to, state, from: player.pos.clone(), yaw: player.yaw, camFrom: camera.position.clone() };
   $('hud').classList.add('hidden'); $('touch').classList.add('hidden');
 }
@@ -882,13 +893,14 @@ function frame(now) {
 function tick(dt) {
   pollInput(dt);
   if (hitStop > 0) { hitStop -= dt; dt *= 0.08; }
+  if (sess.role !== 'solo' && player && world && (screen === 'editor' || screen === 'cutscene')) idleUpdate(dt);
   if (screen === 'editor') { editor.update(dt); renderer.render(editor.scene, editor.camera); return; }
   if (screen === 'cutscene' && world) {
     world.update(dt, null); ambient.update(dt, camera.position); if (mentor) mentor.update(dt, { mode: 'ground' });
     cutscene.update(dt, camera, input.jumpP || input.attackP || input.pauseP);
   } else if (screen === 'game' && world && player) {
     if (!paused && !$('pause').classList.contains('show')) gameUpdate(dt);
-    else if (!paused) { updateRemotes(dt); enemies.visualUpdate(dt, isHost()); if (isHost()) enemies.hostUpdate(dt, hostPlayers(), world, emitEvent); fx.update(dt, world.groundAt, {}); if (input.pauseP) closePause(); }
+    else if (!paused) { idleUpdate(dt); if (input.pauseP) closePause(); }
     else if (input.pauseP) closePause();
   } else if (world) {
     titleT += dt * 0.08; world.update(dt, null); ambient.update(dt, camera.position);
@@ -913,7 +925,7 @@ onResize();
 loadWorld('hub');
 screen = 'title'; showScreen('title'); renderTitle();
 const roomParam = cleanCode(params.get('room') || params.get('join'));
-if (roomParam) { renderTitle('friends', { code: roomParam }); withDragon(() => startJoin(roomParam)); }
+if (roomParam) { renderTitle('friends', { code: roomParam }); withDragon(() => { markStarted(); startJoin(roomParam); }); }
 requestAnimationFrame(frame);
 // Für Tests im Browser
 window.__ff = { tut, get trav() { return trav; }, toTitle, tick, get screen() { return screen; }, get hitStop() { return hitStop; }, hazards, gfx, get mentor() { return mentor; }, travel: (w) => emitEvent({ e: 'travel', world: w, state: worldState(w) }), save, get world() { return world; }, get player() { return player; }, enemies, sess, remotes, cam, input };

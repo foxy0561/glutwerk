@@ -24,6 +24,8 @@ function fix(raw) {
   const d = defaults();
   const s = { ...d, ...raw, stats: { ...d.stats, ...raw.stats }, settings: { ...d.settings, ...raw.settings } };
   if (s.sigils.length > 0) s.canFly = true;
+  // Frühere Einladungslink-Spiele galten als nicht begonnen und fehlten im Menü
+  if (!s.started && (s.crystals > 0 || s.sigils.length > 0)) s.started = s.tutorialDone = s.seenIntro = true;
   return s;
 }
 function readSlot(n) {

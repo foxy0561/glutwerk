@@ -82,8 +82,8 @@ Fliegen kostet Flugkraft (Leiste), die sich am Boden auflädt. Gleiten ist koste
 | Host → Gast | `welcome` | Spieler-Slot, aktuelle Welt, Weltzustand (eingesammelte Kristalle, Truhen, Runen) |
 | Host → alle | `join` / `leave` | Spieler kommt/geht (mit Drachen-Konfiguration → jeder sieht die selbst gebauten Drachen) |
 | alle → Host | `ps` (15/s) | eigene Position, Blickrichtung, Modus, Atem |
-| Host → alle | `pss` (15/s) | alle Spielerpositionen |
-| Host → alle | `es` (10/s) | Gegnerpositionen und Lebenspunkte |
+| Host → alle | `pss` (15/s) | alle Spielerpositionen, `sig` = höchste Siegelzahl im Raum |
+| Host → alle | `es` (10/s) | Gegnerpositionen und Lebenspunkte, `w` = Welt (Gäste ignorieren fremde Welten) |
 | Gast → Host | `act` | Wunsch-Aktion: Treffer, Aufheben, Truhe, Rune, Reise |
 | Host → alle | `ev` | bestätigtes Ereignis: Kristall weg, Gegner besiegt, Rune an, Boss besiegt, Weltwechsel |
 
@@ -91,6 +91,7 @@ Fliegen kostet Flugkraft (Leiste), die sich am Boden auflädt. Gleiten ist koste
   Drachen selbst (kein Verzögerungsgefühl) und erleidet Schaden nur lokal. Gegner-Schüsse werden als Ereignis
   verteilt und überall simuliert. Eingesammeltes zählt für **alle** im Raum (Fokus auf Zusammenspielen).
   Betritt jemand ein Portal, reist die ganze Gruppe.
+* Hat jemand Menü, Editor oder ein Zwischenbild offen, läuft der Raum über `idleUpdate()` (main.js) weiter; nur im Einzelspiel hält das Menü die Zeit an.
 * Im Einzelspiel ist man einfach Host ohne Gäste – derselbe Code-Pfad.
 
 ## 5. Stufen

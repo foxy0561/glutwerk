@@ -63,7 +63,7 @@ function peerTransport() {
 
 // ---------- BroadcastChannel (lokaler Test) ----------
 function localTransport() {
-  let ch = null;
+  let ch = null, bye = () => {};
   const me = Math.random().toString(36).slice(2);
   return {
     kind: 'local',
@@ -82,7 +82,8 @@ function localTransport() {
         if (data.k === 'd') c.onData(data.m);
         if (data.k === 'bye') { conns.delete(data.from); c.closed = true; c.onClose(); }
       };
-      addEventListener('beforeunload', () => { if (ch) for (const id of conns.keys()) ch.postMessage({ k: 'bye', to: id, from: me }); });
+      bye = () => { for (const id of conns.keys()) ch.postMessage({ k: 'bye', to: id, from: me }); };
+      addEventListener('beforeunload', () => ch && bye());
       return Promise.resolve();
     },
     joinRoom(code) {
@@ -96,7 +97,8 @@ function localTransport() {
             clearTimeout(to); host = data.from;
             conn = makeConn((m) => ch.postMessage({ k: 'd', to: host, from: me, m }), () => ch.postMessage({ k: 'bye', to: host, from: me }));
             ch.postMessage({ k: 'open', to: host, from: me });
-            addEventListener('beforeunload', () => ch && ch.postMessage({ k: 'bye', to: host, from: me }));
+            bye = () => ch.postMessage({ k: 'bye', to: host, from: me });
+            addEventListener('beforeunload', () => ch && bye());
             resolve(conn); return;
           }
           if (data.from !== host || !conn) return;
@@ -106,6 +108,6 @@ function localTransport() {
         ch.postMessage({ k: 'ping', to: '*', from: me });
       });
     },
-    destroy() { try { ch && ch.close(); } catch (e) { /* egal */ } ch = null; },
+    destroy() { try { if (ch) { bye(); ch.close(); } } catch (e) { /* egal */ } ch = null; },
   };
 }

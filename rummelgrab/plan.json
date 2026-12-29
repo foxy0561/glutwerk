@@ -128,6 +128,20 @@
     "Kurbeln mit zwei Fingern auf echtem Handy nicht getestet",
     "Balance der Werkzeuge im Einzelspieler beobachten"
    ]
+  },
+  {
+   "datum": "2026-12-30",
+   "figur": "Zusammenführung aller Läufe vom 26. bis 29.12. (Wunsch von Foxy)",
+   "aenderung": [
+    "Die Läufe vom 26. bis 29.12. konnten nicht hochladen und haben deshalb mehrmals dasselbe gemacht (Überlebende neu). Jetzt ist die neueste Fassung online, die älteren sind damit erledigt. Überlebende also NICHT noch einmal von vorn bauen",
+    "Aus dem Editor vom 27.12. übernommen: Bauhelm, Tierohren, lange Haare, Locken, Irokese, eckige Brille, Stoppeln, Rucksack (Teil 'ruck'), drei Speicherplätze (SAVE.looks, Reiter 'Meine')",
+    "Verletzte halten sich den Bauch und gehen gebückt (o.hurt)"
+   ],
+   "test": "Alle 4 Schichten mit automatischem Spieler, 4 Schreckmomente, alle 4 Werkzeuge, Editor auf PC (Deutsch) und Handyformat (Englisch) mit allen Knöpfen, alter Spielstand, Mehrspieler mit zwei echten Browsern (Bereit, Countdown, Aussehen, verletzt, Gastgeber weg): keine Fehler",
+   "offen": [
+    "Als Nächstes dran: Hauer, dann Stelz, Motte, Pfennig",
+    "Alles auf echten Handys und über echtes Internet ungeprüft"
+   ]
   }
  ],
  "ideen": [
@@ -179,7 +193,18 @@
   "Läuferin springt mit Anlauf über niedrige Hindernisse und die Theke",
   "Maschinen treten eine Spieluhr nach zwei Tricks kaputt und lernen dazu",
   "Schubladen und Schränke öffnen und nach Batterien oder Film durchsuchen",
-  "Kisten verschieben, um einen Durchgang kurz zu versperren"
+  "Kisten verschieben, um einen Durchgang kurz zu versperren",
+  "Spiegel im Gasthaus, in dem man im Einzelspieler den eigenen Charakter sieht",
+  "Aussehen als kurzer Code zum Teilen mit Freunden",
+  "Nasse Stiefel: Wer durch Schneematsch läuft, hinterlässt kurz Spuren, denen Pfennig folgt",
+  "Stoppuhr der Läuferin tickt schneller, je näher eine Maschine ist",
+  "Überlebende tragen gefundene Teile sichtbar unterm Arm, Mitspieler sehen, wer die Ölkanne hat",
+  "Verbandswickel: Wer von der Sanitäterin aufgeholfen wurde, trägt einen bunten Verband mit Herz",
+  "Läuferin rutscht im Sprint unter halb geschlossenen Rolltoren durch",
+  "Überlebende rücken im Versteck zusammen: zu zweit passt man in einen Schrank, atmet aber lauter",
+  "Pausenraum mit Kakao: einmal pro Schicht trinken, danach kurz ruhiger Herzschlag und mehr Ausdauer",
+  "Siegerbild am Rundenende: Entkommene stehen mit eigenem Look vor dem offenen Tor",
+  "Kleidung freispielen: besondere Stücke für geschaffte Schichten, z. B. Schaffnermütze nach Schicht 4"
  ],
  "karte": "Lager (Spalten 0-30), Gasthaus Zur schiefen Gondel (Gastraum, Küche), Flur, Büro und Keller, 3,4 m tiefer. Einrichtung in gasthaus.js, Bereiche über zone(), Bodenhöhe immer über gy(x, z). Büro-Rolltore: Zellen 1 und 2, DOORS und shut[] in welt.js, W.dr (zu) und W.dp (Druck) beim Host, Bots hämmern in go(). Strom: W.pw, W.gs; zurück über N Generator, dann O Hauptsicherung im Keller. Zufälliger Ausfall ab Schicht 2 über hs.out.",
  "ort": "Seit 25.12.2026 ist glutwerk/rummelgrab/ die Hauptversion. Online läuft über netz.js (PeerJS). Englisch über en.js, Erfolge rg-... in erfolge.js lesen localStorage rummelgrab (night, best, st)."

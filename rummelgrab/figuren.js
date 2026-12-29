@@ -495,16 +495,17 @@ const FIG = (() => {
   // Charakter-Editor: Auswahl je Teil, 0 = wie die Rolle. Der Code hat eine Stelle je Teil (Basis 36), so geht er kurz übers Netz.
   const HOLZ = [0x1c1310, 0x4b3020, 0x9a6030, 0xc9962e, 0xb8421f, 0x9b9790, 0xe6e0d2, 0x2f7f86, 0xc2557f, 0x5a4a9c];
   const AUSSEHEN = [
-    { k: 'hut', n: 'Kopfbedeckung', o: ['Wie die Rolle', 'Ohne', 'Schiebermütze', 'Pudelmütze', 'Stirnband', 'Ohrenschützer', 'Zylinder', 'Krone'] },
-    { k: 'fris', n: 'Frisur', o: ['Wie die Rolle', 'Kurz', 'Pferdeschwanz', 'Dutt', 'Zwei Zöpfe', 'Glatze'] },
+    { k: 'hut', n: 'Kopfbedeckung', o: ['Wie die Rolle', 'Ohne', 'Schiebermütze', 'Pudelmütze', 'Stirnband', 'Ohrenschützer', 'Zylinder', 'Krone', 'Bauhelm', 'Tierohren'] },
+    { k: 'fris', n: 'Frisur', o: ['Wie die Rolle', 'Kurz', 'Pferdeschwanz', 'Dutt', 'Zwei Zöpfe', 'Glatze', 'Lang', 'Locken', 'Irokese'] },
     { k: 'haar', n: 'Haarfarbe', f: HOLZ },
     { k: 'haut', n: 'Hautfarbe', f: [0xf0cbb0, 0xe0b394, 0xd9a27e, 0xc58d66, 0xad7650, 0x94603f, 0x6f452d, 0x4d2f20] },
     { k: 'auge', n: 'Augenfarbe', f: [0x4a2f1c, 0x8a5a24, 0x4f6b4a, 0x3f6f86, 0x6b7680, 0x7a3f86] },
-    { k: 'brille', n: 'Brille', o: ['Wie die Rolle', 'Ohne', 'Rund', 'Sonnenbrille'] },
-    { k: 'bart', n: 'Bart', o: ['Wie die Rolle', 'Ohne', 'Schnurrbart', 'Vollbart'] },
+    { k: 'brille', n: 'Brille', o: ['Wie die Rolle', 'Ohne', 'Rund', 'Sonnenbrille', 'Eckig'] },
+    { k: 'bart', n: 'Bart', o: ['Wie die Rolle', 'Ohne', 'Schnurrbart', 'Vollbart', 'Stoppeln'] },
     { k: 'c', n: 'Jacke', f: [0x2f6f86, 0xb0722a, 0x7a3f63, 0x8c2f2a, 0x3f6e45, 0x2f3f6e, 0xc9a227, 0x33373c, 0xcfc4a8, 0xb85a7c] },
     { k: 'hose', n: 'Hose', f: [0x3a3f46, 0x2a2d38, 0x4a4438, 0x2f4a6e, 0x5a3a2a, 0x3f5240, 0x6e2f35, 0x8a8474] },
-    { k: 'schuh', n: 'Schuhe', f: [0x4a3526, 0x2d3238, 0xc9ccc4, 0xa8352a, 0xc9a227, 0x2f6f86, 0x3f6e45] }
+    { k: 'schuh', n: 'Schuhe', f: [0x4a3526, 0x2d3238, 0xc9ccc4, 0xa8352a, 0xc9a227, 0x2f6f86, 0x3f6e45] },
+    { k: 'ruck', n: 'Rucksack', o: ['Wie die Rolle', 'Ohne', 'Rucksack', 'Mit Schlafrolle'] }
   ];
   const ROLLE = { mech: { hut: 2, fris: 1, brille: 1, bart: 3, auge: 0x4f6b4a }, lauf: { hut: 4, fris: 2, brille: 1, bart: 1, auge: 0x4a2f1c }, blitz: { hut: 3, fris: 1, brille: 2, bart: 1, auge: 0x3f6f86 }, sani: { hut: 5, fris: 3, brille: 1, bart: 1, auge: 0x4a2f1c } };
   const lookListe = t => AUSSEHEN.map((a, i) => { const v = parseInt(String(t || '')[i], 36) || 0; return v <= (a.f ? a.f.length : a.o.length - 1) ? v : 0; }), lookText = l => l.map(v => v.toString(36)).join('');
@@ -534,7 +535,7 @@ const FIG = (() => {
   };
   function menschBau(r, look) {
     const key = r + ':' + look; if (menschGeo.has(key)) { const g = menschGeo.get(key); menschGeo.delete(key); menschGeo.set(key, g); return g; }
-    const L = lookWert(r, lookListe(look)), VB = L.bart === 3, MZ = L.hut === 2 || L.hut === 3 || L.hut === 6, PI = Math.PI, c = new T.Color(L.c), ton = f => c.clone().multiplyScalar(f), hell = ton(1.3), tief = ton(.6), G = {}, HO = L.hose, HT = L.haut, HA = L.haar, HAT = new T.Color(HA).multiplyScalar(.8), HK = new T.Color(HO).multiplyScalar(.65), ROT = new T.Color(HT).lerp(new T.Color(0xb0493a), .35);
+    const L = lookWert(r, lookListe(look)), VB = L.bart === 3, MZ = L.hut === 2 || L.hut === 3 || L.hut === 6 || L.hut === 8, PI = Math.PI, c = new T.Color(L.c), ton = f => c.clone().multiplyScalar(f), hell = ton(1.3), tief = ton(.6), G = {}, HO = L.hose, HT = L.haut, HA = L.haar, HAT = new T.Color(HA).multiplyScalar(.8), HK = new T.Color(HO).multiplyScalar(.65), ROT = new T.Color(HT).lerp(new T.Color(0xb0493a), .35);
     // Beine
     G.becken = bunt([[sph(.15, 20, 12), HO, 0, -.015, 0, 0, 0, 0, 1.18, .72, .84], [cyl(.186, .186, .036, 22, true), 0x2a1d14, 0, .03, 0, 0, 0, 0, 1, 1, .78]]);
     G.schenkel = bunt([[drehform([[0, .06], [.06, .05], [.092, 0], [.094, -.08], [.084, -.2], [.07, -.34], [.066, -.41], [.05, -.46], [0, -.475]].reverse(), 16), HO], ...[-.33, -.365].map(y => [new T.TorusGeometry(.067, .007, 6, 16), HK, 0, y, 0, PI / 2, .1])]);
@@ -565,6 +566,11 @@ const FIG = (() => {
       const BW = 2.08, b = (g, f, x, y, z, rx = 0, ry = 0) => { const q = jp(-.03, BW, .03), e = BW - PI / 2; rumpf.push([g.rotateX(rx).rotateY(ry).translate(x, y, z), f, ...q, 0, e]); };
       b(box(.07, .15, .19), 0xd9d4c4, 0, 0, 0); b(box(.078, .085, .196), 0xb9b29d, .001, .036, 0); b(herz(.032), 0xb5322c, .0415, .03, 0, 0, PI / 2); b(cyl(.011, .011, .1, 10), 0xf0ece0, 0, .085, 0, PI / 2);
     }
+    if (L.ruck > 1) { // Rucksack mit Trägern, auf Wunsch mit Schlafrolle
+      rumpf.push([sph(1, 20, 14), 0x6b5a36, 0, .25, -.205, 0, 0, 0, .14, .185, .085], [sph(1, 16, 10), 0x57482a, 0, .17, -.262, 0, 0, 0, .1, .085, .05], [sph(1, 18, 8, 0, PI * 2, 0, PI / 2), 0x57482a, 0, .33, -.208, 0, 0, 0, .143, .115, .09], [box(.03, .05, .012), 0xc99a44, 0, .315, -.297]);
+      for (const s of [-1, 1]) rumpf.push([schnur([[s * .085, .4, -.17], jp(.535, s * 2.2, .016), jp(.545, s * 1.2, .02), jp(.45, s * .78, .016), jp(.32, s * .82, .016), jp(.18, s * 1.15, .016), jp(.11, s * 1.9, .014), [s * .1, .13, -.18]], .0135, 40), 0x4a2f1c]);
+      if (L.ruck === 3) { rumpf.push([cyl(.052, .052, .29, 16), 0x3f6e6a, 0, .455, -.225, 0, 0, PI / 2]); for (const s of [-1, 1]) rumpf.push([new T.TorusGeometry(.053, .0075, 6, 18), 0x4a2f1c, s * .085, .455, -.225, 0, PI / 2]); }
+    }
     G.rumpf = bunt(rumpf); if (glanz.length) G.glanz = bunt(glanz); const band = y => drehform([[jr(y - .018) + .009, y - .018], [jr(y) + .012, y], [jr(y + .018) + .009, y + .018]], 30); G.refl = bunt([[band(.19), 0xffffff, 0, 0, 0, 0, 0, 0, 1, 1, JZ + .005]]);
     // Arme: Schulterkugel sitzt in der Jacke, Ellbogen schließt in jeder Beuge
     G.arm = bunt([[drehform([[0, .078], [.045, .068], [.078, .03], [.083, -.01], [.074, -.05], [.077, -.09], [.068, -.135], [.071, -.18], [.062, -.23], [.056, -.275], [.035, -.315], [0, -.325]].reverse(), 16), c]].concat(r === 'sani' ? [[cyl(.081, .077, .055, 18, true), 0xeee9dc, 0, -.12]] : [])); G.binde = r === 'sani' ? bunt([[herz(.02), 0xb5322c, 0, -.12, .0825], [herz(.02), 0xb5322c, .0825, -.12, 0, 0, PI / 2], [herz(.02), 0xb5322c, -.0825, -.12, 0, 0, -PI / 2]]) : null;
@@ -575,11 +581,16 @@ const FIG = (() => {
     // Lampe: Griff in der Faust, Kopf vorn (zeigt nach -y)
     G.lampe = bunt([[cyl(.0165, .0165, .15, 14), 0x2c3034, 0, -.05], [cyl(.0175, .0175, .012, 14), 0xc99a44, 0, .02], [cyl(.0165, .034, .04, 18), 0x3a4046, 0, -.143], [cyl(.034, .034, .03, 18), 0xb23c2c, 0, -.176], [cyl(.012, .012, .006, 10), 0xd8a93c, 0, -.09, .015, PI / 2]]); G.linse = new T.CircleGeometry(.0305, 18).rotateX(PI / 2);
     // Kopf
-    const N = [[kopf(() => 1, 44, 32), v => new T.Color(HT).lerp(ROT, VB ? 0 : .8 * weich(.034, .008, Math.hypot(Math.abs(v.x) - .066, (v.y - .072) * 1.25)) * weich(0, .05, v.z))], [cyl(.052, .06, .12, 14), HT, 0, -.03, -.012], [sph(1, 12, 8), HT, 0, .092, .137, -.25, 0, 0, .0135, .025, .016], [sph(1, 12, 8), ROT, 0, .078, .147, 0, 0, 0, .0175, .0135, .013]]; for (const s of [-1, 1]) N.push([sph(1, 12, 8), HT, s * .119, .105, -.004, 0, s * .35, 0, .013, .032, .022]);
+    const N = [[kopf(() => 1, 44, 32), v => new T.Color(HT).lerp(ROT, VB ? 0 : .8 * weich(.034, .008, Math.hypot(Math.abs(v.x) - .066, (v.y - .072) * 1.25)) * weich(0, .05, v.z)).lerp(new T.Color(HA), L.bart === 4 ? .5 * weich(.078, .04, v.y) * weich(-.02, .05, v.z) : 0)], [cyl(.052, .06, .12, 14), HT, 0, -.03, -.012], [sph(1, 12, 8), HT, 0, .092, .137, -.25, 0, 0, .0135, .025, .016], [sph(1, 12, 8), ROT, 0, .078, .147, 0, 0, 0, .0175, .0135, .013]]; for (const s of [-1, 1]) N.push([sph(1, 12, 8), HT, s * .119, .105, -.004, 0, s * .35, 0, .013, .032, .022]);
     const haar = (y0, dick) => kopf(n => { const h = y0 - .5 * n.x * n.x * n.x * n.x * (n.z > 0 ? 1 : 0) - 1.12 * weich(.22, -.45, n.z), u = weich(h - .09, h + .09, n.y); return .95 + (dick - .95) * u; }, 48, 36), muetze = (y0, dick, kipp = .25) => kopf(n => .93 + (dick - .93) * weich(-.03, .05, n.y - y0 - n.z * kipp));
-    if (L.fris !== 5) N.push([haar(.59, 1.065), HA]);
+    if (L.fris === 8) N.push([haar(.59, 1.018), new T.Color(HA).lerp(new T.Color(HT), .4)]); else if (L.fris !== 5) N.push([haar(.59, 1.065), HA]);
+    if (L.fris === 6) N.push([new T.LatheGeometry([[.118, -.115], [.133, -.085], [.139, -.03], [.137, .05], [.134, .13], ...(MZ ? [] : [[.124, .185]])].map(a => new T.Vector2(...a)), 40, PI - 1.8, 3.6), v => S(Math.atan2(v.x, v.z) * 26) > .2 ? HAT : HA, 0, 0, -.006, 0, 0, 0, 1, 1, 1.1]);
+    if (L.fris === 7) for (let i = 0; i < 170; i++) { // Locken über dem Haaransatz, unter Mützen nur der Rand
+      const y = 1 - 2 * (i + .5) / 170, w = Math.sqrt(1 - y * y), a = i * 2.39996, x = S(a) * w, z = C(a) * w; if (y < .62 - .5 * x ** 4 * (z > 0 ? 1 : 0) - 1.12 * weich(.22, -.45, z) || (MZ && y > .22) || (L.hut === 4 && Math.abs(y - .41 - z * .1) < .16)) continue;
+      const k = MZ ? .017 : .027; N.push([sph(1, 7, 5), i % 3 ? HA : HAT, x * .128, y * .16 + .115, z * .139, 0, 0, 0, k]); }
+    if (L.fris === 8 && !MZ) for (let i = 0; i < 14; i++) { const w = 1.0 - i * .19; if (L.hut === 4 && w > .75) continue; N.push([cone(.024, .105 - Math.abs(i - 5) * .005, 7), i % 2 ? HAT : HA, 0, .115 + C(w) * .185, S(w) * .165, w, 0, 0, .7, 1, 1.3]); }
     if (VB) N.push([kopf(n => .95 + .12 * weich(-.2, -.46, n.y - n.x * n.x * .55) * weich(-.2, .15, n.z), 56, 44), HA]);
-    if (L.bart > 1) for (const s of [-1, 1]) N.push([sph(1, 10, 8), HA, s * .021, .057, VB ? .14 : .134, 0, s * .35, s * -.28, .027, .0095, .011]);
+    if (L.bart === 2 || VB) for (const s of [-1, 1]) N.push([sph(1, 10, 8), HA, s * .021, .057, VB ? .14 : .134, 0, s * .35, s * -.28, .027, .0095, .011]);
     const gummi = L.hut === 5 || r === 'sani' ? 0xeee9dc : 0xd8622c, ZY = MZ ? .085 : .168, ZZ = MZ ? -.128 : -.15; // Mit Mütze sitzen Zopf und Dutt tiefer
     if (L.fris === 3) N.push([sph(.052, 14, 10), HA, 0, MZ ? .07 : .215, MZ ? -.145 : -.122, 0, 0, 0, 1, .92, .9], [new T.TorusGeometry(.03, .009, 6, 14), gummi, 0, MZ ? .08 : .192, MZ ? -.118 : -.106, MZ ? .15 : .85]);
     if (L.fris === 2) { N.push([new T.TorusGeometry(.02, .01, 6, 12), gummi, 0, ZY, ZZ, .35]); G.zopf = bunt([[drehform([[0, 0], [.021, -.005], [.036, -.06], [.034, -.13], [.02, -.21], [0, -.26]].reverse(), 12), HA]]); G.zopfY = ZY - .003; G.zopfZ = ZZ - .015; }
@@ -590,10 +601,12 @@ const FIG = (() => {
     if (L.hut === 5) { for (const s of [-1, 1]) N.push([sph(1, 12, 8), 0xeee9dc, s * .13, .108, -.004, 0, 0, 0, .021, .043, .04]); N.push([new T.TorusGeometry(.131, .0085, 6, 26, PI), 0xeee9dc, 0, .128, -.004, 0, 0, 0, 1, 1.12, 1.6]); }
     if (L.hut === 6) { const F = 0x24262c; N.push([drehform([[.098, -.004], [.178, -.012], [.186, .002], [.178, .008], [.104, .01], [.101, .05], [.112, .165], [.105, .172], [0, .172]], 28), F, 0, .208, -.006, -.07, 0, .05, .95, 1, 1.06], [cyl(.1045, .1035, .032, 28, true), 0x9c3428, .001, .235, -.007, -.07, 0, .05, .965, 1, 1.075], [sph(.012, 10, 8), 0xd6ac5c, 0, .238, .104]); }
     if (L.hut === 7) { const F = 0xd6a93a; N.push([cyl(.124, .118, .046, 28, true), F, 0, .213, -.004, -.05, 0, 0, 1, 1, 1.1], [new T.TorusGeometry(.12, .006, 6, 28), 0xf0cf74, 0, .192, -.003, PI / 2 - .05, 0, 0, 1, 1.1, 1]); for (let i = 0; i < 8; i++) { const w = i / 8 * PI * 2; N.push([cone(.03, .05, 4), F, S(w) * .121, .254, C(w) * .133 - .006, 0, w, 0, 1, 1, .22], [sph(.0085, 8, 6), i % 2 ? 0x9c3428 : 0x3f8a86, S(w) * .121, .283, C(w) * .133 - .007]); } }
+    if (L.hut === 8) { const F = 0xd9a52a, FD = 0xb07f18; N.push([muetze(.42, 1.19, .1), F, 0, .008], [sph(1, 18, 8), F, 0, .196, .13, .2, 0, 0, .092, .009, .07], [new T.TorusGeometry(1, .07, 6, 30), FD, 0, .186, 0, PI / 2 - .1, 0, 0, .137, .15, .14], [new T.TorusGeometry(.156, .011, 6, 24, PI * .8).rotateY(PI / 2), FD, 0, .13, 0, PI * -.1], [cyl(.024, .027, .026, 16), 0x23262a, 0, .232, .148, 1.35], [cyl(.02, .02, .004, 16), 0xf4efda, 0, .235, .162, 1.35]); }
+    if (L.hut === 9) { const IN = new T.Color(HA).lerp(new T.Color(0xffe6d2), .65), SP = new T.Color(HA).multiplyScalar(.3); for (const s of [-1, 1]) N.push([cone(.043, .12, 16).translate(0, .06, 0), v => v.y > .325 ? SP : HA, s * .066, .232, -.012, 0, s * -.15, s * -.24, 1, 1, .5], [cone(.028, .084, 14).translate(0, .042, 0), IN, s * .067, .238, .006, 0, s * -.15, s * -.24, 1, 1, .4]); N.push([new T.TorusGeometry(.131, .0065, 6, 26, PI), SP, 0, .128, -.004, 0, 0, 0, 1, 1.12, 1.4]); }
     G.kopf = bunt(N);
     const auge = [], lid = [], EX = .0435; for (const s of [-1, 1]) { auge.push([sph(.0205, 14, 10), 0xf1ece0, s * EX, 0, 0]); lid.push([new T.SphereGeometry(.0225, 14, 7, 0, PI * 2, 0, PI / 2), new T.Color(HT).multiplyScalar(.86), s * EX, 0, 0]); } G.auge = bunt(auge); G.lid = bunt(lid);
     G.iris = bunt([-1, 1].flatMap(s => [[sph(1, 12, 6), L.auge, s * EX, 0, .0165, 0, 0, 0, .0105, .0105, .0056], [sph(1, 10, 6), 0x080808, s * EX, 0, .0198, 0, 0, 0, .0055, .0055, .0034], [sph(.0022, 6, 4), 0xffffff, s * EX + .003, .004, .0226]])); G.braue = bunt([[sph(1, 10, 6), HA, 0, 0, 0, 0, 0, 0, .023, VB ? .0065 : .0046, .006]]); G.mund = bunt([[sph(1, 14, 8), 0x3b1514, 0, 0, 0, 0, 0, 0, .023, .0042, .008]]);
-    if (L.brille > 1) G.brille = bunt([-1, 1].flatMap(s => [[new T.TorusGeometry(.0275, .0028, 6, 22), 0x2a2320, s * EX, 0, .0, 0, s * .12], [schnur([[s * .07, .004, 0], [s * .1, .006, -.045], [s * .122, .004, -.135]], .0026, 8), 0x2a2320]]).concat([[cyl(.0026, .0026, .034, 5), 0x2a2320, 0, .006, .001, 0, 0, PI / 2]], L.brille === 3 ? [-1, 1].map(s => [sph(1, 16, 10), 0x14181d, s * EX, 0, 0, 0, s * .12, 0, .0275, .0275, .004]) : []));
+    if (L.brille > 1) G.brille = bunt([-1, 1].flatMap(s => [[L.brille === 4 ? new T.TorusGeometry(.036, .0034, 6, 4).rotateZ(PI / 4).scale(1.1, .82, 1) : new T.TorusGeometry(.0275, .0028, 6, 22), L.brille === 4 ? 0x5a2320 : 0x2a2320, s * EX, 0, .0, 0, s * .12], [schnur([[s * .07, .004, 0], [s * .1, .006, -.045], [s * .122, .004, -.135]], .0026, 8), 0x2a2320]]).concat([[cyl(.0026, .0026, .034, 5), 0x2a2320, 0, .006, .001, 0, 0, PI / 2]], L.brille === 3 ? [-1, 1].map(s => [sph(1, 16, 10), 0x14181d, s * EX, 0, 0, 0, s * .12, 0, .0275, .0275, .004]) : []));
     G.vb = VB; menschGeo.set(key, G); if (menschGeo.size > 24) { const [alt, g] = menschGeo.entries().next().value; menschGeo.delete(alt); Object.values(g).flat().forEach(x => x && x.dispose && x.dispose()); } // selten genutzte Formen freigeben
     return G;
   }
@@ -646,7 +659,7 @@ const FIG = (() => {
     const WZ = werkzeug(r); p.werk = grp(p.body); p.werk.add(WZ.root); p.neck = grp(p.body, 0, .655, 0); p.head = p.neck; add(p.head, G.kopf, M.stoff); p.eyes = grp(p.head, 0, .118, .106); add(p.eyes, G.auge, M.glatt); p.iris = add(p.eyes, G.iris, M.glatt); p.lid = add(p.eyes, G.lid, M.stoff); if (G.brille) add(p.eyes, G.brille, M.glatt, 0, 0, .031);
     p.brow = [-1, 1].map(s => add(p.head, G.braue, M.stoff, s * .044, .152, .123)); p.mouth = add(p.head, G.mund, M.stoff, 0, .04, G.vb ? .1385 : .1295); if (G.zopf) { p.tail = grp(p.head, 0, G.zopfY, G.zopfZ); add(p.tail, G.zopf, M.stoff); }
     root.traverse(o => { if (o.isMesh && (o.material === M.kegel || o.parent === p.eyes || o === p.lens)) o.castShadow = false; });
-    let wh = 0, wk = 0, lt = null, d = 0, k = 0, li = 0, sch = .8, px = 0, pz = 0, ps = 0, dx = 0, dz = 1, sw = 0, sv = 0; const zu = (a, b, u) => a + (b - a) * u;
+    let hu = 0, wh = 0, wk = 0, lt = null, d = 0, k = 0, li = 0, sch = .8, px = 0, pz = 0, ps = 0, dx = 0, dz = 1, sw = 0, sv = 0; const zu = (a, b, u) => a + (b - a) * u;
     // Bein auf den Knöchelpunkt rechnen (z vor, y hoch, ab Boden), pit = Neigung der Hüfte, fw = Neigung des Fußes
     const bein = (l, hy, pit, x, y, z, fw) => {
       const ox = -.02, hY = hy + ox * C(pit), hZ = ox * S(pit), vy = y - hY, vz = z - hZ, D = Math.max(.12, Math.min(L1 + L2 - .002, Math.hypot(vy, vz, x))), al = Math.acos((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D)), kn = PI - Math.acos((L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2)), th = Math.atan2(-vz, -vy) - al;
@@ -654,13 +667,13 @@ const FIG = (() => {
     };
     return { root, p, h: 1.8, face: 1.63, rolle: r, anim(t, o) {
       let dt = lt === null ? 1 : t - lt; lt = t; if (dt < 0 || dt > .4) dt = 1; const e = Math.min(1, dt * 9), w = clampT(o.move), sc = o.scare || 0, al = Math.max(o.alert || 0, sc);
-      d += ((o.down ? 1 : 0) - d) * Math.min(1, dt * 6); k += ((o.crouch && !o.down ? 1 : 0) - k) * e; li += ((o.light && !o.down ? 1 : 0) - li) * e;
+      d += ((o.down ? 1 : 0) - d) * Math.min(1, dt * 6); k += ((o.crouch && !o.down ? 1 : 0) - k) * e; li += ((o.light && !o.down ? 1 : 0) - li) * e; hu += ((o.hurt && !o.down ? 1 : 0) - hu) * e;
       // Schrittlänge und Laufrichtung aus der echten Bewegung, damit der Standfuß nicht gleitet
       const q = root.position, mx = q.x - px, mz = q.z - pz, ds = o.step - ps, m = Math.hypot(mx, mz), ry = root.rotation.y; px = q.x; pz = q.z; ps = o.step;
       if (m > .002 && m < 1 && ds > .002) { sch += (Math.max(.5, Math.min(1.1, m / ds)) - sch) * Math.min(1, dt * 6); dx += ((mx * C(ry) - mz * S(ry)) / m - dx) * e; dz += ((mx * S(ry) + mz * C(ry)) / m - dz) * e; } else if (m < 1e-5) { dx -= dx * e; dz += (1 - dz) * e; sch += (.8 - sch) * e; }
       const st = Math.min(1, .8 / sch), A = sch * st / 2 * w, renn = weich(.88, 1.02, sch) * w, kopfruck = S(t * 23) * .02 * al, atem = S(t * (1.5 + al * 3));
       const hoehe = zu(zu(HOCH - .012 + atem * .002, HOCH - .092 - .02 * renn + .018 * C((o.step) * PI * 2) * w, w), .5 + .012 * C(o.step * PI * 2) * w, k), hy = zu(hoehe, .18, d), pit = zu(.03 * w + .1 * renn + k * .3 - sc * .08, -1.42, d);
-      p.hip.position.y = hy; p.hip.rotation.x = pit; const fz = [0, 0];
+      p.hip.position.y = hy; p.hip.rotation.x = pit; /* pit, hy bleiben für die Beine gleich */ const fz = [0, 0];
       p.legs.forEach((l, i) => {
         const f = ((o.step - .5 - (i ? 0 : 1)) % 2 + 2) % 2; let z, wi, he = 0, u = f / st;
         if (f < st) { z = A - 2 * A * u; wi = u < .16 ? -.34 * (1 - u / .16) : u > .6 ? .62 * weich(.6, 1.1, u) * 1.2 : 0; } else { u = (f - st) / (2 - st); const g = u * u * (3 - 2 * u); z = -A + 2 * A * g; wi = zu(.65, -.34, weich(.1, .95, u)) + .35 * S(PI * u) * (1 - u); he = (.075 + .1 * renn) * S(PI * u); }
@@ -670,11 +683,12 @@ const FIG = (() => {
         const dy = i ? .092 : .125, dzz = i ? .46 + .02 * S(t * 1.7) : .795, dw = i ? 0 : -1.25; bein(l, hy, pit, zu(xx, l.s * .05, d), zu(yy, dy, d), zu(zz, dzz, d), zu(wi, dw, d)); l.f.rotation.y = l.s * .12 * (1 - w);
       });
       // Oberkörper dreht gegen das Becken, Arme schwingen gegen die Beine
-      const tw = (fz[1] - fz[0]) * .28; p.hip.rotation.y = -tw * .35 * (1 - d); p.body.rotation.y = tw * .9; p.body.rotation.x = k * .14 + .012 * atem + d * .1 - sc * .1; const RX = pit + p.body.rotation.x, [a0, a1] = p.arms;
+      const tw = (fz[1] - fz[0]) * .28; p.hip.rotation.y = -tw * .35 * (1 - d); p.body.rotation.y = tw * .9; p.body.rotation.x = k * .14 + .012 * atem + d * .1 - sc * .1 + hu * (.16 + .05 * w * S(o.step * PI)); p.body.rotation.z = hu * .06; const RX = pit + p.body.rotation.x, [a0, a1] = p.arms;
       const s0 = fz[1] * -1.5 * (1 - k * .5), s1 = fz[0] * -1.5 * (1 - k * .5), hoch = sc * (1 - d);
       a0.a.rotation.x = zu(zu(s0 + .06 - k * .3 - renn * .1, -.62 - RX * .8 + S(t * .9) * .02, li), .1, d) - hoch * .5; a0.a.rotation.z = zu(-.13, -.05, li) - d * .28; a0.b.rotation.x = zu(zu(-.22 - renn * .9 - w * .15, -.72, li), -.34, d) - hoch * .5;
       a0.h.rotation.x = zu(0, -PI / 2 - RX - a0.a.rotation.x - a0.b.rotation.x + atem * .01, li); a0.h.rotation.z = zu(.02, .05 + S(t * .7) * .03 * (1 - al), li);
       a1.a.rotation.x = zu(s1 + .05 - k * .55 - renn * .1, -1.75 + S(t * 3) * .16, d) - hoch * 1.7; a1.a.rotation.z = .13 + d * .2 + S(t * 3 + 1) * .12 * d - hoch * .35; a1.b.rotation.x = zu(-.24 - renn * .9 - w * .15 - k * .5, -.35 + S(t * 3 - .6) * .25, d) - hoch * 1.35; a1.h.rotation.x = d * -.25 - hoch * .5;
+      { const b = hu * (1 - hoch) * (1 - .4 * renn); a1.a.rotation.x = zu(a1.a.rotation.x, -.42, b); a1.a.rotation.y = -.95 * b; a1.a.rotation.z = zu(a1.a.rotation.z, .3, b); a1.b.rotation.x = zu(a1.b.rotation.x, -1.45, b); } // verletzt: Hand auf den Bauch
       // Werkzeug: hand 1 = Lampe, 2 = Werkzeug in der Hand, 3 = vor dem Gesicht, 4 = aufkurbeln
       const hd = d > .5 ? 0 : o.hand; wh += ((hd === 3 ? 1 : 0) - wh) * e; wk += ((hd === 4 ? 1 : hd === 2 ? .6 : 0) - wk) * e; const wb = Math.max(wh, wk); p.torch.visible = hd === undefined || hd === 1; p.werk.visible = r === 'blitz' || wb > .15;
       p.werk.position.set(0, zu(zu(.265, .2, wk), .7, wh), zu(zu(.188, .37, wk), .36, wh)); p.werk.rotation.x = -.5 * wk * (1 - wh); if (hd === 4) WZ.kurbel.rotation.y = t * 9;

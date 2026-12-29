@@ -274,7 +274,7 @@
 .sh-c-c-x-spuk{background-image:linear-gradient(90deg,#ff8a1f,#b57cff,#ffd9a0,#ff8a1f);animation:shText 4.5s linear infinite}
 .sh-c-c-x-meer{background-image:linear-gradient(90deg,#35c9e8,#fff,#7ff0ff,#35c9e8);animation:shText 5s linear infinite}
 .sh-c-c-x-fruehling{background-image:linear-gradient(90deg,#9be37a,#ffd6f0,#fff59d,#9be37a);animation:shText 5s linear infinite}
-.sh-prev{position:sticky;top:-14px;z-index:5;background-color:#12151d;background-image:linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05));box-shadow:0 8px 14px -6px rgba(0,0,0,.6);display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:12px;border:1px dashed rgba(255,179,71,.5)}
+.sh-prev.hell{background-color:#e9edf5;background-image:none;color:#1a1f2b}.sh-prev.hell .sh-go.alt{color:#1a1f2b;background:rgba(0,0,0,.07);border-color:rgba(0,0,0,.25)}.sh-prev.hell small{color:#4b5568}.sh-prev .sh-ti{font:700 11px Inter,sans-serif;padding:1px 7px;border-radius:8px;border:1px solid rgba(128,128,128,.5)}.sh-pr1{display:flex;align-items:center;gap:12px;width:100%}.sh-pr2{display:flex;flex-wrap:wrap;gap:6px;width:100%}.sh-pr2 .sh-go{width:auto;padding:6px 10px;font-size:12px}.sh-kc{display:inline-flex;gap:2px}.sh-pp{width:100%;font-size:13px}.sh-pp .ok{color:#3ddc97;font-weight:800}.sh-pp .no{color:#ff8a7a;font-weight:800}.sh-pp .mut{color:#8d96a8;font-size:12px}.sh-prev{flex-wrap:wrap;position:sticky;top:-14px;z-index:5;background-color:#12151d;background-image:linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05));box-shadow:0 8px 14px -6px rgba(0,0,0,.6);display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:12px;border:1px dashed rgba(255,179,71,.5)}
 .sh-prev .nm{font:800 18px Inter,system-ui,sans-serif}.sh-prev small{display:block;color:#8d96a8;font-size:12px;margin-top:2px}
 .sh-deal{display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:linear-gradient(135deg,rgba(229,72,77,.22),rgba(255,179,71,.12));border:1px solid rgba(255,120,90,.5);font-size:14px}
 .sh-it .old{text-decoration:line-through;color:#8d96a8;font-size:12px}.sh-tag{font-size:11px;font-weight:800;padding:1px 7px;border-radius:8px;background:#e5484d;color:#fff}.sh-evt{font-size:11px;font-weight:800;color:#8fdcff}
@@ -354,7 +354,7 @@
     if (w.kat === "farbe") return `<span class="sh-c-${w.id}">${esc(L("Dein Name", "Your name"))}</span>`;
     return `<span style="padding:2px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.25);font-size:13px">${esc(name(w))}</span>`;
   }
-  let probe = {};
+  let probe = {}, zeigVorher = false, hell = false;
   function itemHtml(w, s) {
     const hat = frei(s, w), an = w.kat === "bild" ? (window.GlutwerkProfil && GlutwerkProfil.getAvatar() === w.avId) : s.eq[w.kat] === w.id, pr = preisVon(w), halb = pr !== w.preis;
     let knopf;
@@ -368,15 +368,35 @@
     const ev = w.event ? `<span class="sh-evt">${EV[w.event].ico} ${esc(L(EV[w.event].de, EV[w.event].en))}</span>` : "";
     return `<div class="sh-it${an ? " on" : ""}"><div class="sh-pv">${vorschau(w)}</div>${ev}${w.kat === "titel" ? "" : `<b>${esc(name(w))}</b>`}${halb ? `<span><span class="sh-tag">−50%</span> <span class="old">🔥 ${zahl(w.preis)}</span></span>` : ""}${!w.preis ? `<small>${esc(w.sammler ? L("Belohnung fürs Sammeln", "Reward for collecting") : (w.erfolge || w.legendaer) ? L("Für schwere Erfolge", "For hard achievements") : L("Nur als Level-Belohnung", "Level reward only"))}</small>` : ""}${knopf}${probeBtn}</div>`;
   }
+  /* Gespeicherte Anprobe-Kombis (bis zu 3, nur Kürzel, auch ohne Kauf), Preis der Anprobe */
+  const KOMBI_MAX = 3;
+  const kombis = () => { const k = st().kombis; return Array.isArray(k) ? k.filter(x => x && typeof x === "object").slice(0, KOMBI_MAX) : []; };
+  function kombiSpeichern() {
+    const k = {}; ["bild", "rahmen", "farbe", "titel"].forEach(c => { if (probe[c] && ware(probe[c])) k[c] = probe[c]; });
+    if (!Object.keys(k).length) return;
+    const s = st(), l = kombis(); l.push(k); s.kombis = l.slice(-KOMBI_MAX); save(s);
+  }
+  function kombiLaden(n) { const k = kombis()[n]; if (!k) return; probe = {}; Object.keys(k).forEach(c => { if (ware(k[c])) probe[c] = k[c]; }); zeigVorher = false; }
+  function kombiLoeschen(n) { const s = st(), l = kombis(); l.splice(n, 1); s.kombis = l; save(s); }
+  function probePreis() {
+    const s = st(); let sum = 0, n = 0, nicht = 0;
+    Object.keys(probe).forEach(c => { const w = ware(probe[c]); if (!w || frei(s, w)) return; if (w.preis > 0 && evAktiv(w)) { sum += preisVon(w); n++; } else nicht++; });
+    return { sum, n, nicht };
+  }
   function vorschauBox() {
     const s = st(), P = window.GlutwerkProfil, e = Object.assign({}, s.eq);
-    ["rahmen", "farbe", "titel"].forEach(k => { if (probe[k]) e[k] = probe[k]; });
+    const an = Object.keys(probe).length, zeigeProbe = an && !zeigVorher;
+    if (zeigeProbe) ["rahmen", "farbe", "titel"].forEach(k => { if (probe[k]) e[k] = probe[k]; });
     const n = (P && P.getName && P.getName()) || L("Dein Name", "Your name");
-    const pb = probe.bild && ware(probe.bild);
+    const pb = zeigeProbe && probe.bild && ware(probe.bild);
     const av = P ? P.avatarHTML(pb ? pb.avId : P.getAvatar(), 48, e.rahmen ? "sh-f-" + e.rahmen : "") : "";
     const ti = e.titel && ware(e.titel);
-    const an = Object.keys(probe).length;
-    return `<div class="sh-prev">${av}<div style="flex:1;min-width:0"><span class="nm${e.farbe ? " sh-c-" + e.farbe : ""}">${esc(n)}</span>${ti ? ` <span style="font:700 11px Inter,sans-serif;padding:1px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.25)">${esc(name(ti))}</span>` : ""}<small>${esc(an ? L("Vorschau: So sähst du aus.", "Preview: this is how you'd look.") : L("Tippe bei einem Stück auf „Anprobieren“, um es an dir zu sehen.", "Tap “Try on” on any item to see it on you."))}</small></div>${an ? `<button class="sh-go alt" style="width:auto;padding:8px 12px" data-tryoff="1">${esc(L("Zurücksetzen", "Reset"))}</button>` : ""}</div>`;
+    const pp = probePreis(), hat = glutGet();
+    const preisZeile = an && (pp.n || pp.nicht) ? `<div class="sh-pp">${pp.n ? `🔥 ${esc(L("Zusammen", "Total"))}: <b>${pp.sum.toLocaleString(LANGNOW === "en" ? "en-US" : "de-DE")}</b> · ${hat >= pp.sum ? `<span class="ok">✓ ${esc(L("reicht", "enough"))}</span>` : `<span class="no">${esc(L("dir fehlen", "you need"))} ${(pp.sum - hat).toLocaleString(LANGNOW === "en" ? "en-US" : "de-DE")}</span>`}` : ""}${pp.nicht ? ` <span class="mut">${esc(L(`(${pp.nicht} nur als Belohnung/Erfolg)`, `(${pp.nicht} reward/achievement only)`))}</span>` : ""}</div>` : "";
+    const kl = kombis();
+    const chips = kl.map((k, i) => `<span class="sh-kc"><button class="sh-go alt" data-kload="${i}">📌 ${esc(L("Kombi", "Set"))} ${i + 1}</button><button class="sh-go alt" data-kdel="${i}" aria-label="${esc(L("Kombi löschen", "Delete set"))}">✕</button></span>`).join("");
+    const knoepfe = `${an ? `<button class="sh-go alt" data-vorher="1">${esc(zeigVorher ? L("↔ Nachher", "↔ After") : L("↔ Vorher", "↔ Before"))}</button>` : ""}<button class="sh-go alt" data-hell="1" title="${esc(L("Hintergrund hell/dunkel", "Light/dark background"))}">${hell ? "🌙" : "☀️"}</button>${an && kl.length < KOMBI_MAX ? `<button class="sh-go alt" data-ksave="1">💾 ${esc(L("Kombi speichern", "Save set"))}</button>` : ""}${an ? `<button class="sh-go alt" data-tryoff="1">${esc(L("Zurücksetzen", "Reset"))}</button>` : ""}`;
+    return `<div class="sh-prev${hell ? " hell" : ""}"><div class="sh-pr1">${av}<div style="flex:1;min-width:0"><span class="nm${e.farbe ? " sh-c-" + e.farbe : ""}">${esc(n)}</span>${ti ? ` <span class="sh-ti">${esc(name(ti))}</span>` : ""}<small>${esc(an ? (zeigVorher ? L("Vorher: So siehst du jetzt aus.", "Before: this is how you look now.") : L("Nachher: So sähst du aus.", "After: this is how you'd look.")) : L("Tippe bei einem Stück auf „Anprobieren“, um es an dir zu sehen.", "Tap “Try on” on any item to see it on you."))}</small></div></div>${preisZeile}<div class="sh-pr2">${knoepfe}${chips}</div></div>`;
   }
   function shopHtml() {
     const s = st(), w = wochenAngebot(), aw = ware(w.id);
@@ -449,10 +469,15 @@
       const t = e.target.closest("button"); if (!t || t.disabled) return;
       if (t.dataset.t) { tab = t.dataset.t; arm = null; render(); return; }
       if (t.dataset.buy) { if (arm === t.dataset.buy) { arm = null; kaufen(t.dataset.buy); } else { arm = t.dataset.buy; render(); } return; }
-      if (t.dataset.try) { const w = ware(t.dataset.try); if (probe[w.kat] === w.id) delete probe[w.kat]; else probe[w.kat] = w.id; render(); return; }
+      if (t.dataset.try) { const w = ware(t.dataset.try); if (probe[w.kat] === w.id) delete probe[w.kat]; else probe[w.kat] = w.id; zeigVorher = false; render(); return; }
       if (t.dataset.zufall) { zufall(); return; }
       if (t.dataset.nackt) { const s = st(); s.eq = {}; save(s); wende(); sync(); event(); return; }
-      if (t.dataset.tryoff) { probe = {}; render(); return; }
+      if (t.dataset.tryoff) { probe = {}; zeigVorher = false; render(); return; }
+      if (t.dataset.vorher) { zeigVorher = !zeigVorher; render(); return; }
+      if (t.dataset.hell) { hell = !hell; render(); return; }
+      if (t.dataset.ksave) { kombiSpeichern(); render(); return; }
+      if (t.dataset.kload) { kombiLaden(+t.dataset.kload); render(); return; }
+      if (t.dataset.kdel) { kombiLoeschen(+t.dataset.kdel); render(); return; }
       if (t.dataset.eq) { ausruesten(t.dataset.eq); return; }
       if (t.dataset.claim) abholen(+t.dataset.claim);
     });

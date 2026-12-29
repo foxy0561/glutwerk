@@ -5447,9 +5447,72 @@ function drawScare(){
   if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade*0.85})`;ctx.fillRect(0,0,W,H);}
   drawNoise(0.08+Math.random()*0.14);ctx.drawImage(vig,0,0);
 }
+// ================= H16: Game-Over-Bild je Figur =================
+// Hinter dem Text bleibt eine stille Spur der Figur liegen (nur Optik/Ton, alles zeitbasiert über sceneT):
+// Otto: ein Trommelschlegel fällt ins Bild, springt zweimal auf und bleibt liegen. Eula: eine Feder segelt langsam zu Boden.
+// Kasimir: Wasser tropft in eine wachsende Pfütze, die ab und zu zwei grüne Augen spiegelt. Motte: Flügelstaub kreist
+// langsam, eine kleine Motte zieht ihre Runden. Fidel: der Vorhang ist zu, unter dem Saum rutscht eine Spielkarte hervor.
+const OV_BODEN=672,OV_G=4700;
+// Schlegel: fällt ab 0,55 s von oben, Aufprall bei OV_BODEN, zwei kleinere Sprünge (je 30 % Tempo)
+const OV_HITS=(()=>{const h=[],t0=0.55,d=OV_BODEN+80;let t=t0+Math.sqrt(2*d/OV_G),v=Math.sqrt(2*OV_G*d);h.push(t);for(let i=0;i<2;i++){v*=0.3;t+=2*v/OV_G;h.push(t);}return h;})();
+function ovSchlegelY(t){if(t<0.55)return null;const h=OV_HITS;if(t<h[0]){const u=t-0.55;return -80+OV_G*u*u/2;}
+  let v=Math.sqrt(2*OV_G*(OV_BODEN+80));for(let i=0;i<h.length-1;i++){v*=0.3;if(t<h[i+1]){const u=t-h[i];return OV_BODEN-(v*u-OV_G*u*u/2);}}return OV_BODEN;}
+let OVV=null;   // Vorhang für Fidel, einmal gemalt
+function ovVorhang(){if(OVV)return OVV;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  for(let i=0;i<W;i+=4){const s=0.5+0.5*Math.sin(i/46+Math.sin(i/130)*1.6),r=40+s*70|0;x.fillStyle=`rgb(${r},${r*0.12|0},${r*0.16|0})`;x.fillRect(i,0,4,H);}
+  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.75)');g.addColorStop(0.55,'rgba(0,0,0,.25)');g.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#000';x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=8)x.lineTo(i,660+Math.sin(i/46+Math.sin(i/130)*1.6)*6);x.lineTo(W,H);x.closePath();x.fill();   // Saum, darunter Boden
+  g=x.createLinearGradient(0,660,0,H);g.addColorStop(0,'rgba(60,36,30,.5)');g.addColorStop(1,'rgba(20,12,10,.2)');x.fillStyle=g;x.fillRect(0,662,W,H-662);
+  return OVV=c;}
+function ovBoden(cx,c){const g=ctx.createLinearGradient(0,600,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(${c},.16)`);ctx.fillStyle=g;ctx.fillRect(0,600,W,H-600);
+  const r=ctx.createRadialGradient(cx,OV_BODEN+10,4,cx,OV_BODEN+10,260);r.addColorStop(0,`rgba(${c},.22)`);r.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=r;ctx.fillRect(cx-260,560,520,H-560);}
+function ovFeder(x,y,a,k){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=k;
+  ctx.fillStyle='#7d7189';ctx.beginPath();ctx.moveTo(0,-48);ctx.quadraticCurveTo(17,-22,11,14);ctx.quadraticCurveTo(6,32,0,40);ctx.quadraticCurveTo(-13,18,-12,-4);ctx.quadraticCurveTo(-10,-30,0,-48);ctx.fill();
+  ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(12,-6);ctx.lineTo(4,-2);ctx.lineTo(12,2);ctx.fill();   // Kerbe in der Fahne
+  ctx.strokeStyle='rgba(205,195,220,.55)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-1,-46);ctx.quadraticCurveTo(-11,-26,-11,-4);ctx.stroke();
+  ctx.strokeStyle='rgba(40,32,48,.7)';ctx.lineWidth=0.9;for(let i=-36;i<30;i+=7){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(i<0?10:7,i-7);ctx.moveTo(0,i);ctx.lineTo(-10,i-6);ctx.stroke();}
+  ctx.strokeStyle='#d8cfe2';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(0,-48);ctx.quadraticCurveTo(2,0,0,58);ctx.stroke();   // Kiel
+  ctx.restore();}
+function ovMotte(x,y,s,f,a){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.globalAlpha=a;ctx.fillStyle='#4a4152';const w=0.35+0.65*Math.abs(Math.sin(f));
+  ctx.save();ctx.scale(1,w);ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-16,-18,-24,-4);ctx.quadraticCurveTo(-14,8,0,0);ctx.quadraticCurveTo(14,8,24,-4);ctx.quadraticCurveTo(16,-18,0,0);ctx.fill();ctx.restore();
+  ell(0,0,2.5,7);ctx.fillStyle='rgba(255,220,150,.9)';ell(-1.6,-6,1.1,1.1);ell(1.6,-6,1.1,1.1);ctx.restore();}
+function overRelikt(){const t=sceneT,w=scareWho,in_=clamp((t-0.35)/0.8,0,1);if(in_<=0)return;X=ctx;ctx.save();ctx.globalAlpha=in_;
+  if(w==='otto'){ovBoden(470,'150,110,70');const y=ovSchlegelY(t);if(y!==null){const fl=t<OV_HITS[0],ang=fl?t*9:t<OV_HITS[2]?-0.22+Math.sin((t-OV_HITS[0])*30)*0.12*(OV_HITS[2]-t):-0.22,
+      roll=t>OV_HITS[2]?Math.min(1,(t-OV_HITS[2])/0.9):0,x=470+Math.sin(roll*Math.PI/2)*26,hgt=OV_BODEN-y;
+      ctx.fillStyle=`rgba(0,0,0,${clamp(0.55-hgt/700,0.05,0.55)})`;ell(x,OV_BODEN+12,70-Math.min(40,hgt/12),7);
+      ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.lineCap='round';ctx.strokeStyle='#6a4529';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-58,0);ctx.lineTo(66,0);ctx.stroke();
+      ctx.strokeStyle='rgba(220,180,130,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-50,-2.5);ctx.lineTo(60,-2.5);ctx.stroke();
+      ctx.fillStyle='#b99569';ell(-66,0,11,10);ctx.fillStyle='rgba(255,235,200,.35)';ell(-69,-4,4,3);ctx.restore();}}
+  else if(w==='eula'){ovBoden(790,'150,130,170');const u=Math.max(0,t-0.6),y=-40+u*118,land=y>=OV_BODEN-6;
+    if(land){const lt=(OV_BODEN-6+40)/118+0.6,lx=790+Math.sin(lt*1.6)*70;ctx.fillStyle='rgba(0,0,0,.4)';ell(lx,OV_BODEN+8,46,5);ovFeder(lx,OV_BODEN-4,1.42,1);}
+    else{const x=790+Math.sin(t*1.6)*70,a=Math.cos(t*1.6)*0.6+0.3*Math.sin(t*0.7);ovFeder(x,y,a,1);}}
+  else if(w==='kasi'){ovBoden(905,'90,150,130');const P=1.25,t0=0.7,n=Math.max(0,Math.floor((t-t0)/P)+1),pr=Math.min(8,n)*9+38;
+    ctx.fillStyle='rgba(38,84,80,.85)';ell(905,OV_BODEN+12,pr,pr*0.2);ctx.fillStyle='rgba(150,220,210,.22)';ell(905-pr*0.3,OV_BODEN+8,pr*0.35,pr*0.05);
+    if(t>2.6){const bl=hash(Math.floor(t*1.3)+91)<0.18?0.1:1,a=(0.5+0.2*Math.sin(t*2.1))*bl;ctx.fillStyle=`rgba(110,255,150,${a})`;ell(888,OV_BODEN+12,3.4,1.3);ell(922,OV_BODEN+12,3.4,1.3);}   // Spiegelung: zwei Augen
+    for(let i=Math.max(0,n-3);i<n;i++){const s=t-t0-i*P;if(s<0)continue;
+      if(s<0.45){const u=s/0.45;ctx.fillStyle='rgba(170,230,220,.8)';ell(905,-10+u*u*(OV_BODEN+20),2.6,5.5);}
+      else{const r=(s-0.45),k=Math.max(0,1-r);if(k>0){ctx.strokeStyle=`rgba(150,220,210,${0.5*k})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(905,OV_BODEN+12,10+r*80,2+r*15,0,0,Math.PI*2);ctx.stroke();
+        if(r<0.25){ctx.fillStyle=`rgba(170,230,220,${0.8*(1-r*4)})`;for(let j=0;j<4;j++)ell(905+(j-1.5)*12*(1+r*6),OV_BODEN+6-Math.sin(r*12)*12*(j%2?1:0.7),1.6,1.6);}}}}}
+  else if(w==='motte'){const c=ctx.createRadialGradient(640,470,4,640,470,300);c.addColorStop(0,'rgba(255,220,160,.07)');c.addColorStop(1,'rgba(255,220,160,0)');ctx.fillStyle=c;ctx.fillRect(340,170,600,600);
+    ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<70;i++){const r=50+hash(i+300)*300,sp=(0.35+hash(i+301)*0.3)*(140/r),a=hash(i+302)*6.28+t*sp,
+      y=470+Math.sin(a)*r*0.32+Math.min(60,t*5)*hash(i+303),tw=0.35+0.65*Math.abs(Math.sin(t*2.4+i));ctx.fillStyle=`rgba(255,238,190,${0.32*tw})`;ell(640+Math.cos(a)*r,y,1.3+hash(i)*1.2,1.3+hash(i)*1.2);}ctx.restore();
+    const ma=t*0.55,mr=300;ovMotte(640+Math.cos(ma)*mr,470+Math.sin(ma)*mr*0.32-10,1.2+0.25*Math.sin(ma),t*22,0.85);}
+  else if(w==='fidel'){ctx.globalAlpha=in_*0.55;ctx.drawImage(ovVorhang(),0,0);ctx.globalAlpha=in_;const u=clamp((t-1.4)/1.1,0,1);
+    if(u>0){const e=1-Math.pow(1-u,3),q=1.25;ctx.save();ctx.translate(720+e*36,664+e*34);ctx.scale(1,0.5);ctx.rotate(-0.3+e*0.42);
+      ctx.fillStyle='#d9cfb8';ctx.fillRect(-15*q,-21*q,30*q,42*q);ctx.strokeStyle='rgba(70,45,25,.55)';ctx.lineWidth=1.5;ctx.strokeRect(-12.5*q,-18.5*q,25*q,37*q);
+      ctx.fillStyle='#1c1620';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`bold ${22*q|0}px Georgia,serif`;ctx.fillText('A',0,-7*q);ctx.font=`${17*q|0}px serif`;ctx.fillText('♠',0,11*q);ctx.restore();
+      ctx.fillStyle='rgba(0,0,0,.9)';ctx.beginPath();ctx.moveTo(660,H);for(let i=660;i<=800;i+=8)ctx.lineTo(i,660+Math.sin(i/46+Math.sin(i/130)*1.6)*6);ctx.lineTo(800,H);ctx.closePath();ctx.globalAlpha=in_*clamp(1-e*1.6,0,1);ctx.fill();}}   // anfangs steckt die Karte noch unter dem Saum
+  ctx.restore();}
+function overTick(){const t=sceneT,w=scareWho,f=G.of||(G.of={}),at=(k,tt,fn)=>{if(t>=tt&&!f[k]){f[k]=1;fn();}};
+  if(w==='otto')OV_HITS.forEach((h,i)=>at('h'+i,h,()=>{const g=[0.16,0.07,0.035][i];tone(420-i*20,0.07,{type:'triangle',gain:g});noise(0.04,{freq:2400,q:1.5,gain:g*0.7});}));
+  if(w==='otto')at('r',OV_HITS[2]+0.05,()=>{for(let i=0;i<5;i++)noise(0.03,{freq:1800,q:2,gain:0.02*(1-i/5),when:i*0.16});});   // rollt aus
+  if(w==='eula')at('f',0.7,()=>noise(1.2,{freq:900,q:0.6,gain:0.015,attack:0.4}));
+  if(w==='kasi'){const n=Math.floor((t-0.7-0.45)/1.25);if(t>1.15&&n!==f.n&&n<6){f.n=n;const q=rnd(1000,1400);tone(q,0.09,{type:'sine',gain:0.05,slide:q*1.9});tone(q*0.6,0.18,{type:'sine',gain:0.02,when:0.05});}}
+  if(w==='motte')at('m',0.6,()=>{for(let i=0;i<6;i++)noise(0.05,{freq:600,q:0.8,gain:0.02,when:i*0.09});});
+  if(w==='fidel')at('k',1.4,()=>noise(0.5,{freq:3200,q:0.7,gain:0.035,attack:0.1}));}
 const OVER_BTNS=IS_TOUCH?[{t:'Nochmal',x:390,y:530,w:240,h:72},{t:'Menü',x:650,y:530,w:240,h:72}]:[{t:'Nochmal',x:440,y:540,w:180,h:50},{t:'Menü',x:660,y:540,w:180,h:50}];
 function drawOver(){
-  X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  X=ctx;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);overRelikt();   // H16
   if(hash(Math.floor(T*24)+7)<0.06){ctx.save();ctx.globalAlpha=0.25;const hy=headY(scareWho);renderAnim(ctx,scareWho,640,360+hy*2.4,2.4,{hollow:true});renderEyes(ctx,scareWho,640,360+hy*2.4,2.4);ctx.restore();}
   drawNoise(Math.max(0.15,1-sceneT));
   if(sceneT>0.8){txt('GAME OVER',640,260,72,'#d22','center');txt(NAMES[scareWho]+' hat dich erwischt.',640,IS_TOUCH?328:340,IS_TOUCH?30:24,'#bbb','center');
@@ -5656,7 +5719,8 @@ function update(dt){
     if(sceneT>0.75&&!G.foxScreamed){G.foxScreamed=true;SFX.scream();noise(0.35,{freq:1400,q:0.7,gain:0.25});for(let i=0;i<6;i++)noise(0.08,{freq:4000,q:2,gain:0.2,when:i*0.07});}}
   else if(scene==='scare'&&scareWho!=='fidel'&&sceneT<=(SCARE_DUR[scareWho]||1.4)){if(G)scareTick();}
   else if(scene==='win'&&G&&sceneT<7)winTick();
-  else if(scene==='scare'&&sceneT>(scareWho==='fidel'?1.4:(SCARE_DUR[scareWho]||1.4))){scene='over';sceneT=0;}
+  else if(scene==='scare'&&sceneT>(scareWho==='fidel'?1.4:(SCARE_DUR[scareWho]||1.4))){scene='over';sceneT=0;if(G)G.of={};}
+  else if(scene==='over'&&G&&sceneT<9)overTick();   // H16
 }
 function draw(){
   X=ctx;ctx.setTransform(1,0,0,1,0,0);

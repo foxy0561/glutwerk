@@ -236,9 +236,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-29T10:45:03+01:00",
+   "last": "2026-12-29T12:15:32+01:00",
    "n14": 57,
    "items": [
+    {
+     "d": "2026-12-29",
+     "t": "Jede Figur hinterlässt jetzt auf dem Game-Over-Bildschirm eine eigene Spur – Trommelschlegel, Feder, Pfütze, Flügelstaub oder Spielkarte",
+     "en": "Moonlight Theater: Each animatronic now leaves its own trace on the game over screen – drumstick, feather, puddle, wing dust or playing card"
+    },
     {
      "d": "2026-12-29",
      "t": "Henriks Sturmlaterne steht jetzt im Büro, im Winter schneit es im Menü (an Silvester mit kleinem Feuerwerk)",
@@ -293,11 +298,6 @@
      "d": "2026-12-26",
      "t": "Neue Statistik-Seite (📊 auf der Animatronics-Seite) – wer dich wie oft erwischt hat, überlebte Nächte, Spielzeit, beste Custom Night; zwei neue Erfolge; Game-Over-Tipp auf dem Handy größer",
      "en": "Moonlight Theater: New stats page (📊 on the Animatronics page) – who caught you how often, nights survived, play time, best Custom Night; two new achievements; Game Over tip bigger on phones"
-    },
-    {
-     "d": "2026-12-26",
-     "t": "Um 6 Uhr geht im Büro der Morgen auf – Flurlichter springen an, warmes Licht und Staub in den Strahlen, Vögel zwitschern",
-     "en": "Moonlight Theater: At 6 AM morning comes to the office – hallway lights flicker on, warm light and dust in the beams, birds chirp"
     }
    ]
   },
@@ -437,5 +437,5 @@
    ]
   }
  },
- "stand": "2026-12-29T09:45+00:00"
+ "stand": "2026-12-29T11:15+00:00"
 }

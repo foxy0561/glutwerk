@@ -334,9 +334,14 @@
    ]
   },
   "glutwerk/": {
-   "last": "2026-12-29T23:53:25+01:00",
-   "n14": 26,
+   "last": "2026-12-29T23:58:20+01:00",
+   "n14": 27,
    "items": [
+    {
+     "d": "2026-12-29",
+     "t": "Shop-Anprobe mit Vorher/Nachher, Hell/Dunkel, Preis-Summe und gespeicherten Kombis",
+     "en": "Shop try-on: before/after, light/dark, total price and saved sets"
+    },
     {
      "d": "2026-12-29",
      "t": "Shop-Vorschau bleibt beim Scrollen oben sichtbar",
@@ -386,10 +391,6 @@
     {
      "d": "2026-12-18",
      "t": "Englisch für Drako, Mondschein und Letzter Dreh"
-    },
-    {
-     "d": "2026-12-18",
-     "t": "Englisch für Klarwasser und Ameisenbau"
     }
    ]
   },
@@ -448,5 +449,5 @@
    ]
   }
  },
- "stand": "2026-12-29T22:53+00:00"
+ "stand": "2026-12-29T22:58+00:00"
 }

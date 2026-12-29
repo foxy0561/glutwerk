@@ -1,9 +1,14 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-28T04:20:25+01:00",
+   "last": "2026-12-29T04:20:37+01:00",
    "n14": 16,
    "items": [
+    {
+     "d": "2026-12-29",
+     "t": "Drachenzahn und Raketenwerfer – neue Karten für Drako und Riftward",
+     "en": "Cards: Dragon Fang and Rocket Launcher – new cards for Drako and Riftward"
+    },
     {
      "d": "2026-12-28",
      "t": "Ameisenpuppe und Lagerroboter – zwei neue Wesen für Ameisenbau und Kammerwerk",
@@ -52,10 +57,6 @@
     {
      "d": "2026-12-19",
      "t": "Grafik verbessert beim Drachenkristall (kleines Dreieck links oben entfernt)"
-    },
-    {
-     "d": "2026-12-19",
-     "t": "Ameisensäure, Funkenfuchs"
     }
    ]
   },
@@ -435,5 +436,5 @@
    ]
   }
  },
- "stand": "2026-12-28T19:17+00:00"
+ "stand": "2026-12-29T03:21+00:00"
 }

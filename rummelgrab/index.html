@@ -36,7 +36,7 @@ input[type=text]{user-select:text;-webkit-user-select:text}
 .b.q{background:#1d3738e6}.b.q:hover{background:#2b5152}.b:disabled{opacity:.45;cursor:default}.b.on,.b.on:hover{background:var(--brass);color:#1a130a}
 .scr{position:fixed;inset:0;z-index:20;overflow-y:auto;padding:max(20px,4vh) clamp(18px,5vw,64px);display:flex;flex-direction:column;gap:12px;background:linear-gradient(90deg,#071012f2,#071012a8 55%,#07101200)}
 .scr.full{background:#081214ee}
-.scr>*{width:min(100%,460px)}.scr.wide>*{width:min(100%,900px)}
+.scr>*{width:min(100%,460px);flex-shrink:0}.scr.wide>*{width:min(100%,900px)}
 h1{font:400 clamp(50px,11vw,100px)/.95 Sancreek,serif;margin:0;color:var(--ink);text-shadow:0 4px 0 #6d2118;width:auto!important}
 h2{font:400 38px/1 Sancreek,serif;margin:0}p{margin:0}
 .row{display:flex;flex-wrap:wrap;gap:8px}.row>.b{flex:1 1 auto}
@@ -44,6 +44,11 @@ h2{font:400 38px/1 Sancreek,serif;margin:0}p{margin:0}
 label.o{display:grid;grid-template-columns:140px 1fr;align-items:center;gap:12px;min-height:44px}input[type=range]{width:100%;accent-color:var(--brass);height:44px}
 input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border:2px solid #3f6160;border-radius:6px;font-size:20px}
 .pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px}.pick .b{display:block;font-size:20px;line-height:1.15}.pick small{display:block;font-weight:500;font-size:15px;margin-top:4px}
+.zeile{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:10px;min-height:46px}.zeile>span{font-weight:700}
+.wahl{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;text-align:center;font-weight:600;font-size:20px;background:#1d3738aa;border-radius:6px}.wahl .b{padding:0;text-align:center}
+.farben{display:flex;flex-wrap:wrap;gap:6px}.farben button{width:36px;height:36px;padding:0;border:2px solid #0008;border-radius:50%;cursor:pointer}.farben button.on{outline:3px solid var(--brass);outline-offset:1px}.farben button:focus-visible{outline:3px solid #fff}.farben .auto{border:3px dashed var(--ink)}
+#reiter .b{text-align:center;padding:8px 10px}#eok{position:sticky;bottom:0;z-index:1;box-shadow:0 0 0 6px #071012,0 44px 0 6px #071012}#eform{display:flex;flex-direction:column;gap:8px}
+#los{position:fixed;inset:0;z-index:30;display:grid;place-content:center;text-align:center;pointer-events:none;background:#0006;font:400 44px/1.1 Sancreek,serif;text-shadow:0 4px 0 #6d2118}#los b{font-weight:400;font-size:min(46vw,240px);line-height:1}
 #plist div{padding:5px 0;border-bottom:1px solid #ffffff22;display:flex;justify-content:space-between;gap:10px}
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none}
 #tasks{position:absolute;left:14px;top:12px;font-weight:600;text-shadow:0 1px 4px #000;max-width:52vw}
@@ -69,6 +74,7 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 #load{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg);font:400 48px Sancreek,serif}
 @media(max-height:480px){.scr{padding-block:12px;gap:8px}h1{font-size:46px}#touch button{width:60px;height:60px;font-size:14px}}
 @media(max-width:700px) and (orientation:portrait){#menu{background:linear-gradient(#07101299,#07101200 28%,#07101200 42%,#071012ee 64%)}}
+@media(max-width:700px) and (orientation:portrait){#edit{background:linear-gradient(#071012aa,#07101200 14%,#07101200 40%,#071012ee 56%)}#edit .push{min-height:38vh}}
 @media(max-width:700px) and (orientation:portrait){#bars{left:auto;right:14px;top:62px;transform:none;width:92px}#team{top:98px}#tasks{max-width:66vw}}
 @media(orientation:portrait){.planauf #touch button:not(#tM){visibility:hidden}.planauf #touch #tM{right:14px!important;bottom:14px!important}.planauf #plan{top:47%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -88,13 +94,18 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
   <button id="tR" style="right:18px;bottom:206px">Kurbel</button><button id="tM" style="right:102px;bottom:186px">Plan</button></div>
 <button id="topb" class="b q" hidden>Pause</button>
 <div id="mini" hidden><div><p id="mh"></p><button class="b q" id="mx">Zurück</button></div><canvas id="mc" width="720" height="800"></canvas></div>
-<div id="black"></div>
+<div id="black"></div><div id="los" hidden><span>Gleich geht es los</span><b id="losn"></b></div>
 
 <section class="scr" id="menu"><h1>Rummelgrab</h1><p>Nachtschicht im Winterlager der Kirmes und im Gasthaus nebenan. Mach deine Arbeit, öffne das Tor, bleib am Leben.</p>
   <span class="push"></span><button class="b" id="play">Schicht 1 beginnen</button><div class="row" id="nights"></div>
-  <button class="b" id="mpb">Mit Freunden spielen</button><div class="row"><button class="b q" id="figb">Figuren</button><button class="b q" id="helpb">Steuerung</button><button class="b q" id="optb">Optionen</button></div></section>
+  <div class="row"><button class="b" id="mpb">Mit Freunden spielen</button><button class="b q" id="edb">Charakter anpassen</button></div><div class="row"><button class="b q" id="figb">Figuren</button><button class="b q" id="helpb">Steuerung</button><button class="b q" id="optb">Optionen</button></div></section>
 
 <section class="scr" id="figs" hidden><h2 id="fn"></h2><p id="fd"></p><span class="push"></span><div class="row"><button class="b q" id="fp">Vorige</button><button class="b q" id="fx">Nächste</button><button class="b q" id="fs">Erschrecken</button></div><button class="b" data-menu>Zurück</button></section>
+
+<section class="scr" id="edit" hidden><h2>Dein Charakter</h2><span class="push"></span>
+  <div class="zeile"><span>Rolle</span><div class="wahl"><button class="b q" id="rl" aria-label="Vorige">‹</button><span id="rn"></span><button class="b q" id="rr" aria-label="Nächste">›</button></div></div>
+  <div class="row" id="reiter"></div><div id="eform"></div>
+  <div class="row"><button class="b q" id="ezuf">Zufall</button><button class="b q" id="eweg">Zurücksetzen</button></div><button class="b" id="eok">Fertig</button></section>
 
 <section class="scr full" id="help" hidden><h2>Steuerung</h2>
   <p><b>PC:</b> WASD laufen, Umschalt rennen, C ducken, Maus schauen, E Aktion, F Licht, R halten zum Kurbeln (lädt die Lampe), Q Kraft, M Plan, Esc Pause. Als Maschine: Klick greift an.</p>
@@ -108,8 +119,9 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 
 <section class="scr full wide" id="mp" hidden><h2>Mit Freunden spielen</h2>
   <div id="mpin" class="row" style="flex-direction:column"><label>Dein Name<input type="text" id="nm" maxlength="14" autocomplete="off"></label><button class="b" id="mk">Raum erstellen</button><label>Raum-Code<input type="text" id="cd" maxlength="4" autocomplete="off" autocapitalize="characters"></label><button class="b" id="jn">Beitreten</button><p id="mpm"></p></div>
-  <div id="lob" hidden><p style="font-size:24px">Raum-Code: <b id="code" style="color:var(--brass);font-size:34px"></b></p><button class="b q" id="inv">Freunde einladen</button><div id="plist"></div><p style="margin:12px 0 6px">Überlebende</p><div class="pick" id="ps"></div><p style="margin:12px 0 6px">Maschinen</p><div class="pick" id="pm"></div>
-   <div class="row" style="margin-top:14px"><button class="b q" id="bots"></button><button class="b" id="go">Runde starten</button></div><p id="lm" style="margin-top:8px"></p></div>
+  <div id="lob" hidden><p style="font-size:24px">Raum-Code: <b id="code" style="color:var(--brass);font-size:34px"></b></p><div class="row"><button class="b q" id="inv">Freunde einladen</button><button class="b q" id="edl">Charakter anpassen</button></div><div id="plist"></div>
+   <div class="row" style="margin-top:14px"><button class="b q" id="bots"></button><button class="b" id="rdy">Bereit</button><button class="b" id="go">Runde starten</button></div><p id="lm" style="margin-top:8px"></p>
+   <p style="margin:12px 0 6px">Überlebende</p><div class="pick" id="ps"></div><p style="margin:12px 0 6px">Maschinen</p><div class="pick" id="pm"></div></div>
   <button class="b q" id="mpx">Zurück ins Menü</button></section>
 
 <section class="scr" id="pause" hidden><h2>Pause</h2><button class="b" id="pc">Weiter</button><button class="b q" id="po">Optionen</button><button class="b q" id="pq">Aufgeben</button></section>

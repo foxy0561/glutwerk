@@ -97,6 +97,20 @@
     "Bildrate mit 8 Überlebenden auf schwachen Handys nicht gemessen",
     "Blitz des Fotografen zeigt an der Kamera noch kein Aufleuchten"
    ]
+  },
+  {
+   "datum": "2026-12-29",
+   "figur": "Überlebende (Wunsch von Foxy)",
+   "aenderung": [
+    "Neu: Charakter-Editor (Menü und Lobby). Teile in FIG.AUSSEHEN, Auswahl als Text mit einer Stelle je Teil (0 = wie die Rolle), Speicher rummelgrab.look und .rolle. Neue Teile nur HINTEN anhängen, sonst verrutschen gespeicherte Figuren",
+    "Neu: Bereit-Knopf für alle außer dem Gastgeber, danach 5 s Countdown (losTick), Abbruch bei nicht bereit, Beitritt, Rollenproblem oder Abbrechen. Netz: presence ergänzt um k (Aussehen), b (bereit), cd (Countdown)",
+    "Behoben: Gastgeber hing von der Uhrzeit des Geräts ab, jetzt ist es immer der Raumersteller. Erfolg rg-look"
+   ],
+   "test": "Editor auf PC, Handy hoch und quer, Deutsch und Englisch, 40 Zufallsfiguren je Gerät, 4 Schichten, 4 Schreckmomente; Mehrspieler mit drei Seiten (Bereit, Abbrechen, Editor aus der Lobby, zweite Lobby, Verlassen): keine Fehler",
+   "offen": [
+    "Im Einzelspieler sieht man die eigene Figur nur im Editor",
+    "Wer nie bereit drückt, hält die Runde auf (Gastgeber kann niemanden entfernen)"
+   ]
   }
  ],
  "ideen": [
@@ -136,8 +150,13 @@
   "Thermoskanne der Sanitäterin: ein Schluck Tee wärmt und füllt die Ausdauer wieder auf",
   "Atem anhalten: Taste halten, dann hört Hauer nichts, danach schnauft man laut",
   "Huckepack: Verletzte ein Stück tragen, langsam und ohne Lampe",
-  "Kleiderhaken im Raum: Mütze und Jackenfarbe vor der Runde selbst wählen",
-  "Schneeflocken und Raureif sammeln sich auf Mütze und Schultern, wenn man lange am Tor steht"
+  "Schneeflocken und Raureif sammeln sich auf Mütze und Schultern, wenn man lange am Tor steht",
+  "Fotowand in der Lobby: Alle Spieler stehen nebeneinander und winken, wenn sie bereit sind",
+  "Freischaltbare Teile: Je Maschine gibt es ein Kostümteil, wenn man ihr entkommt",
+  "Namensschild oder Startnummer auf dem Rücken der Jacke",
+  "Gastgeber kann Spieler aus dem Raum entfernen",
+  "Lackierungen für die vier Maschinen, wenn man sie selbst spielt",
+  "Eigene Lampenfarbe, die man auch im Lichtkegel sieht"
  ],
  "karte": "Lager (Spalten 0-30), Gasthaus Zur schiefen Gondel (Gastraum, Küche), Flur, Büro und Keller, 3,4 m tiefer. Einrichtung in gasthaus.js, Bereiche über zone(), Bodenhöhe immer über gy(x, z). Büro-Rolltore: Zellen 1 und 2, DOORS und shut[] in welt.js, W.dr (zu) und W.dp (Druck) beim Host, Bots hämmern in go(). Strom: W.pw, W.gs; zurück über N Generator, dann O Hauptsicherung im Keller. Zufälliger Ausfall ab Schicht 2 über hs.out.",
  "ort": "Seit 25.12.2026 ist glutwerk/rummelgrab/ die Hauptversion. Online läuft über netz.js (PeerJS). Englisch über en.js, Erfolge rg-... in erfolge.js lesen localStorage rummelgrab (night, best, st)."

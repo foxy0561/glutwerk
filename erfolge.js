@@ -93,6 +93,7 @@
     { id: "rg-auf50", spiel: "rummelgrab", stufe: "mittel", name: "Fleißige Hände", desc: "Erledige im Einzelspieler 50 Aufgaben.", name_en: "Busy Hands", desc_en: "Finish 50 tasks in single player.", check: () => rgS("auf") >= 50 },
     { id: "rg-online", spiel: "rummelgrab", stufe: "mittel", name: "Gemeinsam raus", desc: "Entkomme in einer Online-Runde.", name_en: "Out Together", desc_en: "Escape in an online round.", check: () => rgS("siege") >= 1 },
     { id: "rg-jagd", spiel: "rummelgrab", stufe: "mittel", name: "Jetzt bist du dran", desc: "Gewinne online als Maschine.", name_en: "Your Turn Now", desc_en: "Win online as a machine.", check: () => rgS("jagd") >= 1 },
+    { id: "rg-look", spiel: "rummelgrab", stufe: "leicht", name: "Frisch eingekleidet", desc: "Gestalte deinen eigenen Charakter.", name_en: "Dressed for the Shift", desc_en: "Design your own character.", check: () => rgS("look") >= 1 },
     { id: "rg-tod-hauer", spiel: "rummelgrab", stufe: "leicht", geheim: true, name: "Platzkonzert", desc: "Werde von Hauer erwischt.", name_en: "Brass Band", desc_en: "Get caught by Tusker." },
     { id: "rg-tod-stelz", spiel: "rummelgrab", stufe: "leicht", geheim: true, name: "Kurz geblinzelt", desc: "Werde von Stelz erwischt.", name_en: "Just Blinked", desc_en: "Get caught by Stilts." },
     { id: "rg-tod-motte", spiel: "rummelgrab", stufe: "leicht", geheim: true, name: "Lichtgestalt", desc: "Werde von Motte erwischt.", name_en: "Shining Example", desc_en: "Get caught by Moth." },

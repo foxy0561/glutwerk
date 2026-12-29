@@ -492,8 +492,25 @@ const FIG = (() => {
     blitz: { c: 0x7a3f63, hose: 0x4a4438, haut: 0xe0b394, haar: 0x9a6030, schuh: 0x3b3029, sohle: 0x15120f, hand: 0x3a3440, w: .98 },
     sani: { c: 0x8c2f2a, hose: 0x39404a, haut: 0xc58d66, haar: 0x2b1912, schuh: 0x2d3238, sohle: 0x111315, hand: 0xd6d2c6, w: .95 }
   };
+  // Charakter-Editor: Auswahl je Teil, 0 = wie die Rolle. Der Code hat eine Stelle je Teil (Basis 36), so geht er kurz übers Netz.
+  const HOLZ = [0x1c1310, 0x4b3020, 0x9a6030, 0xc9962e, 0xb8421f, 0x9b9790, 0xe6e0d2, 0x2f7f86, 0xc2557f, 0x5a4a9c];
+  const AUSSEHEN = [
+    { k: 'hut', n: 'Kopfbedeckung', o: ['Wie die Rolle', 'Ohne', 'Schiebermütze', 'Pudelmütze', 'Stirnband', 'Ohrenschützer', 'Zylinder', 'Krone'] },
+    { k: 'fris', n: 'Frisur', o: ['Wie die Rolle', 'Kurz', 'Pferdeschwanz', 'Dutt', 'Zwei Zöpfe', 'Glatze'] },
+    { k: 'haar', n: 'Haarfarbe', f: HOLZ },
+    { k: 'haut', n: 'Hautfarbe', f: [0xf0cbb0, 0xe0b394, 0xd9a27e, 0xc58d66, 0xad7650, 0x94603f, 0x6f452d, 0x4d2f20] },
+    { k: 'auge', n: 'Augenfarbe', f: [0x4a2f1c, 0x8a5a24, 0x4f6b4a, 0x3f6f86, 0x6b7680, 0x7a3f86] },
+    { k: 'brille', n: 'Brille', o: ['Wie die Rolle', 'Ohne', 'Rund', 'Sonnenbrille'] },
+    { k: 'bart', n: 'Bart', o: ['Wie die Rolle', 'Ohne', 'Schnurrbart', 'Vollbart'] },
+    { k: 'c', n: 'Jacke', f: [0x2f6f86, 0xb0722a, 0x7a3f63, 0x8c2f2a, 0x3f6e45, 0x2f3f6e, 0xc9a227, 0x33373c, 0xcfc4a8, 0xb85a7c] },
+    { k: 'hose', n: 'Hose', f: [0x3a3f46, 0x2a2d38, 0x4a4438, 0x2f4a6e, 0x5a3a2a, 0x3f5240, 0x6e2f35, 0x8a8474] },
+    { k: 'schuh', n: 'Schuhe', f: [0x4a3526, 0x2d3238, 0xc9ccc4, 0xa8352a, 0xc9a227, 0x2f6f86, 0x3f6e45] }
+  ];
+  const ROLLE = { mech: { hut: 2, fris: 1, brille: 1, bart: 3, auge: 0x4f6b4a }, lauf: { hut: 4, fris: 2, brille: 1, bart: 1, auge: 0x4a2f1c }, blitz: { hut: 3, fris: 1, brille: 2, bart: 1, auge: 0x3f6f86 }, sani: { hut: 5, fris: 3, brille: 1, bart: 1, auge: 0x4a2f1c } };
+  const lookListe = t => AUSSEHEN.map((a, i) => { const v = parseInt(String(t || '')[i], 36) || 0; return v <= (a.f ? a.f.length : a.o.length - 1) ? v : 0; }), lookText = l => l.map(v => v.toString(36)).join('');
+  const lookWert = (r, l) => { const L = { ...LEUTE[r], ...ROLLE[r] }; AUSSEHEN.forEach((a, i) => { if (l[i]) L[a.k] = a.f ? a.f[l[i] - 1] : l[i]; }); return L; };
   const clampT = v => Math.max(0, Math.min(1, v)), weich = (a, b, v) => { v = clampT((v - a) / (b - a)); return v * v * (3 - 2 * v); };
-  let menschMat = null; const menschGeo = {};
+  let menschMat = null; const menschGeo = new Map();
   // Formen mit Farbe zu einer Geometrie sammeln: [geo, farbe, x, y, z, rx, ry, rz, sx, sy, sz]
   const bunt = l => {
     const P = [], N = [], K = [], I = [], c = new T.Color(), m = new T.Matrix4(), v = new T.Vector3(), n = new T.Vector3(), nm = new T.Matrix3();
@@ -515,9 +532,9 @@ const FIG = (() => {
     const g = sph(1, a, b).rotateY(-Math.PI / 2), q = g.attributes.position, n = new T.Vector3(); for (let i = 0; i < q.count; i++) { n.fromBufferAttribute(q, i); const f = k(n), u = weich(.05, -1, n.y); q.setXYZ(i, n.x * .121 * (1 - .24 * u) * f, n.y * .152 * f + .115, (n.z * .132 + (n.z > 0 ? .012 * u : 0)) * f); }
     g.computeVertexNormals(); return g;
   };
-  function menschBau(r) {
-    if (menschGeo[r]) return menschGeo[r];
-    const L = LEUTE[r], PI = Math.PI, c = new T.Color(L.c), ton = f => c.clone().multiplyScalar(f), hell = ton(1.3), tief = ton(.6), G = {}, HO = L.hose, HT = L.haut, HA = L.haar, HK = new T.Color(HO).multiplyScalar(.65), ROT = new T.Color(HT).lerp(new T.Color(0xb0493a), .35);
+  function menschBau(r, look) {
+    const key = r + ':' + look; if (menschGeo.has(key)) { const g = menschGeo.get(key); menschGeo.delete(key); menschGeo.set(key, g); return g; }
+    const L = lookWert(r, lookListe(look)), VB = L.bart === 3, MZ = L.hut === 2 || L.hut === 3 || L.hut === 6, PI = Math.PI, c = new T.Color(L.c), ton = f => c.clone().multiplyScalar(f), hell = ton(1.3), tief = ton(.6), G = {}, HO = L.hose, HT = L.haut, HA = L.haar, HAT = new T.Color(HA).multiplyScalar(.8), HK = new T.Color(HO).multiplyScalar(.65), ROT = new T.Color(HT).lerp(new T.Color(0xb0493a), .35);
     // Beine
     G.becken = bunt([[sph(.15, 20, 12), HO, 0, -.015, 0, 0, 0, 0, 1.18, .72, .84], [cyl(.186, .186, .036, 22, true), 0x2a1d14, 0, .03, 0, 0, 0, 0, 1, 1, .78]]);
     G.schenkel = bunt([[drehform([[0, .06], [.06, .05], [.092, 0], [.094, -.08], [.084, -.2], [.07, -.34], [.066, -.41], [.05, -.46], [0, -.475]].reverse(), 16), HO], ...[-.33, -.365].map(y => [new T.TorusGeometry(.067, .007, 6, 16), HK, 0, y, 0, PI / 2, .1])]);
@@ -559,24 +576,30 @@ const FIG = (() => {
     // Lampe: Griff in der Faust, Kopf vorn (zeigt nach -y)
     G.lampe = bunt([[cyl(.0165, .0165, .15, 14), 0x2c3034, 0, -.05], [cyl(.0175, .0175, .012, 14), 0xc99a44, 0, .02], [cyl(.0165, .034, .04, 18), 0x3a4046, 0, -.143], [cyl(.034, .034, .03, 18), 0xb23c2c, 0, -.176], [cyl(.012, .012, .006, 10), 0xd8a93c, 0, -.09, .015, PI / 2]]); G.linse = new T.CircleGeometry(.0305, 18).rotateX(PI / 2);
     // Kopf
-    const N = [[kopf(() => 1, 44, 32), v => new T.Color(HT).lerp(ROT, r === 'mech' ? 0 : .8 * weich(.034, .008, Math.hypot(Math.abs(v.x) - .066, (v.y - .072) * 1.25)) * weich(0, .05, v.z))], [cyl(.052, .06, .12, 14), HT, 0, -.03, -.012], [sph(1, 12, 8), HT, 0, .092, .137, -.25, 0, 0, .0135, .025, .016], [sph(1, 12, 8), ROT, 0, .078, .147, 0, 0, 0, .0175, .0135, .013]]; for (const s of [-1, 1]) N.push([sph(1, 12, 8), HT, s * .119, .105, -.004, 0, s * .35, 0, .013, .032, .022]);
+    const N = [[kopf(() => 1, 44, 32), v => new T.Color(HT).lerp(ROT, VB ? 0 : .8 * weich(.034, .008, Math.hypot(Math.abs(v.x) - .066, (v.y - .072) * 1.25)) * weich(0, .05, v.z))], [cyl(.052, .06, .12, 14), HT, 0, -.03, -.012], [sph(1, 12, 8), HT, 0, .092, .137, -.25, 0, 0, .0135, .025, .016], [sph(1, 12, 8), ROT, 0, .078, .147, 0, 0, 0, .0175, .0135, .013]]; for (const s of [-1, 1]) N.push([sph(1, 12, 8), HT, s * .119, .105, -.004, 0, s * .35, 0, .013, .032, .022]);
     const haar = (y0, dick) => kopf(n => { const h = y0 - .5 * n.x * n.x * n.x * n.x * (n.z > 0 ? 1 : 0) - 1.12 * weich(.22, -.45, n.z), u = weich(h - .09, h + .09, n.y); return .95 + (dick - .95) * u; }, 48, 36), muetze = (y0, dick, kipp = .25) => kopf(n => .93 + (dick - .93) * weich(-.03, .05, n.y - y0 - n.z * kipp));
-    if (r === 'mech') { // Schiebermütze, Vollbart
-      const F = 0x4d4a42; N.push([haar(.62, 1.055), HA], [kopf(n => .95 + .12 * weich(-.2, -.46, n.y - n.x * n.x * .55) * weich(-.2, .15, n.z), 56, 44), HA], [muetze(.42, 1.15, .1), F, 0, .012, -.004, 0, 0, 0, 1.06, .93, 1.07], [sph(1, 18, 8), F, 0, .196, .125, .22, 0, 0, .088, .009, .07], [sph(.012, 8, 6), F, 0, .283, -.004]); for (const s of [-1, 1]) N.push([sph(1, 10, 8), HA, s * .021, .057, .14, 0, s * .35, s * -.28, .027, .0095, .011]);
-    }
-    if (r === 'lauf') { N.push([haar(.6, 1.075), HA], [new T.TorusGeometry(1, .1, 8, 30), 0xe8dcc0, 0, .178, -.002, PI / 2 - .1, 0, 0, .118, .131, .16], [new T.TorusGeometry(.02, .01, 6, 12), 0xd8622c, 0, .168, -.15, .35]); G.zopf = bunt([[drehform([[0, 0], [.021, -.005], [.036, -.06], [.034, -.13], [.02, -.21], [0, -.26]].reverse(), 12), HA]]); }
-    if (r === 'blitz') { // Pudelmütze, Haare schauen heraus
-      const F = 0x35566b; N.push([haar(.55, 1.08), HA], [muetze(.42, 1.13, .16), F, 0, .004], [new T.TorusGeometry(1, .15, 8, 30), 0xc9a24c, 0, .184, 0, PI / 2 - .13, 0, 0, .12, .134, .14], [sph(.034, 12, 8), 0xe4dcc4, 0, .305, -.012]); for (const [x, y, z] of [[.014, .32, 0], [-.018, .315, .006], [0, .312, -.036], [.02, .298, .014], [-.022, .296, -.02]]) N.push([sph(.018, 8, 6), 0xe4dcc4, x, y, z]);
-    }
-    if (r === 'sani') { N.push([haar(.57, 1.075), HA], [sph(.052, 14, 10), HA, 0, .215, -.122, 0, 0, 0, 1, .92, .9], [new T.TorusGeometry(.03, .009, 6, 14), 0xeee9dc, 0, .192, -.106, .85]); for (const s of [-1, 1]) N.push([sph(1, 12, 8), 0xeee9dc, s * .13, .108, -.004, 0, 0, 0, .021, .043, .04]); N.push([new T.TorusGeometry(.131, .0085, 6, 26, PI), 0xeee9dc, 0, .128, -.004, 0, 0, 0, 1, 1.12, 1.6]); }
+    if (L.fris !== 5) N.push([haar(.59, 1.065), HA]);
+    if (VB) N.push([kopf(n => .95 + .12 * weich(-.2, -.46, n.y - n.x * n.x * .55) * weich(-.2, .15, n.z), 56, 44), HA]);
+    if (L.bart > 1) for (const s of [-1, 1]) N.push([sph(1, 10, 8), HA, s * .021, .057, VB ? .14 : .134, 0, s * .35, s * -.28, .027, .0095, .011]);
+    const gummi = L.hut === 5 || r === 'sani' ? 0xeee9dc : 0xd8622c, ZY = MZ ? .085 : .168, ZZ = MZ ? -.128 : -.15; // Mit Mütze sitzen Zopf und Dutt tiefer
+    if (L.fris === 3) N.push([sph(.052, 14, 10), HA, 0, MZ ? .07 : .215, MZ ? -.145 : -.122, 0, 0, 0, 1, .92, .9], [new T.TorusGeometry(.03, .009, 6, 14), gummi, 0, MZ ? .08 : .192, MZ ? -.118 : -.106, MZ ? .15 : .85]);
+    if (L.fris === 2) { N.push([new T.TorusGeometry(.02, .01, 6, 12), gummi, 0, ZY, ZZ, .35]); G.zopf = bunt([[drehform([[0, 0], [.021, -.005], [.036, -.06], [.034, -.13], [.02, -.21], [0, -.26]].reverse(), 12), HA]]); G.zopfY = ZY - .003; G.zopfZ = ZZ - .015; }
+    if (L.fris === 4) for (const s of [-1, 1]) { for (let i = 0; i < 6; i++) N.push([sph(1, 10, 8), i % 2 ? HAT : HA, s * (.118 + i * .004), .055 - i * .027, -.052 + i * .004, 0, 0, s * .1, .021 - i * .0016, .019, .021 - i * .0016]); N.push([cyl(.015, .015, .012, 10), gummi, s * .138, -.098, -.03], [cone(.014, .035, 8), HA, s * .139, -.119, -.03, PI]); }
+    if (L.hut === 2) { const F = 0x4d4a42; N.push([muetze(.42, 1.15, .1), F, 0, .012, -.004, 0, 0, 0, 1.06, .93, 1.07], [sph(1, 18, 8), F, 0, .196, .125, .22, 0, 0, .088, .009, .07], [sph(.012, 8, 6), F, 0, .283, -.004]); }
+    if (L.hut === 3) { const F = 0x35566b; N.push([muetze(.42, 1.13, .16), F, 0, .004], [new T.TorusGeometry(1, .15, 8, 30), 0xc9a24c, 0, .184, 0, PI / 2 - .13, 0, 0, .12, .134, .14], [sph(.034, 12, 8), 0xe4dcc4, 0, .305, -.012]); for (const [x, y, z] of [[.014, .32, 0], [-.018, .315, .006], [0, .312, -.036], [.02, .298, .014], [-.022, .296, -.02]]) N.push([sph(.018, 8, 6), 0xe4dcc4, x, y, z]); }
+    if (L.hut === 4) N.push([new T.TorusGeometry(1, .1, 8, 30), 0xe8dcc0, 0, .178, -.002, PI / 2 - .1, 0, 0, .118, .131, .16]);
+    if (L.hut === 5) { for (const s of [-1, 1]) N.push([sph(1, 12, 8), 0xeee9dc, s * .13, .108, -.004, 0, 0, 0, .021, .043, .04]); N.push([new T.TorusGeometry(.131, .0085, 6, 26, PI), 0xeee9dc, 0, .128, -.004, 0, 0, 0, 1, 1.12, 1.6]); }
+    if (L.hut === 6) { const F = 0x24262c; N.push([drehform([[.098, -.004], [.178, -.012], [.186, .002], [.178, .008], [.104, .01], [.101, .05], [.112, .165], [.105, .172], [0, .172]], 28), F, 0, .208, -.006, -.07, 0, .05, .95, 1, 1.06], [cyl(.1045, .1035, .032, 28, true), 0x9c3428, .001, .235, -.007, -.07, 0, .05, .965, 1, 1.075], [sph(.012, 10, 8), 0xd6ac5c, 0, .238, .104]); }
+    if (L.hut === 7) { const F = 0xd6a93a; N.push([cyl(.124, .118, .046, 28, true), F, 0, .213, -.004, -.05, 0, 0, 1, 1, 1.1], [new T.TorusGeometry(.12, .006, 6, 28), 0xf0cf74, 0, .192, -.003, PI / 2 - .05, 0, 0, 1, 1.1, 1]); for (let i = 0; i < 8; i++) { const w = i / 8 * PI * 2; N.push([cone(.03, .05, 4), F, S(w) * .121, .254, C(w) * .133 - .006, 0, w, 0, 1, 1, .22], [sph(.0085, 8, 6), i % 2 ? 0x9c3428 : 0x3f8a86, S(w) * .121, .283, C(w) * .133 - .007]); } }
     G.kopf = bunt(N);
     const auge = [], lid = [], EX = .0435; for (const s of [-1, 1]) { auge.push([sph(.0205, 14, 10), 0xf1ece0, s * EX, 0, 0]); lid.push([new T.SphereGeometry(.0225, 14, 7, 0, PI * 2, 0, PI / 2), new T.Color(HT).multiplyScalar(.86), s * EX, 0, 0]); } G.auge = bunt(auge); G.lid = bunt(lid);
-    G.iris = bunt([-1, 1].flatMap(s => [[sph(1, 12, 6), r === 'blitz' ? 0x3f6f86 : r === 'mech' ? 0x4f6b4a : 0x4a2f1c, s * EX, 0, .0165, 0, 0, 0, .0105, .0105, .0056], [sph(1, 10, 6), 0x080808, s * EX, 0, .0198, 0, 0, 0, .0055, .0055, .0034], [sph(.0022, 6, 4), 0xffffff, s * EX + .003, .004, .0226]])); G.braue = bunt([[sph(1, 10, 6), HA, 0, 0, 0, 0, 0, 0, .023, r === 'mech' ? .0065 : .0046, .006]]); G.mund = bunt([[sph(1, 14, 8), 0x3b1514, 0, 0, 0, 0, 0, 0, .023, .0042, .008]]);
-    if (r === 'blitz') G.brille = bunt([-1, 1].flatMap(s => [[new T.TorusGeometry(.0275, .0028, 6, 22), 0x2a2320, s * EX, 0, .0, 0, s * .12], [schnur([[s * .07, .004, 0], [s * .1, .006, -.045], [s * .122, .004, -.135]], .0026, 8), 0x2a2320]]).concat([[cyl(.0026, .0026, .034, 5), 0x2a2320, 0, .006, .001, 0, 0, PI / 2]]));
-    return menschGeo[r] = G;
+    G.iris = bunt([-1, 1].flatMap(s => [[sph(1, 12, 6), L.auge, s * EX, 0, .0165, 0, 0, 0, .0105, .0105, .0056], [sph(1, 10, 6), 0x080808, s * EX, 0, .0198, 0, 0, 0, .0055, .0055, .0034], [sph(.0022, 6, 4), 0xffffff, s * EX + .003, .004, .0226]])); G.braue = bunt([[sph(1, 10, 6), HA, 0, 0, 0, 0, 0, 0, .023, VB ? .0065 : .0046, .006]]); G.mund = bunt([[sph(1, 14, 8), 0x3b1514, 0, 0, 0, 0, 0, 0, .023, .0042, .008]]);
+    if (L.brille > 1) G.brille = bunt([-1, 1].flatMap(s => [[new T.TorusGeometry(.0275, .0028, 6, 22), 0x2a2320, s * EX, 0, .0, 0, s * .12], [schnur([[s * .07, .004, 0], [s * .1, .006, -.045], [s * .122, .004, -.135]], .0026, 8), 0x2a2320]]).concat([[cyl(.0026, .0026, .034, 5), 0x2a2320, 0, .006, .001, 0, 0, PI / 2]], L.brille === 3 ? [-1, 1].map(s => [sph(1, 16, 10), 0x14181d, s * EX, 0, 0, 0, s * .12, 0, .0275, .0275, .004]) : []));
+    G.vb = VB; menschGeo.set(key, G); if (menschGeo.size > 24) { const [alt, g] = menschGeo.entries().next().value; menschGeo.delete(alt); Object.values(g).flat().forEach(x => x && x.dispose && x.dispose()); } // selten genutzte Formen freigeben
+    return G;
   }
-  function mensch(rolle = 'mech') {
-    const r = LEUTE[rolle] ? rolle : 'mech', G = menschBau(r), L = LEUTE[r], root = new T.Group(), p = {}, PI = Math.PI;
+  function mensch(rolle = 'mech') { // 'rolle' oder 'rolle:aussehen'
+    const [r0, look] = String(rolle).split(':'), r = LEUTE[r0] ? r0 : 'mech', G = menschBau(r, lookText(lookListe(look))), L = LEUTE[r], root = new T.Group(), p = {}, PI = Math.PI;
     const M = menschMat = menschMat || { stoff: new T.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0, side: 2 }), glatt: new T.MeshStandardMaterial({ vertexColors: true, roughness: .28, metalness: .3 }), refl: new T.MeshStandardMaterial({ color: 0xe9e2b0, roughness: .5, metalness: .1, emissive: 0x8a8455, emissiveIntensity: .5, side: 2 }), aus: new T.MeshStandardMaterial({ color: 0x6d6a5c, roughness: .2, metalness: .3 }), an: new T.MeshBasicMaterial({ color: 0xfff0c8 }), kegel: new T.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, opacity: .07, depthWrite: false, side: 2, blending: T.AdditiveBlending, fog: false }), kg: cone(1.5, 6, 20) };
     const L1 = .41, L2 = .4, HOCH = .918, BALL = .163, FERSE = .106, SOHLE = .09;
     p.hip = grp(root, 0, HOCH, 0); add(p.hip, G.becken, M.stoff, 0, 0, 0, 0, 0, 0, L.w, 1, 1);
@@ -585,7 +608,7 @@ const FIG = (() => {
     p.arms = [-1, 1].map((s, i) => { const a = grp(p.body, s * .2 * L.w, .458, 0); a.rotation.order = 'ZXY'; add(a, G.arm, M.stoff); if (G.binde) add(a, G.binde, M.stoff); const b = grp(a, 0, -.27, 0); add(b, G.unterarm, M.stoff); add(b, G.armrefl, M.refl); const h = grp(b, 0, -.235, 0); add(h, G.hand[i], M.stoff); return { a, b, h, s }; });
     p.torch = grp(p.arms[0].h, .012, -.05, .004); add(p.torch, G.lampe, M.glatt); p.lens = add(p.torch, G.linse, M.aus, 0, -.1915); p.cone = new T.Mesh(M.kg, M.kegel); p.cone.position.y = -3.2; p.torch.add(p.cone);
     p.neck = grp(p.body, 0, .655, 0); p.head = p.neck; add(p.head, G.kopf, M.stoff); p.eyes = grp(p.head, 0, .118, .106); add(p.eyes, G.auge, M.glatt); p.iris = add(p.eyes, G.iris, M.glatt); p.lid = add(p.eyes, G.lid, M.stoff); if (G.brille) add(p.eyes, G.brille, M.glatt, 0, 0, .031);
-    p.brow = [-1, 1].map(s => add(p.head, G.braue, M.stoff, s * .044, .152, .123)); p.mouth = add(p.head, G.mund, M.stoff, 0, .04, r === 'mech' ? .1385 : .1295); if (G.zopf) { p.tail = grp(p.head, 0, .165, -.165); add(p.tail, G.zopf, M.stoff); }
+    p.brow = [-1, 1].map(s => add(p.head, G.braue, M.stoff, s * .044, .152, .123)); p.mouth = add(p.head, G.mund, M.stoff, 0, .04, G.vb ? .1385 : .1295); if (G.zopf) { p.tail = grp(p.head, 0, G.zopfY, G.zopfZ); add(p.tail, G.zopf, M.stoff); }
     root.traverse(o => { if (o.isMesh && (o.material === M.kegel || o.parent === p.eyes || o === p.lens)) o.castShadow = false; });
     let lt = null, d = 0, k = 0, li = 0, sch = .8, px = 0, pz = 0, ps = 0, dx = 0, dz = 1, sw = 0, sv = 0; const zu = (a, b, u) => a + (b - a) * u;
     // Bein auf den Knöchelpunkt rechnen (z vor, y hoch, ab Boden), pit = Neigung der Hüfte, fw = Neigung des Fußes
@@ -624,5 +647,5 @@ const FIG = (() => {
       if (p.tail) { const ziel = -w * .35 - renn * .55 + S(o.step * PI * 2) * .13 * w - RX * .7; if (dt >= .4) { sw = ziel; sv = 0; } else { sv += ((ziel - sw) * 70 - sv * 9) * dt; sw += sv * dt; } p.tail.rotation.x = zu(.32 - sw, -.9, d); p.tail.rotation.z = S(o.step * PI) * .22 * w; }
     } };
   }
-  return { mensch, hauer, stelz, motte, pfennig, canvasTex, add, grp, mat, sph, cyl, box, cone, tor };
+  return { AUSSEHEN, lookListe, lookText, lookWert, mensch, hauer, stelz, motte, pfennig, canvasTex, add, grp, mat, sph, cyl, box, cone, tor };
 })();

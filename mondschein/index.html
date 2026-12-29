@@ -1088,7 +1088,7 @@ function drawFan(cover){
 }
 function drawOfficeImg(){
   X.drawImage(IMG.buero,0,0);
-  drawZettel();
+  drawZettel();henrikLampe();
   drawFotos();drawNotBox();
   drawFan(true);
   if(G.halluc>0){X.save();X.translate(1265,160);X.rotate(0.08);X.fillStyle='rgba(225,215,190,0.95)';X.fillRect(-48,-72,96,24);txt('GIB ES ZURÜCK',0,-60,11,'#8a0a0a','center','"Comic Sans MS",cursive');X.restore();}
@@ -1294,6 +1294,17 @@ function drawFotos(){const da=save.fragmente.filter(n=>FOTO_POS[n]&&fotoBild(n))
     ctx.fillStyle='#8c6a42';ctx.fillRect(-3,-6,6,13);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-3,0,6,1.5);ctx.restore();}
   if(save.endeGanz)busTicket(748,314);
   ctx.restore();SHADE=pS;X=ctx;}
+// Schritt 25: Henriks Sturmlaterne (Fragment 5) steht ab Fragment 5 dunkel in der linken Ecke zwischen Tür und Schreibtisch.
+// Nach dem ganzen Ende (save.endeGanz) glimmt sie ganz schwach – auch im Stromausfall, sie braucht keinen Strom. Nur Deko, kein Klick.
+const HL={x:376,y:676,s:0.52};
+function henrikLampeAn(){return!!(save&&Array.isArray(save.fragmente)&&save.fragmente.includes(5));}
+function henrikLampeLit(){return save.endeGanz?0.13+0.03*Math.sin(T*0.7)+0.015*Math.sin(T*2.3):0;}
+function henrikLampe(){if(!henrikLampeAn())return;const pS=SHADE;SHADE=false;stormLamp(HL.x,HL.y,HL.s,henrikLampeLit());SHADE=pS;X=ctx;}
+// nach der Dunkelheit: im Notlicht neu zeichnen (das Notlicht-Bild liegt darüber), nach dem Ende ein winziges Glimmen, das die Dunkelheit durchdringt
+function henrikLampeNach(){if(!henrikLampeAn())return;const g=G,k=g.powerOut?Math.min(1,g.notK||0):0;
+  if(k>0){ctx.save();ctx.globalAlpha=k*0.85;henrikLampe();ctx.restore();}
+  if(save.endeGanz){const l=henrikLampeLit(),y=HL.y-50*HL.s;glowAt(HL.x,y,46,l*(g.powerOut?2.2:g.lamp?0.9:1.6),'255,190,110');
+    ctx.fillStyle=`rgba(255,226,160,${Math.min(0.55,l*(g.powerOut?3.4:2.4))})`;X=ctx;ell(HL.x,y+1,1.4,3.2);}}
 // nach dem Ende: der Fahrschein vom ersten Bus (Morgen-Szene, Linie 12) steckt neben den Fotos an der Wand
 function busTicket(x,y){X=ctx;ctx.save();ctx.translate(x,y);ctx.rotate(-0.12);
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-20,-11,44,26);ctx.fillStyle='#d9cfa8';ctx.fillRect(-22,-13,44,26);
@@ -1463,7 +1474,7 @@ function drawBueroLeben(dark){const g=G;if(!IMG.buero)return;const lit=g.lamp&&!
 function verlC(y0,y1,a,b){const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(0.5,b);g.addColorStop(1,a);return g;}
 function drawOffice(){
   const g=G;
-  ctx.save();ctx.translate(-g.pan,0);X=ctx;if(IMG.buero)drawOfficeImg();else{drawOfficeBase();drawFotos();}ctx.restore();
+  ctx.save();ctx.translate(-g.pan,0);X=ctx;if(IMG.buero)drawOfficeImg();else{drawOfficeBase();henrikLampe();drawFotos();}ctx.restore();
   // Dunkelheit
   const lk=lampeK(),dark=g.powerOut?0.93:(g.lamp?0.3+(1-lk)*0.38:0.78);
   ctx.fillStyle=`rgba(0,0,0,${dark})`;ctx.fillRect(0,0,W,H);
@@ -1472,7 +1483,7 @@ function drawOffice(){
   if(g.lamp&&!g.powerOut){ctx.save();ctx.globalCompositeOperation='lighter';const gr=ctx.createRadialGradient(1210,380,10,1210,420,520);
     gr.addColorStop(0,`rgba(255,220,150,${0.35*lk})`);gr.addColorStop(1,'rgba(255,220,150,0)');ctx.fillStyle=gr;ctx.fillRect(700,0,1000,720);ctx.restore();
     ctx.fillStyle=lk<1?`rgba(255,233,176,${0.3+0.7*lk})`:'#ffe9b0';ell(1210,362,22,7);}
-  drawBueroLeben(dark);drawNotlicht();
+  drawBueroLeben(dark);drawNotlicht();henrikLampeNach();
   drawDoorLit(60,'L');drawDoorLit(1400,'R');
   if(!g.powerOut){ctx.save();ctx.globalCompositeOperation='lighter';
     for(const[on,x0,dir]of[[g.lightL,60,1],[g.lightR,1400,-1]]){if(!on)continue;const cx=x0+120;
@@ -5074,6 +5085,27 @@ function drawMenuMemory(){
 // Nach dem Ende (save.endeGanz): klare Nacht, Sterne, Vollmond, ein kühler Mondstrahl mit Staub fällt auf Otto und Linas Laterne.
 const MW={x:1090,top:52,w:176,bot:312},mwet={blitz:rnd(6,12),bT:-1,don:0,rain:null,rg:null};
 function mwKlar(){return!!save.endeGanz;}
+// Glutwerk-Winter (wie das Weihnachts-Event, 1. Dez bis 6. Jan): im Menüfenster schneit es statt zu regnen, kein Gewitter;
+// an Silvester und Neujahr blitzt über den Dächern ein kleines, leises Feuerwerk. Aus mit dem Glutwerk-Schalter „Event-Deko“.
+function mwFest(){try{if(localStorage.getItem('glutwerk-events-off')==='1')return null;}catch(e){}
+  const d=new Date(),m=d.getMonth(),t=d.getDate();if((m===11&&t===31)||(m===0&&t===1))return'feuer';return(m===11||(m===0&&t<=6))?'schnee':null;}
+let MWF=null,MWFt=0;function mwF(){if(T-MWFt>5||MWF===null){MWF=mwFest()||'';MWFt=T;}return MWF;}
+const FW_PER=3.6;   // Feuerwerk: alle 3,6 s eine Rakete (aus T berechnet, kein Zustand)
+function mwFeuerwerk(cx,r){const per=FW_PER,c=Math.floor(T/per),a=T-c*per;
+  for(const[cc,aa]of[[c,a],[c-1,a+per]]){const bx=cx-r+30+hash(cc*3.1)*(MW.w-60),by=MW.top+60+hash(cc*5.7)*70,hue=[[255,200,120],[255,120,110],[150,220,255],[200,160,255],[160,255,170]][Math.floor(hash(cc*9.3)*5)];
+    if(aa<0.6){if(aa>0.05){const k=aa/0.6,ry=MW.bot-20-(MW.bot-20-by)*(1-(1-k)*(1-k));ctx.fillStyle=`rgba(255,220,170,${0.8})`;ctx.fillRect(bx-1,ry,2,3);ctx.fillStyle='rgba(255,200,140,0.25)';ctx.fillRect(bx-0.5,ry+3,1,12);}continue;}
+    const e=aa-0.6;if(e>2.2)continue;const f=Math.max(0,1-e/2.2),rad=40*Math.sqrt(Math.min(1,e/0.9))*(0.7+hash(cc*2.2)*0.5);
+    glowAt(bx,by+e*e*5,95,(RUHIG?0.6:1.5)*(e<0.25?1-e/0.25*0.6:0.4*f),hue.join(','));
+    for(let i=0;i<26;i++){const w=i/26*Math.PI*2+hash(cc+i)*0.2,px=bx+Math.cos(w)*rad,py=by+Math.sin(w)*rad+e*e*7,al=f*(0.65+0.35*Math.sin(T*20+i*3));
+      ctx.fillStyle=`rgba(${hue[0]},${hue[1]},${hue[2]},${al*0.35})`;ctx.fillRect(px-Math.cos(w)*5,py-Math.sin(w)*5,2,2);   // kurze Leuchtspur
+      ctx.fillStyle=`rgba(${hue[0]},${hue[1]},${hue[2]},${al})`;ctx.fillRect(px-1.6,py-1.6,3.2,3.2);}}}
+// Feuerwerk-Schein: der Raum wird beim Aufplatzen ganz kurz farbig angehaucht (nicht bei „Weniger Wackeln & Blitze“)
+function mwFeuerSchein(){if(RUHIG||mwF()!=='feuer')return;const c=Math.floor(T/FW_PER),e=T-c*FW_PER-0.6;if(e<0||e>0.6)return;
+  const hue=[[255,200,120],[255,120,110],[150,220,255],[200,160,255],[160,255,170]][Math.floor(hash(c*9.3)*5)];ctx.save();ctx.globalCompositeOperation='lighter';
+  ctx.fillStyle=`rgba(${hue[0]},${hue[1]},${hue[2]},${0.05*(1-e/0.6)})`;ctx.fillRect(0,0,W,H);ctx.restore();}
+// Schneeflocken im Fenster (n Stück), langsam und leicht schaukelnd; leise Schneehaube auf der Fensterbank
+function mwSchnee(cx,r,n,al){for(let i=0;i<n;i++){const sp=16+hash(i*1.3)*22,yy=MW.top-10+((T*sp+hash(i*2.3)*900)%(MW.bot-MW.top+20)),xx=cx-r+hash(i*1.9)*MW.w+Math.sin(T*(0.6+hash(i)*0.6)+i)*7,sz=1.2+hash(i*4.4)*1.6;
+    ctx.fillStyle=`rgba(235,240,255,${al*(0.5+0.5*hash(i*6.6))})`;ctx.beginPath();ctx.arc(xx,yy,sz,0,Math.PI*2);ctx.fill();}}
 let MWC=null;
 function mwRahmen(){if(MWC)return MWC;const c=document.createElement('canvas');c.width=240;c.height=300;const x=c.getContext('2d'),o=X;X=x;
   const r=MW.w/2,cx=120,ty=12,cy=ty+r,by=ty+(MW.bot-MW.top);
@@ -5090,14 +5122,15 @@ function mwRahmen(){if(MWC)return MWC;const c=document.createElement('canvas');c
   x.restore();X=o;c.ox=MW.x-cx;c.oy=MW.top-ty;MWC=c;return c;}
 function mwClip(){const r=MW.w/2,cx=MW.x,cy=MW.top+r;ctx.beginPath();ctx.moveTo(cx-r,MW.bot);ctx.lineTo(cx-r,cy);ctx.arc(cx,cy,r,Math.PI,0);ctx.lineTo(cx+r,MW.bot);ctx.closePath();ctx.clip();}
 // Blitz-Helligkeit 0…1 (zwei kurze Zuckungen); bei „Weniger Wackeln & Blitze“ nur ein sanftes Aufhellen
-function mwBlitz(){const t=mwet.bT;if(mwKlar()||t<0)return 0;if(RUHIG)return Math.max(0,Math.sin(Math.min(1,t/0.9)*Math.PI))*0.35;
+function mwBlitz(){const t=mwet.bT;if(mwKlar()||mwF()||t<0)return 0;if(RUHIG)return Math.max(0,Math.sin(Math.min(1,t/0.9)*Math.PI))*0.35;
   return t<0.08?1:t<0.16?0.25:t<0.26?0.85:Math.max(0,1-(t-0.26)/0.5)*0.5;}
-function menuWetterUpdate(dt){const m=mwet,klar=mwKlar();
-  if(!klar){if(m.bT<0){m.blitz-=dt;if(m.blitz<=0){m.bT=0;m.don=rnd(0.9,1.8);m.blitz=rnd(14,26);}}else{m.bT+=dt;if(m.bT>1.2)m.bT=-1;}
+function menuWetterUpdate(dt){const m=mwet,klar=mwKlar(),fe=mwF();
+  if(fe==='feuer'&&scene==='menu'&&AC&&atmoBus){const c=Math.floor((T-0.6)/FW_PER);if(m.fw!==undefined&&c!==m.fw){noise(0.35,{freq:700,type:'lowpass',gain:0.05,dest:atmoBus});noise(0.9,{freq:2600,q:0.7,gain:0.012,when:0.12,dest:atmoBus});}m.fw=c;}
+  if(!klar&&!fe){if(m.bT<0){m.blitz-=dt;if(m.blitz<=0){m.bT=0;m.don=rnd(0.9,1.8);m.blitz=rnd(14,26);}}else{m.bT+=dt;if(m.bT>1.2)m.bT=-1;}
     if(m.don>0){m.don-=dt;if(m.don<=0&&AC&&atmoBus){noise(2.6,{freq:90,type:'lowpass',gain:0.32,attack:0.12,dest:atmoBus});noise(1.1,{freq:380,type:'lowpass',gain:0.08,when:0.1,dest:atmoBus});}}}
   else m.bT=-1;
   // leises Regenrauschen nur im Menü und nur vor dem Ende (eine Schleife, weich ein- und ausgeblendet)
-  const ziel=scene==='menu'&&!klar?0.035:0;
+  const ziel=scene==='menu'&&!klar&&!fe?0.035:0;
   if(AC&&atmoBus&&noiseBuf){if(!m.rain&&ziel>0){const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=2400;f.Q.value=0.5;
       const g=AC.createGain();g.gain.value=0.0001;s.connect(f);f.connect(g);g.connect(atmoBus);s.start();m.rain=s;m.rg=g;}
     if(m.rg)m.rg.gain.setTargetAtTime(Math.max(0.0001,ziel),AC.currentTime,0.6);}}
@@ -5105,7 +5138,8 @@ function drawMenuWetter(){const r=MW.w/2,cx=MW.x,cy=MW.top+r,klar=mwKlar(),bl=mw
   ctx.save();mwClip();
   const g=ctx.createLinearGradient(0,MW.top,0,MW.bot);
   if(klar){g.addColorStop(0,'#0b1634');g.addColorStop(1,'#1c2c52');}else{g.addColorStop(0,'#1b2230');g.addColorStop(1,'#283140');}
-  ctx.fillStyle=g;ctx.fillRect(cx-r,MW.top,MW.w,MW.bot-MW.top);
+  ctx.fillStyle=g;ctx.fillRect(cx-r,MW.top,MW.w,MW.bot-MW.top);const fe=mwF();
+  if(fe==='feuer')mwFeuerwerk(cx,r);
   if(klar){
     for(let i=0;i<26;i++){const sx=cx-r+hash(i*3.7)*MW.w,sy=MW.top+hash(i*5.3+1)*(MW.bot-MW.top)*0.8,tw=0.45+0.55*Math.sin(T*(0.8+hash(i)*1.6)+i*2.1);
       ctx.fillStyle=`rgba(230,236,255,${0.25+0.5*tw})`;ctx.fillRect(sx,sy,hash(i+7)<0.2?2:1.3,hash(i+7)<0.2?2:1.3);}
@@ -5115,9 +5149,13 @@ function drawMenuWetter(){const r=MW.w/2,cx=MW.x,cy=MW.top+r,klar=mwKlar(),bl=mw
     const sh=ctx.createRadialGradient(mx-8,my-8,4,mx,my,25);sh.addColorStop(0,'rgba(255,255,255,0.25)');sh.addColorStop(1,'rgba(40,50,80,0.25)');ctx.fillStyle=sh;ctx.beginPath();ctx.arc(mx,my,24,0,Math.PI*2);ctx.fill();
     // ein Wolkenschleier zieht ganz langsam vorbei
     const wx=cx-r-120+((T*6)%(MW.w+240));ctx.fillStyle='rgba(30,44,80,0.35)';ell(wx,MW.top+150,70,10);ctx.fill();ell(wx+40,MW.top+142,40,8);ctx.fill();
+    if(fe)mwSchnee(cx,r,14,0.55);
   }else{
     // ferne Dächer als Silhouette, im Blitz kurz sichtbar
     ctx.fillStyle=`rgb(${12+bl*60|0},${15+bl*64|0},${21+bl*74|0})`;ctx.beginPath();ctx.moveTo(cx-r,MW.bot);ctx.lineTo(cx-r,250);ctx.lineTo(cx-60,250);ctx.lineTo(cx-60,232);ctx.lineTo(cx-20,232);ctx.lineTo(cx-20,262);ctx.lineTo(cx+22,262);ctx.lineTo(cx+40,236);ctx.lineTo(cx+58,262);ctx.lineTo(cx+r,262);ctx.lineTo(cx+r,MW.bot);ctx.fill();
+    if(fe){ctx.strokeStyle='rgba(215,225,240,0.55)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx-r,250);ctx.lineTo(cx-60,250);ctx.moveTo(cx-60,232);ctx.lineTo(cx-20,232);ctx.moveTo(cx-20,262);ctx.lineTo(cx+22,262);ctx.lineTo(cx+40,236);ctx.lineTo(cx+58,262);ctx.lineTo(cx+r,262);ctx.stroke();
+      for(const[wx,wy]of[[cx-46,240],[cx-34,240],[cx+70,272]]){ctx.fillStyle=`rgba(255,200,120,${0.35+0.08*Math.sin(T*0.5+wx)})`;ctx.fillRect(wx,wy,5,6);}   // warme Fenster in den Häusern
+      mwSchnee(cx,r,42,0.8);ctx.fillStyle='rgba(225,232,245,0.5)';ctx.beginPath();ctx.ellipse(cx,MW.bot+1,r,5,0,Math.PI,0);ctx.fill();}else{
     if(bl>0){ctx.fillStyle=`rgba(200,215,255,${0.55*bl})`;ctx.fillRect(cx-r,MW.top,MW.w,MW.bot-MW.top);}
     // Regenfäden draußen
     ctx.strokeStyle=`rgba(175,195,225,${0.3+bl*0.3})`;ctx.lineWidth=1;ctx.beginPath();
@@ -5125,12 +5163,12 @@ function drawMenuWetter(){const r=MW.w/2,cx=MW.x,cy=MW.top+r,klar=mwKlar(),bl=mw
     // Tropfen rinnen am Glas herunter (bleiben kurz hängen, rutschen dann weiter)
     for(let i=0;i<14;i++){const per=5+hash(i*4.1)*6,ph=((T+hash(i*8.7)*per)%per)/per,k=ph<0.45?ph*0.3:0.135+(ph-0.45)*1.6,dy=MW.top+14+(hash(i*2.2)*0.55+k)*(MW.bot-MW.top-14),dx=cx-r+8+hash(i*6.1)*(MW.w-16);
       if(dy>MW.bot)continue;ctx.strokeStyle='rgba(190,205,230,0.12)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(dx,Math.max(MW.top,dy-40*k));ctx.lineTo(dx,dy);ctx.stroke();
-      ctx.fillStyle=`rgba(210,225,245,${0.35+bl*0.4})`;ell(dx,dy,2.2,3);ctx.fill();ctx.fillStyle='rgba(255,255,255,0.5)';ctx.fillRect(dx-1,dy-1.5,1,1);}
+      ctx.fillStyle=`rgba(210,225,245,${0.35+bl*0.4})`;ell(dx,dy,2.2,3);ctx.fill();ctx.fillStyle='rgba(255,255,255,0.5)';ctx.fillRect(dx-1,dy-1.5,1,1);}}
   }
   ctx.restore();
   const c=mwRahmen();ctx.drawImage(c,c.ox,c.oy);}
 // Licht aus dem Fenster liegt über Otto: Mondstrahl mit Staub (nach dem Ende) oder Blitz-Schein (davor)
-function drawMenuWetterLicht(){const r=MW.w/2,bl=mwBlitz(),klar=mwKlar();
+function drawMenuWetterLicht(){const r=MW.w/2,bl=mwBlitz(),klar=mwKlar();mwFeuerSchein();
   if(klar){ctx.save();ctx.globalCompositeOperation='lighter';const a=0.11+0.015*Math.sin(T*0.7);
     const g=ctx.createLinearGradient(MW.x,MW.bot,MW.x-170,H);g.addColorStop(0,`rgba(170,195,255,${a})`);g.addColorStop(1,'rgba(170,195,255,0)');ctx.fillStyle=g;
     ctx.beginPath();ctx.moveTo(MW.x-r+4,MW.top+r);ctx.lineTo(MW.x+r-4,MW.top+r);ctx.lineTo(MW.x+r-110,H);ctx.lineTo(MW.x-r-250,H);ctx.closePath();ctx.fill();

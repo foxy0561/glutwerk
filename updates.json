@@ -62,9 +62,29 @@
    ]
   },
   "rummelgrab/": {
-   "last": "2026-12-25T21:47:54+01:00",
-   "n14": 1,
+   "last": "2026-12-30T00:55:59+01:00",
+   "n14": 5,
    "items": [
+    {
+     "d": "2026-12-30",
+     "t": "Mehr Auswahl im Charakter-Editor – Bauhelm, Tierohren, lange Haare, Locken, Irokese, Rucksack und drei eigene Speicherplätze; Verletzte halten sich jetzt den Bauch",
+     "en": "More choices in the character editor – hard hat, animal ears, long hair, curls, mohawk, backpack and three save slots of your own; injured players now hold their belly"
+    },
+    {
+     "d": "2026-12-30",
+     "t": "Hitboxen passen jetzt genau zu den Möbeln, Stelz bleibt wirklich stehen, wenn du ihn siehst, und du kommst schon unterm halb offenen Tor durch; jede Rolle hat ein eigenes Werkzeug zum Halten und Aufkurbeln, die Lampe ziehst du mit F, dazu echte Schrecksounds und die Karte auf Tab",
+     "en": "Hitboxes now match the furniture exactly, Stilts really freezes when you see him, and you can slip under the half-open gate; every role has its own tool to hold and wind up, you draw the lamp with F, plus real jump scare sounds and the map on Tab"
+    },
+    {
+     "d": "2026-12-30",
+     "t": "Neuer Charakter-Editor im Hauptmenü und in der Lobby – Mützen, Frisuren, Bart, Brille und Farben selbst wählen; im Mehrspieler melden sich jetzt alle bereit, dann startet der Gastgeber einen Countdown",
+     "en": "New character editor in the main menu and lobby – choose hats, hairstyles, beard, glasses and colours; in multiplayer everyone now readies up, then the host starts a countdown"
+    },
+    {
+     "d": "2026-12-30",
+     "t": "Überlebende ganz neu gestaltet – Mechaniker, Läuferin, Fotograf und Sanitäterin haben jetzt eigene Kleidung, Werkzeug und Gesichter, laufen sauber und erschrecken, wenn eine Maschine nah ist; alle vier stehen jetzt auch unter „Figuren“",
+     "en": "Survivors completely redesigned – mechanic, runner, photographer and medic now have their own clothes, tools and faces, walk properly and get scared when a machine is near; all four are now in the character view too"
+    },
     {
      "d": "2026-12-25",
      "t": "Neu auf Glutwerk – 3D-Horror zwischen Karussell, Gasthaus und Keller, allein oder online gegen Freunde als Maschinen; der Staub schwebt jetzt fest in der Welt",
@@ -450,5 +470,5 @@
    ]
   }
  },
- "stand": "2026-12-29T23:03+00:00"
+ "stand": "2026-12-29T23:56+00:00"
 }

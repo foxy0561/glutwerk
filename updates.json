@@ -236,9 +236,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-29T12:15:32+01:00",
+   "last": "2026-12-29T13:59:35+01:00",
    "n14": 57,
    "items": [
+    {
+     "d": "2026-12-29",
+     "t": "Deinen Laden kannst du jetzt schmücken – Lichterkette, Wimpel, Blumen oder Kürbisse (in der Saison gratis); Anruf-Texte auf dem Handy größer",
+     "en": "Moonlight Theater: You can now decorate your place – fairy lights, bunting, flowers or pumpkins (free in their season); phone call texts bigger on mobile"
+    },
     {
      "d": "2026-12-29",
      "t": "Jede Figur hinterlässt jetzt auf dem Game-Over-Bildschirm eine eigene Spur – Trommelschlegel, Feder, Pfütze, Flügelstaub oder Spielkarte",
@@ -293,11 +298,6 @@
      "d": "2026-12-26",
      "t": "Das Kamera-Tablet springt jetzt wie ein alter Röhrenbildschirm an und aus – mit Rahmen, Spiegelung und eigenem Klang",
      "en": "Moonlight Theater: The camera tablet now flickers on and off like an old CRT screen – with a frame, reflections and its own sound"
-    },
-    {
-     "d": "2026-12-26",
-     "t": "Neue Statistik-Seite (📊 auf der Animatronics-Seite) – wer dich wie oft erwischt hat, überlebte Nächte, Spielzeit, beste Custom Night; zwei neue Erfolge; Game-Over-Tipp auf dem Handy größer",
-     "en": "Moonlight Theater: New stats page (📊 on the Animatronics page) – who caught you how often, nights survived, play time, best Custom Night; two new achievements; Game Over tip bigger on phones"
     }
    ]
   },
@@ -437,5 +437,5 @@
    ]
   }
  },
- "stand": "2026-12-29T11:15+00:00"
+ "stand": "2026-12-29T12:59+00:00"
 }

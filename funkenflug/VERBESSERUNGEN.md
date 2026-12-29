@@ -18,10 +18,13 @@ Je Lauf eine Verbesserung, getestet, dann erst hochgeladen.
 11. Mehrspieler: gefallene Freunde wiederbeleben statt allein am Start neu beginnen
 12. Mehrspieler: kurze Zeichen über dem Kopf (Hallo, Hilfe, Hierher) ohne Chat
 13. Namensschilder im Mehrspieler schrumpfen aus der Nähe und zeigen Freunde am Bildschirmrand
+14. Knöpfe am Handy vibrieren leicht bei Treffern und zeigen, wenn eine Attacke gerade nicht geht
+15. Linkshänder-Modus am Handy: Joystick rechts, Knöpfe links
+16. Wegweiser: kleiner Leuchtfunke zeigt den Weg zum nächsten Ziel (Portal, Boss, Rätsel)
 
 ## Gefundene Fehler (zuerst beheben)
 
-- Handy im Hochformat: Der Hinweis von Brasa (und andere lange Hinweise) ist links und rechts abgeschnitten, er bricht nicht um
+- Keine offen
 
 ## Noch nicht geprüft
 
@@ -31,6 +34,7 @@ Je Lauf eine Verbesserung, getestet, dann erst hochgeladen.
 ## Erledigt
 
 ### 2026-12-29
+- Handy-Anzeige aufgeräumt: Lange Hinweise brechen um statt abgeschnitten zu sein. Im Hochformat liegen Joystick und Hornsturm-Knopf nicht mehr übereinander, Pause verdeckt keine Herzen mehr. Boss-Lebensleiste am Handy wieder in voller Breite. Im Querformat liegen Hinweise und Übungskasten nicht mehr über den Knöpfen. Geprüft von 320 bis 1024 Pixel Breite.
 - Mehrspieler: Die Welt läuft für Gäste weiter, wenn der Gastgeber Menü, Editor oder Zwischenbild offen hat. Reist die Gruppe, schließt sich das Menü. Gäste dürfen durch Portale, die der Gastgeber schon geöffnet hat. Beim eigenen Verlassen kommt nicht mehr "Gastgeber ist weg".
 - Speicherplätze: Wer per Einladungslink neu dazukommt, findet sein Spiel danach im Menü (vorher unsichtbar und überschreibbar, alte Stände werden gerettet). Überschreiben fragt einmal nach.
 

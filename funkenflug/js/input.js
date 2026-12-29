@@ -52,7 +52,7 @@ export function setupTouch() {
     let dx = (tch.clientX - r.left - r.width / 2) / (r.width / 2), dy = (tch.clientY - r.top - r.height / 2) / (r.height / 2);
     const len = Math.hypot(dx, dy); if (len > 1) { dx /= len; dy /= len; }
     touchState.mx = dx; touchState.my = -dy;
-    knob.style.transform = `translate(${dx * 45}px,${dy * 45}px)`;
+    knob.style.transform = `translate(${dx * r.width * 0.32}px,${dy * r.width * 0.32}px)`;
   }
   el.querySelectorAll('.tb').forEach((b) => {
     b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); touchState.held[b.dataset.b] = true; touchState.pressed.add(b.dataset.b); b.classList.add('on'); }, { passive: false });

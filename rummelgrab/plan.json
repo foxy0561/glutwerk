@@ -81,6 +81,22 @@
    "offen": [
     "Balance der Tore (38 s Druck bei einem Tor) mit echten Spielern prüfen"
    ]
+  },
+  {
+   "datum": "2026-12-29",
+   "figur": "Überlebende",
+   "aenderung": [
+    "Behoben: Schultern offene Röhren, Füße steckten schräg im Boden und glitten, Lampe wie eine Pistole gehalten, Lichtkegel hing nicht an der Lampe, Hocke ohne Halt, alle Rollen gleich",
+    "Neu: menschBau(rolle) baut die Formen je Rolle einmal (LEUTE, bunt() mit Eckpunktfarben, kopf(), jp() = Punkt auf der Jacke). FIG.mensch('mech'|'lauf'|'blitz'|'sani') mit eigener Kleidung und eigenem Werkzeug, Finger, Gesicht mit Blinzeln, Blick, Brauen und Mund, wippender Zopf",
+    "Beine per bein() auf den Fußpunkt gerechnet; Schrittlänge und Richtung kommen aus der echten Bewegung (auch rückwärts und seitlich). Am Boden: Knie angewinkelt, winkt um Hilfe",
+    "Spiel: vier Rollen in der Figuren-Ansicht (gehen und stehen, Erschrecken), Angst im Gesicht, wenn eine Maschine unter 7 m ist (angst())"
+   ],
+   "test": "4 Schichten je 66 s, 4 Schreckmomente, Menü, alle 8 Figuren, PC (Deutsch) und Handyformat (Englisch), Mehrspieler mit drei Seiten (Rollenwechsel zwischen Runden, am Boden): keine Fehler. Tiefster Punkt höchstens 13 mm im Boden, Standfuß gleitet 5 bis 13 %. 28-29 Teile (vorher 28), 24000-30000 Dreiecke, anim 0,006 ms.",
+   "offen": [
+    "Hocke und Seitwärtsgehen: Standfuß gleitet noch 10 bis 13 %",
+    "Bildrate mit 8 Überlebenden auf schwachen Handys nicht gemessen",
+    "Blitz des Fotografen zeigt an der Kamera noch kein Aufleuchten"
+   ]
   }
  ],
  "ideen": [
@@ -89,7 +105,6 @@
   "Karussell-Spiegel zeigen Stelz auch hinter dir, ein Blick in den Spiegel hält ihn ebenfalls an",
   "Motte setzt sich ohne Lampenlicht an Deckenlampen und verdunkelt den Raum darunter",
   "Pfennig lässt auf der Flucht eine Münze fallen, die man in der Kasse als Joker einwerfen kann",
-  "Überlebende mit eigenem Werkzeug am Gürtel je Rolle: Schraubenschlüssel, Stoppuhr, Kamera, Verbandstasche",
   "Schneesturm-Schicht: Schnee weht durchs Dach, Schritte sind leiser, die Sicht ist kürzer",
   "Hauers Druckmesser pfeift bei vollem Zeiger, dann muss er kurz Dampf ablassen und bleibt stehen",
   "Altes Telefon im Lager klingelt zufällig: Abheben macht es still, sonst kommt Hauer",
@@ -115,7 +130,14 @@
   "Kellerflut: Das Wasser steigt langsam, bis jemand die Pumpe bedient",
   "Telefon im Büro verbindet zwei Räume, Mitspieler können sich warnen",
   "Kühlraum als Versteck: sicher, aber man friert und muss bald wieder raus",
-  "Schürze oder Kochmütze als Verkleidung, die Hauer einmal täuscht"
+  "Schürze oder Kochmütze als Verkleidung, die Hauer einmal täuscht",
+  "Kamera des Fotografen blitzt sichtbar auf, das Bild bleibt als kleines Foto am Boden liegen",
+  "Handzeichen: winken, zeigen, leise! Mitspieler verständigen sich ohne Text",
+  "Thermoskanne der Sanitäterin: ein Schluck Tee wärmt und füllt die Ausdauer wieder auf",
+  "Atem anhalten: Taste halten, dann hört Hauer nichts, danach schnauft man laut",
+  "Huckepack: Verletzte ein Stück tragen, langsam und ohne Lampe",
+  "Kleiderhaken im Raum: Mütze und Jackenfarbe vor der Runde selbst wählen",
+  "Schneeflocken und Raureif sammeln sich auf Mütze und Schultern, wenn man lange am Tor steht"
  ],
  "karte": "Lager (Spalten 0-30), Gasthaus Zur schiefen Gondel (Gastraum, Küche), Flur, Büro und Keller, 3,4 m tiefer. Einrichtung in gasthaus.js, Bereiche über zone(), Bodenhöhe immer über gy(x, z). Büro-Rolltore: Zellen 1 und 2, DOORS und shut[] in welt.js, W.dr (zu) und W.dp (Druck) beim Host, Bots hämmern in go(). Strom: W.pw, W.gs; zurück über N Generator, dann O Hauptsicherung im Keller. Zufälliger Ausfall ab Schicht 2 über hs.out.",
  "ort": "Seit 25.12.2026 ist glutwerk/rummelgrab/ die Hauptversion. Online läuft über netz.js (PeerJS). Englisch über en.js, Erfolge rg-... in erfolge.js lesen localStorage rummelgrab (night, best, st)."

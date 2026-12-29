@@ -485,22 +485,143 @@ const FIG = (() => {
     } };
   }
 
-  /* ÜBERLEBENDE – für den Mehrspieler */
-  function mensch(c = 0x3b6f86) {
-    const root = new T.Group(), p = {}, coat = mat(c, .9, 0), dark = mat(0x1b2024, .9, 0), skin = mat(0xd9a583, .8, 0), refl = mat(0xe9e2b0, .5, .1, 0x8a8455, .5);
-    p.hip = grp(root, 0, .86, 0);
-    p.legs = [-1, 1].map(s => { const a = grp(p.hip, s * .11, 0, 0); add(a, cyl(.085, .07, .42), dark, 0, -.21, 0); const b = grp(a, 0, -.42, 0); add(b, cyl(.07, .06, .38), dark, 0, -.19, 0); add(b, box(.13, .09, .27), dark, 0, -.4, .05); return { a, b }; });
-    p.body = grp(p.hip); add(p.body, cyl(.23, .25, .62), coat, 0, .3, 0, 0, 0, 0, 1, 1, .72); add(p.body, cyl(.243, .247, .05), refl, 0, .24, 0, 0, 0, 0, 1, 1, .74); add(p.body, tor(.14, .06), coat, 0, .62, 0, Math.PI / 2);
-    p.arms = [-1, 1].map(s => { const a = grp(p.body, s * .27, .54, 0); add(a, cyl(.07, .06, .32), coat, 0, -.15, 0); const b = grp(a, 0, -.3, 0); add(b, cyl(.06, .05, .28), coat, 0, -.13, 0); add(b, sph(.06), skin, 0, -.29, 0); return { a, b }; });
-    add(p.arms[0].b, cyl(.045, .03, .2), dark, 0, -.34, .06, 0); 
-    p.head = grp(p.body, 0, .76, 0); add(p.head, sph(.145), skin, 0, .02, 0, 0, 0, 0, .92, 1.08, 1); add(p.head, sph(.155), coat, 0, .07, -.015, 0, 0, 0, 1, .85, 1); add(p.head, sph(.05), refl, 0, .22, -.01);[-1, 1].forEach(s => add(p.head, sph(.018), dark, s * .055, .03, .135));
-    const cm = new T.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, opacity: .07, depthWrite: false, side: 2, blending: T.AdditiveBlending, fog: false });
-    p.cone = new T.Mesh(cone(1.5, 6, 20), cm); p.cone.rotation.x = -Math.PI / 2; p.cone.position.set(-.27, 1.2, 3.4); root.add(p.cone);
-    return { root, p, h: 1.8, face: 1.6, anim(t, o) {
-      const s = S(o.step * Math.PI), w = o.move, d = o.down ? 1 : 0, c2 = o.crouch ? 1 : 0;
-      p.legs[0].a.rotation.x = s * .7 * w - c2 * .9; p.legs[1].a.rotation.x = -s * .7 * w - c2 * .9; p.legs[0].b.rotation.x = Math.max(0, -s) * .8 * w + c2 * 1.4; p.legs[1].b.rotation.x = Math.max(0, s) * .8 * w + c2 * 1.4;
-      p.hip.position.y = d ? .2 : .86 - c2 * .3; p.hip.rotation.x = d ? -1.45 : c2 * .3; p.arms[0].a.rotation.x = o.light ? -1.1 : -s * .5 * w; p.arms[0].b.rotation.x = o.light ? -.4 : -.2; p.arms[1].a.rotation.x = d ? -2 + S(t * 3) * .3 : s * .5 * w; p.arms[1].b.rotation.x = -.3;
-      p.cone.visible = !!o.light && !d; p.head.rotation.x = c2 * -.3;
+  /* ÜBERLEBENDE – vier Rollen, gleicher Körperbau, eigene Kleidung und eigenes Werkzeug. Formen je Rolle nur einmal gebaut. */
+  const LEUTE = {
+    mech: { c: 0x2f6f86, hose: 0x3a3f46, haut: 0xd9a27e, haar: 0x4b3020, schuh: 0x4a3526, sohle: 0x15120f, hand: 0x7a5a34, w: 1.04 },
+    lauf: { c: 0xb0722a, hose: 0x2a2d38, haut: 0x94603f, haar: 0x1c1310, schuh: 0xc9ccc4, sohle: 0xd8622c, hand: 0x2b2e36, w: .92 },
+    blitz: { c: 0x7a3f63, hose: 0x4a4438, haut: 0xe0b394, haar: 0x9a6030, schuh: 0x3b3029, sohle: 0x15120f, hand: 0x3a3440, w: .98 },
+    sani: { c: 0x8c2f2a, hose: 0x39404a, haut: 0xc58d66, haar: 0x2b1912, schuh: 0x2d3238, sohle: 0x111315, hand: 0xd6d2c6, w: .95 }
+  };
+  const clampT = v => Math.max(0, Math.min(1, v)), weich = (a, b, v) => { v = clampT((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+  let menschMat = null; const menschGeo = {};
+  // Formen mit Farbe zu einer Geometrie sammeln: [geo, farbe, x, y, z, rx, ry, rz, sx, sy, sz]
+  const bunt = l => {
+    const P = [], N = [], K = [], I = [], c = new T.Color(), m = new T.Matrix4(), v = new T.Vector3(), n = new T.Vector3(), nm = new T.Matrix3();
+    for (const [g, f, x = 0, y = 0, z = 0, a = 0, b = 0, e = 0, sx = 1, sy = sx, sz = sx] of l) {
+      const o = P.length / 3, A = g.attributes; m.compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(a, b, e)), new T.Vector3(sx, sy, sz)); nm.getNormalMatrix(m);
+      for (let i = 0; i < A.position.count; i++) { v.fromBufferAttribute(A.position, i).applyMatrix4(m); n.fromBufferAttribute(A.normal, i).applyMatrix3(nm).normalize(); c.set(typeof f === 'function' ? f(v) : f); const d = .93 + .07 * S(v.x * 61 + v.y * 23) * S(v.y * 47 + v.z * 38); P.push(v.x, v.y, v.z); N.push(n.x, n.y, n.z); K.push(c.r * d, c.g * d, c.b * d); }
+      if (g.index) for (const i of g.index.array) I.push(i + o); else for (let i = 0; i < A.position.count; i++) I.push(i + o);
+    }
+    const g = new T.BufferGeometry(); [['position', P], ['normal', N], ['color', K]].forEach(([k, d]) => g.setAttribute(k, new T.Float32BufferAttribute(d, 3))); g.setIndex(I); return g;
+  };
+  const drehform = (pts, n = 20) => new T.LatheGeometry(pts.map(a => new T.Vector2(a[0], a[1])), n), schnur = (pts, r, n = 24, closed = false) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a => new T.Vector3(...a)), closed), n, r, 6, closed);
+  const herz = r => { const s = new T.Shape(); s.moveTo(0, -r); s.bezierCurveTo(-r * 1.7, r * .1, -r * .9, r * 1.25, 0, r * .45); s.bezierCurveTo(r * .9, r * 1.25, r * 1.7, r * .1, 0, -r); return new T.ShapeGeometry(s, 8); };
+  // Jacke: Halbmesser nach Höhe, vorn und hinten flacher
+  const JK = [[-.09, .196], [-.05, .206], [.04, .2], [.12, .194], [.24, .206], [.36, .214], [.44, .208], [.5, .188], [.545, .142], [.58, .095], [.61, .075]], JZ = .74;
+  const jr = y => { let i = 0; while (i < JK.length - 2 && y > JK[i + 1][0]) i++; return JK[i][1] + (JK[i + 1][1] - JK[i][1]) * weich(JK[i][0], JK[i + 1][0], y); };
+  const jp = (y, a, h = 0) => [(jr(y) + h) * S(a), y, (jr(y) + h) * C(a) * JZ + h * .2];
+  // Kopf: Kugel mit schmalerem Kinn; k(n) verschiebt die Haut nach außen (Haare, Mütze) oder nach innen (dann verdeckt)
+  const kopf = (k, a = 34, b = 24) => {
+    const g = sph(1, a, b).rotateY(-Math.PI / 2), q = g.attributes.position, n = new T.Vector3(); for (let i = 0; i < q.count; i++) { n.fromBufferAttribute(q, i); const f = k(n), u = weich(.05, -1, n.y); q.setXYZ(i, n.x * .121 * (1 - .24 * u) * f, n.y * .152 * f + .115, (n.z * .132 + (n.z > 0 ? .012 * u : 0)) * f); }
+    g.computeVertexNormals(); return g;
+  };
+  function menschBau(r) {
+    if (menschGeo[r]) return menschGeo[r];
+    const L = LEUTE[r], PI = Math.PI, c = new T.Color(L.c), ton = f => c.clone().multiplyScalar(f), hell = ton(1.3), tief = ton(.6), G = {}, HO = L.hose, HT = L.haut, HA = L.haar, HK = new T.Color(HO).multiplyScalar(.65), ROT = new T.Color(HT).lerp(new T.Color(0xb0493a), .35);
+    // Beine
+    G.becken = bunt([[sph(.15, 20, 12), HO, 0, -.015, 0, 0, 0, 0, 1.18, .72, .84], [cyl(.186, .186, .036, 22, true), 0x2a1d14, 0, .03, 0, 0, 0, 0, 1, 1, .78]]);
+    G.schenkel = bunt([[drehform([[0, .06], [.06, .05], [.092, 0], [.094, -.08], [.084, -.2], [.07, -.34], [.066, -.41], [.05, -.46], [0, -.475]].reverse(), 16), HO], ...[-.33, -.365].map(y => [new T.TorusGeometry(.067, .007, 6, 16), HK, 0, y, 0, PI / 2, .1])]);
+    const lauf = r === 'lauf'; G.wade = bunt([[drehform([[0, .066], [.045, .052], [.067, 0], [.07, -.09], [.066, -.17], [lauf ? .046 : .064, -.29], [lauf ? .044 : .066, -.335], [.04, -.35]].reverse(), 16), HO], [sph(.05, 12, 8), HK, 0, -.015, .028, 0, 0, 0, .95, 1.15, .85], ...(lauf ? [[cyl(.05, .05, .045, 14), 0xd8d2c0, 0, -.345]] : [[cyl(.071, .066, .11, 14), L.schuh, 0, -.335], [new T.TorusGeometry(.07, .01, 6, 16), new T.Color(L.schuh).multiplyScalar(1.4), 0, -.282, 0, PI / 2]])]);
+    const so = new T.Shape(); so.moveTo(-.044, -.08); so.bezierCurveTo(-.044, -.115, .044, -.115, .044, -.08); so.bezierCurveTo(.044, .0, .058, .06, .054, .12); so.bezierCurveTo(.05, .2, -.05, .2, -.054, .12); so.bezierCurveTo(-.058, .06, -.044, 0, -.044, -.08); const sg = new T.ExtrudeGeometry(so, { depth: .026, bevelEnabled: false, curveSegments: 7 }).rotateX(PI / 2); // Sohle: Oberkante y = 0
+    G.fuss = bunt([[sg, L.sohle, 0, -.064], [sph(1, 16, 10), L.schuh, 0, -.05, .1, 0, 0, 0, .052, .046, .075], [sph(1, 16, 10), L.schuh, 0, -.03, .02, .28, 0, 0, .049, .056, .09], [sph(1, 14, 10), L.schuh, 0, -.02, -.045, 0, 0, 0, .046, .064, .052], ...[0, 1, 2].map(i => [cyl(.004, .004, .056, 5), lauf ? L.sohle : 0xc9b98e, 0, .012 - i * .012, .055 + i * .025, 0, 0, PI / 2])]);
+    // Jacke mit Steppnähten, Kragen, Reißverschluss, Taschen
+    const J = [[0, -.075], [.18, -.085]]; for (let y = -.09; y <= .5; y += .0118) J.push([jr(y) + .009 * Math.sqrt(Math.abs(S((y + .09) * PI / .098))) - .004, y]); J.push([jr(.52), .52], [jr(.545), .545], [jr(.58), .58], [.07, .62], [0, .62]);
+    const rumpf = [[drehform(J, 30), c, 0, 0, 0, 0, 0, 0, 1, 1, JZ], [new T.TorusGeometry(.088, .034, 9, 22), tief, 0, .585, -.006, PI / 2 + .12, 0, 0, 1, .92, 1.2], [schnur([...Array(9)].map((_, i) => jp(-.08 + i * .0775, 0, .007)), .006, 24), 0x1d1a18], [box(.012, .03, .008), 0xb9b4a4, 0, .47, .158, -.3]];
+    for (const s of [-1, 1]) rumpf.push([schnur([0, 1, 2, 3].map(i => jp(.115 - i * .036, s * (.66 + i * .1), .002)), .0065, 10), 0x1d1a18], [sph(1, 8, 6), 0xb9b4a4, ...jp(.112, s * .67, .01), 0, 0, 0, .006, .012, .006]);
+    if (r !== 'blitz') rumpf.push([sph(1, 18, 10), tief, 0, .53, -.125, .35, 0, 0, .125, .062, .06]); // Kapuze hinten
+    const glanz = []; let quer = null;
+    if (r === 'mech') {
+      rumpf.push([cyl(.214, .214, .042, 24, true), 0x50341c, 0, -.03, 0, 0, 0, 0, 1, 1, JZ + .02], [box(.085, .1, .045), 0x5d3d22, ...jp(-.06, 1.15, .018), 0, 1.0], [box(.09, .03, .05), 0x3f2816, ...jp(-.018, 1.15, .02), 0, 1.0], [box(.05, .075, .03), 0x5d3d22, ...jp(-.05, -.75, .014), 0, -.75]);
+      const W = jp(-.09, -1.45, .02); rumpf.push([box(.035, .03, .05), 0x3f2816, W[0] + .012, -.03, W[2]]); glanz.push([box(.018, .15, .009), 0x9aa3a8, W[0], W[1], W[2], 0, 1.57], [new T.TorusGeometry(.019, .0075, 6, 14, 4.5), 0x9aa3a8, W[0], W[1] + .092, W[2], 0, 1.57, 2.45], [new T.TorusGeometry(.013, .006, 6, 14), 0x9aa3a8, W[0], W[1] - .082, W[2], 0, 1.57]); // Schraubenschlüssel
+      glanz.push([box(.04, .034, .008), 0xc99a44, ...jp(-.03, 0, .014)], [cyl(.007, .007, .06, 8), 0xc0432f, ...jp(.02, 1.05, .022)], [cyl(.007, .007, .05, 8), 0xd8a93c, ...jp(.015, 1.3, .024)]);
+    }
+    if (r === 'lauf') { // Stoppuhr am Band, schräge Streifen
+      rumpf.push([schnur([jp(.53, -.75, .02), jp(.46, -.3, .006), jp(.36, -.04, .008)], .004, 14), 0xe4dcc4], [schnur([jp(.53, .75, .02), jp(.46, .3, .006), jp(.36, .04, .008)], .004, 14), 0xe4dcc4]);
+      for (const s of [-1, 1]) rumpf.push([schnur([...Array(7)].map((_, i) => jp(.44 - i * .055, s * (1.35 - i * .12), .004)), .009, 18), 0xf0e2bd]);
+      const U = jp(.33, 0, .014); glanz.push([cyl(.028, .028, .014, 20), 0xc9ccd0, ...U, PI / 2], [cyl(.022, .022, .003, 18), 0xf3efe0, U[0], U[1], U[2] + .008, PI / 2], [cyl(.006, .006, .014, 8), 0xc9ccd0, U[0], U[1] + .033, U[2]], [box(.003, .017, .002), 0x20242a, U[0], U[1] + .006, U[2] + .0105]);
+    }
+    if (r === 'blitz') { // Kamera vor der Brust, Schal
+      rumpf.push([schnur([jp(.54, -.8, .03), jp(.44, -.55, .008), jp(.3, -.36, .012)], .007, 14), 0x2a211c], [schnur([jp(.54, .8, .03), jp(.44, .55, .008), jp(.3, .36, .012)], .007, 14), 0x2a211c], [new T.TorusGeometry(.088, .038, 9, 22), 0xc9a24c, 0, .6, 0, PI / 2 + .16, 0, 0, 1.02, .98, 1.3], [box(.06, .18, .02), 0xc9a24c, .072, .436, .146, -.2, .35, .06], ...[0, 1, 2].map(i => [box(.062, .013, .022), 0x7c4a2c, .0725, .368 + i * .027, .162 - i * .0045, -.17, .35, .06]), ...[0, 1, 2, 3].map(i => [box(.007, .024, .008), 0xc9a24c, .056 + i * .0135, .343, .168 - i * .005, -.17, .35, .06]));
+      rumpf.push([box(.15, .088, .052), 0x23262a, 0, .265, .188], [box(.152, .03, .054), 0x8b6844, 0, .262, .188], [box(.05, .024, .045), 0x23262a, 0, .32, .188]); glanz.push([cyl(.032, .036, .05, 20), 0x34383d, 0, .26, .235, PI / 2], [new T.TorusGeometry(.03, .005, 6, 20), 0xb9bec2, 0, .26, .26], [sph(.026, 14, 8), 0x1a2c48, 0, .26, .252, 0, 0, 0, 1, 1, .5], [box(.034, .017, .006), 0xf4efda, 0, .32, .212], [cyl(.009, .009, .012, 10), 0xc0432f, -.055, .315, .188]);
+    }
+    if (r === 'sani') { // Umhängetasche mit Herz
+      quer = [...Array(11)].map((_, i) => { const u = i / 10; return jp(.525 - .5 * u, -.62 + 2.7 * u, .012); }); rumpf.push([schnur(quer, .011, 30), 0xcfc9b6], [schnur(quer.map((q, i) => jp(q[1], PI + .62 - 1.66 * i / 10, .012)), .011, 30), 0xcfc9b6]);
+      const BW = 2.08, b = (g, f, x, y, z, rx = 0, ry = 0) => { const q = jp(-.03, BW, .03), e = BW - PI / 2; rumpf.push([g.rotateX(rx).rotateY(ry).translate(x, y, z), f, ...q, 0, e]); };
+      b(box(.07, .15, .19), 0xd9d4c4, 0, 0, 0); b(box(.078, .085, .196), 0xb9b29d, .001, .036, 0); b(herz(.032), 0xb5322c, .0415, .03, 0, 0, PI / 2); b(cyl(.011, .011, .1, 10), 0xf0ece0, 0, .085, 0, PI / 2);
+    }
+    G.rumpf = bunt(rumpf); if (glanz.length) G.glanz = bunt(glanz); const band = y => drehform([[jr(y - .018) + .009, y - .018], [jr(y) + .012, y], [jr(y + .018) + .009, y + .018]], 30); G.refl = bunt([[band(.19), 0xffffff, 0, 0, 0, 0, 0, 0, 1, 1, JZ + .005]]);
+    // Arme: Schulterkugel sitzt in der Jacke, Ellbogen schließt in jeder Beuge
+    G.arm = bunt([[drehform([[0, .078], [.045, .068], [.078, .03], [.083, -.01], [.074, -.05], [.077, -.09], [.068, -.135], [.071, -.18], [.062, -.23], [.056, -.275], [.035, -.315], [0, -.325]].reverse(), 16), c]].concat(r === 'sani' ? [[cyl(.081, .077, .055, 18, true), 0xeee9dc, 0, -.12]] : [])); G.binde = r === 'sani' ? bunt([[herz(.02), 0xb5322c, 0, -.12, .0825], [herz(.02), 0xb5322c, .0825, -.12, 0, 0, PI / 2], [herz(.02), 0xb5322c, -.0825, -.12, 0, 0, -PI / 2]]) : null;
+    G.unterarm = bunt([[drehform([[0, .058], [.036, .046], [.057, 0], [.061, -.05], [.053, -.1], [.056, -.14], [.046, -.195], [.044, -.21], [0, -.21]].reverse(), 16), c], [cyl(.05, .048, .035, 16), tief, 0, -.205], [cyl(.038, .034, .03, 14), L.hand, 0, -.232]]); G.armrefl = bunt([[cyl(.0605, .056, .024, 18, true), 0xffffff, 0, -.082]]);
+    // Hand: Handfläche, vier gebogene Finger, Daumen. zu = um den Lampengriff
+    const hand = (s, zu) => { const l = [[sph(1, 14, 10), L.hand, 0, -.035, 0, 0, 0, 0, .023, .042, .038]]; for (let i = 0; i < 4; i++) { const z = .026 - i * .0175, k = i === 3 ? .85 : 1; if (zu) l.push([new T.TorusGeometry(.027, .0092, 6, 10, 4.2), L.hand, s * .012, -.028 - i * .0165, .004, PI / 2, 0, s < 0 ? -.4 : 2.4]); else l.push([sph(1, 8, 6), L.hand, s * -.002, -.078, z, 0, 0, s * -.12, .0095, .024 * k, .0095], [sph(1, 8, 6), L.hand, s * -.01, -.107 * (k * .1 + .9), z, 0, 0, s * -.5, .0088, .021 * k, .0088]); } l.push([sph(1, 8, 6), L.hand, s * -.01, zu ? -.03 : -.045, zu ? -.034 : .042, zu ? .3 : -.45, 0, 0, .0105, .029, .0105]); return bunt(l); };
+    G.hand = [hand(-1, true), hand(1, false)];
+    // Lampe: Griff in der Faust, Kopf vorn (zeigt nach -y)
+    G.lampe = bunt([[cyl(.0165, .0165, .15, 14), 0x2c3034, 0, -.05], [cyl(.0175, .0175, .012, 14), 0xc99a44, 0, .02], [cyl(.0165, .034, .04, 18), 0x3a4046, 0, -.143], [cyl(.034, .034, .03, 18), 0xb23c2c, 0, -.176], [cyl(.012, .012, .006, 10), 0xd8a93c, 0, -.09, .015, PI / 2]]); G.linse = new T.CircleGeometry(.0305, 18).rotateX(PI / 2);
+    // Kopf
+    const N = [[kopf(() => 1, 44, 32), v => new T.Color(HT).lerp(ROT, r === 'mech' ? 0 : .8 * weich(.034, .008, Math.hypot(Math.abs(v.x) - .066, (v.y - .072) * 1.25)) * weich(0, .05, v.z))], [cyl(.052, .06, .12, 14), HT, 0, -.03, -.012], [sph(1, 12, 8), HT, 0, .092, .137, -.25, 0, 0, .0135, .025, .016], [sph(1, 12, 8), ROT, 0, .078, .147, 0, 0, 0, .0175, .0135, .013]]; for (const s of [-1, 1]) N.push([sph(1, 12, 8), HT, s * .119, .105, -.004, 0, s * .35, 0, .013, .032, .022]);
+    const haar = (y0, dick) => kopf(n => { const h = y0 - .5 * n.x * n.x * n.x * n.x * (n.z > 0 ? 1 : 0) - 1.12 * weich(.22, -.45, n.z), u = weich(h - .09, h + .09, n.y); return .95 + (dick - .95) * u; }, 48, 36), muetze = (y0, dick, kipp = .25) => kopf(n => .93 + (dick - .93) * weich(-.03, .05, n.y - y0 - n.z * kipp));
+    if (r === 'mech') { // Schiebermütze, Vollbart
+      const F = 0x4d4a42; N.push([haar(.62, 1.055), HA], [kopf(n => .95 + .12 * weich(-.2, -.46, n.y - n.x * n.x * .55) * weich(-.2, .15, n.z), 56, 44), HA], [muetze(.42, 1.15, .1), F, 0, .012, -.004, 0, 0, 0, 1.06, .93, 1.07], [sph(1, 18, 8), F, 0, .196, .125, .22, 0, 0, .088, .009, .07], [sph(.012, 8, 6), F, 0, .283, -.004]); for (const s of [-1, 1]) N.push([sph(1, 10, 8), HA, s * .021, .057, .14, 0, s * .35, s * -.28, .027, .0095, .011]);
+    }
+    if (r === 'lauf') { N.push([haar(.6, 1.075), HA], [new T.TorusGeometry(1, .1, 8, 30), 0xe8dcc0, 0, .178, -.002, PI / 2 - .1, 0, 0, .118, .131, .16], [new T.TorusGeometry(.02, .01, 6, 12), 0xd8622c, 0, .168, -.15, .35]); G.zopf = bunt([[drehform([[0, 0], [.021, -.005], [.036, -.06], [.034, -.13], [.02, -.21], [0, -.26]].reverse(), 12), HA]]); }
+    if (r === 'blitz') { // Pudelmütze, Haare schauen heraus
+      const F = 0x35566b; N.push([haar(.55, 1.08), HA], [muetze(.42, 1.13, .16), F, 0, .004], [new T.TorusGeometry(1, .15, 8, 30), 0xc9a24c, 0, .184, 0, PI / 2 - .13, 0, 0, .12, .134, .14], [sph(.034, 12, 8), 0xe4dcc4, 0, .305, -.012]); for (const [x, y, z] of [[.014, .32, 0], [-.018, .315, .006], [0, .312, -.036], [.02, .298, .014], [-.022, .296, -.02]]) N.push([sph(.018, 8, 6), 0xe4dcc4, x, y, z]);
+    }
+    if (r === 'sani') { N.push([haar(.57, 1.075), HA], [sph(.052, 14, 10), HA, 0, .215, -.122, 0, 0, 0, 1, .92, .9], [new T.TorusGeometry(.03, .009, 6, 14), 0xeee9dc, 0, .192, -.106, .85]); for (const s of [-1, 1]) N.push([sph(1, 12, 8), 0xeee9dc, s * .13, .108, -.004, 0, 0, 0, .021, .043, .04]); N.push([new T.TorusGeometry(.131, .0085, 6, 26, PI), 0xeee9dc, 0, .128, -.004, 0, 0, 0, 1, 1.12, 1.6]); }
+    G.kopf = bunt(N);
+    const auge = [], lid = [], EX = .0435; for (const s of [-1, 1]) { auge.push([sph(.0205, 14, 10), 0xf1ece0, s * EX, 0, 0]); lid.push([new T.SphereGeometry(.0225, 14, 7, 0, PI * 2, 0, PI / 2), new T.Color(HT).multiplyScalar(.86), s * EX, 0, 0]); } G.auge = bunt(auge); G.lid = bunt(lid);
+    G.iris = bunt([-1, 1].flatMap(s => [[sph(1, 12, 6), r === 'blitz' ? 0x3f6f86 : r === 'mech' ? 0x4f6b4a : 0x4a2f1c, s * EX, 0, .0165, 0, 0, 0, .0105, .0105, .0056], [sph(1, 10, 6), 0x080808, s * EX, 0, .0198, 0, 0, 0, .0055, .0055, .0034], [sph(.0022, 6, 4), 0xffffff, s * EX + .003, .004, .0226]])); G.braue = bunt([[sph(1, 10, 6), HA, 0, 0, 0, 0, 0, 0, .023, r === 'mech' ? .0065 : .0046, .006]]); G.mund = bunt([[sph(1, 14, 8), 0x3b1514, 0, 0, 0, 0, 0, 0, .023, .0042, .008]]);
+    if (r === 'blitz') G.brille = bunt([-1, 1].flatMap(s => [[new T.TorusGeometry(.0275, .0028, 6, 22), 0x2a2320, s * EX, 0, .0, 0, s * .12], [schnur([[s * .07, .004, 0], [s * .1, .006, -.045], [s * .122, .004, -.135]], .0026, 8), 0x2a2320]]).concat([[cyl(.0026, .0026, .034, 5), 0x2a2320, 0, .006, .001, 0, 0, PI / 2]]));
+    return menschGeo[r] = G;
+  }
+  function mensch(rolle = 'mech') {
+    const r = LEUTE[rolle] ? rolle : 'mech', G = menschBau(r), L = LEUTE[r], root = new T.Group(), p = {}, PI = Math.PI;
+    const M = menschMat = menschMat || { stoff: new T.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0, side: 2 }), glatt: new T.MeshStandardMaterial({ vertexColors: true, roughness: .28, metalness: .3 }), refl: new T.MeshStandardMaterial({ color: 0xe9e2b0, roughness: .5, metalness: .1, emissive: 0x8a8455, emissiveIntensity: .5, side: 2 }), aus: new T.MeshStandardMaterial({ color: 0x6d6a5c, roughness: .2, metalness: .3 }), an: new T.MeshBasicMaterial({ color: 0xfff0c8 }), kegel: new T.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, opacity: .07, depthWrite: false, side: 2, blending: T.AdditiveBlending, fog: false }), kg: cone(1.5, 6, 20) };
+    const L1 = .41, L2 = .4, HOCH = .918, BALL = .163, FERSE = .106, SOHLE = .09;
+    p.hip = grp(root, 0, HOCH, 0); add(p.hip, G.becken, M.stoff, 0, 0, 0, 0, 0, 0, L.w, 1, 1);
+    p.legs = [-1, 1].map(s => { const a = grp(p.hip, s * .092, -.02, 0); a.rotation.order = 'ZXY'; add(a, G.schenkel, M.stoff); const b = grp(a, 0, -L1, 0); add(b, G.wade, M.stoff); const f = grp(b, 0, -L2, 0); add(f, G.fuss, M.stoff); return { a, b, f, s }; });
+    p.body = grp(p.hip); const J = grp(p.body); J.scale.x = L.w; add(J, G.rumpf, M.stoff); add(J, G.refl, M.refl); if (G.glanz) add(J, G.glanz, M.glatt);
+    p.arms = [-1, 1].map((s, i) => { const a = grp(p.body, s * .2 * L.w, .458, 0); a.rotation.order = 'ZXY'; add(a, G.arm, M.stoff); if (G.binde) add(a, G.binde, M.stoff); const b = grp(a, 0, -.27, 0); add(b, G.unterarm, M.stoff); add(b, G.armrefl, M.refl); const h = grp(b, 0, -.235, 0); add(h, G.hand[i], M.stoff); return { a, b, h, s }; });
+    p.torch = grp(p.arms[0].h, .012, -.05, .004); add(p.torch, G.lampe, M.glatt); p.lens = add(p.torch, G.linse, M.aus, 0, -.1915); p.cone = new T.Mesh(M.kg, M.kegel); p.cone.position.y = -3.2; p.torch.add(p.cone);
+    p.neck = grp(p.body, 0, .655, 0); p.head = p.neck; add(p.head, G.kopf, M.stoff); p.eyes = grp(p.head, 0, .118, .106); add(p.eyes, G.auge, M.glatt); p.iris = add(p.eyes, G.iris, M.glatt); p.lid = add(p.eyes, G.lid, M.stoff); if (G.brille) add(p.eyes, G.brille, M.glatt, 0, 0, .031);
+    p.brow = [-1, 1].map(s => add(p.head, G.braue, M.stoff, s * .044, .152, .123)); p.mouth = add(p.head, G.mund, M.stoff, 0, .04, r === 'mech' ? .1385 : .1295); if (G.zopf) { p.tail = grp(p.head, 0, .165, -.165); add(p.tail, G.zopf, M.stoff); }
+    root.traverse(o => { if (o.isMesh && (o.material === M.kegel || o.parent === p.eyes || o === p.lens)) o.castShadow = false; });
+    let lt = null, d = 0, k = 0, li = 0, sch = .8, px = 0, pz = 0, ps = 0, dx = 0, dz = 1, sw = 0, sv = 0; const zu = (a, b, u) => a + (b - a) * u;
+    // Bein auf den Knöchelpunkt rechnen (z vor, y hoch, ab Boden), pit = Neigung der Hüfte, fw = Neigung des Fußes
+    const bein = (l, hy, pit, x, y, z, fw) => {
+      const ox = -.02, hY = hy + ox * C(pit), hZ = ox * S(pit), vy = y - hY, vz = z - hZ, D = Math.max(.12, Math.min(L1 + L2 - .002, Math.hypot(vy, vz, x))), al = Math.acos((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D)), kn = PI - Math.acos((L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2)), th = Math.atan2(-vz, -vy) - al;
+      l.a.rotation.x = th - pit; l.a.rotation.z = Math.atan2(x, Math.max(.2, -vy)); l.b.rotation.x = kn; l.f.rotation.x = fw - th - kn;
+    };
+    return { root, p, h: 1.8, face: 1.63, rolle: r, anim(t, o) {
+      let dt = lt === null ? 1 : t - lt; lt = t; if (dt < 0 || dt > .4) dt = 1; const e = Math.min(1, dt * 9), w = clampT(o.move), sc = o.scare || 0, al = Math.max(o.alert || 0, sc);
+      d += ((o.down ? 1 : 0) - d) * Math.min(1, dt * 6); k += ((o.crouch && !o.down ? 1 : 0) - k) * e; li += ((o.light && !o.down ? 1 : 0) - li) * e;
+      // Schrittlänge und Laufrichtung aus der echten Bewegung, damit der Standfuß nicht gleitet
+      const q = root.position, mx = q.x - px, mz = q.z - pz, ds = o.step - ps, m = Math.hypot(mx, mz), ry = root.rotation.y; px = q.x; pz = q.z; ps = o.step;
+      if (m > .002 && m < 1 && ds > .002) { sch += (Math.max(.5, Math.min(1.1, m / ds)) - sch) * Math.min(1, dt * 6); dx += ((mx * C(ry) - mz * S(ry)) / m - dx) * e; dz += ((mx * S(ry) + mz * C(ry)) / m - dz) * e; } else if (m < 1e-5) { dx -= dx * e; dz += (1 - dz) * e; sch += (.8 - sch) * e; }
+      const st = Math.min(1, .8 / sch), A = sch * st / 2 * w, renn = weich(.88, 1.02, sch) * w, kopfruck = S(t * 23) * .02 * al, atem = S(t * (1.5 + al * 3));
+      const hoehe = zu(zu(HOCH - .012 + atem * .002, HOCH - .092 - .02 * renn + .018 * C((o.step) * PI * 2) * w, w), .5 + .012 * C(o.step * PI * 2) * w, k), hy = zu(hoehe, .18, d), pit = zu(.03 * w + .1 * renn + k * .3 - sc * .08, -1.42, d);
+      p.hip.position.y = hy; p.hip.rotation.x = pit; const fz = [0, 0];
+      p.legs.forEach((l, i) => {
+        const f = ((o.step - .5 - (i ? 0 : 1)) % 2 + 2) % 2; let z, wi, he = 0, u = f / st;
+        if (f < st) { z = A - 2 * A * u; wi = u < .16 ? -.34 * (1 - u / .16) : u > .6 ? .62 * weich(.6, 1.1, u) * 1.2 : 0; } else { u = (f - st) / (2 - st); const g = u * u * (3 - 2 * u); z = -A + 2 * A * g; wi = zu(.65, -.34, weich(.1, .95, u)) + .35 * S(PI * u) * (1 - u); he = (.075 + .1 * renn) * S(PI * u); }
+        const vor = dz < -.3 ? -.3 : 1; wi *= w * vor * (1 - .5 * k); he *= w; fz[i] = z * dz; const ruhe = (1 - w) * (i ? .035 : -.03) + k * (1 - w) * (i ? .12 : -.13); if (k > .01 && !i) wi += .5 * k * (1 - w);
+        let zz = z * dz + ruhe, xx = z * dx * .8 + l.s * (.012 + .03 * k), yy; const cw = C(wi), swi = S(wi); // Abrollen um Ballen oder Ferse
+        if (wi > 0) { yy = SOHLE * cw + BALL * swi; zz += BALL + SOHLE * swi - BALL * cw; } else { yy = SOHLE * cw - FERSE * swi; zz += -FERSE + SOHLE * swi + FERSE * cw; } yy += he;
+        const dy = i ? .092 : .125, dzz = i ? .46 + .02 * S(t * 1.7) : .795, dw = i ? 0 : -1.25; bein(l, hy, pit, zu(xx, l.s * .05, d), zu(yy, dy, d), zu(zz, dzz, d), zu(wi, dw, d)); l.f.rotation.y = l.s * .12 * (1 - w);
+      });
+      // Oberkörper dreht gegen das Becken, Arme schwingen gegen die Beine
+      const tw = (fz[1] - fz[0]) * .28; p.hip.rotation.y = -tw * .35 * (1 - d); p.body.rotation.y = tw * .9; p.body.rotation.x = k * .14 + .012 * atem + d * .1 - sc * .1; const RX = pit + p.body.rotation.x, [a0, a1] = p.arms;
+      const s0 = fz[1] * -1.5 * (1 - k * .5), s1 = fz[0] * -1.5 * (1 - k * .5), hoch = sc * (1 - d);
+      a0.a.rotation.x = zu(zu(s0 + .06 - k * .3 - renn * .1, -.62 - RX * .8 + S(t * .9) * .02, li), .1, d) - hoch * .5; a0.a.rotation.z = zu(-.13, -.05, li) - d * .28; a0.b.rotation.x = zu(zu(-.22 - renn * .9 - w * .15, -.72, li), -.34, d) - hoch * .5;
+      a0.h.rotation.x = zu(0, -PI / 2 - RX - a0.a.rotation.x - a0.b.rotation.x + atem * .01, li); a0.h.rotation.z = zu(.02, .05 + S(t * .7) * .03 * (1 - al), li);
+      a1.a.rotation.x = zu(s1 + .05 - k * .55 - renn * .1, -1.75 + S(t * 3) * .16, d) - hoch * 1.7; a1.a.rotation.z = .13 + d * .2 + S(t * 3 + 1) * .12 * d - hoch * .35; a1.b.rotation.x = zu(-.24 - renn * .9 - w * .15 - k * .5, -.35 + S(t * 3 - .6) * .25, d) - hoch * 1.35; a1.h.rotation.x = d * -.25 - hoch * .5;
+      p.cone.visible = li > .6; p.lens.material = li > .6 ? M.an : M.aus;
+      // Blick: im Leerlauf umschauen, bei Gefahr hastig; Blinzeln
+      const um = S(t * .53) * S(t * .31 + 1), ha = S(t * 2.7) * S(t * 1.9 + .6); p.head.rotation.y = (um * .5 * (1 - w * .6) * (1 - al) + ha * .45 * al * (1 - sc)) * (1 - .6 * d) - tw * .55; p.head.rotation.x = zu(-RX * .85 + .03 * S(t * .7), .42, d) + kopfruck - sc * .06; p.head.rotation.z = d * .12 * S(t * .8) + um * .05;
+      const bl = (t * .37) % 1, bz = bl > .955 && al < .9 ? S((bl - .955) / .045 * PI) : 0; p.lid.rotation.x = zu(zu(-.42, -.95, al), .1 + .2 * S(t * .9), d) + bz * 1.6; p.iris.position.x = (um * (1 - al) + ha * al) * .0055; p.iris.position.y = -.002 * d;
+      p.brow.forEach((b, i) => { const s = i ? 1 : -1; b.rotation.set(0, s * .3, s * (-.07 - .36 * Math.max(al, d * .8))); b.position.y = .152 + .011 * al - .002 * d; }); p.mouth.scale.set(1 - .3 * al - .1 * d, 1 + 3.2 * al + 1.2 * d * (.6 + .4 * atem), 1);
+      if (p.tail) { const ziel = -w * .35 - renn * .55 + S(o.step * PI * 2) * .13 * w - RX * .7; if (dt >= .4) { sw = ziel; sv = 0; } else { sv += ((ziel - sw) * 70 - sv * 9) * dt; sw += sv * dt; } p.tail.rotation.x = zu(.32 - sw, -.9, d); p.tail.rotation.z = S(o.step * PI) * .22 * w; }
     } };
   }
   return { mensch, hauer, stelz, motte, pfennig, canvasTex, add, grp, mat, sph, cyl, box, cone, tor };

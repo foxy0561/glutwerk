@@ -7,15 +7,64 @@ let gateOpen = false;
 const shut = [false, false], DOORS = [{ x: 97, z: 7, lx: 98.1, lz: 9 }, { x: 103, z: 13, lx: 105, lz: 11.9 }]; // Rolltore des Büros, lx/lz = Hebel innen
 const doorAt = (c, r) => { const k = ch(c, r); return k === '1' ? 0 : k === '2' ? 1 : -1; }, blocked = (c, r) => { const d = doorAt(c, r); return d >= 0 && shut[d]; };
 const solid = (c, r) => { const k = ch(c, r); return k === 'G' ? !gateOpen : r >= ROWS && gateOpen ? false : k === '1' || k === '2' ? blocked(c, r) : k !== '.'; };
-const noWay = (c, r) => doorAt(c, r) < 0 && solid(c, r); // Wegsuche der Bots: Rolltore gelten als Weg, davor wird gehämmert
-const opaque = (c, r) => { const k = ch(c, r); return k === 'G' ? !gateOpen : k === '1' || k === '2' ? blocked(c, r) : '#osLABCEFuhaxHIJNO'.includes(k); };
+const zufall = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; // fester Zufall: Alle im Raum haben dieselbe Einrichtung
+/* Echte Formen statt voller Zellen: Kreise (r) und gedrehte Kästen (hw, hd, ry) mit Unter- und Oberkante (y0, y1).
+   geh = stößt beim Laufen an, blick = verdeckt die Sicht. Wände (#) bleiben ganze Zellen. */
+const FORM = (() => {
+  const netz = new Map(), alle = []; let marke = 0; const leer = [];
+  const rein = (o, w) => { o.id = 0; alle.push(o); for (let c = idx(o.x - w); c <= idx(o.x + w); c++) for (let r = idx(o.z - w); r <= idx(o.z + w); r++) { const k = r * 1000 + c; netz.has(k) ? netz.get(k).push(o) : netz.set(k, [o]); } return o; };
+  const zelle = (c, r) => netz.get(r * 1000 + c) || leer;
+  const rund = (x, z, r, y0, y1, o) => rein({ x, z, r, y0, y1, geh: 1, blick: 1, an: 1, ...o }, r), kasten = (x, z, ry, hw, hd, y0, y1, o) => rein({ x, z, hw, hd, c: Math.cos(ry), s: Math.sin(ry), y0, y1, geh: 1, blick: 1, an: 1, ...o }, Math.hypot(hw, hd));
+  // Körper aus Formen herausschieben: an Rundem gleitet man vorbei. big = Körpergröße, box sind Wände
+  const wand = (c, r, tor) => { const k = ch(c, r); return k === '#' ? r < ROWS || c !== 12 && c !== 13 : k === 'G' && tor; };
+  function raus(o, rad, big, tor) {
+    const y = gy(o.x, o.z); let hit = false;
+    for (let n = 0; n < 4; n++) {
+      let tief = 1e-4, px = 0, pz = 0; const c0 = idx(o.x), r0 = idx(o.z), max = (d, x, z) => { if (d > tief) { tief = d; px = x; pz = z; } };
+      for (let r = r0 - 1; r <= r0 + 1; r++) for (let c = c0 - 1; c <= c0 + 1; c++) {
+        if (wand(c, r, tor)) { const ex = o.x - clampF(o.x, c * CELL, c * CELL + CELL), ez = o.z - clampF(o.z, r * CELL, r * CELL + CELL), d = Math.hypot(ex, ez); if (d > 1e-6) max(rad - d, ex / d, ez / d); else { const a = o.x - cen(c), b = o.z - cen(r); Math.abs(a) > Math.abs(b) ? max(rad + 1 - Math.abs(a), Math.sign(a) || 1, 0) : max(rad + 1 - Math.abs(b), 0, Math.sign(b) || 1); } }
+        for (const f of zelle(c, r)) { if (!f.geh || !f.an || f.y0 >= y + big || f.y1 <= y + .12) continue; const dx = o.x - f.x, dz = o.z - f.z;
+          if (f.r) { const d = Math.hypot(dx, dz); d > 1e-6 ? max(rad + f.r - d, dx / d, dz / d) : max(rad + f.r, 1, 0); continue; }
+          const u = dx * f.c - dz * f.s, v = dx * f.s + dz * f.c, eu = u - clampF(u, -f.hw, f.hw), ev = v - clampF(v, -f.hd, f.hd), d = Math.hypot(eu, ev); let nu, nv, t; if (d > 1e-6) { nu = eu / d; nv = ev / d; t = rad - d; } else { const a = f.hw - Math.abs(u), b = f.hd - Math.abs(v); a < b ? (nu = Math.sign(u) || 1, nv = 0, t = rad + a) : (nu = 0, nv = Math.sign(v) || 1, t = rad + b); } max(t, nu * f.c + nv * f.s, -nu * f.s + nv * f.c); }
+      }
+      if (tief <= 1e-4) break; hit = true; o.x += px * tief; o.z += pz * tief;
+    } return hit;
+  }
+  const frei = (x, z, rad, big = 1.7, tor = true) => { const o = { x, z }; return !raus(o, rad, big, tor); };
+  // Sichtstrahl in 3D: true, wenn nichts dazwischen ist
+  function strahl(x1, y1, z1, x2, y2, z2) {
+    marke++; const dx = x2 - x1, dy = y2 - y1, dz = z2 - z1; let c = idx(x1), r = idx(z1); const ce = idx(x2), re = idx(z2), sc = Math.sign(dx), sr = Math.sign(dz), tdc = dx ? CELL / Math.abs(dx) : 9, tdr = dz ? CELL / Math.abs(dz) : 9; let tc = dx ? ((sc > 0 ? (c + 1) * CELL : c * CELL) - x1) / dx : 9, tr = dz ? ((sr > 0 ? (r + 1) * CELL : r * CELL) - z1) / dz : 9;
+    for (let n = 0; n < 90; n++) {
+      if (ch(c, r) === '#' && r < ROWS) return false;
+      for (const f of zelle(c, r)) { if (f.id === marke || !f.blick || !f.an) continue; f.id = marke; const ox = x1 - f.x, oz = z1 - f.z; let a = 0, b = 1;
+        if (f.r) { const A = dx * dx + dz * dz, B = ox * dx + oz * dz, D = B * B - A * (ox * ox + oz * oz - f.r * f.r); if (D <= 0 || A < 1e-9) continue; const q = Math.sqrt(D); a = Math.max(0, (-B - q) / A); b = Math.min(1, (-B + q) / A); }
+        else { const u = ox * f.c - oz * f.s, v = ox * f.s + oz * f.c, du = dx * f.c - dz * f.s, dv = dx * f.s + dz * f.c; let ok = true; for (const [p, d, h] of [[u, du, f.hw], [v, dv, f.hd]]) { if (Math.abs(d) < 1e-9) { if (Math.abs(p) > h) ok = false; } else { const q = (-h - p) / d, w = (h - p) / d; a = Math.max(a, Math.min(q, w)); b = Math.min(b, Math.max(q, w)); } } if (!ok) continue; }
+        if (a >= b) continue; const ya = y1 + dy * a, yb = y1 + dy * b; if (Math.max(ya, yb) > f.y0 && Math.min(ya, yb) < f.y1) return false; }
+      if (c === ce && r === re) return true; if (tc < tr) { c += sc; tc += tdc; } else { r += sr; tr += tdr; }
+    } return true;
+  }
+  return { alle, rund, kasten, raus, frei, strahl, an: (g, f, x, z, ...a) => { const w = g.rotation.y, X = g.position.x + x * Math.cos(w) + z * Math.sin(w), Z = g.position.z - x * Math.sin(w) + z * Math.cos(w), y = g.position.y; return f === 'rund' ? rund(X, Z, a[0], y + a[1], y + a[2], a[3]) : kasten(X, Z, w + a[0], a[1], a[2], y + a[3], y + a[4], a[5]); } };
+})();
+const clampF = (v, a, b) => v < a ? a : v > b ? b : v;
+const NUR_BLICK = { geh: 0 }, NUR_GEH = { blick: 0 };
+// Kann man von (a, b) nach (c, d) sehen? ha, hb = Augen- und Zielhöhe über dem Boden
+const los = (a, b, c, d, ha = 1.55, hb = 1.25) => FORM.strahl(a, gy(a, b) + ha, b, c, gy(c, d) + hb, d);
+// Sieht man irgendetwas von einer Figur? Prüft Punkte von den Füßen bis zum Kopf, links, Mitte und rechts
+const GROSS = { hauer: [2.4, .55], stelz: [2.95, .42], motte: [2.6, .8], pfennig: [.8, .35], mensch: [1.7, .2] };
+const zuSehen = (x, z, h, tx, tz, k) => { const [H, w] = GROSS[k] || GROSS.mensch, d = Math.hypot(tx - x, tz - z) || 1, nx = -(tz - z) / d * w, nz = (tx - x) / d * w, y = gy(x, z) + h, g = gy(tx, tz); for (const s of [0, 1, -1]) for (const q of [.55, .93, .22]) if (FORM.strahl(x, y, z, tx + nx * s, g + H * q, tz + nz * s)) return true; return false; };
 const ray = (x1, z1, x2, z2, test) => { const d = Math.hypot(x2 - x1, z2 - z1), n = Math.ceil(d / .35); for (let i = 1; i < n; i++) if (test(idx(x1 + (x2 - x1) * i / n), idx(z1 + (z2 - z1) * i / n))) return false; return true; };
-const los = (a, b, c, d) => ray(a, b, c, d, opaque);
-const walk = (x1, z1, x2, z2) => { const l = Math.hypot(x2 - x1, z2 - z1) || 1, nx = -(z2 - z1) / l * .45, nz = (x2 - x1) / l * .45; return ray(x1 + nx, z1 + nz, x2 + nx, z2 + nz, solid) && ray(x1 - nx, z1 - nz, x2 - nx, z2 - nz, solid); };
-const field = (tx, tz) => {
-  const f = new Int16Array(ROWS * COLS).fill(-1), q = [[tx, tz]]; if (tx < 0 || tz < 0 || tx >= COLS || tz >= ROWS) return f; f[tz * COLS + tx] = 0;
-  for (let h = 0; h < q.length; h++) { const [c, r] = q[h]; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = c + a, y = r + b; if (x < 0 || y < 0 || x >= COLS || y >= ROWS || noWay(x, y) || f[y * COLS + x] >= 0) continue; f[y * COLS + x] = f[r * COLS + c] + 1; q.push([x, y]); } } return f;
-};
+/* Wegnetz der Maschinen: halbe Meter, daraus kürzeste Wege auch zwischen Tischen und Stühlen */
+const NETZ_W = (() => {
+  const Q = .5, C = COLS * 4, R = ROWS * 4; let eng = null, weit = null; const i = v => Math.floor(v / Q), m = v => v * Q + Q / 2;
+  const bau = () => { eng = new Uint8Array(C * R); weit = new Uint8Array(C * R); for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const x = m(c), z = m(r); if (ch(idx(x), idx(z)) === '#' || !FORM.frei(x, z, .27, 1.7, true)) continue; eng[r * C + c] = 1; if (FORM.frei(x, z, .4, 1.7, true)) weit[r * C + c] = 1; } };
+  const zu = (c, r) => blocked(c >> 2, r >> 2);
+  const knoten = (x, z) => { const c0 = i(x), r0 = i(z); let b = -1, bd = 9; for (let r = r0 - 2; r <= r0 + 2; r++) for (let c = c0 - 2; c <= c0 + 2; c++) if (c >= 0 && r >= 0 && c < C && r < R && eng[r * C + c]) { const d = Math.hypot(m(c) - x, m(r) - z); if (d < bd) { bd = d; b = r * C + c; } } return b; };
+  const feld = k => { const f = new Int16Array(C * R).fill(-1); if (k < 0) return f; const q = new Int32Array(C * R); let h = 0, n = 0; q[n++] = k; f[k] = 0; while (h < n) { const p = q[h++], d = f[p] + 1; for (const s of [1, -1, C, -C]) { const y = p + s; if (y >= 0 && y < C * R && eng[y] && f[y] < 0) { f[y] = d; q[n++] = y; } } } return f; };
+  const gerade = (x1, z1, x2, z2) => { const d = Math.hypot(x2 - x1, z2 - z1), n = Math.ceil(d / .2); for (let k = 1; k < n; k++) { const c = i(x1 + (x2 - x1) * k / n), r = i(z1 + (z2 - z1) * k / n), rand = k * .2 < .5 || d - k * .2 < .7; if (!(rand ? eng : weit)[r * C + c] || zu(c, r)) return false; } return true; };
+  // Nächster Wegpunkt: so weit voraus, wie der Weg gerade und frei ist
+  const naechster = (f, x, z) => { let p = knoten(x, z), t = p; if (p < 0) return null; for (let n = 0; n < 12; n++) { let q = p; for (const s of [1, -1, C, -C]) { const y = p + s; if (f[y] >= 0 && f[y] < f[q]) q = y; } if (q === p) break; p = q; const px = m(p % C), pz = m(p / C | 0); if (zu(p % C, p / C | 0)) { if (n < 2) t = p; break; } if (n < 1 || gerade(x, z, px, pz)) t = p; } return [m(t % C), m(t / C | 0), f[t]]; };
+  return { bau, knoten, feld, gerade, naechster };
+})();
 // Bereiche und Höhe: Der Keller liegt DEEP Meter unter dem Rest, zwei Treppen führen hinunter
 const DEEP = 3.4, LAGER_W = 31;
 const zone = (c, r) => c < LAGER_W ? 'lager' : (c === 46 || c === 47) && r >= 9 && r <= 12 || r >= 19 && c >= 32 && c <= 35 ? 'treppe' : c >= 46 && r >= 13 || c >= 36 && r >= 19 ? 'keller' : c <= 45 && r <= 6 || c >= 49 && r >= 9 && r <= 11 ? 'kueche' : c >= 49 && r <= 5 ? 'buero' : c >= 46 && r <= 8 ? 'flur' : 'gast';
@@ -34,7 +83,7 @@ const randFree = (x, z, min = 0, max = 99) => { for (let i = 0; i < 80; i++) { c
 const clamp2 = (v, a) => v <= a ? a + .001 : a + 1.999; // Eckpunkt sicher in seiner Zelle halten
 const WORLD = (() => {
   const scene = new T3.Scene(); scene.background = new T3.Color(0x05090c); scene.fog = new T3.FogExp2(0x071014, .045);
-  const { canvasTex, add, grp, mat, cyl, box, sph, tor, cone } = FIG, R = Math.random;
+  const { canvasTex, add, grp, mat, cyl, box, sph, tor, cone } = FIG, R = zufall(7301);
   const grime = (g, w, h, n, c = '#000', a = .16) => { for (let i = 0; i < n; i++) { g.globalAlpha = R() * a; const x = R() * w, y = R() * h, q = 6 + R() * w * .1, d = g.createRadialGradient(x, y, 0, x, y, q); d.addColorStop(0, c); d.addColorStop(1, c + (c.length === 4 ? '0' : '00')); g.fillStyle = d; g.fillRect(x - q, y - q, q * 2, q * 2); } g.globalAlpha = 1; };
   const floorT = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#6d6a62'; g.fillRect(0, 0, w, h); grime(g, w, h, 240, '#1c1a18', .3); grime(g, w, h, 60, '#a89f8c', .2); g.strokeStyle = '#34322e'; g.lineWidth = 5; g.strokeRect(0, 0, w, h); g.lineWidth = 1.4; for (let i = 0; i < 8; i++) { g.beginPath(); let x = R() * w, y = R() * h; g.moveTo(x, y); for (let k = 0; k < 7; k++) g.lineTo(x += R() * 70 - 35, y += R() * 70 - 35); g.stroke(); } });
   
@@ -61,22 +110,23 @@ const WORLD = (() => {
   const Cr = [], Ps = [], Bd = [], Bx = [], beams = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const k = ch(c, r), x = cen(c), z = cen(r);
-    if (k === 'o') { const s = 1.65 + R() * .2; Cr.push([x, s / 2, z, R() * .2 - .1, s, s, s]); const t = 1 + R() * .45; Cr.push([x + R() * .3 - .15, s + t / 2, z + R() * .3 - .15, R() * 1.5, t, t, t]); }
-    if (k === 's') { for (const a of [-.9, .9]) for (const b of [-.9, .9]) Ps.push([x + a, 1.6, z + b]); for (const y of [.25, 1.15, 2.05, 2.95]) { Bd.push([x, y, z]); for (let i = 0; i < 3; i++) if (R() < .9) { const h = .35 + R() * .4; Bx.push([x - .6 + i * .6, y + h / 2 + .03, z + R() * .5 - .25, R() * .5, .5, h, .5 + R() * .7]); } } }
+    if (k === 'o') { const s = 1.65 + R() * .2, w = R() * .2 - .1, t = 1 + R() * .45, X = x + R() * .3 - .15, Z = z + R() * .3 - .15, v = R() * 1.5; Cr.push([x, s / 2, z, w, s, s, s], [X, s + t / 2, Z, v, t, t, t]); FORM.kasten(x, z, w, s / 2, s / 2, 0, s); FORM.kasten(X, Z, v, t / 2, t / 2, s, s + t, NUR_BLICK); }
+    if (k === 's') { FORM.kasten(x, z, 0, .975, .975, 0, 3.2, NUR_GEH); for (const y of [.25, 1.15, 2.05, 2.95]) FORM.kasten(x, z, 0, .975, .975, y - .03, y + .03, NUR_BLICK); for (const a of [-.9, .9]) for (const b of [-.9, .9]) Ps.push([x + a, 1.6, z + b]); for (const y of [.25, 1.15, 2.05, 2.95]) { Bd.push([x, y, z]); for (let i = 0; i < 3; i++) if (R() < .9) { const h = .35 + R() * .4; const bz = z + R() * .5 - .25, w = R() * .5, bt = .5 + R() * .7; Bx.push([x - .6 + i * .6, y + h / 2 + .03, bz, w, .5, h, bt]); FORM.kasten(x - .6 + i * .6, bz, w, .25, bt / 2, y, y + h + .03, NUR_BLICK); } } }
   }
   for (let r = 2; r < ROWS; r += 4) beams.push([LAGER_W, HIGH - .18, r * 2]);
   inst(new T3.BoxGeometry(1, 1, 1), M.crate, Cr); inst(new T3.BoxGeometry(.1, 3.2, .1), M.red, Ps); inst(new T3.BoxGeometry(1.95, .06, 1.95), M.steel, Bd); inst(new T3.BoxGeometry(1, 1, 1), M.crate, Bx); inst(new T3.BoxGeometry(LAGER_W * 2, .3, .3), M.steel, beams);
   // Abgedeckte Fahrgeschäft-Wagen als niedrige Hindernisse
-  MAP.forEach((row, r) => [...row].forEach((k, c) => { if (k !== 'l') return; const g = grp(scene, cen(c), 0, cen(r)); g.rotation.y = R() * 6; add(g, sph(.8), [M.teal, M.red, M.cream][(r + c) % 3], 0, .42, 0, 0, 0, 0, .95, .55, 1.15); add(g, tor(.82, .09), M.dark, 0, .24, 0, Math.PI / 2, 0, 0, .98, 1.2, 1); add(g, box(.7, .4, .12), M.cream, 0, .82, -.35, -.3); add(g, cyl(.02, .02, .4), M.steel, 0, .85, .25, .5); add(g, tor(.16, .025), M.dark, 0, 1.03, .15, 1); }));
+  MAP.forEach((row, r) => [...row].forEach((k, c) => { if (k !== 'l') return; const g = grp(scene, cen(c), 0, cen(r)); g.rotation.y = R() * 6; for (const q of [-.2, .2]) FORM.an(g, 'rund', 0, q, .89, 0, .8); add(g, sph(.8), [M.teal, M.red, M.cream][(r + c) % 3], 0, .42, 0, 0, 0, 0, .95, .55, 1.15); add(g, tor(.82, .09), M.dark, 0, .24, 0, Math.PI / 2, 0, 0, .98, 1.2, 1); add(g, box(.7, .4, .12), M.cream, 0, .82, -.35, -.3); add(g, cyl(.02, .02, .4), M.steel, 0, .85, .25, .5); add(g, tor(.16, .025), M.dark, 0, 1.03, .15, 1); }));
   // Spinde
-  LOCKERS.forEach(l => { const g = grp(scene, l.x, gy(l.x, l.z), l.z); g.rotation.y = l.ry; for (let i = -1; i < 2; i++) { add(g, box(.6, 2.3, .8), M.locker, i * .62, 1.15, -.5); add(g, box(.53, 2.1, .03), M.teal, i * .62, 1.15, -.09); for (let k = 0; k < 4; k++) add(g, box(.34, .025, .02), M.dark, i * .62, 1.72 + k * .08, -.07); add(g, box(.04, .16, .05), M.brass, i * .62 + .18, 1.1, -.06); } });
+  LOCKERS.forEach(l => { const g = grp(scene, l.x, gy(l.x, l.z), l.z); g.rotation.y = l.ry; FORM.an(g, 'kasten', 0, -.5, 0, .92, .4, 0, 2.3); for (let i = -1; i < 2; i++) { add(g, box(.6, 2.3, .8), M.locker, i * .62, 1.15, -.5); add(g, box(.53, 2.1, .03), M.teal, i * .62, 1.15, -.09); for (let k = 0; k < 4; k++) add(g, box(.34, .025, .02), M.dark, i * .62, 1.72 + k * .08, -.07); add(g, box(.04, .16, .05), M.brass, i * .62 + .18, 1.1, -.06); } });
   // Stationen
   const lampMat = {}, wheels = {};
   const sign = (s, w = 512) => canvasTex(w, 128, (g, a, b) => { g.fillStyle = '#7a2820'; g.fillRect(0, 0, a, b); g.strokeStyle = '#e3c17a'; g.lineWidth = 8; g.strokeRect(9, 9, a - 18, b - 18); g.fillStyle = '#f5e4bb'; g.font = 'bold 58px "Sancreek",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, a / 2, b / 2 + 3, a - 50); });
   const names = { A: 'Kessel', B: 'Lampen', C: 'Kasse', D: 'Karussell', E: 'Kabel', F: 'Orgel' };
   for (const k in SPOTS) {
     if (!names[k]) continue; // H, I, J, M stehen in gasthaus.js
-    const s = SPOTS[k], g = grp(scene, s.x, 0, s.z); g.rotation.y = s.ry;
+    const s = SPOTS[k], zur = { B: .95, E: .95, F: .35 }[k] || 0, g = grp(scene, s.x - s.a * zur, 0, s.z - s.b * zur); g.rotation.y = s.ry; // B, E und F stehen ganz an der Wand
+    ({ A: () => FORM.an(g, 'rund', 0, -.1, .8, 0, 2.3), B: () => FORM.an(g, 'kasten', 0, .3, 0, .75, .3, .2, 2.25), C: () => FORM.an(g, 'kasten', 0, 0, 0, .81, .625, 0, 2.18), D: () => FORM.an(g, 'kasten', 0, .3, 0, .65, .45, 0, 1), E: () => FORM.an(g, 'kasten', 0, .3, 0, .8, .28, .2, 2.15), F: () => FORM.an(g, 'kasten', 0, .1, 0, .85, .45, 0, 1.6) })[k]();
     if (k !== 'D') { const pl = add(g, new T3.PlaneGeometry(1.7, .43), new T3.MeshStandardMaterial({ map: sign(names[k]), emissive: 0x442211, emissiveIntensity: .7, roughness: .8 }), 0, 2.75, .72); add(g, box(1.78, .5, .06), M.dark, 0, 2.75, .68); }
     if (k === 'A') { add(g, cyl(.78, .78, 2.2, 24), M.teal, 0, 1.2, -.1);[.4, 1.2, 2].forEach(y => add(g, tor(.79, .04), M.brass, 0, y, -.1, Math.PI / 2)); add(g, cyl(.16, .16, 2.4), M.steel, -.4, 3.3, -.1); wheels.A = add(g, tor(.32, .045), M.red, .1, 1.3, .8); add(g, cyl(.04, .04, .2), M.brass, .1, 1.3, .7, Math.PI / 2); add(g, cyl(.15, .15, .06, 20), M.cream, -.4, 1.75, .56, Math.PI / 2 - .1); }
     if (k === 'B') { add(g, box(1.5, 1.9, .5), M.steel, 0, 1.3, .3); for (let i = 0; i < 4; i++) { add(g, box(.12, .5, .05), M.dark, -.5 + i * .33, 1.3, .57); add(g, box(.18, .12, .16), M.red, -.5 + i * .33, 1.15, .62); add(g, sph(.045), M.bulb, -.5 + i * .33, 1.8, .57); } for (let i = 0; i < 3; i++) add(g, cyl(.05, .05, 2.4, 8), M.dark, -.4 + i * .4, 3.4, .2); }
@@ -87,6 +137,7 @@ const WORLD = (() => {
     lampMat[k] = new T3.MeshStandardMaterial({ color: 0x221510, emissive: 0xffb43c, emissiveIntensity: 0 }); add(g, sph(.11), lampMat[k], k === 'D' ? .5 : .98, k === 'D' ? 1.1 : 2.75, k === 'D' ? .5 : .74);
   }
   // Karussell
+  FORM.rund(cen(13), 26, 4.3, 0, .34); FORM.rund(cen(13), 26, 1, .3, 3.6, NUR_BLICK);
   const car = grp(scene, cen(13), 0, 26), stripes = canvasTex(1024, 64, (g, w, h) => { for (let i = 0; i < 24; i++) { g.fillStyle = i % 2 ? '#a13a2d' : '#dcc99c'; g.fillRect(i * w / 24, 0, w / 24 + 1, h); } grime(g, w, h, 80, '#1a0f0a', .3); });
   add(car, cyl(4.2, 4.3, .3, 40), M.crate, 0, .15, 0); add(car, cyl(4.22, 4.22, .08, 40), M.brass, 0, .3, 0); add(car, cyl(.9, 1, 3.4, 12), M.teal, 0, 1.9, 0); add(car, new T3.ConeGeometry(4.4, .9, 40, 1, true), new T3.MeshStandardMaterial({ map: stripes, side: 2, roughness: .95 }), 0, 4.05, 0); add(car, cyl(4.4, 4.4, .42, 40, true), new T3.MeshStandardMaterial({ map: stripes, side: 2, roughness: .9 }), 0, 3.42, 0);
   for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; add(car, box(.36, 1.7, .04), mat(0x9db3b5, .08, .95), Math.sin(a) * .97, 1.9, Math.cos(a) * .97, 0, a); }
@@ -101,8 +152,9 @@ const WORLD = (() => {
   [['HAUER', 'spielt auf!', '#3d5b3f'], ['STELZ', 'Bitte ansehen!', '#2b5661'], ['MOTTE', 'Nur bei Licht', '#6d3853'], ['PFENNIG', 'Spar mit ihm', '#935432']].forEach((p, i) => { const t = canvasTex(256, 360, (g, w, h) => { g.fillStyle = '#d9c79d'; g.fillRect(0, 0, w, h); g.fillStyle = p[2]; g.fillRect(14, 14, w - 28, h - 28); g.fillStyle = '#ecd9a8'; for (let k = 0; k < 14; k++) { g.save(); g.translate(128, 175); g.rotate(k * Math.PI / 7); g.globalAlpha = .28; g.beginPath(); g.moveTo(0, 0); g.lineTo(-26, -260); g.lineTo(26, -260); g.fill(); g.restore(); } g.globalAlpha = 1; g.textAlign = 'center'; g.font = '54px "Sancreek",serif'; g.fillText(p[0], 128, 180, 215); g.font = '600 27px "Barlow Condensed",sans-serif'; g.fillText(p[1], 128, 300); grime(g, w, h, 60, '#1a0f08', .35); }); const s = [[17, 14.02], [35, 14.02], [9, 34.02], [47, 34.02]][i]; const o = add(scene, new T3.PlaneGeometry(1.3, 1.83), new T3.MeshStandardMaterial({ map: t, roughness: 1 }), s[0], 2, s[1]); });
   // Tor und Schnee draußen
   const gate = grp(scene, GATE.x, 0, GATE.z - .3); for (let i = 0; i < 9; i++) add(gate, box(4, .48, .1), i % 2 ? M.red : M.cream, 0, .26 + i * .5, 0);
+  FORM.tor = FORM.kasten(GATE.x, GATE.z - .3, 0, 2, .06, 0, HIGH); // y0 steigt mit dem Tor (spiel.js)
   const out = add(scene, new T3.PlaneGeometry(4, HIGH), new T3.MeshBasicMaterial({ color: 0xb9d6e6, fog: false }), GATE.x, HIGH / 2, GATE.z + 1.4, 0, Math.PI);
-  const lever = grp(scene, GATE.x + 2.5, 0, GATE.z - 1.05); add(lever, box(.5, .8, .2), M.steel, 0, 1.3, 0); add(lever, cyl(.04, .04, .6), M.red, 0, 1.5, .0, -.8); lampMat.G = new T3.MeshStandardMaterial({ color: 0x221510, emissive: 0xffb43c, emissiveIntensity: 0 }); add(lever, sph(.11), lampMat.G, 0, 1.85, -.1);
+  const lever = grp(scene, GATE.x + 2.5, 0, GATE.z - 1.05); FORM.kasten(GATE.x + 2.5, GATE.z - 1.05, 0, .25, .1, .9, 1.7); add(lever, box(.5, .8, .2), M.steel, 0, 1.3, 0); add(lever, cyl(.04, .04, .6), M.red, 0, 1.5, .0, -.8); lampMat.G = new T3.MeshStandardMaterial({ color: 0x221510, emissive: 0xffb43c, emissiveIntensity: 0 }); add(lever, sph(.11), lampMat.G, 0, 1.85, -.1);
   // Licht
   const hemi = new T3.HemisphereLight(0x8fb4c4, 0x3a2418, .5); scene.add(hemi);
   const pool = [...Array(4)].map(() => { const l = new T3.PointLight(0xffb566, 0, 15, 1.6); scene.add(l); return l; });
@@ -125,3 +177,4 @@ const WORLD = (() => {
     }
   };
 })();
+NETZ_W.bau();

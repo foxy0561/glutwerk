@@ -57,8 +57,10 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 #bars{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(200px,28vw)}#bars div{height:9px;background:#000a;margin-bottom:6px;border-radius:3px;overflow:hidden}#bars i{display:block;height:100%;background:var(--brass)}#sta{background:#7fb7b2!important}
 #dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff9}
 #ask{position:absolute;left:50%;top:60%;transform:translateX(-50%);background:#0b1517d9;padding:6px 14px;border-radius:6px;font-weight:700;font-size:20px;text-align:center;white-space:nowrap}
+#ask.tief{top:88%}
 #msg{position:absolute;left:50%;top:39%;transform:translateX(-50%);width:min(90vw,560px);text-align:center;font-size:25px;font-weight:700;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .35s}
 .planauf #tasks,.planauf #msg,.planauf #ask,#hud.busy #tasks,#hud.busy #msg,#hud.busy #ask,#hud.busy #bars{visibility:hidden}
+#sucher{position:absolute;inset:9% 12% 22%;pointer-events:none}#sucher i{position:absolute;width:46px;height:46px;border:3px solid #f3e4c2cc}#sucher i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}#sucher i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}#sucher i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}#sucher i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
 #vig{position:absolute;inset:0;box-shadow:inset 0 0 130px 30px #000;}#red{position:absolute;inset:0;background:radial-gradient(#0000 35%,#a31a10);opacity:0}
 #slit{position:absolute;inset:0;background:repeating-linear-gradient(#0a1111 0 7vh,#0a111166 7vh 7.6vh,#0000 7.6vh 11vh,#0a111166 11vh 11.4vh)}
 #marks{position:absolute;inset:0}#marks i{position:absolute;width:22px;height:22px;margin:-11px;border:3px solid #ffd86b;border-radius:50%}#marks i.n{border-color:#ff8f6b;border-radius:3px;transform:rotate(45deg)}
@@ -86,7 +88,7 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 <div id="hud" hidden>
   <div id="vig"></div><div id="slit" hidden></div><div id="red"></div><div id="marks"></div>
   <div id="tasks"></div><div id="bars"><div><i id="bat"></i></div><div><i id="sta"></i></div></div>
-  <div id="team"></div><div id="dot"></div><div id="ask" hidden></div><div id="msg"></div><canvas id="plan" width="930" height="690" hidden></canvas>
+  <div id="team"></div><div id="dot"></div><div id="ask" hidden></div><div id="sucher" hidden><i></i><i></i><i></i><i></i></div><div id="msg"></div><canvas id="plan" width="930" height="690" hidden></canvas>
 </div>
 <div id="touch" hidden><div id="stick" hidden><i></i></div>
   <button id="tE" style="right:22px;bottom:104px;width:88px;height:88px">Aktion</button><button id="tQ" style="right:122px;bottom:98px">Kraft</button>
@@ -108,8 +110,9 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
   <div class="row"><button class="b q" id="ezuf">Zufall</button><button class="b q" id="eweg">Zurücksetzen</button></div><button class="b" id="eok">Fertig</button></section>
 
 <section class="scr full" id="help" hidden><h2>Steuerung</h2>
-  <p><b>PC:</b> WASD laufen, Umschalt rennen, C ducken, Maus schauen, E Aktion, F Licht, R halten zum Kurbeln (lädt die Lampe), Q Kraft, M Plan, Esc Pause. Als Maschine: Klick greift an.</p>
-  <p><b>Handy:</b> Linke Hälfte laufen (ganz nach außen: rennen), rechte Hälfte schauen, Knöpfe rechts.</p>
+  <p><b>PC:</b> WASD laufen, Umschalt rennen, C ducken, Maus schauen, E Aktion, F Lampe ziehen oder weglegen, Tab oder M Plan, Esc Pause. Als Maschine: Klick greift an, Q Kraft.</p>
+  <p><b>Werkzeug:</b> Rechte Maustaste halten hebt es hoch, Klick benutzt es. Danach R halten und mit der Maus kreisen, bis es wieder bereit ist. Mit der Lampe in der Hand lädt R die Lampe. Du hältst immer nur eins von beiden.</p>
+  <p><b>Handy:</b> Linke Hälfte laufen (ganz nach außen: rennen), rechte Hälfte schauen, Knöpfe rechts. Zum Aufladen Kurbel halten und mit einem zweiten Finger kreisen.</p>
   <p><b>Ziel:</b> Sammle glänzende Teile, erledige alle Aufgaben und zieh dann den Hebel am Tor. Der Plan zeigt dir, wo du hinmusst.</p>
   <p>Rennen, Kurbeln und Fehler machen Lärm. In Spinden findet dich kaum jemand, außer er sieht dich hineingehen.</p>
   <p><b>Büro und Strom:</b> Das Büro hat zwei Rolltore mit Hebel innen. Geschlossene Tore verlieren Druck, bei Stromausfall gehen sie auf. Strom holst du im Keller zurück: erst Generator, dann Hauptsicherung.</p><button class="b" data-menu>Zurück</button></section>

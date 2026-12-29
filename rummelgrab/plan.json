@@ -111,6 +111,23 @@
     "Im Einzelspieler sieht man die eigene Figur nur im Editor",
     "Wer nie bereit drückt, hält die Runde auf (Gastgeber kann niemanden entfernen)"
    ]
+  },
+  {
+   "datum": "2026-12-30",
+   "figur": "Überlebende und Welt (Wunsch von Foxy)",
+   "aenderung": [
+    "Echte Hitboxen: FORM in welt.js (rund, kasten, raus, frei, strahl) statt voller Zellen, getrennt für Laufen und Sicht, mit Höhe. Neue Möbel immer mit FORM.an(...) anmelden. Einrichtung nutzt festen Zufall (zufall), damit alle im Raum dieselben Formen haben",
+    "Sicht in 3D (zuSehen, los): Stelz bleibt stehen, sobald etwas von ihm zu sehen ist. Wegnetz NETZ_W mit 0,5 m für Maschinen",
+    "Tor: durchgehen, sobald man darunter passt (geduckt ab 1,1 m, stehend ab 1,72 m)",
+    "Hände in der Ich-Ansicht (FIG.haende, haendeTick, eigene Szene handSz): Lampe oder Werkzeug, Wechsel mit Animation. WERK: Kamera, Spieluhr, Stoppuhr, Salbe; aufkurbeln mit R und Kreisbewegung. Rollen gelten auch im Einzelspieler. Netz: presence t (Hand), W.ge (Spieluhren)",
+    "Klänge: Foxy hat ausdrücklich echte freie Aufnahmen gewünscht. Dateien in klang/, nur CC0 mit belegter Quelle (QUELLEN.md). Bitte nicht wieder durch erzeugte Töne ersetzen. Karte auch auf Tab"
+   ],
+   "test": "700 zufällige Maschinenwege, alle angekommen; Stelz-Sicht gegen das echte Bild verglichen (159 von 162, nie fälschlich fest); alle Werkzeuge, Tor stehend und geduckt, 4 Schichten auf PC, Handy hoch und quer, Mehrspieler mit drei Seiten: keine Fehler",
+   "offen": [
+    "Klänge nur gemessen, nicht angehört",
+    "Kurbeln mit zwei Fingern auf echtem Handy nicht getestet",
+    "Balance der Werkzeuge im Einzelspieler beobachten"
+   ]
   }
  ],
  "ideen": [
@@ -156,7 +173,13 @@
   "Namensschild oder Startnummer auf dem Rücken der Jacke",
   "Gastgeber kann Spieler aus dem Raum entfernen",
   "Lackierungen für die vier Maschinen, wenn man sie selbst spielt",
-  "Eigene Lampenfarbe, die man auch im Lichtkegel sieht"
+  "Eigene Lampenfarbe, die man auch im Lichtkegel sieht",
+  "Fotos sammeln: Jede geblitzte Maschine landet in einem Album im Hauptmenü",
+  "Mechaniker kann ein Rolltor mit einem Keil kurz verklemmen",
+  "Läuferin springt mit Anlauf über niedrige Hindernisse und die Theke",
+  "Maschinen treten eine Spieluhr nach zwei Tricks kaputt und lernen dazu",
+  "Schubladen und Schränke öffnen und nach Batterien oder Film durchsuchen",
+  "Kisten verschieben, um einen Durchgang kurz zu versperren"
  ],
  "karte": "Lager (Spalten 0-30), Gasthaus Zur schiefen Gondel (Gastraum, Küche), Flur, Büro und Keller, 3,4 m tiefer. Einrichtung in gasthaus.js, Bereiche über zone(), Bodenhöhe immer über gy(x, z). Büro-Rolltore: Zellen 1 und 2, DOORS und shut[] in welt.js, W.dr (zu) und W.dp (Druck) beim Host, Bots hämmern in go(). Strom: W.pw, W.gs; zurück über N Generator, dann O Hauptsicherung im Keller. Zufälliger Ausfall ab Schicht 2 über hs.out.",
  "ort": "Seit 25.12.2026 ist glutwerk/rummelgrab/ die Hauptversion. Online läuft über netz.js (PeerJS). Englisch über en.js, Erfolge rg-... in erfolge.js lesen localStorage rummelgrab (night, best, st)."

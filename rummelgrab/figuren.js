@@ -559,7 +559,6 @@ const FIG = (() => {
     }
     if (r === 'blitz') { // Kamera vor der Brust, Schal
       rumpf.push([schnur([jp(.54, -.8, .03), jp(.44, -.55, .008), jp(.3, -.36, .012)], .007, 14), 0x2a211c], [schnur([jp(.54, .8, .03), jp(.44, .55, .008), jp(.3, .36, .012)], .007, 14), 0x2a211c], [new T.TorusGeometry(.088, .038, 9, 22), 0xc9a24c, 0, .6, 0, PI / 2 + .16, 0, 0, 1.02, .98, 1.3], [box(.06, .18, .02), 0xc9a24c, .072, .436, .146, -.2, .35, .06], ...[0, 1, 2].map(i => [box(.062, .013, .022), 0x7c4a2c, .0725, .368 + i * .027, .162 - i * .0045, -.17, .35, .06]), ...[0, 1, 2, 3].map(i => [box(.007, .024, .008), 0xc9a24c, .056 + i * .0135, .343, .168 - i * .005, -.17, .35, .06]));
-      rumpf.push([box(.15, .088, .052), 0x23262a, 0, .265, .188], [box(.152, .03, .054), 0x8b6844, 0, .262, .188], [box(.05, .024, .045), 0x23262a, 0, .32, .188]); glanz.push([cyl(.032, .036, .05, 20), 0x34383d, 0, .26, .235, PI / 2], [new T.TorusGeometry(.03, .005, 6, 20), 0xb9bec2, 0, .26, .26], [sph(.026, 14, 8), 0x1a2c48, 0, .26, .252, 0, 0, 0, 1, 1, .5], [box(.034, .017, .006), 0xf4efda, 0, .32, .212], [cyl(.009, .009, .012, 10), 0xc0432f, -.055, .315, .188]);
     }
     if (r === 'sani') { // Umhängetasche mit Herz
       quer = [...Array(11)].map((_, i) => { const u = i / 10; return jp(.525 - .5 * u, -.62 + 2.7 * u, .012); }); rumpf.push([schnur(quer, .011, 30), 0xcfc9b6], [schnur(quer.map((q, i) => jp(q[1], PI + .62 - 1.66 * i / 10, .012)), .011, 30), 0xcfc9b6]);
@@ -598,19 +597,56 @@ const FIG = (() => {
     G.vb = VB; menschGeo.set(key, G); if (menschGeo.size > 24) { const [alt, g] = menschGeo.entries().next().value; menschGeo.delete(alt); Object.values(g).flat().forEach(x => x && x.dispose && x.dispose()); } // selten genutzte Formen freigeben
     return G;
   }
+  /* WERKZEUG je Rolle: a = matte Teile, b = glänzende, k = Kurbel (dreht um die Hochachse) an kp. Vorderseite zeigt nach +z. */
+  const werkGeo = {}, H2 = Math.PI / 2;
+  const kurbel = (len, f = 0xb98a3a) => [[cyl(.009, .009, .024, 10), f, 0, .012], [box(len, .006, .012), f, len / 2, .024], [cyl(.0035, .0035, .03, 8), f, len, .036], [sph(.0095, 10, 8), 0x9c3428, len, .052]];
+  function werkForm(r) {
+    if (werkGeo[r]) return werkGeo[r]; const G = {};
+    if (r === 'blitz') { G.a = bunt([[box(.15, .088, .052), 0x23262a], [box(.152, .034, .054), 0x8b6844, 0, -.003], [box(.05, .026, .045), 0x23262a, 0, .056], [box(.03, .02, .006), 0x0c0e10, 0, .057, -.024], [box(.034, .05, .008), 0x33373c, .045, -.004, -.028]]); G.b = bunt([[cyl(.032, .036, .05, 20), 0x34383d, 0, -.005, .047, H2], [new T.TorusGeometry(.03, .005, 6, 20), 0xb9bec2, 0, -.005, .072], [sph(.026, 14, 8), 0x1a2c48, 0, -.005, .064, 0, 0, 0, 1, 1, .5], [box(.036, .018, .006), 0xf4efda, 0, .057, .024], [cyl(.009, .009, .012, 10), 0xc0432f, .055, .049], [cyl(.014, .015, .008, 14), 0xb9bec2, -.05, .047]]); G.k = bunt(kurbel(.034, 0xb9bec2)); G.kp = [-.05, .05, 0]; }
+    if (r === 'mech') { const z = []; for (const x of [-1, 1]) for (const y of [-1, 1]) for (const w of [-1, 1]) z.push([sph(.011, 8, 6), 0xc99a44, x * .062, y * .044, w * .05]); G.a = bunt([[box(.13, .092, .105), 0x7a3428], [box(.134, .012, .109), 0x50341c, 0, .046], [box(.134, .012, .109), 0x50341c, 0, -.046], [box(.09, .05, .004), 0xe8d2a0, 0, 0, .054], [new T.TorusGeometry(.012, .004, 6, 12, 3.6), 0x9c3428, -.018, .004, .057], [new T.TorusGeometry(.012, .004, 6, 12, 3.6), 0x2f6a68, .018, -.002, .057, 0, 0, 2]]); G.b = bunt([...z, [cone(.034, .055, 16), 0xc99a44, .036, .082, .01, Math.PI - .5], [cyl(.006, .006, .04, 8), 0xc99a44, .036, .06, 0]]); G.k = bunt(kurbel(.04)); G.kp = [-.03, .052, 0]; }
+    if (r === 'lauf') { G.a = bunt([[cyl(.043, .043, .006, 26), 0xf3efe0, 0, 0, -.0095, H2], ...[...Array(12)].map((_, i) => [box(.003, i % 3 ? .006 : .012, .002), 0x20242a, S(i / 6 * Math.PI) * .035, C(i / 6 * Math.PI) * .035, -.0135, 0, 0, -i / 6 * Math.PI])]); G.b = bunt([[cyl(.05, .05, .018, 28), 0xc9ccd0, 0, 0, 0, H2], [new T.TorusGeometry(.049, .005, 8, 28), 0xe8eaec, 0, 0, -.009], [cyl(.008, .008, .02, 10), 0xc9ccd0, 0, .058], [cyl(.005, .005, .016, 8), 0xc9ccd0, .036, .042, 0, 0, 0, -.7]]); G.k = bunt([[cyl(.014, .014, .013, 16), 0xe0a83c, 0, .008], ...[...Array(8)].map((_, i) => [box(.004, .013, .004), 0x9c7426, S(i * .785) * .014, .008, C(i * .785) * .014])]); G.kp = [0, .066, 0]; G.z = bunt([[box(.0035, .036, .002), 0xc0432f, 0, .014], [sph(.005, 8, 6), 0xc0432f]]); }
+    if (r === 'sani') { G.a = bunt([[cyl(.043, .038, .062, 22, true), 0xf0ece0], [cyl(.038, .038, .004, 22), 0xf0ece0, 0, -.03], [cyl(.0415, .0415, .004, 22), 0xe8c9a0, 0, .02], [new T.TorusGeometry(.043, .004, 6, 22), 0xffffff, 0, .031, 0, H2], [herz(.017), 0xb5322c, 0, 0, -.0425, 0, Math.PI], [herz(.017), 0xb5322c, 0, 0, .0425], [cyl(.022, .022, .05, 18), 0xf6f2e8, .072, -.008, .01, 0, 0, H2], [cyl(.008, .008, .052, 10), 0xc9b98e, .072, -.008, .01, 0, 0, H2]]); G.k = bunt([[cyl(.004, .005, .12, 8), 0x8a5a34, .017, .058, 0, 0, 0, -.16], [sph(1, 10, 8), 0x8a5a34, .008, .0, 0, 0, 0, 0, .01, .016, .005]]); G.kp = [0, .02, 0]; }
+    return werkGeo[r] = G;
+  }
+  const matMensch = () => menschMat = menschMat || { stoff: new T.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0, side: 2 }), glatt: new T.MeshStandardMaterial({ vertexColors: true, roughness: .28, metalness: .3 }), refl: new T.MeshStandardMaterial({ color: 0xe9e2b0, roughness: .5, metalness: .1, emissive: 0x8a8455, emissiveIntensity: .5, side: 2 }), aus: new T.MeshStandardMaterial({ color: 0x6d6a5c, roughness: .2, metalness: .3 }), an: new T.MeshBasicMaterial({ color: 0xfff0c8 }), kegel: new T.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, opacity: .07, depthWrite: false, side: 2, blending: T.AdditiveBlending, fog: false }), kg: cone(1.5, 6, 20) };
+  function werkzeug(r, M = matMensch()) { const G = werkForm(r), root = new T.Group(); if (G.a) add(root, G.a, M.stoff); if (G.b) add(root, G.b, M.glatt); const k = grp(root, ...G.kp); add(k, G.k, r === 'sani' ? M.stoff : M.glatt); const z = G.z ? add(root, G.z, M.glatt, 0, 0, -.014) : null; return { root, kurbel: k, zeiger: z }; }
+  /* EIGENE HÄNDE in der Ich-Ansicht: hängt an der Kamera. Klein und nah gebaut, damit nichts in Wände ragt.
+     o: { teil: 'leer'|'lampe'|'werk', zug 0..1 (gezogen), hoch 0..1 (vors Auge), dreh 0..1 (kurbeln), w = Kurbelwinkel, an, voll, move, step } */
+  let handMat = null;
+  function haende(rolle, look) {
+    const r = LEUTE[rolle] ? rolle : 'mech', G = menschBau(r, lookText(lookListe(look))), M = handMat = handMat || Object.fromEntries(Object.entries(matMensch()).map(([k, m]) => [k, m.isMaterial ? m.clone() : m])), root = new T.Group(), K = .42, PI = Math.PI, in1 = grp(root); in1.scale.setScalar(K);
+    const arm = i => { const g = grp(in1), a = grp(g); a.rotation.order = 'YXZ'; a.position.y = 0; add(a, G.unterarm, M.stoff, 0, .235); add(a, G.armrefl, M.refl, 0, .235); add(a, G.hand[i], M.stoff); return { g, a }; }; const re = arm(0), li = arm(1);
+    const lampe = grp(re.a, .012, -.05, .004); add(lampe, G.lampe, M.glatt); const linse = add(lampe, G.linse, M.aus, 0, -.1915), lk = grp(lampe, 0, -.045, .017); lk.rotation.x = H2; add(lk, bunt(kurbel(.03)), M.glatt);
+    const W = werkzeug(r, M), wg = grp(in1); wg.add(W.root); W.root.rotation.y = PI; root.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = false; o.frustumCulled = false; } });
+    const zu = (a, b, u) => a + (b - a) * u, v = new T.Vector3(), e = u => u * u * (3 - 2 * u); let kick = 0;
+    return { root, werk: W, stoss() { kick = 1; }, anim(t, dt, o) {
+      kick = Math.max(0, kick - dt * 4); const z = e(clampT(o.zug)), h = e(clampT(o.hoch)), d = e(clampT(o.dreh)), sx = S(o.step * PI) * .012 * o.move, sy = -Math.abs(C(o.step * PI)) * .014 * o.move + S(t * 1.6) * .003, mitLampe = o.teil === 'lampe';
+      root.visible = o.teil !== 'leer' && z > .01; if (!root.visible) return; lampe.visible = mitLampe; wg.visible = !mitLampe; linse.material = o.an ? M.an : M.aus;
+      if (mitLampe) { // kommt von der rechten Hüfte; beim Kurbeln vor den Bauch, die linke Hand dreht
+        re.g.position.set(zu(zu(.42, .23, z), .1, d) + sx, zu(zu(-.62, -.235, z), -.165, d) + sy, zu(zu(-.1, -.4, z), -.4, d)); re.a.rotation.set(zu(zu(.2, H2 + .03, z), H2 + .3, d), zu(zu(-.5, .09, z), .62, d), zu(0, -.25, d)); lk.rotation.z = -o.w;
+        li.g.visible = d > .02; re.a.updateMatrix(); re.g.updateMatrix(); lampe.updateMatrix(); lk.updateMatrix(); v.set(.03, .05, 0).applyMatrix4(lk.matrix).applyMatrix4(lampe.matrix).applyMatrix4(re.a.matrix).applyMatrix4(re.g.matrix); li.g.position.set(zu(-.35, v.x - .03, d), zu(-.6, v.y, d), v.z + .05); li.a.rotation.set(H2 + .42, -.6, .5); return; }
+      // Werkzeug: Hüfte -> tief gehalten -> vors Auge oder geneigt zum Aufkurbeln
+      const ruhX = r === 'lauf' ? .16 : .13; wg.position.set(zu(zu(zu(.4, ruhX, z), 0, h), 0, d) + sx, zu(zu(zu(-.62, -.24, z), r === 'blitz' ? -.135 : -.1, h), -.155, d) + sy - kick * .012, zu(zu(zu(-.15, -.4, z), -.36, h), -.36, d) + kick * .03); wg.rotation.set(zu(zu(zu(-.6, .22, z), 0, h), .8, d) + kick * .12, zu(zu(zu(-.7, r === 'lauf' ? .15 : -.28, z), 0, h), 0, d), 0);
+      W.kurbel.rotation.y = -o.w; if (W.zeiger) W.zeiger.rotation.z = (o.voll ? 0 : o.lade || 0) * PI * 2 + (o.act > 0 ? -t * 6 : 0);
+      wg.updateMatrix(); W.root.updateMatrix(); W.kurbel.updateMatrix(); const halb = { blitz: .085, mech: .078, lauf: .045, sani: .045 }[r];
+      // linke Hand hält, rechte Hand hält oder folgt der Kurbel
+      v.set(-halb, r === 'lauf' ? -.03 : -.012, .03).applyMatrix4(wg.matrix); li.g.visible = r !== 'lauf' || d > .02 || true; li.g.position.copy(v); li.g.position.x -= .012; li.a.rotation.set(H2 + .42, -.5, .5);
+      const l = { blitz: .034, mech: .04, lauf: .0, sani: .024 }[r]; v.set(l, r === 'sani' ? .11 : .045, 0).applyMatrix4(W.kurbel.matrix).applyMatrix4(W.root.matrix).applyMatrix4(wg.matrix); const kx = v.x + .055, ky = v.y - .016, kz = v.z + .005; v.set(halb + (r === 'sani' ? .05 : 0), -.012, .03).applyMatrix4(wg.matrix); re.g.position.set(zu(v.x + .012, kx, d), zu(v.y, ky, d), zu(v.z, kz, d)); re.g.visible = r !== 'lauf' || d > .3; re.a.rotation.set(H2 + .42, zu(.5, .75, d), -.5);
+    } };
+  }
   function mensch(rolle = 'mech') { // 'rolle' oder 'rolle:aussehen'
     const [r0, look] = String(rolle).split(':'), r = LEUTE[r0] ? r0 : 'mech', G = menschBau(r, lookText(lookListe(look))), L = LEUTE[r], root = new T.Group(), p = {}, PI = Math.PI;
-    const M = menschMat = menschMat || { stoff: new T.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0, side: 2 }), glatt: new T.MeshStandardMaterial({ vertexColors: true, roughness: .28, metalness: .3 }), refl: new T.MeshStandardMaterial({ color: 0xe9e2b0, roughness: .5, metalness: .1, emissive: 0x8a8455, emissiveIntensity: .5, side: 2 }), aus: new T.MeshStandardMaterial({ color: 0x6d6a5c, roughness: .2, metalness: .3 }), an: new T.MeshBasicMaterial({ color: 0xfff0c8 }), kegel: new T.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, opacity: .07, depthWrite: false, side: 2, blending: T.AdditiveBlending, fog: false }), kg: cone(1.5, 6, 20) };
+    const M = matMensch();
     const L1 = .41, L2 = .4, HOCH = .918, BALL = .163, FERSE = .106, SOHLE = .09;
     p.hip = grp(root, 0, HOCH, 0); add(p.hip, G.becken, M.stoff, 0, 0, 0, 0, 0, 0, L.w, 1, 1);
     p.legs = [-1, 1].map(s => { const a = grp(p.hip, s * .092, -.02, 0); a.rotation.order = 'ZXY'; add(a, G.schenkel, M.stoff); const b = grp(a, 0, -L1, 0); add(b, G.wade, M.stoff); const f = grp(b, 0, -L2, 0); add(f, G.fuss, M.stoff); return { a, b, f, s }; });
     p.body = grp(p.hip); const J = grp(p.body); J.scale.x = L.w; add(J, G.rumpf, M.stoff); add(J, G.refl, M.refl); if (G.glanz) add(J, G.glanz, M.glatt);
     p.arms = [-1, 1].map((s, i) => { const a = grp(p.body, s * .2 * L.w, .458, 0); a.rotation.order = 'ZXY'; add(a, G.arm, M.stoff); if (G.binde) add(a, G.binde, M.stoff); const b = grp(a, 0, -.27, 0); add(b, G.unterarm, M.stoff); add(b, G.armrefl, M.refl); const h = grp(b, 0, -.235, 0); add(h, G.hand[i], M.stoff); return { a, b, h, s }; });
     p.torch = grp(p.arms[0].h, .012, -.05, .004); add(p.torch, G.lampe, M.glatt); p.lens = add(p.torch, G.linse, M.aus, 0, -.1915); p.cone = new T.Mesh(M.kg, M.kegel); p.cone.position.y = -3.2; p.torch.add(p.cone);
-    p.neck = grp(p.body, 0, .655, 0); p.head = p.neck; add(p.head, G.kopf, M.stoff); p.eyes = grp(p.head, 0, .118, .106); add(p.eyes, G.auge, M.glatt); p.iris = add(p.eyes, G.iris, M.glatt); p.lid = add(p.eyes, G.lid, M.stoff); if (G.brille) add(p.eyes, G.brille, M.glatt, 0, 0, .031);
+    const WZ = werkzeug(r); p.werk = grp(p.body); p.werk.add(WZ.root); p.neck = grp(p.body, 0, .655, 0); p.head = p.neck; add(p.head, G.kopf, M.stoff); p.eyes = grp(p.head, 0, .118, .106); add(p.eyes, G.auge, M.glatt); p.iris = add(p.eyes, G.iris, M.glatt); p.lid = add(p.eyes, G.lid, M.stoff); if (G.brille) add(p.eyes, G.brille, M.glatt, 0, 0, .031);
     p.brow = [-1, 1].map(s => add(p.head, G.braue, M.stoff, s * .044, .152, .123)); p.mouth = add(p.head, G.mund, M.stoff, 0, .04, G.vb ? .1385 : .1295); if (G.zopf) { p.tail = grp(p.head, 0, G.zopfY, G.zopfZ); add(p.tail, G.zopf, M.stoff); }
     root.traverse(o => { if (o.isMesh && (o.material === M.kegel || o.parent === p.eyes || o === p.lens)) o.castShadow = false; });
-    let lt = null, d = 0, k = 0, li = 0, sch = .8, px = 0, pz = 0, ps = 0, dx = 0, dz = 1, sw = 0, sv = 0; const zu = (a, b, u) => a + (b - a) * u;
+    let wh = 0, wk = 0, lt = null, d = 0, k = 0, li = 0, sch = .8, px = 0, pz = 0, ps = 0, dx = 0, dz = 1, sw = 0, sv = 0; const zu = (a, b, u) => a + (b - a) * u;
     // Bein auf den Knöchelpunkt rechnen (z vor, y hoch, ab Boden), pit = Neigung der Hüfte, fw = Neigung des Fußes
     const bein = (l, hy, pit, x, y, z, fw) => {
       const ox = -.02, hY = hy + ox * C(pit), hZ = ox * S(pit), vy = y - hY, vz = z - hZ, D = Math.max(.12, Math.min(L1 + L2 - .002, Math.hypot(vy, vz, x))), al = Math.acos((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D)), kn = PI - Math.acos((L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2)), th = Math.atan2(-vz, -vy) - al;
@@ -639,7 +675,11 @@ const FIG = (() => {
       a0.a.rotation.x = zu(zu(s0 + .06 - k * .3 - renn * .1, -.62 - RX * .8 + S(t * .9) * .02, li), .1, d) - hoch * .5; a0.a.rotation.z = zu(-.13, -.05, li) - d * .28; a0.b.rotation.x = zu(zu(-.22 - renn * .9 - w * .15, -.72, li), -.34, d) - hoch * .5;
       a0.h.rotation.x = zu(0, -PI / 2 - RX - a0.a.rotation.x - a0.b.rotation.x + atem * .01, li); a0.h.rotation.z = zu(.02, .05 + S(t * .7) * .03 * (1 - al), li);
       a1.a.rotation.x = zu(s1 + .05 - k * .55 - renn * .1, -1.75 + S(t * 3) * .16, d) - hoch * 1.7; a1.a.rotation.z = .13 + d * .2 + S(t * 3 + 1) * .12 * d - hoch * .35; a1.b.rotation.x = zu(-.24 - renn * .9 - w * .15 - k * .5, -.35 + S(t * 3 - .6) * .25, d) - hoch * 1.35; a1.h.rotation.x = d * -.25 - hoch * .5;
-      p.cone.visible = li > .6; p.lens.material = li > .6 ? M.an : M.aus;
+      // Werkzeug: hand 1 = Lampe, 2 = Werkzeug in der Hand, 3 = vor dem Gesicht, 4 = aufkurbeln
+      const hd = d > .5 ? 0 : o.hand; wh += ((hd === 3 ? 1 : 0) - wh) * e; wk += ((hd === 4 ? 1 : hd === 2 ? .6 : 0) - wk) * e; const wb = Math.max(wh, wk); p.torch.visible = hd === undefined || hd === 1; p.werk.visible = r === 'blitz' || wb > .15;
+      p.werk.position.set(0, zu(zu(.265, .2, wk), .7, wh), zu(zu(.188, .37, wk), .36, wh)); p.werk.rotation.x = -.5 * wk * (1 - wh); if (hd === 4) WZ.kurbel.rotation.y = t * 9;
+      if (wb > .02) { const vz = [a0, a1]; vz.forEach((q, i) => { const s = i ? 1 : -1, kr = i === 0 && hd === 4 ? 1 : 0; q.a.rotation.x = zu(q.a.rotation.x, zu(-.75, -1.5, wh) - RX + kr * S(t * 9) * .08, wb); q.a.rotation.z = zu(q.a.rotation.z, -s * .1 + kr * C(t * 9) * .06, wb); q.b.rotation.x = zu(q.b.rotation.x, zu(-1.0, -1.15, wh), wb); q.b.rotation.z = zu(0, -s * .55, wb); q.h.rotation.x = zu(q.h.rotation.x, .3, wb); }); } else { a0.b.rotation.z = a1.b.rotation.z = 0; }
+      p.cone.visible = li > .6 && p.torch.visible; p.lens.material = li > .6 ? M.an : M.aus;
       // Blick: im Leerlauf umschauen, bei Gefahr hastig; Blinzeln
       const um = S(t * .53) * S(t * .31 + 1), ha = S(t * 2.7) * S(t * 1.9 + .6); p.head.rotation.y = (um * .5 * (1 - w * .6) * (1 - al) + ha * .45 * al * (1 - sc)) * (1 - .6 * d) - tw * .55; p.head.rotation.x = zu(-RX * .85 + .03 * S(t * .7), .42, d) + kopfruck - sc * .06; p.head.rotation.z = d * .12 * S(t * .8) + um * .05;
       const bl = (t * .37) % 1, bz = bl > .955 && al < .9 ? S((bl - .955) / .045 * PI) : 0; p.lid.rotation.x = zu(zu(-.42, -.95, al), .1 + .2 * S(t * .9), d) + bz * 1.6; p.iris.position.x = (um * (1 - al) + ha * al) * .0055; p.iris.position.y = -.002 * d;
@@ -647,5 +687,5 @@ const FIG = (() => {
       if (p.tail) { const ziel = -w * .35 - renn * .55 + S(o.step * PI * 2) * .13 * w - RX * .7; if (dt >= .4) { sw = ziel; sv = 0; } else { sv += ((ziel - sw) * 70 - sv * 9) * dt; sw += sv * dt; } p.tail.rotation.x = zu(.32 - sw, -.9, d); p.tail.rotation.z = S(o.step * PI) * .22 * w; }
     } };
   }
-  return { AUSSEHEN, lookListe, lookText, lookWert, mensch, hauer, stelz, motte, pfennig, canvasTex, add, grp, mat, sph, cyl, box, cone, tor };
+  return { AUSSEHEN, lookListe, lookText, lookWert, werkzeug, haende, mensch, hauer, stelz, motte, pfennig, canvasTex, add, grp, mat, sph, cyl, box, cone, tor };
 })();

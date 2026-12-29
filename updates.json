@@ -72,9 +72,14 @@
    ]
   },
   "funkenflug/": {
-   "last": "2026-12-24T14:07:35+01:00",
-   "n14": 1,
+   "last": "2026-12-29T18:07:44+01:00",
+   "n14": 2,
    "items": [
+    {
+     "d": "2026-12-29",
+     "t": "Mehrspieler friert nicht mehr ein, wenn der Gastgeber im Menü ist, und Spielstände gehen nicht mehr verloren",
+     "en": "Funkenflug: Multiplayer no longer freezes while the host is in a menu, and saves no longer get lost"
+    },
     {
      "d": "2026-12-24",
      "t": "Neu auf Glutwerk! 3D-Drachenabenteuer mit eigenem Drachen, fünf Welten, Bossen und Online-Koop",
@@ -437,5 +442,5 @@
    ]
   }
  },
- "stand": "2026-12-29T12:59+00:00"
+ "stand": "2026-12-29T17:08+00:00"
 }

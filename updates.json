@@ -72,9 +72,14 @@
    ]
   },
   "funkenflug/": {
-   "last": "2026-12-29T18:07:44+01:00",
-   "n14": 2,
+   "last": "2026-12-29T23:14:46+01:00",
+   "n14": 3,
    "items": [
+    {
+     "d": "2026-12-29",
+     "t": "Am Handy überdecken sich Joystick, Knöpfe und Anzeigen nicht mehr, lange Hinweise sind ganz lesbar und die Boss-Leiste ist wieder groß",
+     "en": "Funkenflug: On phones the joystick, buttons and displays no longer overlap, long hints are fully readable and the boss bar is big again"
+    },
     {
      "d": "2026-12-29",
      "t": "Mehrspieler friert nicht mehr ein, wenn der Gastgeber im Menü ist, und Spielstände gehen nicht mehr verloren",
@@ -442,5 +447,5 @@
    ]
   }
  },
- "stand": "2026-12-29T19:15+00:00"
+ "stand": "2026-12-29T22:15+00:00"
 }

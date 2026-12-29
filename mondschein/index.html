@@ -584,7 +584,8 @@ function tryMove(a){
 }
 function attack(id){const g=G;g.attacker=id;g.attackTimer=3;g.lightL=g.lightR=false;}
 function brumm(m){if(RUHIG||!navigator.vibrate)return;try{navigator.vibrate(m);}catch(e){}}   // B2: Handy vibriert beim Jumpscare (nicht bei „weniger Wackeln“)
-function jumpscare(who){if(!FTEST){const st=stat(),k=G.powerOut?'strom':who;st.tode[k]=(st.tode[k]||0)+1;persist();}scene='scare';brumm([70,40,260]);sceneT=0;scareWho=who;(window.glutwerkErfolg||function(){})(G.powerOut?'mt-tod-strom':'mt-tod-'+who);stopAmb();stopMusicBox();podHumStop();if(who==='fidel'){G.foxScreamed=G.foxShut=false;G.foxTadaa=false;noise(0.45,{freq:500,q:0.4,gain:0.4});tone(70,0.8,{type:'sawtooth',gain:0.12,slide:40});}else G.scf={};   // H8: Töne je Figur in scareTick
+function jumpscare(who){G.scPre=(SC_STILL_W.includes(who)&&(G.night>=2)&&Math.random()<SC_STILL_P)?SC_STILL:0;   // H17: manchmal erst stilles Starren
+  if(!FTEST){const st=stat(),k=G.powerOut?'strom':who;st.tode[k]=(st.tode[k]||0)+1;persist();}scene='scare';if(!G.scPre)brumm([70,40,260]);sceneT=0;scareWho=who;(window.glutwerkErfolg||function(){})(G.powerOut?'mt-tod-strom':'mt-tod-'+who);stopAmb();stopMusicBox();podHumStop();if(who==='fidel'){G.foxScreamed=G.foxShut=false;G.foxTadaa=false;noise(0.45,{freq:500,q:0.4,gain:0.4});tone(70,0.8,{type:'sawtooth',gain:0.12,slide:40});}else G.scf={};   // H8: Töne je Figur in scareTick
   overTip=TIPS[who==='eula'&&G.powerOut?'power':who]||TIPS[who]||'';}
 function powerOut(){const g=G;g.powerOut=true;g.usage=0;g.doorL=g.doorR=g.lightL=g.lightR=g.vent=false;g.camUp=false;g.attacker=null;g.motte.active=false;
   g.poTimer=rnd(3,6);g.poStage=0;SFX.powerdown();if(amb){amb.hg.gain.value=0;amb.fg.gain.value=0;amb.lg.gain.value=0;}}
@@ -5418,10 +5419,29 @@ function drawFoxScare(){const t=sceneT;X=ctx;SHADE=false;
 }
 // H8: jeder Animatronic hat seinen eigenen Schreck (Zeiten in SCARE_DUR, Töne in scareTick)
 const SCARE_DUR={otto:1.75,eula:1.75,kasi:1.6,motte:1.95};
+// H17: Mit SC_STILL_P (10 %, ab Nacht 2) kommt der Schreck nicht sofort: die Figur steht SC_STILL s still im Dunkeln und starrt dich an
+// (Kopf legt sich langsam schief, ein Servo surrt, einmal Blinzeln), dann kurz schwarz und der gewohnte Ablauf. Kasimir nicht (er starrt schon aus dem Schacht).
+const SC_STILL=1.2,SC_STILL_P=0.1,SC_STILL_W=['otto','eula','motte'];
+const scPre=()=>(G&&G.scPre)||0,scDur=w=>(SCARE_DUR[w]||1.4)+scPre();
+function drawStare(t,pre){const who=scareWho,hy=headY(who),po=G&&G.powerOut,u=t/pre;
+  scareBgDraw(1.02+u*0.03,0,0,po?0.9:0.8);
+  const s=1.32+u*0.1,cx=640,cy=360+hy*s+20,tl=scEase((t-0.15)/0.7),tw=t>0.78&&t<0.86?Math.sin((t-0.78)*80)*0.025:0;   // Kopf legt sich schief, kurzes Zucken
+  const o={act:0,jaw:0,arms:0,scare:0,hollow:true,htilt:0.17*tl+tw,head:0.12*tl+tw,mhead:0.08*tl+tw,spread:0.25,wing:0,ph:0.3};
+  renderAnim(ctx,who,cx,cy,s,o);
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.3)');g.addColorStop(0.45,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,.93)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);   // Licht nur von oben
+  const l=ctx.createRadialGradient(cx,40,10,cx,40,520);l.addColorStop(0,'rgba(0,0,0,0)');l.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=l;ctx.fillRect(0,0,W,H);
+  o.blink=t>0.5&&t<0.66?Math.sin((t-0.5)/0.16*Math.PI):0;o.eyeK=0.75+0.25*Math.sin(t*3)+(t>pre-0.2?0.4:0);renderEyes(ctx,who,cx,cy,s,o);
+  drawNoise(0.05+Math.random()*0.04);ctx.drawImage(vig,0,0);
+  if(t>pre-0.08){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);}}
+function stareTick(t){const f=G.scf||(G.scf={}),at=(k,tt,fn)=>{if(t>=tt&&!f[k]){f[k]=1;fn();}};
+  at('d',0,()=>tone(44,1.15,{type:'sine',gain:0.09,attack:0.3}));   // tiefes Dröhnen, sonst Stille
+  at('sv',0.2,()=>{tone(260,0.45,{type:'square',gain:0.018,slide:340});noise(0.4,{freq:1600,q:3,gain:0.025});});   // Servo: Kopf legt sich schief
+  at('zk',0.78,()=>noise(0.06,{freq:900,q:2,gain:0.06}));
+  at('b',scPre()-0.08,()=>brumm([70,40,260]));}
 const scEase=k=>1-Math.pow(1-clamp(k,0,1),3);
 function scShake(a){a*=RUHIG?0.35:1;return[rnd(-a,a),rnd(-a,a)];}
 function scFlash(a){ctx.fillStyle=`rgba(255,255,255,${a*(RUHIG?0.5:1)})`;ctx.fillRect(0,0,W,H);}
-function scareTick(){const t=sceneT,f=G.scf||(G.scf={}),who=scareWho,at=(k,tt,fn)=>{if(t>=tt&&!f[k]){f[k]=1;fn();}};
+function scareTick(){if(sceneT<scPre()){stareTick(sceneT);return;}const t=sceneT-scPre(),f=G.scf||(G.scf={}),who=scareWho,at=(k,tt,fn)=>{if(t>=tt&&!f[k]){f[k]=1;fn();}};
   if(who==='otto'){for(let i=0;i<3;i++)at('st'+i,i*0.14,()=>{noise(0.22,{freq:110,type:'lowpass',gain:0.8+i*0.15});tone(58-i*4,0.2,{type:'sine',gain:0.25});});
     at('sc',0.42,()=>{SFX.scream();noise(0.4,{freq:180,type:'lowpass',gain:0.9});});}
   else if(who==='eula'){at('sc',0,()=>SFX.scream());at('w1',0.12,()=>noise(0.45,{freq:650,q:0.5,gain:0.4}));at('w2',0.95,()=>{noise(0.6,{freq:420,q:0.5,gain:0.35});tone(90,0.6,{type:'sine',gain:0.18,slide:55});});}
@@ -5440,7 +5460,8 @@ function scFeathers(k,side,t){   // Eulas Flügel: Fächer aus dunklen Federn, s
   ctx.restore();}
 function drawScare(){
   if(scareWho==='fidel'){drawFoxScare();return;}
-  const t=sceneT,who=scareWho,hy=headY(who),dur=SCARE_DUR[who]||1.4;X=ctx;SHADE=false;scareBgPrep(who);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  const pre=scPre();if(sceneT<pre){X=ctx;SHADE=false;scareBgPrep(scareWho);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);drawStare(sceneT,pre);return;}
+  const t=sceneT-pre,who=scareWho,hy=headY(who),dur=SCARE_DUR[who]||1.4;X=ctx;SHADE=false;scareBgPrep(who);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   const po=G&&G.powerOut,fade=clamp((t-(dur-0.3))/0.3,0,1);
   if(who==='otto'){   // rennt durch die linke Tür auf dich zu, drei schwere Schritte, dann der Sprung
     const run=clamp(t/0.42,0,1),jump=scEase((t-0.42)/0.13),bob=t<0.42?Math.abs(Math.sin(run*Math.PI*3))*14:0;
@@ -5765,9 +5786,9 @@ function update(dt){
     if(sceneT>2.2&&!G.foxShut){G.foxShut=true;noise(0.4,{freq:160,type:'lowpass',gain:0.55});tone(62,0.5,{type:'sine',gain:0.3,slide:34});}   // Vorhang knallt zu
     if(sceneT>0.4&&!G.foxTadaa){G.foxTadaa=true;tone(392,0.12,{type:'triangle',gain:0.09});for(const[f,d]of[[523,0],[659,6],[770,-14]])tone(f,0.5,{type:'triangle',gain:0.07,when:0.13,slide:f*0.82+d});}   // schiefes „Tadaa!“
     if(sceneT>0.75&&!G.foxScreamed){G.foxScreamed=true;SFX.scream();noise(0.35,{freq:1400,q:0.7,gain:0.25});for(let i=0;i<6;i++)noise(0.08,{freq:4000,q:2,gain:0.2,when:i*0.07});}}
-  else if(scene==='scare'&&scareWho!=='fidel'&&sceneT<=(SCARE_DUR[scareWho]||1.4)){if(G)scareTick();}
+  else if(scene==='scare'&&scareWho!=='fidel'&&sceneT<=scDur(scareWho)){if(G)scareTick();}
   else if(scene==='win'&&G&&sceneT<7)winTick();
-  else if(scene==='scare'&&sceneT>(scareWho==='fidel'?1.4:(SCARE_DUR[scareWho]||1.4))){scene='over';sceneT=0;if(G)G.of={};}
+  else if(scene==='scare'&&sceneT>(scareWho==='fidel'?1.4:scDur(scareWho))){scene='over';sceneT=0;if(G)G.of={};}
   else if(scene==='over'&&G&&sceneT<9)overTick();   // H16
 }
 function draw(){

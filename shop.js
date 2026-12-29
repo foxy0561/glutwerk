@@ -274,7 +274,7 @@
 .sh-c-c-x-spuk{background-image:linear-gradient(90deg,#ff8a1f,#b57cff,#ffd9a0,#ff8a1f);animation:shText 4.5s linear infinite}
 .sh-c-c-x-meer{background-image:linear-gradient(90deg,#35c9e8,#fff,#7ff0ff,#35c9e8);animation:shText 5s linear infinite}
 .sh-c-c-x-fruehling{background-image:linear-gradient(90deg,#9be37a,#ffd6f0,#fff59d,#9be37a);animation:shText 5s linear infinite}
-.sh-prev{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,179,71,.5)}
+.sh-prev{position:sticky;top:-14px;z-index:5;background-color:#12151d;background-image:linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05));box-shadow:0 8px 14px -6px rgba(0,0,0,.6);display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:12px;border:1px dashed rgba(255,179,71,.5)}
 .sh-prev .nm{font:800 18px Inter,system-ui,sans-serif}.sh-prev small{display:block;color:#8d96a8;font-size:12px;margin-top:2px}
 .sh-deal{display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:linear-gradient(135deg,rgba(229,72,77,.22),rgba(255,179,71,.12));border:1px solid rgba(255,120,90,.5);font-size:14px}
 .sh-it .old{text-decoration:line-through;color:#8d96a8;font-size:12px}.sh-tag{font-size:11px;font-weight:800;padding:1px 7px;border-radius:8px;background:#e5484d;color:#fff}.sh-evt{font-size:11px;font-weight:800;color:#8fdcff}

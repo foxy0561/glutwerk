@@ -289,6 +289,7 @@
 .sh-w{position:fixed;inset:0;z-index:2147482000;background:rgba(5,7,12,.78);display:grid;place-items:center;padding:12px;font-family:Inter,system-ui,sans-serif;color:#e8ebf2}
 .sh-c{width:min(760px,100%);max-height:calc(100vh - 24px);overflow:auto;background:#12151d;border:1px solid #2a3040;border-radius:18px;padding:18px}
 .sh-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}.sh-h h2{margin:0;font-size:22px;flex:1}
+.sh-w :focus-visible{outline:2px solid #3ddc97;outline-offset:2px}
 .sh-x{width:36px;height:36px;border-radius:10px;border:1px solid #2a3040;background:rgba(255,255,255,.05);color:#e8ebf2;cursor:pointer;font-size:16px}
 .sh-gl{padding:6px 12px;border-radius:10px;background:rgba(255,179,71,.12);border:1px solid rgba(255,179,71,.45);color:#ffb347;font-weight:800;white-space:nowrap}
 .sh-tabs{display:flex;gap:6px;margin-bottom:14px}.sh-tabs button{flex:1;padding:9px;border-radius:10px;border:1px solid #2a3040;background:rgba(255,255,255,.04);color:#c3c9d6;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;position:relative}
@@ -428,10 +429,21 @@
     wrap.innerHTML = `<div class="sh-c"><div class="sh-h"><h2>🛍️ ${esc(L("Glut-Shop", "Glut shop"))}</h2><span class="sh-gl"></span><button class="sh-x" type="button" aria-label="${esc(L("Schließen", "Close"))}">✕</button></div>
       <div class="sh-tabs"><button type="button" data-t="shop">${esc(L("Shop", "Shop"))}</button><button type="button" data-t="mine">${esc(L("Meine Sachen", "My items"))}</button><button type="button" data-t="rw"></button></div><div class="sh-body"></div></div>`;
     document.body.appendChild(wrap);
-    const zu = () => { document.removeEventListener("keydown", onKey, true); wrap.remove(); wrap = null; };
-    const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); zu(); } };
+    wrap.setAttribute("aria-label", L("Glut-Shop", "Glut shop"));
+    const vorher = document.activeElement;
+    const zu = () => { document.removeEventListener("keydown", onKey, true); wrap.remove(); wrap = null; try { if (vorher && vorher.focus && document.contains(vorher)) vorher.focus({ preventScroll: true }); } catch (e) {} };
+    const onKey = e => {
+      if (e.key === "Escape") { e.stopPropagation(); zu(); return; }
+      if (e.key !== "Tab" || !wrap) return;
+      const l = [...wrap.querySelectorAll("button:not([disabled]),input:not([disabled]),a[href]")].filter(x => x.offsetParent !== null); if (!l.length) return;
+      const f = l[0], z = l[l.length - 1];
+      if (!wrap.contains(document.activeElement)) { e.preventDefault(); f.focus(); }
+      else if (e.shiftKey && document.activeElement === f) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); f.focus(); }
+    };
     document.addEventListener("keydown", onKey, true);
     wrap.querySelector(".sh-x").onclick = zu;
+    try { wrap.querySelector(".sh-x").focus({ preventScroll: true }); } catch (e) {}
     wrap.addEventListener("mousedown", e => { if (e.target === wrap) zu(); });
     wrap.addEventListener("click", e => {
       const t = e.target.closest("button"); if (!t || t.disabled) return;

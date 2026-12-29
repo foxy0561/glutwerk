@@ -1,5 +1,20 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-29 – Schwerpunkt B (Shop-Fenster: Tastatur und Fokus)
+- `shop.js`: Tab bleibt im Shop-Fenster (Umschalt+Tab ebenso), Fokus springt beim Öffnen auf „Schließen“ und kehrt beim Schließen zum 🛍️-Knopf zurück, Fenster hat einen Namen für Screenreader, sichtbarer Fokusrahmen.
+- Getestet im Karten-Tab auf 1366 und 390 px (Supabase/Fonts gesperrt): 30× Tab bleibt im Fenster, Escape schließt, Fokus zurück, keine Skriptfehler.
+- Offen: Nach Kauf/Tab-Wechsel wird der Inhalt neu gezeichnet, der Fokus fällt dann auf die Seite zurück (bleibt aber im Fenster, sobald man Tab drückt).
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Kammerwerk: lang.js einbinden und Texte übersetzen.
+2. Letzter Dreh: im laufenden Spiel auf dem Handy Fehler suchen (A).
+3. Klarwasser oder Mondschein: `__gwMiss` im Spiel durchklicken (A).
+4. Foxys Welt: Tabs auf dem Handy durchklicken (A).
+5. Shop: Fokus nach dem Neuzeichnen auf dem bedienten Knopf halten (B).
+
 ## 2026-12-28 – Schwerpunkt B (Profilbild-Raster per Pfeiltasten)
 - `profil.js` (`picker`): Pfeiltasten, Pos1 und Ende bewegen den Fokus im Profilbild-Raster (Hoch/Runter springt eine Reihe, Spaltenzahl wird aus dem Layout gelesen); Enter/Leertaste wählt wie bisher. Gilt in Willkommens-Fenster, Startseite und Einstellungen.
 - Getestet auf 1366 und 390 px (Supabase/Fonts gesperrt): Links/Rechts/Hoch/Runter/Pos1/Ende, keine Skriptfehler. Mehrzeiliges Raster (mit gekauften Bildern) nicht getestet, Logik nutzt `offsetTop`.

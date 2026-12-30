@@ -164,6 +164,17 @@
     "Fällt der Gastgeber selbst länger als 45 s aus, ist der Raum weg",
     "Punkte der laufenden Runde gehen beim Neuladen verloren"
    ]
+  },
+  {
+   "datum": "2026-12-30",
+   "figur": "Spinde",
+   "aenderung": [
+    "Kamera sitzt jetzt wirklich im Spind: hohler Innenraum mit Tür und Schlitzen (spind in welt.js, spindFrame/spindSicht in spiel.js), hineinsteigen, umdrehen, Tür zu. Blick nur noch 0,55 rad zur Seite, umdrehen geht nicht"
+   ],
+   "test": "alle 16 Spinde, Treffer im Spind, Rundenende, PC und Handy",
+   "offen": [
+    "Mitspieler sehen die Tür noch nicht auf- und zugehen"
+   ]
   }
  ],
  "ideen": [

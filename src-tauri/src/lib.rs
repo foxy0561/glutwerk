@@ -23,6 +23,17 @@ fn webview_args() -> String {
     WEBVIEW.into()
 }
 
+/// Startgröße: 1280 × 760, auf kleinen oder stark vergrößerten Bildschirmen entsprechend weniger
+fn startgroesse(app: &AppHandle) -> (f64, f64) {
+    let (mut b, mut h) = (1280.0, 760.0);
+    if let Ok(Some(m)) = app.primary_monitor() {
+        let g = m.work_area().size.to_logical::<f64>(m.scale_factor());
+        b = f64::min(b, g.width * 0.96);
+        h = f64::min(h, g.height * 0.94);
+    }
+    (b.max(640.0), h.max(420.0))
+}
+
 type K = Arc<Kern>;
 
 #[derive(Default)]
@@ -195,9 +206,10 @@ async fn spielen(app: AppHandle, k: State<'_, K>, l: State<'_, Laeuft>, id: Stri
     }
     let regeln = serde_json::to_string(&glut.unwrap_or(GlutRegeln { pro_minute: 0, am_tag: 0 })).unwrap_or("{}".into());
     let (a1, a2) = (app.clone(), app.clone());
+    let (breite, hoehe) = startgroesse(&app);
     let w = WebviewWindowBuilder::new(&app, SPIELFENSTER, WebviewUrl::CustomProtocol(url))
         .title(format!("{titel} – Glutwerk"))
-        .inner_size(1280.0, 760.0)
+        .inner_size(breite, hoehe)
         .min_inner_size(640.0, 420.0)
         .center()
         .fullscreen(e.spiel_vollbild)
@@ -443,10 +455,11 @@ pub fn los() {
             }
             app.manage::<K>(Arc::new(Kern::neu(ordner, adressen)?));
             let a = app.handle().clone();
+            let (breite, hoehe) = startgroesse(&a);
             WebviewWindowBuilder::new(app, HAUPTFENSTER, WebviewUrl::CustomProtocol("glut://localhost/_launcher/index.html".parse()?))
                 .title("Glutwerk")
-                .inner_size(1280.0, 760.0)
-                .min_inner_size(940.0, 600.0)
+                .inner_size(breite, hoehe)
+                .min_inner_size(breite.min(940.0), hoehe.min(600.0))
                 .center()
                 .decorations(false)
                 .background_color(tauri::window::Color(11, 13, 18, 255))

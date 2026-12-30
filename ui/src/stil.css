@@ -119,5 +119,7 @@ select{height:40px;padding:0 34px 0 13px;border-radius:10px;border:1px solid var
 @media (max-width:1080px){:root{--rand:32px}.spalten{gap:0 32px}.band .kachel{width:166px}}
 @media (min-width:1700px){.band .kachel{width:250px}#inhalt{padding-left:44px}.raster{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}}
 @media (max-height:680px){.neulich{display:none}.band{margin-top:20px}.held>p{-webkit-line-clamp:2;margin:10px 0 16px}}
+@media (max-width:900px){#inhalt{left:76px;padding-left:18px}#nav{width:76px}#seite button:first-child{display:none!important}}
+@media (max-height:600px){.held h1{font-size:40px}.band .kachel{width:140px}.held>p{-webkit-line-clamp:1}}
 html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

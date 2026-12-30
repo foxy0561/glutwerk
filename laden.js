@@ -62,7 +62,7 @@ html.gw-calm .gl-logo{animation:none;filter:drop-shadow(0 0 14px rgba(255,106,43
   cssAn();
 
   const TIPPS = () => [
-    L("Dein Fortschritt liegt nur auf diesem Gerät. Im Zahnrad kannst du eine Sicherung speichern.", "Your progress is stored on this device only. You can save a backup from the gear."),
+    L("Im Zahnrad kannst du ein Passwort festlegen und dann auf jedem Gerät weiterspielen.", "Set a password in the gear and keep playing on any device."),
     L("Komm jeden Tag vorbei: Der Tagesbonus gibt Glut, und wer 7 Tage in Folge da ist, bekommt einen großen Wochenbonus.", "Come back every day: the daily bonus gives Glut, and 7 days in a row earn a big weekly bonus."),
     L("Erfolge bringen dir Glut. Manche sind geheim.", "Achievements earn you Glut. Some of them are secret."),
     L("Mit Glut kannst du im Karten-Tab Kartenpacks öffnen.", "You can spend Glut on card packs in the Cards tab."),

@@ -1,5 +1,5 @@
 /* =========================================================
-   GLUTWERK · Anmelden auf mehreren Geräten (Testphase: nur Beta/Admin)
+   GLUTWERK · Anmelden auf mehreren Geräten (freiwillig, für alle)
    Wird auf allen Tabs nach einstellungen.js geladen.
 
    - Ein Konto kann ein Passwort beim Server bekommen. Danach reichen Name + Passwort, um auf jedem Gerät weiterzuspielen.
@@ -16,7 +16,7 @@
   const DB_URL = "https://fqidanxjcwdpjdtngimu.supabase.co";
   const DB_KEY = "sb_publishable_BSiWVUEtRP2hE6RL77pI8Q_J57eHlaj";
   const K = E.konten, L = E.L, esc = K.esc;
-  const UUID = /^[0-9a-f-]{36}$/i, SYNC = "glutwerk-accsync-", TEST = "glutwerk-acctest", NM = "glutwerk-accname", VORHER = "glutwerk-accvorher";
+  const UUID = /^[0-9a-f-]{36}$/i, SYNC = "glutwerk-accsync-", NM = "glutwerk-accname", VORHER = "glutwerk-accvorher";
   const MAX = 1400000, PW_MIN = 8;
   /* Nur für dieses Gerät, wird nie abgeglichen */
   const NIE = ["glutwerk-device", "glutwerk-lvsync", "glutwerk-kossync", "glutwerk-fb-last", "glutwerk-tracked", "ld_mp_dev"];
@@ -39,7 +39,6 @@
       gesperrt: L(`Zu viele Versuche. Bitte warte ${r.minuten || 15} Minuten.`, `Too many attempts. Please wait ${r.minuten || 15} minutes.`),
       pw_laenge: L(`Das Passwort braucht mindestens ${PW_MIN} Zeichen und darf nicht zu lang sein.`, `The password needs at least ${PW_MIN} characters and must not be too long.`),
       vorhanden: L("Dieses Konto hat schon ein Passwort. Melde dich damit an.", "This account already has a password. Sign in with it."),
-      test: L("Die Anmeldung ist noch in der Testphase.", "Sign-in is still being tested."),
       kein_konto: L("Dein Konto ist noch nicht beim Server. Lade die Seite neu und versuch es nochmal.", "Your account isn't on the server yet. Reload the page and try again."),
       code: L("Name oder Code stimmt nicht, oder der Code ist abgelaufen.", "Name or code is wrong, or the code has expired."),
       abgemeldet: L("Dieses Gerät wurde abgemeldet. Bitte melde dich neu an.", "This device was signed out. Please sign in again."),
@@ -52,10 +51,8 @@
     return (os.replace("/", "-") + " · " + br).slice(0, 40);
   }
 
-  /* ---------- Testphase: wer sieht die Anmeldung? ---------- */
-  if (/[?&]konto=test\b/.test(location.search)) { set(TEST, "1"); try { const u = new URL(location.href); u.searchParams.delete("konto"); history.replaceState(null, "", u); } catch (e) {} }
-  const tags = () => { try { return JSON.parse(get("glutwerk-tags") || "[]") || []; } catch (e) { return []; } };
-  const sichtbar = () => get(TEST) === "1" || !!metaGet() || tags().some(t => t === "beta" || t === "admin");
+  /* Seit dem 30.12.2026 für alle sichtbar (vorher Testphase) */
+  const sichtbar = () => true;
 
   /* ---------- Zusammenführen: g = letzter gemeinsamer Wert (oder null), a = dieses Gerät, b = Konto ---------- */
   const js = s => { try { return s == null ? null : JSON.parse(s); } catch (e) { return null; } };
@@ -438,7 +435,7 @@
         if (zuGross.length) throw new Error(L("Ein Spielstand ist zu groß für das Konto und würde verloren gehen. Speichere zuerst unten eine Sicherung.", "One save is too large for the account and would be lost. Save a backup below first."));
         const id = dev(), m = metaGet(id);
         await ruf("glutwerk_login_abmelden", { p_token: m.t, p_id: null }).catch(e => { if (e.code !== "abgemeldet") throw e; });
-        window.__gwGone = true; metaSet(id, null); set(TEST, "1"); set(VORHER, null);
+        window.__gwGone = true; metaSet(id, null); set(VORHER, null);
         K.lokalEntfernen();
       } });
   }
@@ -450,7 +447,7 @@
       if (!el.isConnected) return;
       const m = metaGet();
       if (!m) {
-        el.innerHTML = `<h3>${L("Auf allen Geräten spielen", "Play on every device")} <span style="color:#8a93a8">· Test</span></h3>${zustand === "abgemeldet" ? `<div class="ge-msg err">${L("Dieses Gerät wurde abgemeldet. Dein Fortschritt hier ist noch da, wird aber nicht mehr abgeglichen.", "This device was signed out. Your progress here is still there but no longer synced.")}</div>` : ""}
+        el.innerHTML = `<h3>${L("Auf allen Geräten spielen", "Play on every device")}</h3>${zustand === "abgemeldet" ? `<div class="ge-msg err">${L("Dieses Gerät wurde abgemeldet. Dein Fortschritt hier ist noch da, wird aber nicht mehr abgeglichen.", "This device was signed out. Your progress here is still there but no longer synced.")}</div>` : ""}
           <div class="ge-row">${P.getName() ? `<button class="ge-b hot" type="button" id="anNeu">☁ ${L("Dieses Konto einrichten", "Set up this account")}</button>` : ""}<button class="ge-b" type="button" id="anLog">${L("Mit anderem Konto anmelden", "Sign in to another account")}</button></div>
           <div class="ge-note">${L("Einmal ein Passwort festlegen, danach überall mit Name und Passwort anmelden. Dein Fortschritt gleicht sich von selbst ab, ganz ohne Datei.", "Set a password once, then sign in anywhere with name and password. Your progress syncs by itself, no file needed.")}</div>`;
         const n = el.querySelector("#anNeu"); if (n) n.onclick = () => einrichten(zeichne);
@@ -458,7 +455,7 @@
         return;
       }
       const text = { ok: L("Alles gespeichert", "Everything saved"), laedt: L("Wird abgeglichen …", "Syncing …"), offline: L("Gerade keine Verbindung, wird später nachgeholt", "No connection right now, will catch up later"), voll: L("Der Speicher dieses Browsers ist voll", "This browser's storage is full"), gross: L("Ein Spielstand ist zu groß und bleibt nur auf diesem Gerät", "One save is too large and stays on this device only") }[zustand] || "";
-      el.innerHTML = `<h3>${L("Auf allen Geräten", "On every device")} <span style="color:#8a93a8">· Test</span></h3>
+      el.innerHTML = `<h3>${L("Auf allen Geräten", "On every device")}</h3>
         <div class="an-st ${zustand}" role="status"><i></i><span>${L("Angemeldet als", "Signed in as")} <b>${esc(P.getName())}</b> · ${text}</span></div>
         <div class="ge-row"><button class="ge-b hot" type="button" id="anSync"${zustand === "laedt" ? " disabled" : ""}>↻ ${L("Jetzt abgleichen", "Sync now")}</button><button class="ge-b" type="button" id="anPw">🔑 ${L("Passwort ändern", "Change password")}</button><button class="ge-b" type="button" id="anAus">${L("Abmelden", "Sign out")}</button></div>
         <details class="an-dev" style="border-color:#2a3040;background:none;margin-top:10px"><summary style="color:#c3c9d6">${L("Angemeldete Geräte", "Signed-in devices")}</summary><div id="anGer" style="padding-bottom:10px"></div></details>

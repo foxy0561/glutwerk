@@ -242,7 +242,7 @@ main{max-width:1240px;margin:0 auto;padding:32px}
 .modal-wrap.open{display:grid}
 .modal{
   background:var(--bg2);border:1px solid var(--line);border-radius:16px;
-  max-width:520px;width:100%;padding:28px;
+  max-width:520px;width:100%;padding:28px;max-height:calc(100vh - 32px);overflow:auto;
   box-shadow:0 20px 60px rgba(0,0,0,.6);
 }
 .modal h3{font-family:Rajdhani,sans-serif;font-size:26px;text-transform:uppercase;margin-bottom:6px}
@@ -299,6 +299,7 @@ main{max-width:1240px;margin:0 auto;padding:32px}
 
 footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;border-top:1px solid var(--line);margin-top:60px}
 
+#dlModal:not(.launcher) .nur-launcher,#dlModal.launcher .nur-spiel{display:none}
 /* ---------- Launcher-Button ---------- */
 .launcher-btn{
   position:relative;display:flex;align-items:center;gap:8px;flex-shrink:0;
@@ -444,13 +445,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
 .footer-fb{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- Mittlere Breiten: Leiste passt (Freunde, Events, Zahnrad brauchen Platz) ---------- */
-@media (min-width:641px) and (max-width:1500px){
+@media (min-width:641px) and (max-width:1660px){
   header{gap:12px;padding:12px 20px}
   .launcher-btn .lb-text,.launcher-btn .soon-tag{display:none}
   .launcher-btn{padding:8px 10px}
   .search{min-width:0;flex:0 1 220px}
 }
-@media (min-width:641px) and (max-width:1150px){
+@media (min-width:641px) and (max-width:1350px){
   header{flex-wrap:wrap;row-gap:8px}
   .nav{order:10;width:100%;justify-content:space-between}
   .nav a{flex:1;text-align:center}
@@ -597,15 +598,17 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;bor
 <div class="modal-wrap" id="dlModal">
   <div class="modal">
     <h3 id="dlTitle">Download</h3>
-    <p data-en="The game is downloaded from GitHub. Windows shows a warning for small hobby games, that is normal. Here is how to start it anyway:">Das Spiel wird von GitHub heruntergeladen. Windows zeigt bei kleinen Hobby-Spielen eine Warnung an, das ist normal. So startest du es trotzdem:</p>
+    <p class="nur-launcher" data-en="All games in one program, even offline and with your progress. Windows shows a warning because this is a small hobby project. Here is how to start it anyway:">Alle Spiele in einem Programm, auch ohne Internet und mit deinem Fortschritt. Windows zeigt eine Warnung an, weil es ein kleines Hobby-Projekt ist. So startest du es trotzdem:</p>
+    <p class="nur-spiel" data-en="The game is downloaded from GitHub. Windows shows a warning for small hobby games, that is normal. Here is how to start it anyway:">Das Spiel wird von GitHub heruntergeladen. Windows zeigt bei kleinen Hobby-Spielen eine Warnung an, das ist normal. So startest du es trotzdem:</p>
     <div class="steps">
-      <div class="step"><div class="step-num">1</div><div class="step-text" data-en="Download the file and <b>unzip</b> it if it is a .zip.">Lade die Datei herunter und <b>entpacke</b> sie, falls es eine .zip ist.</div></div>
+      <div class="step"><div class="step-num">1</div><div class="step-text nur-launcher" data-en="Download the file <b>Glutwerk-Setup.exe</b>.">Lade die Datei <b>Glutwerk-Setup.exe</b> herunter.</div><div class="step-text nur-spiel" data-en="Download the file and <b>unzip</b> it if it is a .zip.">Lade die Datei herunter und <b>entpacke</b> sie, falls es eine .zip ist.</div></div>
       <div class="step"><div class="step-num">2</div><div class="step-text"><span data-en="Start the <b>.exe</b>. If a blue window appears, click <b>“More info”</b>.">Starte die <b>.exe</b>. Wenn ein blaues Fenster kommt, klicke auf <b>„Weitere Informationen“</b>.</span>
         <div class="fake-win" data-en="Windows protected your PC<br><u>More info</u>">Der Computer wurde durch Windows geschützt<br><u>Weitere Informationen</u></div>
       </div></div>
       <div class="step"><div class="step-num">3</div><div class="step-text"><span data-en="Now the button <b>“Run anyway”</b> appears at the bottom. Click it, done!">Jetzt erscheint unten der Button <b>„Trotzdem ausführen“</b>. Klick drauf, fertig!</span>
-        <div class="fake-win">App: Spiel.exe<div class="row"><span class="wbtn hl" data-en="Run anyway">Trotzdem ausführen</span><span class="wbtn" data-en="Don't run">Nicht ausführen</span></div></div>
+        <div class="fake-win">App: <span class="nur-spiel">Spiel.exe</span><span class="nur-launcher">Glutwerk-Setup.exe</span><div class="row"><span class="wbtn hl" data-en="Run anyway">Trotzdem ausführen</span><span class="wbtn" data-en="Don't run">Nicht ausführen</span></div></div>
       </div></div>
+      <div class="step nur-launcher"><div class="step-num">4</div><div class="step-text" data-en="Sign in with your Glutwerk name and password. No password yet? Click the <b>gear</b> here on the page, then <b>“Set up this account”</b>.">Melde dich mit deinem Glutwerk-Namen und Passwort an. Noch keins? Klicke hier auf der Seite auf das <b>Zahnrad</b> und dann auf <b>„Dieses Konto einrichten“</b>.</div></div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="dlCancel" data-en="Cancel">Abbrechen</button>
@@ -692,7 +695,7 @@ const NAME_KEYS = GlutwerkProfil.NAME_KEYS;   // Liste liegt in profil.js
   Sobald es ihn gibt, den Link zu den GitHub Releases eintragen, z.B.
   "https://github.com/foxy0561/glutwerk-launcher/releases/latest"
 */
-const LAUNCHER_URL = "";
+const LAUNCHER_URL = "https://github.com/foxy0561/glutwerk/releases/latest/download/Glutwerk-Setup.exe";
 
 /*
   Beliebteste Spiele (Top 3): zählt, wie viele VERSCHIEDENE Leute ein Spiel
@@ -1418,7 +1421,14 @@ function openDownload(g) {
   markSeen(g); renderGrid();
   $("dlTitle").textContent = L(g.title + " herunterladen", "Download " + g.title);
   $("dlGo").href = g.url;
+  $("dlModal").classList.remove("launcher");
   $("dlModal").classList.add("open");
+}
+/* Launcher: gleiches Fenster, aber keine ZIP-Datei und mit Hinweis zum Anmelden */
+function openLauncher() {
+  $("dlTitle").textContent = L("Glutwerk für Windows", "Glutwerk for Windows");
+  $("dlGo").href = LAUNCHER_URL;
+  $("dlModal").classList.add("open", "launcher");
 }
 function closeDownload() { $("dlModal").classList.remove("open"); }
 
@@ -1600,7 +1610,8 @@ $("nameModal").addEventListener("click", e => { if (e.target === $("nameModal"))
     btn.classList.remove("soon");
     $("launcherTag").remove();
     btn.querySelector(".launcher-tip").remove();
-    btn.onclick = () => openDownload({ title: "Glutwerk-Launcher", url: LAUNCHER_URL });
+    btn.onclick = openLauncher;
+    btn.title = L("Glutwerk für Windows herunterladen", "Download Glutwerk for Windows");
   } else {
     let t;
     btn.onclick = () => { btn.classList.add("show-tip"); clearTimeout(t); t = setTimeout(() => btn.classList.remove("show-tip"), 3500); };

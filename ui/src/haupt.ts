@@ -35,11 +35,20 @@ function sortiert(): Spiel[] {
 async function pruefen(sofort: boolean): Promise<void> {
   if (prueft) return; prueft = true; knopfZustand();
   try {
-    const u = await ruf<Uebersicht>("stand", { ids: [BASIS, ...liste.spiele.map(s => s.id)], sofort });
+    const u = await ruf<Uebersicht>("stand", { ids: [BASIS, SELBST, ...liste.spiele.map(s => s.id)], sofort });
     online = u.online; netzfehler = u.fehler; if (online) geprueft = Date.now();
     stand = Object.fromEntries(u.spiele.map(s => [s.id, s])); prog = Object.fromEntries(u.programme.map(p => [p.id, p]));
   } catch (e) { netzfehler = String(e); } finally { prueft = false; }
 }
+/** Der Launcher selbst: neueste Version aus den Releases (Marke „launcher-v1.2.3“), sonst leer */
+const SELBST = "exe:glutwerk", LADEN = "https://github.com/foxy0561/glutwerk/releases/latest/download/Glutwerk-Setup.exe";
+function neuerLauncher(): string {
+  const v = /^launcher-v(\d+)\.(\d+)\.(\d+)$/.exec(prog[SELBST]?.neu || "")?.slice(1).map(Number), h = info.version.split(".").map(Number);
+  if (!v) return "";
+  for (let i = 0; i < 3; i++) if (v[i] !== h[i]) return v[i] > h[i] ? v.join(".") : "";
+  return "";
+}
+const launcherHinweis = (): string => { const v = neuerLauncher(); return v ? `<div class="lneu"><span>${L(`Launcher ${v} ist da`, `Launcher ${v} is out`)}</span><button type="button" class="knopf klein" data-tu="link" data-id="${LADEN}" data-fokus="lneu">${L("Herunterladen", "Download")}</button></div>` : ""; };
 /** Updates von selbst laden, außer bei Spielen, die absichtlich auf einer alten Version stehen */
 function autoUpdates(): void {
   if (stand[BASIS]?.update) einreihen(BASIS, "update");
@@ -157,7 +166,7 @@ const kachel = (s: Spiel, an: boolean, tu: string, erst = false): string => `<bu
 function start(): string {
   const l = sortiert(); if (!l.length) return leer(L("Noch keine Spiele", "No games yet"), L("Sobald du Internet hast, erscheinen sie hier.", "They will appear here once you're online."));
   const s = spiel(wahl) || l[0]; wahl = s.id; const n = s.neues[0];
-  return `<section class="held">
+  return `<section class="held">${launcherHinweis()}
       <h1${s.titel.length > 20 ? ' class="lang"' : ""}>${esc(s.titel)}</h1>${fakten(s)}
       <p>${esc(s.text)}</p>
       <div class="reihe">${hauptknopf(s)}${updateknopf(s)}<button type="button" class="knopf" data-tu="details" data-id="${esc(s.id)}" data-fokus="details">${icon("info")}<span>Details</span></button></div>
@@ -185,7 +194,7 @@ function ofen(): string {
 function downloads(): string {
   const offen = spiele.filter(s => hatUpdate(s.id) && !auftrag(s.id));
   const zeile = (id: string, rechts: string, unten: string) => { const s = spiel(id); return `<li><span class="mini" style="${s ? flaeche(s) : "background:linear-gradient(140deg,#ff6a2b,#ffb347)"}">${s?.bilder[0] ? `<img src="${esc(s.bilder[0])}" alt="">` : ""}</span><div><b>${esc(titelVon(id))}</b><small>${unten}</small></div>${rechts}</li>`; };
-  return `<div class="kopf"><h1>Downloads</h1><button type="button" class="knopf" data-tu="suchen" data-fokus="suchen" id="suchen">${icon("neu")}<span>${L("Nach Updates suchen", "Check for updates")}</span></button></div>${ofen()}
+  return `<div class="kopf"><h1>Downloads</h1><button type="button" class="knopf" data-tu="suchen" data-fokus="suchen" id="suchen">${icon("neu")}<span>${L("Nach Updates suchen", "Check for updates")}</span></button></div>${launcherHinweis()}${ofen()}
     ${schlange.length > 1 ? `<h3>${L("Warteschlange", "Queue")}</h3><ul class="zeilen">${schlange.slice(1).map(a => zeile(a.id, `<button type="button" class="knopf klein" data-tu="abbrechen" data-id="${esc(a.id)}" aria-label="${L("Entfernen", "Remove")}">${icon("x")}</button>`, a.gesamt ? bytes(a.gesamt) : L("Wartet", "Waiting"))).join("")}</ul>` : ""}
     ${offen.length ? `<div class="kopf zwei"><h3>${L("Updates verfügbar", "Updates available")}</h3>${offen.length > 1 ? `<button type="button" class="knopf klein" data-tu="alle" data-fokus="alle">${L("Alle aktualisieren", "Update all")}</button>` : ""}</div><ul class="zeilen">${offen.map(s => zeile(s.id, `<button type="button" class="knopf klein heiss" data-tu="update" data-id="${esc(s.id)}">Update</button>`, `${ladeGroesse(s.id) ? bytes(ladeGroesse(s.id)) : ""}${stand[s.id]?.angehalten ? ` · ${L("angehalten, weil du die alte Version nutzt", "paused because you're using the old version")}` : ""}`)).join("")}</ul>` : ""}
     ${erledigt.length ? `<h3>${L("Zuletzt", "Recent")}</h3><ul class="zeilen">${erledigt.map(e => zeile(e.id, `<span class="${e.fehler ? "rot" : "gruen"}">${e.fehler ? icon("x") : icon("haken")}</span>`, e.fehler ? esc(e.fehler) : e.art === "neu" ? L("Installiert", "Installed") : e.art === "update" ? L("Aktualisiert", "Updated") : L("Geprüft", "Checked"))).join("")}</ul>` : ""}
@@ -238,7 +247,7 @@ const leer = (t: string, u: string): string => `<div class="leer">${FLAMME}<h2>$
 const NAV: [Ansicht, string, string][] = [["start", "start", L("Start", "Home")], ["bib", "bib", L("Bibliothek", "Library")], ["laden", "laden", "Downloads"], ["opt", "opt", L("Optionen", "Options")]];
 function navi(): void {
   const n = schlange.length || spiele.filter(s => hatUpdate(s.id)).length;
-  $("#nav").innerHTML = NAV.map(([a, i, t]) => `<button type="button" data-tu="gehe" data-id="${a}" data-fokus="n-${a}" class="${ansicht === a || (ansicht === "spiel" && davor === a) ? "an" : ""}"${ansicht === a ? ' aria-current="page"' : ""}>${icon(i)}<span>${t}</span>${a === "laden" && n ? `<em>${n}</em>` : ""}</button>`).join("");
+  $("#nav").innerHTML = NAV.map(([a, i, t]) => `<button type="button" data-tu="gehe" data-id="${a}" data-fokus="n-${a}" class="${ansicht === a || (ansicht === "spiel" && davor === a) ? "an" : ""}"${ansicht === a ? ' aria-current="page"' : ""}>${icon(i)}<span>${t}</span>${a === "laden" && n ? `<em>${n}</em>` : ""}</button>`).join("") + `<button type="button" data-tu="melden" data-fokus="n-melden" title="${L("Fehler oder Idee melden", "Report a bug or idea")}">${icon("melden")}<span>${L("Melden", "Report")}</span></button>`;
 }
 function zeichne(): void {
   if (!info || document.body.classList.contains("laden")) return;
@@ -273,7 +282,7 @@ function gehe(a: Ansicht): void {
   if (document.body.classList.contains("tasten")) ($("#inhalt [data-erst]") || $("#inhalt button"))?.focus();
   if (a === "opt") void ruf<StartInfo>("start").then(i => { info.belegt = i.belegt; if (ansicht === "opt") zeichne(); });
 }
-const zurueck = (): void => { if (document.querySelector(".ge-cw,.ge-wrap,.kp-wrap,.dl-wrap,[aria-modal=true]")) return; if (ansicht === "spiel") gehe(davor); else if (ansicht !== "start") gehe("start"); };
+const zurueck = (): void => { if ([...document.querySelectorAll(".ge-cw,.ge-wrap,.kp-wrap,.dl-wrap,[aria-modal=true]")].some(e => e.getClientRects().length)) return; if (ansicht === "spiel") gehe(davor); else if (ansicht !== "start") gehe("start"); };
 
 /* ---------- Klicks ---------- */
 let sicher = "";
@@ -311,6 +320,7 @@ document.addEventListener("click", e => {
       sicher = ""; void ruf("entfernen", { id }).then(() => pruefen(false)).catch(x => melde(String(x), true)).then(zeichne); break;
     case "ordner": void ruf("ordner_oeffnen"); break;
     case "konto": konto.kontoFenster(); break;
+    case "melden": konto.meldeFenster(ansicht === "spiel" ? titelVon(wahl) : `Launcher ${info.version}`); break;
     case "link": void ruf("link_oeffnen", { url: id }); break;
     case "anmelden": konto.anmelden(); break;
     case "nochmal": location.reload(); break;
@@ -340,7 +350,7 @@ function torAnmelden(): void {
   tor(`${kopfTor}<h1>${n ? L(`Willkommen zurück, ${esc(n)}`, `Welcome back, ${esc(n)}`) : L("Willkommen bei Glutwerk", "Welcome to Glutwerk")}</h1>
     <p>${n ? L("Dieser PC wurde abgemeldet. Melde dich wieder an, dein Fortschritt ist noch da.", "This PC was signed out. Sign in again, your progress is still here.") : L("Melde dich mit deinem Glutwerk-Namen und Passwort an. Dein Fortschritt kommt von selbst mit.", "Sign in with your Glutwerk name and password. Your progress comes along by itself.")}</p>
     <button type="button" class="knopf heiss gross" data-tu="anmelden" data-erst>${L("Anmelden", "Sign in")}</button>
-    <p class="leise">${L("Noch kein Passwort? Öffne Glutwerk im Browser, dann Zahnrad und „Dieses Konto einrichten“.", "No password yet? Open Glutwerk in your browser, then the gear and “Set up this account”.")}<br><button type="button" class="link" data-tu="link" data-id="https://foxy0561.github.io/glutwerk/?konto=test">${L("Glutwerk im Browser öffnen", "Open Glutwerk in browser")}</button></p>`);
+    <p class="leise">${L("Noch kein Passwort? Öffne Glutwerk im Browser, dann Zahnrad und „Dieses Konto einrichten“.", "No password yet? Open Glutwerk in your browser, then the gear and “Set up this account”.")}<br><button type="button" class="link" data-tu="link" data-id="https://foxy0561.github.io/glutwerk/">${L("Glutwerk im Browser öffnen", "Open Glutwerk in browser")}</button></p>`);
   $("#tor [data-erst]").focus();
 }
 async function neuLesen(): Promise<void> { liste = await listeLaden(); spiele = sichtbar(liste.spiele); }

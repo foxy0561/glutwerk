@@ -1,5 +1,5 @@
 # Baut die Windows-Version. Ergebnis: Actions -> letzter Lauf -> "Glutwerk-Launcher-Windows".
-# Veröffentlicht nichts.
+# Steigt die Versionsnummer in package.json und besteht alles, wird daraus ein Release (Download-Knopf auf der Webseite).
 name: Launcher bauen
 on:
   push:
@@ -60,3 +60,23 @@ jobs:
       - name: Ergebnis der Probe
         if: steps.probe.outcome != 'success'
         run: exit 1
+  veroeffentlichen:
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: Glutwerk-Launcher-Windows, path: fertig }
+      - name: Neue Version veröffentlichen
+        run: |
+          V=$(jq -r .version package.json)
+          if gh release view "launcher-v$V" >/dev/null 2>&1; then echo "Version $V gibt es schon"; exit 0; fi
+          EXE=$(find fertig -name "Glutwerk_${V}_x64-setup.exe"); test -n "$EXE"
+          cp "$EXE" Glutwerk-Setup.exe
+          awk -v v="## $V" '$0==v{an=1;next} /^## /{an=0} an' NEUES.md > neu.txt; test -s neu.txt
+          gh release create "launcher-v$V" Glutwerk-Setup.exe --target "$GITHUB_SHA" --title "Glutwerk Launcher $V" --notes-file neu.txt --latest

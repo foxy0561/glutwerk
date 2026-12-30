@@ -2,11 +2,16 @@
 
 Der PC-Launcher für alle Glutwerk-Spiele. Kern in **Rust** (Tauri), Oberfläche in **TypeScript, HTML und CSS**.
 
-## Ausprobieren (Windows)
+## Herunterladen (Windows)
 
-GitHub → *Actions* → neuester grüner Lauf „Launcher bauen“ → **Glutwerk-Launcher-Windows** herunterladen und entpacken.
-Darin liegt ein Installer (`Glutwerk_…-setup.exe`) und das Programm einzeln (`glutwerk-launcher.exe`, ohne Installation).
+[Glutwerk-Setup.exe](https://github.com/foxy0561/glutwerk/releases/latest/download/Glutwerk-Setup.exe) (immer die neueste Version).
 Windows warnt beim ersten Start, weil die Datei nicht signiert ist: *Weitere Informationen* → *Trotzdem ausführen*.
+
+## Neue Version herausbringen
+
+1. Versionsnummer in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` und `src-tauri/Cargo.lock` erhöhen.
+2. In `NEUES.md` oben einen Abschnitt `## x.y.z` mit kurzen Punkten für Spieler schreiben.
+3. In den Zweig `launcher` pushen. GitHub baut und testet unter Windows; nur wenn alles besteht, entsteht das Release `launcher-vx.y.z`.
 
 ## Selbst bauen
 
@@ -44,4 +49,3 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 - Launcher aktualisiert sich selbst (braucht einen Signier-Schlüssel, den nur Foxy haben darf)
 - Eigenes Repo `glutwerk-launcher` statt des Zweigs `launcher`
-- Download-Knopf auf der Webseite (`LAUNCHER_URL`)

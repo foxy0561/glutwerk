@@ -15,8 +15,7 @@ export const bild = (g: number): string => W.GlutwerkProfil?.avatarHTML(null, g)
 
 /** Lädt die Bausteine der Webseite. Reihenfolge wie dort. */
 export async function bausteine(): Promise<void> {
-  schreib("glutwerk-acctest", "1");            // im Launcher ist die Anmeldung immer sichtbar
-  for (const n of ["lang.js", "laden.js", "profil.js", "konto.js", "einstellungen.js", "anmelden.js"]) await skript(n);
+  for (const n of ["lang.js", "laden.js", "profil.js", "konto.js", "einstellungen.js", "anmelden.js", "melden.js"]) await skript(n);
   W.GlutwerkProfil?.addCss(); W.GlutwerkEinst?.konten?.addCss();
   /* Das Willkommens-Fenster der Webseite („Such dir einen Namen aus“) braucht es hier nicht: der Launcher hat eine eigene Anmeldung */
   document.querySelectorAll(".gw-wrap").forEach(e => e.remove());
@@ -27,6 +26,8 @@ export async function extras(): Promise<void> {
   for (const n of ["daily.js", "freunde.js", "erfolge.js", "level.js", "shop.js"]) await skript(n).catch(e => console.warn("Baustein fehlt:", e));
 }
 export const anmelden = (): void => W.GlutwerkLogin?.anmelden();
+/** Fehler, Idee oder Lob schicken: gleiches Fenster und gleicher Eingang (Admin-Menü) wie auf der Webseite */
+export const meldeFenster = (ort: string): void => W.GlutwerkMelden?.open(ort);
 export const kontoFenster = (): void => W.GlutwerkEinst?.open();
 
 /* ---------- Glut ---------- */

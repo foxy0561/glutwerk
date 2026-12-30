@@ -3,6 +3,9 @@ import { $, L } from "./kern";
 type Richtung = "links" | "rechts" | "hoch" | "runter";
 export interface Aktionen { zurueck(): void; details(): void; blaettern(n: 1 | -1): void }
 
+/** War beim Druck auf Esc noch ein Fenster offen? Dann schließt Esc nur das Fenster (das passiert vor unserem eigenen keydown). */
+let fensterOffen = false;
+addEventListener("keydown", () => { fensterOffen = bereich() !== document.body; }, true);
 function bereich(): HTMLElement { const l = [...document.querySelectorAll<HTMLElement>(".ge-cw,.ge-wrap,.kp-wrap,.dl-wrap,.lv-wrap,.fr-wrap,.sh-wrap,[aria-modal=true]")].filter(e => e.getClientRects().length); return l[l.length - 1] || document.body; }
 export function bewegen(r: Richtung): boolean {
   const raum = bereich(), jetzt = document.activeElement as HTMLElement | null;
@@ -30,7 +33,7 @@ export function steuerungAn(a: Aktionen): void {
     if (e.defaultPrevented) return;
     const ziel = e.target as HTMLElement, tippt = /^(INPUT|SELECT|TEXTAREA)$/.test(ziel.tagName) && !/^(checkbox|radio)$/.test((ziel as HTMLInputElement).type);
     if (e.key in pfeile && !e.ctrlKey && !e.altKey) { if (tippt && !(/Up|Down/.test(e.key) && ziel.tagName === "INPUT" && (ziel as HTMLInputElement).type !== "range")) return; if (bewegen(pfeile[e.key])) e.preventDefault(); }
-    else if (e.key === "Escape") a.zurueck();
+    else if (e.key === "Escape") { if (!fensterOffen) a.zurueck(); }
     else if (e.ctrlKey && e.key === "Tab") { e.preventDefault(); a.blaettern(e.shiftKey ? -1 : 1); }
     if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Tab"].includes(e.key)) document.body.classList.add("tasten");
   });
@@ -49,7 +52,7 @@ export function steuerungAn(a: Aktionen): void {
       richtung = r;
       if (k.some((b, i) => b && !vorher[i])) document.body.classList.add("pad", "tasten");
       if (neu(0)) (document.activeElement as HTMLElement | null)?.click();
-      if (neu(1)) { const m = bereich(); if (m === document.body) a.zurueck(); else dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })), document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); }
+      if (neu(1)) { const m = bereich(); if (m === document.body) a.zurueck(); else document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); }
       if (neu(2)) a.details();
       if (neu(4)) a.blaettern(-1);
       if (neu(5)) a.blaettern(1);

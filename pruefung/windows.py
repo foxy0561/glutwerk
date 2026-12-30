@@ -31,7 +31,9 @@ def pause(s):
     time.sleep(s)
 seiten = lambda: [p for c in br.contexts for p in c.pages]
 def haupt_seite():
-    for _ in range(60):
+    global br
+    for n in range(60):
+        if n % 6 == 5: br = pw.chromium.connect_over_cdp("http://127.0.0.1:9222")   # zu früh verbunden: nochmal
         for p in seiten():
             if "/_launcher/index.html" in p.url: return p
         pause(.5)

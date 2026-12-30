@@ -6,7 +6,7 @@
   "scripts": {
     "ui": "node ui/bauen.mjs",
     "pruefen": "tsc --noEmit -p ui",
-    "test": "node --test ui/test/",
+    "test": "node --test \"ui/test/*.mjs\"",
     "tauri": "tauri"
   },
   "devDependencies": {

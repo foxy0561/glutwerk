@@ -62,9 +62,14 @@
    ]
   },
   "rummelgrab/": {
-   "last": "2026-12-30T01:42:08+01:00",
-   "n14": 7,
+   "last": "2026-12-30T01:51:23+01:00",
+   "n14": 8,
    "items": [
+    {
+     "d": "2026-12-30",
+     "t": "Beim Laufen springt die Blickrichtung nicht mehr plötzlich woandershin, die Maus wird jetzt direkt abgefragt",
+     "en": "Your view no longer suddenly jumps while walking, the mouse is now read directly"
+    },
     {
      "d": "2026-12-30",
      "t": "Die Blickrichtung springt nicht mehr von selbst, nach einem Schreckmoment schaust du wieder dorthin wie vorher, und es ruckelt weniger, wenn eine Figur auftaucht",
@@ -480,5 +485,5 @@
    ]
   }
  },
- "stand": "2026-12-30T00:42+00:00"
+ "stand": "2026-12-30T00:51+00:00"
 }

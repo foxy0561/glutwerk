@@ -706,7 +706,7 @@ const FIG = (() => {
         const dy = i ? .092 : .125, dzz = i ? .46 + .02 * S(t * 1.7) : .795, dw = i ? 0 : -1.25; zz = zu(zz, .4, sz); bein(l, hy, pit, zu(xx, l.s * .05, d), zu(yy, dy, d), zu(zz, dzz, d), zu(wi, dw, d)); l.f.rotation.y = l.s * .12 * (1 - w);
       });
       // Oberkörper dreht gegen das Becken, Arme schwingen gegen die Beine
-      const tw = (fz[1] - fz[0]) * .28; p.hip.rotation.y = -tw * .35 * (1 - d); p.body.rotation.y = tw * .9; p.body.rotation.x = k * .14 + .012 * atem + d * .1 - sc * .1 + hu * (.16 + .05 * w * S(o.step * PI)); p.body.rotation.z = hu * .06; const RX = pit + p.body.rotation.x, [a0, a1] = p.arms;
+      const tw = (fz[1] - fz[0]) * .28; p.hip.rotation.y = -tw * .35 * (1 - d); p.body.rotation.y = tw * .9; p.body.rotation.x = k * (.14 + .17 * w) + .012 * atem + d * .1 - sc * .1 + hu * (.16 + .05 * w * S(o.step * PI)); p.body.rotation.z = hu * .06; const RX = pit + p.body.rotation.x, [a0, a1] = p.arms;
       const s0 = fz[1] * -1.5 * (1 - k * .5), s1 = fz[0] * -1.5 * (1 - k * .5), hoch = sc * (1 - d);
       a0.a.rotation.x = zu(zu(s0 + .06 - k * .3 - renn * .1, -.62 - RX * .8 + S(t * .9) * .02, li), .1, d) - hoch * .5; a0.a.rotation.z = zu(-.13, -.05, li) - d * .28; a0.b.rotation.x = zu(zu(-.22 - renn * .9 - w * .15, -.72, li), -.34, d) - hoch * .5;
       a0.h.rotation.x = zu(0, -PI / 2 - RX - a0.a.rotation.x - a0.b.rotation.x + atem * .01, li); a0.h.rotation.z = zu(.02, .05 + S(t * .7) * .03 * (1 - al), li);

@@ -55,6 +55,8 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 #tasks div.d{opacity:.5;text-decoration:line-through}#tasks div::before{content:"○ "}#tasks div.d::before{content:"● "}
 #tasks b{display:block;color:var(--brass);font-size:16px}
 #bars{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(200px,28vw)}#bars div{height:9px;background:#000a;margin-bottom:6px;border-radius:3px;overflow:hidden}#bars i{display:block;height:100%;background:var(--brass)}#sta{background:#7fb7b2!important}
+#laut{display:flex;gap:4px;justify-content:center;align-items:flex-end;height:15px}#laut b{width:7px;border-radius:2px;background:#fff3;transition:background .15s}#laut b:nth-child(1){height:6px}#laut b:nth-child(2){height:10px}#laut b:nth-child(3){height:15px}#laut.l1 b:nth-child(1),#laut.l2 b:nth-child(-n+2){background:var(--brass)}#laut.l3 b{background:#ff5a3c}#laut.hock::before{content:"";width:9px;height:9px;margin:0 5px 0 -14px;border-radius:50%;background:#8fe0d2}
+#netz{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:29;background:#0b1517ee;border:2px solid var(--brass);border-radius:8px;padding:12px 18px;font-weight:700;font-size:20px;text-align:center;pointer-events:none;max-width:86vw}
 #dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff9}
 #ask{position:absolute;left:50%;top:60%;transform:translateX(-50%);background:#0b1517d9;padding:6px 14px;border-radius:6px;font-weight:700;font-size:20px;text-align:center;white-space:nowrap}
 #ask.tief{top:88%}
@@ -87,7 +89,7 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 @media(max-height:480px){.scr{padding-block:12px;gap:8px}h1{font-size:46px}#touch button{width:60px;height:60px;font-size:14px}}
 @media(max-width:700px) and (orientation:portrait){#menu{background:linear-gradient(#07101299,#07101200 28%,#07101200 42%,#071012ee 64%)}}
 @media(max-width:700px) and (orientation:portrait){#edit{background:linear-gradient(#071012aa,#07101200 14%,#07101200 40%,#071012ee 56%)}#edit .push{min-height:38vh}}
-@media(max-width:700px) and (orientation:portrait){#bars{left:auto;right:14px;top:62px;transform:none;width:92px}#team{top:98px}#tasks{max-width:66vw}}
+@media(max-width:700px) and (orientation:portrait){#bars{left:auto;right:14px;top:62px;transform:none;width:92px}#team{top:120px}#tasks{max-width:66vw}}
 @media(orientation:portrait){.planauf #touch button:not(#tM){visibility:hidden}.planauf #touch #tM{right:14px!important;bottom:14px!important}.planauf #plan{top:47%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -97,7 +99,7 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 <div id="load">Rummelgrab</div>
 <div id="hud" hidden>
   <div id="vig"></div><div id="slit" hidden></div><div id="red"></div><div id="marks"></div>
-  <div id="tasks"></div><div id="bars"><div><i id="bat"></i></div><div><i id="sta"></i></div></div>
+  <div id="tasks"></div><div id="bars"><div><i id="bat"></i></div><div><i id="sta"></i></div><span id="laut"><b></b><b></b><b></b></span></div>
   <div id="team"></div><div id="dot"></div><div id="ask" hidden></div><div id="sucher" hidden><i></i><i></i><i></i><i></i></div><div id="msg"></div><canvas id="probe" width="220" height="220" hidden></canvas><canvas id="plan" width="930" height="690" hidden></canvas>
 </div>
 <div id="touch" hidden><div id="stick" hidden><i></i></div>
@@ -108,7 +110,7 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 <div id="mini" hidden><div><p id="mh"></p><button class="b q" id="mx">Zurück</button></div><canvas id="mc" width="720" height="800"></canvas></div>
 <canvas id="blut" width="640" height="400"></canvas><div id="maske"><i></i><i></i></div>
 <div id="kam" hidden><canvas id="kamn" width="200" height="120"></canvas><span id="kamo"></span><div id="kamp"><div id="kaml"></div><div id="kamt"></div><span class="dr"><i id="kamd"></i></span><div id="kamu"></div></div></div>
-<div id="black"></div><p id="skip" hidden>Tippen zum Überspringen</p><div id="los" hidden><span>Gleich geht es los</span><b id="losn"></b></div>
+<div id="netz" role="status" hidden><span id="netzt"></span></div><div id="black"></div><p id="skip" hidden>Tippen zum Überspringen</p><div id="los" hidden><span>Gleich geht es los</span><b id="losn"></b></div>
 
 <section class="scr" id="menu"><h1>Rummelgrab</h1><p>Nachtschicht im Winterlager der Kirmes und im Gasthaus nebenan. Mach deine Arbeit, öffne das Tor, bleib am Leben.</p>
   <span class="push"></span><button class="b" id="play">Schicht 1 beginnen</button><div class="row" id="nights"></div>
@@ -125,10 +127,12 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
   <div class="row" id="tseite"></div><p id="tplatz"></p><div class="pick" id="tliste"></div><button class="b" id="tzur">Zurück</button></section>
 
 <section class="scr full" id="help" hidden><h2>Steuerung</h2>
-  <p><b>PC:</b> WASD laufen, Umschalt rennen, C ducken, Maus schauen, E Aktion, F Lampe ziehen oder weglegen, Tab oder M Plan, Esc Pause. Als Maschine: Klick greift an, Q Kraft.</p>
+  <p><b>PC:</b> WASD laufen, Umschalt rennen, C hocken, Maus schauen, E Aktion, F Lampe ziehen oder weglegen, Tab oder M Plan, Esc Pause. Als Maschine: Klick greift an, Q Kraft.</p>
   <p><b>Werkzeug:</b> Rechte Maustaste halten hebt es hoch, Klick benutzt es. Danach R halten und mit der Maus kreisen, bis es wieder bereit ist. Mit der Lampe in der Hand lädt R die Lampe. Du hältst immer nur eins von beiden.</p>
   <p><b>Handy:</b> Linke Hälfte laufen (ganz nach außen: rennen), rechte Hälfte schauen, Knöpfe rechts. Zum Aufladen Kurbel halten und mit einem zweiten Finger kreisen.</p>
   <p><b>Ziel:</b> Sammle glänzende Teile, erledige alle Aufgaben und öffne dann das Tor: Halte E am großen Hebel und zieh die Maus nach unten (Handy: Aktion halten, mit einem zweiten Finger ziehen). Der Plan zeigt dir, wo du hinmusst.</p>
+  <p><b>Schleichen:</b> C antippen: in der Hocke bleiben. C halten: nur kurz hocken (Handy: Ducken). In der Hocke läufst du langsam, aber lautlos, hinterlässt keine Fußspuren und wirst erst aus der Nähe gesehen, ohne Lampe noch später. Umschalt rennt wieder los. Die drei Balken oben zeigen, wie laut du bist.</p>
+  <p><b>Verbindung weg?</b> Bleib im Spiel oder lade die Seite neu. Dein Platz bleibt 45 Sekunden frei, so lange kann dir nichts passieren.</p>
   <p>Rennen, Kurbeln und Fehler machen Lärm. In Spinden findet dich kaum jemand, außer er sieht dich hineingehen.</p>
   <p><b>Büro und Strom:</b> Das Büro hat zwei Rolltore mit Hebel innen. Geschlossene Tore verlieren Druck, bei Stromausfall gehen sie auf. Strom holst du im Keller zurück: erst Generator, dann Hauptsicherung.</p>
   <p><b>Schreibtisch:</b> Setz dich mit E. 1 bis 8 oder A und D wechseln die Kamera, Leertaste schaltet sie aus, Q und R schließen die Tore, E steht auf. Stelz bleibt auch stehen, wenn du ihn durch eine Kamera ansiehst.</p>

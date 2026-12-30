@@ -151,6 +151,19 @@
     "Feuerluke ist nur von hinten zu sehen; ob man Hauer im Dunkeln daran erkennt, mit echten Spielern prüfen",
     "Bildrate auf echten Handys weiter ungeprüft"
    ]
+  },
+  {
+   "datum": "2026-12-30",
+   "figur": "Schleichen und Wiederverbinden",
+   "aenderung": [
+    "Hocke: C antippen schaltet um, C halten nur kurz, Umschalt rennt los. 1,75 m/s, lautlos, Hauer sieht Hockende erst ab 4,2 m (mit Lampe 6,5 m) und hinter sich ab 1,3 m, Motte ab 3 m. Lautstärke-Balken #laut",
+    "netz.js: Zentrale hält den Platz 45 s frei (presence.weg), geheimer Schlüssel je Tab gibt dieselbe Kennung zurück, auch nach Neuladen (sessionStorage rummelgrab-schluessel/-raum). Wer weg ist, kann nicht getroffen werden, und die Runde endet nicht seinetwegen"
+   ],
+   "test": "drei Browser: Abbruch 9 s, Neuladen, Runde endet währenddessen, Tab zu, Gastgeber schließt; vier Schichten",
+   "offen": [
+    "Fällt der Gastgeber selbst länger als 45 s aus, ist der Raum weg",
+    "Punkte der laufenden Runde gehen beim Neuladen verloren"
+   ]
   }
  ],
  "ideen": [

@@ -123,9 +123,14 @@
    ]
   },
   "funkenflug/": {
-   "last": "2026-12-30T13:38:56+01:00",
-   "n14": 5,
+   "last": "2026-12-30T18:10:01+01:00",
+   "n14": 6,
    "items": [
+    {
+     "d": "2026-12-30",
+     "t": "Freie Sicht! Die Kamera schaut nicht mehr in Berge und Inseln hinein, und Bäume, Felsen und Säulen vor deinem Drachen werden durchsichtig",
+     "en": "Funkenflug: Clear view! The camera no longer looks into hills and islands, and trees, rocks and pillars in front of your dragon turn see-through"
+    },
     {
      "d": "2026-12-30",
      "t": "Dein Drache hat jetzt einen weichen Körper aus einem Guss, mit biegsamem Hals, schwingendem Schwanz, Bauchplatten und schöneren Mustern",
@@ -308,7 +313,7 @@
   },
   "mondschein/": {
    "last": "2026-12-30T13:58:58+01:00",
-   "n14": 58,
+   "n14": 57,
    "items": [
     {
      "d": "2026-12-30",
@@ -512,5 +517,5 @@
    ]
   }
  },
- "stand": "2026-12-30T12:59+00:00"
+ "stand": "2026-12-30T17:10+00:00"
 }

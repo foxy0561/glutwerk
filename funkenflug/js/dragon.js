@@ -63,10 +63,125 @@ function wingShape(kind) {
   return shapes;
 }
 
+// ---------- Körper aus einem Guss: Hals, Rumpf und Schwanz sind eine Haut über Knochen ----------
+// Querschnitte vom Kopf zum Schwanz: [z, y, halbe Breite, halbe Höhe]
+const TAIL_Z = -0.58, SEG = 0.3, TAIL_Y = 0.82;
+const NECK1 = [0, 0.98, 0.46], NECK2 = [0, 1.24, 0.68], HEAD = [0, 1.52, 0.86];
+const STATIONS = [[0.88, 1.5, 0.15, 0.15], [0.77, 1.33, 0.165, 0.18], [0.66, 1.16, 0.2, 0.225], [0.51, 1.0, 0.285, 0.3], [0.3, 0.885, 0.365, 0.38],
+  [0.05, 0.85, 0.375, 0.365], [-0.2, 0.86, 0.33, 0.315], [-0.42, 0.86, 0.315, 0.3], [-0.64, 0.83, 0.225, 0.235], [-0.88, TAIL_Y, 0.17, 0.18]];
+const RADIAL = 18;
+
+// Knochen: 0 Rumpf, 1 Hals unten, 2 Hals oben, 3.. Schwanzglieder. Die Geometrie teilen sich alle Drachen.
+function bodyGeometry(segs, crest) {
+  const end = TAIL_Z - segs * SEG, st = STATIONS.slice(), rest = 6;
+  for (let i = 1; i <= rest; i++) { const k = i / rest, r = 0.165 * (1 - k) ** 0.9 + 0.045; st.push([-0.88 + (end + 0.88) * k, TAIL_Y, r, r * 1.05]); }
+  const path = new THREE.CatmullRomCurve3(st.map((q) => new THREE.Vector3(0, q[1], q[0])), false, 'centripetal');
+  const cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3);
+  const at = (k, f) => { const i = Math.min(st.length - 2, Math.floor(k)), g = (q) => st[Math.max(0, Math.min(st.length - 1, q))][f]; return cr(g(i - 1), g(i), g(i + 1), g(i + 2), k - i); };
+  const pos = [], info = [], si = [], sw = [], idx = [];
+  const rings = [], N = segs > 5 ? 52 : 44;
+  let len = 0, prev = null;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, p = path.getPoint(t), k = t * (st.length - 1);
+    if (prev) len += p.distanceTo(prev);
+    prev = p; rings.push({ p, d: path.getTangent(t), s: len, rx: at(k, 2), ry: at(k, 3) });
+  }
+  const arc = (j) => rings.reduce((a, r) => { const d = Math.hypot(r.p.y - j[1], r.p.z - j[2]); return d < a[0] ? [d, r.s] : a; }, [9, 0])[1];
+  const n1 = arc(NECK1), n2 = arc(NECK2);
+  const weights = (r) => {
+    if (r.p.z < TAIL_Z + SEG / 2) { // Schwanz: weich von Glied zu Glied
+      const q = Math.min(segs, (TAIL_Z - r.p.z) / SEG + 0.5), b = Math.floor(q), f = q - b, id = (g) => (g < 1 ? 0 : 2 + g);
+      return b >= segs ? [id(segs), id(segs), 1, 0] : [id(b), id(b + 1), 1 - f, f];
+    }
+    const u = (j, w) => THREE.MathUtils.smoothstep(j - r.s, -w, w), a = u(n1, 0.2), b = u(n2, 0.16);
+    return b > 0 ? [1, 2, 1 - b, b] : [0, 1, 1 - a, a];
+  };
+  const put = (x, y, z, i0, i1, i2, i3, w) => { pos.push(x, y, z); info.push(i0, i1, i2, i3); si.push(w[0], w[1], 0, 0); sw.push(w[2], w[3], 0, 0); };
+  for (const r of rings) {
+    const w = weights(r);
+    for (let j = 0; j <= RADIAL; j++) { // Naht oben auf dem Rücken, 0 = Bauchmitte
+      const a = (j / RADIAL) * 2 - 1, x = Math.sin(a * Math.PI) * r.rx, h = -Math.cos(a * Math.PI) * r.ry;
+      put(x, r.p.y + h * r.d.z * -1, r.p.z + h * r.d.y, a, r.s, r.rx, 0, w);
+    }
+  }
+  const row = RADIAL + 1;
+  for (let i = 0; i < N; i++) for (let j = 0; j < RADIAL; j++) { const a = i * row + j, b = a + row; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const last = rings[N], tipI = pos.length / 3;
+  put(0, last.p.y, last.p.z - 0.04, 1, last.s, last.rx, 0, weights(last));
+  for (let j = 0; j < RADIAL; j++) idx.push(N * row + j, tipI, N * row + j + 1);
+  if (crest) { // Zacken vom Nacken bis zum Schwanz, nach hinten geneigt
+    let gap = 0, old = null;
+    for (const r of rings) {
+      const top = [r.p.y - r.d.z * r.ry, r.p.z + r.d.y * r.ry];
+      if (old) gap -= Math.hypot(top[0] - old[0], top[1] - old[1]);
+      old = top;
+      if (r.s < 0.2 || gap > 0 || r.s > len - 0.12) continue;
+      const w = weights(r), u = r.s / len, h = 0.1 + 0.13 * Math.sin(Math.PI * Math.min(1, u * 1.25 + 0.12)), l = h * 0.62, wd = h * 0.24;
+      const up = [-r.d.z, r.d.y], bk = [r.d.y, r.d.z], base = r.ry - 0.035;
+      const V = (x, b, o) => [x, r.p.y + up[0] * o + bk[0] * b, r.p.z + up[1] * o + bk[1] * b];
+      const A = V(0, -l, base), B = V(wd, 0, base - 0.01), C = V(0, l, base), D = V(-wd, 0, base - 0.01), T = V(0, l * 0.75, base + h);
+      for (const f of [[A, T, B], [B, T, C], [C, T, D], [D, T, A]]) for (const v of f) { idx.push(pos.length / 3); put(...v, 1, r.s, r.rx, 1, w); }
+      gap = l * 2.05;
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aBody', new THREE.Float32BufferAttribute(info, 4));
+  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+  g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  g.setIndex(idx); g.computeVertexNormals();
+  const nr = g.attributes.normal, v = new THREE.Vector3(), v2 = new THREE.Vector3();
+  for (let i = 0; i <= N; i++) { // Naht glätten
+    const a = i * row, b = a + RADIAL;
+    v.fromBufferAttribute(nr, a).add(v2.fromBufferAttribute(nr, b)).normalize(); nr.setXYZ(a, v.x, v.y, v.z); nr.setXYZ(b, v.x, v.y, v.z);
+  }
+  return g;
+}
+
+// Bauchplatten, Streifen und Flecken rechnet die Grafikkarte direkt auf die Haut: nichts steht ab, keine Extra-Teile.
+const PATTERN_ID = { none: 0, stripes: 1, spots: 2, belly: 3, crest: 0 };
+function skinMaterial(body, acc, light, pattern) {
+  const m = body.clone(), u = { uAcc: { value: acc.color }, uLight: { value: light.color }, uPat: { value: PATTERN_ID[pattern] } };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aBody; varying vec4 vBody;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBody = aBody;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec4 vBody; uniform vec3 uAcc, uLight; uniform int uPat;
+float ffHash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+float ffSpot(float row, float side, float s, float a, float r, float lo, float hi, float size, float px) {
+  float h = ffHash(row * 3.1 + side * 7.7), rad = size * (0.75 + 0.5 * ffHash(row + side * 5.3)) * min(1.0, 0.35 + r * 2.2);
+  float c = min(mix(lo, hi, h), 1.0 - rad / (3.1416 * r) - 0.02), d = length(vec2((a - c) * 3.1416 * r, s)) / rad, w = min(0.5, px / rad);
+  return 1.0 - smoothstep(1.0 - w, 1.0 + w, d);
+}`).replace('#include <color_fragment>', `#include <color_fragment>
+{
+  float a = abs(vBody.x), s = vBody.y, e = fwidth(a) + 0.001, px = fwidth(s);
+  if (vBody.w > 0.5) diffuseColor.rgb = uAcc;
+  else {
+    if (uPat == 1) {
+      float q = abs(fract(s / 0.27) - 0.5) * 0.27, hw = 0.062 * clamp((a - 0.42) / 0.4, 0.0, 1.0), w = px;
+      diffuseColor.rgb = mix(diffuseColor.rgb, uAcc, (1.0 - smoothstep(hw - w, hw + w, q)) * step(0.42, a));
+    } else if (uPat == 2) {
+      float sd = step(0.0, vBody.x), r1 = floor(s / 0.21), r2 = floor(s / 0.16 + 0.5);
+      float k = max(ffSpot(r1, sd, s - (r1 + 0.5) * 0.21, a, vBody.z, 0.56, 0.74, 0.085, px), ffSpot(r2 + 40.0, sd, s - r2 * 0.16, a, vBody.z, 0.8, 0.95, 0.055, px));
+      diffuseColor.rgb = mix(diffuseColor.rgb, uAcc, k);
+    }
+    float p = fract(s / 0.115), wd = (uPat == 3 ? 0.36 : 0.29) + 0.035 * sin(p * 3.1416);
+    float b = 1.0 - smoothstep(wd - e, wd + e, a), lw = px / 0.115;
+    float line = (1.0 - smoothstep(0.07, 0.12 + lw, min(p, 1.0 - p))) * clamp(1.4 - lw * 2.0, 0.0, 1.0);
+    vec3 plate = (uPat == 3 ? uAcc : uLight) * (1.0 - 0.38 * line);
+    diffuseColor.rgb = mix(diffuseColor.rgb, plate, b);
+  }
+}`);
+  };
+  m.customProgramCacheKey = () => 'ff-drachenhaut';
+  return m;
+}
+
 export function buildDragon(cfgIn) {
   const cfg = sanitizeDragon(cfgIn);
   const mat = (c, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.65, flatShading: true, ...extra });
-  const body = mat(cfg.body), acc = mat(cfg.accent), dark = mat('#1d161d'), white = mat('#ffffff');
+  const body = mat(cfg.body, { flatShading: false }), acc = mat(cfg.accent), dark = mat('#1d161d'), white = mat('#ffffff');
   const light = mat(new THREE.Color(cfg.body).lerp(new THREE.Color('#fff6d8'), 0.4));
   const wingM = mat(cfg.wing, { side: THREE.DoubleSide });
   const M = (geo, m, x = 0, y = 0, z = 0, parent) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; if (parent) parent.add(o); return o; };
@@ -76,13 +191,24 @@ export function buildDragon(cfgIn) {
   const pivot = new THREE.Group(); pivot.position.y = 0.85; root.add(pivot);
   const rig = new THREE.Group(); rig.position.y = -0.85; pivot.add(rig);
 
-  // Rumpf
-  const torso = M(SPH(0.5, 14, 10), body, 0, 0.85, 0, rig); torso.scale.set(0.8, 0.75, 1.25);
-  const belly = M(SPH(0.5, 14, 10), cfg.pattern === 'belly' ? acc : light, 0, 0.74, 0.06, rig); belly.scale.set(0.64, 0.56, 1.05);
-  const neck = M(G('neck', () => new THREE.CylinderGeometry(0.19, 0.27, 0.62, 8)), body, 0, 1.2, 0.6, rig); neck.rotation.x = 0.7;
+  // Knochen: der Hals trägt den Kopf, der Schwanz ist eine Gliederkette
+  const bone = (p, x, y, z) => { const b = new THREE.Bone(); b.position.set(x, y, z); p.add(b); return b; };
+  const spine = bone(rig, 0, 0, 0);
+  const neck1 = bone(spine, ...NECK1), neck2 = bone(neck1, 0, NECK2[1] - NECK1[1], NECK2[2] - NECK1[2]);
+  const tailSegs = [], segN = cfg.tail === 'whip' ? 8 : 5;
+  for (let i = 0; i < segN; i++) tailSegs.push(i ? bone(tailSegs[i - 1], 0, 0, -SEG) : bone(spine, 0, TAIL_Y, TAIL_Z));
+
+  // Haut: Hals, Rumpf und Schwanz in einem Stück
+  const crest = cfg.pattern === 'crest';
+  const skin = new THREE.SkinnedMesh(G('body' + segN + crest, () => bodyGeometry(segN, crest)), skinMaterial(body, acc, light, cfg.pattern));
+  skin.castShadow = true; rig.add(skin);
+  root.updateMatrixWorld(true);
+  const skeleton = new THREE.Skeleton([spine, neck1, neck2, ...tailSegs]);
+  skin.bind(skeleton, skin.matrixWorld);
+  skin.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, -0.6), segN > 5 ? 3 : 2.3); // fest, gilt für jede Pose
 
   // Kopf
-  const head = new THREE.Group(); head.position.set(0, 1.52, 0.86); rig.add(head);
+  const head = new THREE.Group(); head.position.set(0, HEAD[1] - NECK2[1], HEAD[2] - NECK2[2]); neck2.add(head);
   M(SPH(0.3), body, 0, 0, 0, head).scale.set(1.1, 1, 1.15);
   M(G('snout', () => new THREE.BoxGeometry(0.36, 0.24, 0.42)), body, 0, -0.07, 0.3, head);
   M(G('jaw', () => new THREE.BoxGeometry(0.3, 0.08, 0.36)), light, 0, -0.2, 0.26, head);
@@ -131,11 +257,13 @@ export function buildDragon(cfgIn) {
   const clawM = mat('#f4ead2');
   for (const [x, z, back] of [[0.24, 0.36, 0], [-0.24, 0.36, 0], [0.26, -0.34, 1], [-0.26, -0.34, 1]]) {
     const lg = new THREE.Group(); lg.position.set(x, 0.72, z); rig.add(lg);
-    const thigh = M(SPH(back ? 0.2 : 0.16, 12, 10), body, 0, -0.02, 0, lg); thigh.scale.set(0.85, 1.1, 1.05);
-    M(G('upleg' + back, () => new THREE.CylinderGeometry(back ? 0.12 : 0.1, 0.085, 0.36, 10)), body, 0, -0.2, 0, lg);
+    M(G('thigh' + back, () => { // Schenkel in Tropfenform, oben im Körper, unten schmal am Knie
+      const q = back ? [[0, 0.2], [0.09, 0.18], [0.155, 0.1], [0.175, 0], [0.155, -0.12], [0.11, -0.25], [0.082, -0.37]] : [[0, 0.2], [0.08, 0.17], [0.12, 0.08], [0.13, -0.03], [0.115, -0.15], [0.09, -0.27], [0.082, -0.37]];
+      return new THREE.LatheGeometry(new THREE.SplineCurve(q.map((v) => new THREE.Vector2(...v)).reverse()).getPoints(12), 14).scale(0.93, 1, 1.05);
+    }), body, 0, 0, 0, lg);
     const knee = new THREE.Group(); knee.position.y = -0.36; lg.add(knee);
-    M(SPH(0.085, 10, 8), body, 0, 0, 0, knee);
-    M(G('lowleg', () => new THREE.CylinderGeometry(0.08, 0.07, 0.3, 10)), body, 0, -0.15, 0, knee);
+    M(SPH(0.074, 12, 8), body, 0, 0, 0, knee);
+    M(G('lowleg', () => new THREE.CylinderGeometry(0.078, 0.066, 0.3, 14)), body, 0, -0.15, 0, knee);
     const foot = M(SPH(0.1, 10, 8), light, 0, -0.3, 0.05, knee); foot.scale.set(1.1, 0.55, 1.5);
     for (const cx of [-0.05, 0, 0.05]) { const c = M(G('toe', () => new THREE.ConeGeometry(0.025, 0.09, 6)), clawM, cx, -0.31, 0.19, knee); c.rotation.x = Math.PI / 2; }
     legs.push(lg); knees.push(knee);
@@ -149,24 +277,13 @@ export function buildDragon(cfgIn) {
   for (const sx of [1, -1]) {
     const p = new THREE.Group(); p.position.set(0.26 * sx, 1.12, 0.2); p.scale.x = sx; rig.add(p);
     M(wingGeo, wingM, 0, 0, 0, p);
-    const bone = M(G('bone', () => new THREE.CylinderGeometry(0.035, 0.02, 1.3, 5)), body, 0.65, 0.01, -0.06, p);
-    bone.rotation.z = Math.PI / 2;
+    const arm = M(G('bone', () => new THREE.CylinderGeometry(0.035, 0.02, 1.3, 5)), body, 0.65, 0.01, -0.06, p);
+    arm.rotation.z = Math.PI / 2;
     wings.push(p);
   }
 
-  // Schwanz (Gliederkette)
-  const tailSegs = [];
-  let parent = rig, n = cfg.tail === 'whip' ? 8 : 5;
-  for (let i = 0; i < n; i++) {
-    const seg = new THREE.Group();
-    seg.position.set(0, i === 0 ? 0.82 : 0, i === 0 ? -0.58 : -0.3);
-    if (i === 0) seg.rotation.x = -0.25;
-    parent.add(seg);
-    const r = Math.max(0.05, 0.22 - i * (cfg.tail === 'whip' ? 0.022 : 0.035));
-    M(SPH(Math.round(r * 100) / 100, 8, 6), body, 0, 0, -0.12, seg).scale.set(1, 1, 1.6);
-    tailSegs.push(seg); parent = seg;
-  }
-  const tip = new THREE.Group(); tip.position.z = -0.3; parent.add(tip);
+  // Schwanzspitze
+  const tip = new THREE.Group(); tip.position.z = -SEG; tailSegs[segN - 1].add(tip);
   if (cfg.tail === 'spike' || cfg.tail === 'whip') {
     const c = M(G('tspike' + cfg.tail, () => new THREE.ConeGeometry(cfg.tail === 'whip' ? 0.07 : 0.13, 0.38, 6)), acc, 0, 0, -0.05, tip);
     c.rotation.x = -Math.PI / 2;
@@ -181,27 +298,6 @@ export function buildDragon(cfgIn) {
       const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0.28, 0.35); s.lineTo(0, 0.75); s.lineTo(-0.28, 0.35); s.lineTo(0, 0);
       const g = new THREE.ShapeGeometry(s); g.rotateX(-Math.PI / 2); g.rotateZ(Math.PI / 2); return g;
     }), wingM, 0, 0, 0.05, tip);
-  }
-
-  // Muster
-  if (cfg.pattern === 'stripes') {
-    for (const z of [-0.32, -0.05, 0.22]) {
-      const f = Math.sqrt(1 - (z / 0.63) ** 2);
-      const ring = M(G('ring', () => new THREE.TorusGeometry(1, 0.07, 5, 20)), acc, 0, 0.85, z, rig);
-      ring.scale.set(0.41 * f, 0.385 * f, 1);
-    }
-  } else if (cfg.pattern === 'spots') {
-    const sp = [[0.15, 0.2], [-0.2, 0.1], [0.05, -0.2], [-0.12, -0.38], [0.22, -0.1], [-0.05, 0.35], [0.18, -0.42], [-0.25, -0.2]];
-    for (const [x, z] of sp) {
-      const yy = 0.375 * Math.sqrt(Math.max(0, 1 - (x / 0.4) ** 2 - (z / 0.625) ** 2));
-      const s = M(SPH(0.075, 8, 6), acc, x, 0.85 + yy - 0.01, z, rig); s.scale.set(1, 0.35, 1);
-    }
-  } else if (cfg.pattern === 'crest') {
-    for (let i = 0; i < 6; i++) {
-      const z = 0.4 - i * 0.18, yy = 0.375 * Math.sqrt(Math.max(0, 1 - (z / 0.625) ** 2));
-      const c = M(G('crest', () => new THREE.ConeGeometry(0.06, 0.2, 4)), acc, 0, 0.85 + yy + 0.05, z, rig);
-      c.rotation.x = -0.4;
-    }
   }
 
   const mouth = new THREE.Object3D(); mouth.position.set(0, -0.1, 0.6); head.add(mouth);
@@ -250,8 +346,25 @@ export function buildDragon(cfgIn) {
     if (rx !== null) pivot.rotation.x = rx; else pivot.rotation.x = lerp(pivot.rotation.x % (Math.PI * 2), pitch, Math.min(1, dt * 8));
     pivot.rotation.y = ry;
     pivot.rotation.z = rz !== null ? rz : lerp(pivot.rotation.z, st.bank || 0, Math.min(1, dt * 5));
-    tailSegs.forEach((s, i) => { s.rotation.y = an === 'spin' ? 0.05 : Math.sin(time * 3 - i * 0.7) * (0.12 + move * 0.08); s.rotation.x = an === 'spin' && i === 0 ? 0.2 : (i === 0 ? -0.25 : 0); });
-    head.rotation.x = st.breathing ? -0.15 + Math.sin(time * 30) * 0.03 : an === 'upper' ? -0.5 * sp : Math.sin(time * 1.5) * 0.04;
+    // Schwanz: hängt in einem Bogen, streckt sich in der Luft, die Welle läuft bis zur Spitze durch
+    const air = !onGround, kt2 = Math.min(1, dt * 12), spin = an === 'spin';
+    tailSegs.forEach((s, i) => {
+      const u = i / (segN - 1), rest = i === 0 ? -0.28 : -0.14 + u * 0.36;
+      const wave = Math.sin(time * (move > 0.1 ? 6 : 2.4) - i * 0.75) * (0.06 + u * 0.09 + move * 0.05);
+      const ty = spin ? 0.08 : wave, tx = spin ? (i === 0 ? 0.15 : 0) : rest * (air ? 0.35 : 1) + Math.sin(time * 1.7 - i * 0.6) * 0.025 + (an === 'upper' ? 0.2 * sp : 0);
+      s.rotation.y = lerp(s.rotation.y, ty, kt2); s.rotation.x = lerp(s.rotation.x, tx, kt2);
+    });
+    // Hals: atmet im Stand, federt beim Laufen, senkt sich im Hornsturm, streckt sich in der Luft. Der Kopf gleicht aus.
+    let nx = Math.sin(time * 1.5) * 0.025 + Math.sin(time * 22) * 0.035 * (onGround ? move : 0), hx = Math.sin(time * 1.5) * 0.04;
+    if (mode === 'ram') { nx = 0.3; hx = 0.3; }
+    else if (st.breathing) { nx = 0.06; hx = -0.15 + Math.sin(time * 30) * 0.03; }
+    else if (an === 'upper') { nx = -0.12 * sp; hx = -0.5 * sp; }
+    else if (mode === 'glide' || mode === 'fly') nx = 0.2;
+    const ny = move < 0.1 && onGround && !an && !st.breathing ? Math.sin(time * 0.6) * 0.1 : 0, kn = Math.min(1, dt * 12);
+    neck1.rotation.x = lerp(neck1.rotation.x, nx, kn); neck2.rotation.x = lerp(neck2.rotation.x, nx, kn);
+    neck1.rotation.y = lerp(neck1.rotation.y, ny, kn); neck2.rotation.y = neck1.rotation.y;
+    head.rotation.x = hx - neck1.rotation.x - neck2.rotation.x;
   }
-  return { group: root, update, mouth, head, cfg };
+  function dispose() { skeleton.dispose(); skin.material.dispose(); }
+  return { group: root, update, dispose, mouth, head, cfg };
 }

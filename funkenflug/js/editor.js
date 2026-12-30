@@ -22,7 +22,7 @@ export function createEditor(onDone) {
   const el = document.getElementById('editor');
 
   function rebuild() {
-    if (dragon) scene.remove(dragon.group);
+    if (dragon) { scene.remove(dragon.group); dragon.dispose(); }
     dragon = buildDragon(cfg); scene.add(dragon.group);
   }
 

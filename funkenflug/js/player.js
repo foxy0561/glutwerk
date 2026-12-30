@@ -31,7 +31,7 @@ export class Player {
     this.setDragon(cfg);
   }
   setDragon(cfg) {
-    if (this.dragon) this.scene.remove(this.dragon.group);
+    if (this.dragon) { this.scene.remove(this.dragon.group); this.dragon.dispose(); }
     this.dragon = buildDragon(cfg); this.scene.add(this.dragon.group);
   }
   place(v) { this.pos.copy(v); this.vel.set(0, 0, 0); this.mode = 'ground'; this.safe.copy(v); this.atk = null; this.charging = false; }

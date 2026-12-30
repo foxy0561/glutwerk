@@ -127,3 +127,9 @@ Ordner `funkenflug/` unverändert ins Glutwerk-Repo kopieren und auf der Launche
 - **Fliegen** erst nach dem ersten Boss (`save.canFly`).
 - **Weltflug**: Beim Portal fliegt der Drache davon (Blende), in der neuen Welt fliegt er von hinten ein und landet.
 - **Beine** (dragon.js): Hüfte im Bauch, Oberschenkel, Knie, Unterschenkel, Fuß mit Krallen.
+
+## Update 4: Drachenkörper aus einem Guss
+
+- **Haut** (dragon.js): Hals, Rumpf und Schwanz sind ein `SkinnedMesh`. `bodyGeometry()` baut es aus Querschnitten (`STATIONS`); die Geometrie teilen sich alle Drachen (je Schwanzlänge, mit/ohne Zacken). Knochen: Rumpf, Hals unten, Hals oben, Schwanzglieder. Der Kopf hängt am oberen Halsknochen.
+- **Muster**: Bauchplatten, Streifen und Flecken rechnet der Shader (`skinMaterial`) aus dem Attribut `aBody` (Winkel um den Körper, Länge ab Kopf, Radius, Zacken ja/nein).
+- Wird ein Drache ersetzt, `dragon.dispose()` aufrufen (gibt Material und Knochen-Textur frei).

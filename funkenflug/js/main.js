@@ -170,7 +170,7 @@ function startSolo() {
 function toTitle() {
   if (sess.role !== 'solo') leaveRoom();
   persist(true); trav = null; $('fade').style.opacity = 0;
-  if (player) { scene.remove(player.dragon.group); scene.remove(player.shadow); player = null; }
+  if (player) { scene.remove(player.dragon.group); player.dragon.dispose(); scene.remove(player.shadow); player = null; }
   screen = 'title'; $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); showTut();
   loadWorld('hub'); showScreen('title'); renderTitle();
 }
@@ -306,13 +306,13 @@ function addRemote(slot, nick, cfg) {
   rebuildRemote(r); remotes.set(slot, r); return r;
 }
 function rebuildRemote(r) {
-  if (r.dragon) scene.remove(r.dragon.group);
+  if (r.dragon) { scene.remove(r.dragon.group); r.dragon.dispose(); }
   r.dragon = buildDragon(r.cfg);
   if (!r.label) r.label = makeLabel(r.nick, '#ffffff');
   r.dragon.group.add(r.label); r.label.position.y = 2.6;
   scene.add(r.dragon.group);
 }
-function removeRemote(slot) { const r = remotes.get(slot); if (!r) return; scene.remove(r.dragon.group); remotes.delete(slot); }
+function removeRemote(slot) { const r = remotes.get(slot); if (!r) return; scene.remove(r.dragon.group); r.dragon.dispose(); remotes.delete(slot); }
 function setRemoteState(r, s) {
   if (s.length < 8 || s.some((v) => typeof v !== 'number' || !isFinite(v))) return;
   r.target.set(s[0], s[1], s[2]); r.tyaw = s[3]; r.mode = MODES[s[4]] || 'ground'; r.el = s[5]; r.bank = s[6]; r.pitch = s[7]; r.anim = s[8] || 0; r.animT = s[9] || 0;

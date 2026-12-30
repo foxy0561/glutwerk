@@ -62,9 +62,14 @@
    ]
   },
   "rummelgrab/": {
-   "last": "2026-12-30T02:18:06+01:00",
-   "n14": 10,
+   "last": "2026-12-30T11:36:53+01:00",
+   "n14": 11,
    "items": [
+    {
+     "d": "2026-12-30",
+     "t": "Neu sind Talente für Überlebende und Maschinen, Lose und Ränge, neue Kleidung, Reparaturen mit Reaktionstest und Spuren am Boden",
+     "en": "Rummelgrab: New talents for survivors and machines, tickets and ranks, new clothing, repairs with reaction tests, and tracks on the floor"
+    },
     {
      "d": "2026-12-30",
      "t": "Echter Hebel an der Wand öffnet das Tor. E halten und mit der Maus nach unten ziehen",
@@ -501,5 +506,5 @@
    ]
   }
  },
- "stand": "2026-12-30T10:06+00:00"
+ "stand": "2026-12-30T10:37+00:00"
 }

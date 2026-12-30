@@ -62,9 +62,14 @@
    ]
   },
   "rummelgrab/": {
-   "last": "2026-12-30T20:21:03+01:00",
-   "n14": 12,
+   "last": "2026-12-30T20:57:45+01:00",
+   "n14": 13,
    "items": [
+    {
+     "d": "2026-12-30",
+     "t": "Schleich in der Hocke lautlos an den Maschinen vorbei, die Balken oben zeigen deine Lautstärke. Und wer aus der Runde fliegt, kommt von selbst wieder rein",
+     "en": "Rummelgrab: Sneak past the machines silently while crouched, with bars showing how loud you are. And if you drop out of a round, you reconnect automatically"
+    },
     {
      "d": "2026-12-30",
      "t": "Hauer hat neue Pranken mit Fingern, die sich zum Zupacken krümmen, eine glühende Feuerluke am Rücken und schnaubt Atemdampf in die Kälte. Der Kamerablitz des Fotografen leuchtet jetzt auch für Mitspieler sichtbar auf",
@@ -119,11 +124,6 @@
      "d": "2026-12-30",
      "t": "Überlebende ganz neu gestaltet – Mechaniker, Läuferin, Fotograf und Sanitäterin haben jetzt eigene Kleidung, Werkzeug und Gesichter, laufen sauber und erschrecken, wenn eine Maschine nah ist; alle vier stehen jetzt auch unter „Figuren“",
      "en": "Survivors completely redesigned – mechanic, runner, photographer and medic now have their own clothes, tools and faces, walk properly and get scared when a machine is near; all four are now in the character view too"
-    },
-    {
-     "d": "2026-12-25",
-     "t": "Neu auf Glutwerk – 3D-Horror zwischen Karussell, Gasthaus und Keller, allein oder online gegen Freunde als Maschinen; der Staub schwebt jetzt fest in der Welt",
-     "en": "New on Glutwerk – 3D horror between carousel, inn and basement, alone or online against friends as machines; the dust now floats in the world instead of following you"
     }
    ]
   },
@@ -522,5 +522,5 @@
    ]
   }
  },
- "stand": "2026-12-30T19:21+00:00"
+ "stand": "2026-12-30T19:58+00:00"
 }

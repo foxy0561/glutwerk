@@ -23,6 +23,10 @@ export const WORLD_WEAK = { hub: null, forest: 'fire', lava: 'earth', ice: 'fire
 const TINT = { hub: '#8a5ad0', forest: '#6a8a2a', lava: '#4a2a2a', ice: '#5a8ad0', cloud: '#d0a040' };
 const RAIN_FX = { hub: 'meteor', forest: 'root', lava: 'meteor', ice: 'icicle', cloud: 'bolt' };
 
+// Rudel: Nahkämpfer warten im Kreis um den Drachen und greifen nacheinander an
+const RING = { krabbler: 4.2, panzer: 4.2, hopser: 4.2, stachler: 7, grunz: 4.6 };
+const MAX_TURNS = 2; // so viele greifen einen Spieler gleichzeitig an
+
 // Angriffe der Bosse: Reichweite, Gewicht, ab welcher Phase
 const BOSS_AI = {
   barkwarden: { keep: 5, summon: 'hopser', atk: { sweep: [0, 9, 3, 0], stomp: [0, 10, 2, 0], rain: [5, 45, 3, 0], leap: [9, 40, 2, 1], summon: [0, 99, 1, 1] } },
@@ -175,6 +179,11 @@ function buildMesh(type, world) {
 const r1 = (v) => Math.round(v * 10) / 10;
 export const v3 = (v) => [r1(v.x), r1(v.y), r1(v.z)];
 function lerpAngle(a, b, t) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + d * t; }
+// Kein Schritt über eine Kante oder in die Lava
+function safeStep(world, e, x, z) {
+  const g = world.groundAt(x, z, e.pos.y + 1.5);
+  return g > e.pos.y - 2.5 && (world.lavaY === null || g > world.lavaY + 0.3);
+}
 const yawTo = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
 
 export class Enemies {
@@ -201,6 +210,8 @@ export class Enemies {
   // ===================== Host-KI =====================
   hostUpdate(dt, players, world, emit) {
     this.time += dt;
+    const turns = {}; // Angreifer je Spieler
+    for (const e of this.list.values()) if (e.alive && e.data.turn > 0) turns[e.data.slot] = (turns[e.data.slot] || 0) + 1;
     for (const e of this.list.values()) {
       if (!e.alive) continue;
       e.animT += dt; e.slowT -= dt; e.cd -= dt; e.stun -= dt; e.juggle -= dt;
@@ -219,39 +230,75 @@ export class Enemies {
       const air = e.pos.y > ground + 0.3 && !e.def.fly;
       // In Lava oder Abgrund gestoßen
       if ((world.lavaY !== null && e.pos.y < world.lavaY + 0.3 && ground < world.lavaY + 0.3) || e.pos.y < world.killY) { e.hp = 0; e.alive = false; emit({ e: 'kill', id: e.id }); continue; }
-      if (e.stun > 0 || air) { this.setAnim(e, air ? 'air' : 'hurt'); e.data.mode = null; continue; }
+      const M = e.data;
+      M.rest -= dt;
+      const endTurn = (rest = 1.2 + Math.random() * 1.2) => { M.turn = 0; M.touch = 0; M.rest = rest; M.dir = Math.random() < 0.5 ? 1 : -1; };
+      if (M.turn > 0 && ((M.turn -= dt) <= 0 || e.stun > 0)) endTurn();
+      if (e.stun > 0 || air) { this.setAnim(e, air ? 'air' : 'hurt'); M.mode = null; continue; }
       const sp = e.def.speed * (e.slowT > 0 ? 0.45 : 1);
       const moveTo = (tx, tz, speed, keep = 0) => {
         const dx = tx - e.pos.x, dz = tz - e.pos.z, d = Math.hypot(dx, dz);
-        if (d > keep + 0.3) { e.pos.x += (dx / d) * speed * dt; e.pos.z += (dz / d) * speed * dt; }
+        if (d > keep + 0.3) {
+          const k = Math.min(d, speed * dt) / d, nx = e.pos.x + dx * k, nz = e.pos.z + dz * k;
+          if (e.def.fly || safeStep(world, e, nx, nz)) { e.pos.x = nx; e.pos.z = nz; } else M.dir = -(M.dir || 1); // Kante: andersherum
+        }
         if (d > 0.1) e.tyaw = Math.atan2(dx, dz);
         return d;
       };
       const chasing = near && nd < e.def.aggro && Math.abs(near.pos.y - e.pos.y) < 12;
       const idle = () => { const a = this.time * 0.3 + e.home.x; moveTo(e.home.x + Math.cos(a) * 4, e.home.z + Math.sin(a) * 4, sp * 0.3); this.setAnim(e, 'walk'); };
-      const M = e.data;
+      const ring = RING[e.type];
+      // Darf ich angreifen? Nur wenige gleichzeitig, der Rest wartet im Kreis
+      const myTurn = (secs) => {
+        if (M.turn > 0) return true;
+        if (M.rest > 0 || nd > ring + 4 || Math.abs(near.pos.y - e.pos.y) > 3 || (turns[near.slot] || 0) >= MAX_TURNS) return false;
+        M.turn = secs; M.slot = near.slot; turns[near.slot] = (turns[near.slot] || 0) + 1;
+        return true;
+      };
+      const ringPoint = () => {
+        if (!M.dir) M.dir = Math.random() < 0.5 ? 1 : -1;
+        const a = Math.atan2(e.pos.z - near.pos.z, e.pos.x - near.pos.x) + M.dir * 0.5;
+        return [near.pos.x + Math.cos(a) * ring, near.pos.z + Math.sin(a) * ring];
+      };
+      const circle = () => {
+        const [x, z] = ringPoint();
+        moveTo(x, z, nd > ring + 2 ? sp : sp * 0.6); e.tyaw = yawTo(e.pos, near.pos); this.setAnim(e, 'walk');
+      };
       switch (e.type) {
         case 'krabbler': case 'panzer':
-          if (chasing) { moveTo(near.pos.x, near.pos.z, sp); this.setAnim(e, 'walk'); } else idle();
+          if (!chasing) idle();
+          else if (myTurn(4)) {
+            // Heranlaufen, kurz berühren, dann zurück in den Kreis
+            const d = moveTo(near.pos.x, near.pos.z, sp, e.def.radius + 0.1); this.setAnim(e, 'walk');
+            if (d < e.def.radius + 0.6 && (M.touch = (M.touch || 0) + dt) > 0.25) endTurn();
+          } else circle();
           break;
         case 'hopser':
           if (!chasing) { idle(); break; }
           e.tyaw = yawTo(e.pos, near.pos);
-          if (e.cd <= 0) { e.cd = 1.1 + Math.random() * 0.4; e.vy = 9; e.kv.set(Math.sin(e.tyaw) * sp, 0, Math.cos(e.tyaw) * sp); this.setAnim(e, 'hop'); }
+          if (e.cd <= 0) {
+            let a = e.tyaw;
+            if (!myTurn(5)) { const [x, z] = ringPoint(); a = nd > ring + 2 ? e.tyaw : Math.atan2(x - e.pos.x, z - e.pos.z); }
+            else if (nd < e.def.radius + 0.7) { endTurn(); a += Math.PI; } // getroffen: wegspringen
+            e.cd = 1.1 + Math.random() * 0.4;
+            if (!safeStep(world, e, e.pos.x + Math.sin(a) * 1.3, e.pos.z + Math.cos(a) * 1.3)) { M.dir = -(M.dir || 1); break; }
+            e.vy = 9; e.kv.set(Math.sin(a) * sp, 0, Math.cos(a) * sp); this.setAnim(e, 'hop');
+          }
           break;
         case 'stachler':
           if (M.mode === 'windup') { e.tyaw = yawTo(e.pos, near ? near.pos : e.pos); if (e.animT > 0.7) { M.mode = 'charge'; M.dir = e.tyaw; this.setAnim(e, 'charge'); } }
           else if (M.mode === 'charge') { e.pos.x += Math.sin(M.dir) * 15 * dt; e.pos.z += Math.cos(M.dir) * 15 * dt; e.tyaw = M.dir; if (e.animT > 0.9) { M.mode = 'recover'; this.setAnim(e, 'recover'); } }
-          else if (M.mode === 'recover') { if (e.animT > 1.0) M.mode = null; }
-          else if (chasing) { moveTo(near.pos.x, near.pos.z, sp); this.setAnim(e, 'walk'); if (nd < 10 && e.cd <= 0) { e.cd = 3; M.mode = 'windup'; this.setAnim(e, 'windup'); } }
+          else if (M.mode === 'recover') { if (e.animT > 1.0) { M.mode = null; endTurn(); } }
+          else if (chasing) { circle(); if (nd < 10 && e.cd <= 0 && myTurn(4)) { e.cd = 3; M.mode = 'windup'; this.setAnim(e, 'windup'); } }
           else idle();
           break;
         case 'grunz':
           if (M.mode === 'windup') { if (e.animT > 0.65) { M.mode = 'attack'; this.setAnim(e, 'attack'); } }
-          else if (M.mode === 'attack') { if (e.animT > 0.7) { M.mode = null; e.cd = 1.6; } }
+          else if (M.mode === 'attack') { if (e.animT > 0.7) { M.mode = null; e.cd = 1.6; endTurn(); } }
+          else if (chasing && !myTurn(5)) circle();
           else if (chasing) {
             const d = moveTo(near.pos.x, near.pos.z, sp, 1.8); this.setAnim(e, 'walk');
-            if (d < 3 && e.cd <= 0) { M.mode = 'windup'; this.setAnim(e, 'windup'); emit({ e: 'hz', k: 'arc', p: v3(e.pos), yaw: r1(e.tyaw), r: 3.2, arc: 2.2, d: 0.65, h: 1.8, fx: 'slam' }); }
+            if (d < 3 && e.cd <= 0) { M.turn = 3; M.mode = 'windup'; this.setAnim(e, 'windup'); emit({ e: 'hz', k: 'arc', p: v3(e.pos), yaw: r1(e.tyaw), r: 3.2, arc: 2.2, d: 0.65, h: 1.8, fx: 'slam' }); }
           } else idle();
           break;
         case 'werfer':
@@ -277,6 +324,31 @@ export class Enemies {
           break;
       }
       e.yaw = lerpAngle(e.yaw, e.tyaw, Math.min(1, dt * 8));
+    }
+    this.spread(dt, players, world);
+  }
+
+  // Abstand halten: Gegner schieben sich auseinander und stehen nicht im Drachen
+  spread(dt, players, world) {
+    const l = [];
+    for (const e of this.list.values()) if (e.alive && !e.def.boss && !e.def.dummy && e.stun <= 0 && !e.data.mode) l.push(e);
+    const push = (e, dx, dz) => { const x = e.pos.x + dx, z = e.pos.z + dz; if (e.def.fly || safeStep(world, e, x, z)) { e.pos.x = x; e.pos.z = z; } };
+    const k = Math.min(1, dt * 6) / 2;
+    for (let i = 0; i < l.length; i++) {
+      const a = l[i];
+      for (let j = i + 1; j < l.length; j++) {
+        const b = l[j], min = a.def.radius + b.def.radius + 0.7;
+        let dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz);
+        if (d >= min || Math.abs(a.pos.y - b.pos.y) > 2.5) continue;
+        if (d < 0.01) { dx = Math.sin(i); dz = Math.cos(i); d = 1; }
+        const m = (min - Math.min(d, min)) * k / d;
+        push(a, -dx * m, -dz * m); push(b, dx * m, dz * m);
+      }
+      if (a.def.fly) continue;
+      for (const p of players) {
+        const dx = a.pos.x - p.pos.x, dz = a.pos.z - p.pos.z, d = Math.hypot(dx, dz), min = a.def.radius + 0.35; // knapp unter der Berührungsweite
+        if (d < min && d > 0.01 && Math.abs(a.pos.y - p.pos.y) < 1.5) push(a, dx / d * (min - d), dz / d * (min - d));
+      }
     }
   }
 

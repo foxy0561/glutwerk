@@ -113,6 +113,7 @@ Ordner `funkenflug/` unverändert ins Glutwerk-Repo kopieren und auf der Launche
 - **worlds.js**: Welt entsteht aus Orten (Start, Portale, Truhen, Rätsel, Boss-Arena) und Wegen dazwischen. Kristalle liegen als Spuren auf Wegen und als Bögen über Plattform-Treppen, große Kristalle (5er) auf Belohnungsplattformen, Kisten/Vasen (zerbrechlich) an Wegen und Truhen, Gegnerlager an Wegen.
 - **Nahkampf (player.js)**: Kralle → Kralle → Schwanzwirbel, Springen+Angriff = Aufwärtshieb (schleudert hoch), Luft-Krallen (jonglieren, bis 3), Ducken+Angriff in der Luft = Stampfer. Ziel-Magnet, Hit-Stop, Kamerawackeln.
 - **Gegner (enemies.js)**: krabbler, hopser, stachler (Anlauf), grunz (Keule mit Warnfächer), panzer, werfer (Bombe mit Warnkreis), flatter. Rückstoß, Hochschleudern, Betäubung, Sterbe-Animation.
+- **Rudel (enemies.js, nur Host)**: Nahkämpfer warten im Kreis (`RING`) und brauchen zum Angreifen einen Platz (`myTurn`, höchstens `MAX_TURNS` je Spieler). `spread()` hält Abstand, `safeStep()` verhindert Schritte in Lava oder Abgrund. Gäste sehen es über den normalen Schnappschuss.
 - **Bosse**: Intro-Brüllen, 3 Phasen (66 %/33 %), Zielwahl (wer zuletzt traf), Angriffe nach Abstand ohne Wiederholung, Schwächemomente nach Sprung/Sturzflug.
 - **hazards.js**: Event `hz` {k: circle|arc|line}. Jeder Client prüft nur seinen eigenen Drachen.
 - **story.js**: Intro (5 Bilder, überspringbar), Mentorin Ahnin Brasa im Hub, Boss-Titelkarten, Ende.

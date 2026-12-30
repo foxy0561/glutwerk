@@ -1355,11 +1355,12 @@ function raumKlang(g,dt){if(!amb||!AC)return;
     s.connect(f);f.connect(ng);ng.connect(atmoBus);o.connect(of);of.connect(og);og.connect(atmoBus);s.start(0,Math.random());o.start();amb.rk={s,f,ng,o,og,cam:null,eT:3};}
   const r=amb.rk,an=g.camUp&&g.camAnim>=1&&!g.powerOut&&scene==='play',p=an?RK[g.cam]:null,t=AC.currentTime;
   if(!p){r.ng.gain.setTargetAtTime(0,t,0.08);r.og.gain.setTargetAtTime(0,t,0.08);r.cam=null;return;}
-  if(r.cam!==g.cam){r.cam=g.cam;r.f.frequency.setTargetAtTime(p.n[0],t,0.05);r.f.Q.setTargetAtTime(p.n[1],t,0.05);if(p.o[2]){r.o.type=p.o[1];r.o.frequency.setTargetAtTime(p.o[0],t,0.05);}r.eT=rnd(p.e[0]*0.4,p.e[1]*0.6);r.kw=r.kf0=r.kf5=r.kk=null;}
+  if(r.cam!==g.cam){r.cam=g.cam;r.f.frequency.setTargetAtTime(p.n[0],t,0.05);r.f.Q.setTargetAtTime(p.n[1],t,0.05);if(p.o[2]){r.o.type=p.o[1];r.o.frequency.setTargetAtTime(p.o[0],t,0.05);}r.eT=rnd(p.e[0]*0.4,p.e[1]*0.6);r.kw=r.kf0=r.kf5=r.kk=r.kda=r.kwa=null;}
   // an das Licht der Kamera gekoppelt: geht die Röhre aus, verstummt auch ihr Summen
   let kn=1,ko=1;const c=g.cam;
   if(c==='stage')ko=buehneK();
   else if(c==='workshop')ko=werkLicht();
+  else if(c==='dining')ko=1-saalAus();
   else if(c==='westhall'||c==='easthall'){const k=flurK(p.f);ko=k>0.9?1:k*0.25;}
   else if(c==='kitchen'){if(kuecheBlitz())kn=0.3;}
   else if(c==='pond')kn=0.8+0.2*Math.sin(T*0.9)*Math.sin(T*0.37);
@@ -1370,6 +1371,8 @@ function raumKlang(g,dt){if(!amb||!AC)return;
   const kante=(id,v)=>{const a=r['k'+id];r['k'+id]=v;return a!=null&&v!==a;};
   if(c==='workshop'&&kante('w',Math.floor((T+2.1)/6.7)))for(let i=0;i<3;i++)noise(0.04,{freq:rnd(3500,5500),q:1.2,gain:0.035,when:i*rnd(0.03,0.07),dest:atmoBus});
   if((c==='westhall'||c==='easthall')&&kante('f'+p.f,Math.floor((T+p.f*3.3)/16))){tone(2900,0.04,{type:'square',gain:0.01,dest:atmoBus});noise(0.12,{freq:4200,q:0.8,gain:0.03,when:0.02,dest:atmoBus});}
+  // H18: Lampe im Saal/in der Werkstatt geht aus (Plopp + Knistern) und wieder an (Klick)
+  if((c==='dining'||c==='workshop')){const v=(c==='dining'?saalAus():werkAus())>.5?1:0;if(kante(c[0]+'a',v)){if(v){tone(180,0.09,{type:'sine',gain:0.03,dest:atmoBus});noise(0.18,{freq:3800,q:0.9,gain:0.035,when:0.02,dest:atmoBus});}else tone(2600,0.03,{type:'square',gain:0.008,dest:atmoBus});}}
   if(c==='kitchen'&&kante('k',kuecheBlitz()?1:0)&&kuecheBlitz())noise(0.06,{freq:1800,q:0.7,gain:0.05,dest:atmoBus});
   r.eT-=dt;if(r.eT<=0){r.eT=rnd(p.e[0],p.e[1]);rkEinzel(c);}
 }
@@ -1645,7 +1648,27 @@ function ballon(x,y,s,c,seil){X.strokeStyle='rgba(200,190,170,.4)';X.lineWidth=1
   const g=X.createRadialGradient(x-8*s,y-11*s,2,x,y,32*s);g.addColorStop(0,tint(c,.45));g.addColorStop(.35,c);g.addColorStop(1,tint(c,-.7));X.fillStyle=g;X.beginPath();X.moveTo(x,y+27*s);X.bezierCurveTo(x-30*s,y+4*s,x-24*s,y-30*s,x,y-30*s);X.bezierCurveTo(x+24*s,y-30*s,x+30*s,y+4*s,x,y+27*s);X.fill();
   X.fillRect(x-3*s,y+25*s,6*s,4*s);}
 // Hängelampe im Speisesaal: pendelt; ist jemand im Raum, stärker – und sie flackert ab und zu
-function saalLicht(){const q=(T%13.7);return q<.5?(Math.sin(T*61)>0?.35:.9):.93+.07*Math.sin(T*9);}
+function saalLicht(){const q=(T%13.7);return (q<.5?(Math.sin(T*61)>0?.35:.9):.93+.07*Math.sin(T*9))*(1-.96*saalAus());}
+// H18: Lampe fällt ab und zu gut eine Sekunde ganz aus – dann bleiben nur die Augen der Figuren und spiegeln sich in Tellern bzw. Werkzeug. Nur Optik.
+// lampeAus(periode, versatz) → 0 (an) … 1 (ganz aus); bei RUHIG weich statt stotternd
+function lampeAus(per,off){const q=(T+off)%per;if(RUHIG)return q<1.5?Math.min(1,q/.3,(1.5-q)/.3):0;
+  if(q<.07)return .7;if(q<.13)return .15;if(q<1.22)return 1;if(q<1.29)return .35;if(q<1.34)return .9;return 0;}
+function saalAus(){return lampeAus(23.3,5.1);}
+function werkAus(){return lampeAus(27.1,9.4);}
+const AUG_RGB={};function augRgb(k){if(!AUG_RGB[k]){const h=EYES[k].c;AUG_RGB[k]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');}return AUG_RGB[k];}
+// Dunkel über alles, dann nur Augen (figs: [kind,x,y,s,o]) + farbige Lichtpunkte auf glänzenden Dingen (glanz: [x,y,r]); bleib(D) malt Licht, das nicht von der Lampe kommt
+function augenDunkel(D,figs,glanz,bleib){if(D<=.01)return;X.save();X.fillStyle=`rgba(2,2,5,${.86*D})`;X.fillRect(-60,-60,W+120,H+120);X.restore();
+  if(bleib)bleib(D);
+  for(const[k,x,y,s,o]of figs)renderEyes(X,k,x,y,s,{...o,eyeK:Math.min(1,.25+D)});
+  if(!figs.length)return;X.save();X.globalCompositeOperation='lighter';
+  for(const[k,x,y,s]of figs){const ex=x,ey=y-headY(k)*s,c=augRgb(k);
+    fleck(ex,y-6,90*s,15*s,`rgba(${c},${.16*D})`,`rgba(${c},0)`);   // schwacher Schein auf dem Boden vor der Figur
+    for(const[gx,gy,r]of glanz){const d=Math.hypot(gx-ex,gy-ey),a=D*clamp(1-d/760,0,1);if(a<.03)continue;
+      const bx=gx+(ex-gx)*.02;fleck(bx,gy,r,r*.3,`rgba(${c},${.42*a})`,`rgba(${c},0)`);X.fillStyle=`rgba(255,240,220,${.3*a})`;ell(bx,gy-r*.05,r*.14,r*.06);}}
+  X.restore();}
+// glänzende Stellen: Teller (aus festtisch) und Gläser im Speisesaal, Metall in der Werkstatt
+const SAAL_GLANZ=(()=>{const o=[];for(const[x,y,s]of[[640,366,.62],[320,412,.8],[960,416,.8],[540,616,1.25]])for(const[px,py]of[[-62,4],[-6,18],[58,-6],[0,-17]])o.push([x+px*s,y+py*s,19*s]);return o;})();
+const WERK_GLANZ=[[111,98,34],[220,104,14],[220,196,12],[252,180,11],[280,164,10],[320,178,7],[346,186,7],[372,194,7],[398,202,7],[440,104,10],[200,268,40]];
 function raumSpeisesaal(){const g=G,wer=isAt('otto','dining')||isAt('eula','dining'),pS=SHADE;SHADE=false;
   X.drawImage(raumBild('saal',maleSpeisesaal),0,0);
   // Licht hinter den Bullaugen; ist Eula in der Küche, zieht manchmal ihr Schatten vorbei
@@ -1661,8 +1684,9 @@ function raumSpeisesaal(){const g=G,wer=isAt('otto','dining')||isAt('eula','dini
   for(const[i,x,y,c]of[[0,330,30,'#7d2f2c'],[1,352,52,'#2f527c'],[2,905,34,'#3d6b46'],[3,1062,48,'#80702f'],[4,1085,26,'#6d3358']])ballon(x+Math.sin(T*.5+i*2)*5,y+Math.sin(T*.8+i)*4,1,c,96);
   if(isAt('otto','dining'))bodenSchatten('otto',300,650,.88,lx,L,.3);
   if(isAt('eula','dining'))bodenSchatten('eula',765,612,.86,lx,L,.3);
-  if(isAt('otto','dining'))drawAnim('otto',300,650,.88,{bright:.3+.42*L,glowEyes:true,look:Math.sin(T*.6)});
-  if(isAt('eula','dining'))drawAnim('eula',765,612,.86,{bright:.3+.42*L,look:Math.sin(T*.5+1),htilt:Math.sin(T*.4)*.05});
+  const sD=saalAus(),sF=[];
+  if(isAt('otto','dining')){const o={look:Math.sin(T*.6)};drawAnim('otto',300,650,.88,{...o,bright:.3+.42*L,glowEyes:true});sF.push(['otto',300,650,.88,o]);}
+  if(isAt('eula','dining')){const o={look:Math.sin(T*.5+1),htilt:Math.sin(T*.4)*.05};drawAnim('eula',765,612,.86,{...o,bright:.3+.42*L});sF.push(['eula',765,612,.86,o]);}
   X.drawImage(raumBild('saaltisch',()=>{stuhl(66,196,1.25,{f:'#3c2617'});stuhl(396,200,1.25,{flip:1,f:'#3c2617'});festtisch(230,96,1.25,4);},460,260),310,520);
   // ein müder Ballon treibt tief durch den Raum und weicht aus, wenn jemand da ist
   const bx=520+Math.sin(T*.11)*120+(wer?60:0),by=430+Math.sin(T*.37)*14;ballon(bx,by,1.05,'#8a2f2a',130);
@@ -1673,7 +1697,12 @@ function raumSpeisesaal(){const g=G,wer=isAt('otto','dining')||isAt('eula','dini
   X.fillStyle=verl(0,ly,0,560,`rgba(255,210,140,${.12*L})`,'rgba(255,190,110,0)');poly([[lx-48,ly],[lx+48,ly],[lx+250-Math.sin(sw)*300,560],[lx-250-Math.sin(sw)*300,560]]);
   X.fillStyle='rgba(120,150,230,.05)';poly([[416,70],[566,70],[570,590],[330,590]]);
   for(let i=0;i<26;i++){const u=hash(i+60),v=(hash(i+61)+T*(.006+hash(i)*.01))%1;X.fillStyle=`rgba(255,225,170,${.5*Math.sin(v*Math.PI)*L})`;X.fillRect(640+(u-.5)*(120+v*380)+Math.sin(T*.5+i)*8,150+v*400,2.2,2.2);}
-  X.restore();SHADE=pS;}
+  X.restore();
+  // H18: Lampe aus → nur Mondfenster, Bullaugen und Augen bleiben
+  augenDunkel(sD,sF,SAAL_GLANZ,D=>{X.save();X.globalAlpha=.5*D;X.drawImage(raumBild('saal',maleSpeisesaal),414,70,144,160,414,70,144,160);
+    X.globalCompositeOperation='lighter';
+    for(const x of[748,832])fleck(x,160,30,30,`rgba(170,190,160,${.3*kl*D})`,'rgba(70,90,80,0)');X.restore();});
+  SHADE=pS;}
 // ---- Flure ----
 // Vordere Deckenlampe: zuckt, und alle paar Sekunden fällt sie kurz ganz aus (dann sieht man nur noch leuchtende Augen)
 function flurK(o){const t=T+o*3.3,q=t%16;if(q<1.05)return q<.12||(q>.42&&q<.5)||q>.98?.6:.06;return Math.sin(t*23)>.6&&Math.sin(t*3.1)>0?.55:1;}
@@ -1913,7 +1942,7 @@ function werkArm(L){const q=T%9.3,z=q<.55&&!RUHIG?Math.sin(q/.55*Math.PI):0;X.sa
   X.restore();X.restore();
   // Funke an den Kabelenden
   const f=(T+2.1)%6.7;if(f<.22&&L>.4){const a=1-f/.22;X.save();X.globalCompositeOperation='lighter';fleck(556,408,30,30,`rgba(150,190,255,${.55*a})`,'rgba(150,190,255,0)');X.strokeStyle=`rgba(230,240,255,${a})`;X.lineWidth=1.5;for(let i=0;i<5;i++){const w=hash(i+(T*20|0));X.beginPath();X.moveTo(556,408);X.lineTo(556+(w-.5)*40,408-hash(i+9)*26);X.stroke();}X.restore();}}
-function werkLicht(){const q=T%11.3;return q<.45?(Math.sin(T*57)>0?.3:.85):.95+.05*Math.sin(T*7);}
+function werkLicht(){const q=T%11.3;return (q<.45?(Math.sin(T*57)>0?.3:.85):.95+.05*Math.sin(T*7))*(1-.95*werkAus());}
 function raumWerkstatt(){const wer=isAt('otto','workshop'),pS=SHADE;SHADE=false;
   X.drawImage(raumBild('werk',maleWerkstatt),0,0);
   for(const h of WSK)X.drawImage(wsKopf(h),h.x-120,h.y-190);
@@ -1923,7 +1952,8 @@ function raumWerkstatt(){const wer=isAt('otto','workshop'),pS=SHADE;SHADE=false;
   // Dunkelheit mit Lichtsee, der mit der Lampe wandert
   const g=X.createRadialGradient(fx,430,40,fx,430,720);g.addColorStop(0,`rgba(0,0,0,${.12+.4*(1-L)})`);g.addColorStop(.45,`rgba(0,0,0,${.45+.3*(1-L)})`);g.addColorStop(1,'rgba(0,0,0,.72)');X.fillStyle=g;X.fillRect(-60,-60,W+120,H+120);
   X.save();X.globalCompositeOperation='lighter';fleck(fx,436,300,64,`rgba(255,215,150,${.2*L})`,'rgba(255,200,120,0)');fleck(lx*.5+fx*.5,260,260,200,`rgba(255,220,160,${.08*L})`,'rgba(255,200,120,0)');X.restore();
-  if(wer)drawAnim('otto',520,660,1.0,{bright:.28+.42*L*Math.max(.4,1-Math.abs(fx-520)/500),glowEyes:Math.sin(T*2)>0,look:Math.sin(T*.5)*.5});
+  const wD=werkAus(),wo={look:Math.sin(T*.5)*.5};
+  if(wer)drawAnim('otto',520,660,1.0,{...wo,bright:.28+.42*L*Math.max(.4,1-Math.abs(fx-520)/500),glowEyes:Math.sin(T*2)>0});
   // Lampe am Kabel mit Blechschirm, Kegel und Staub
   X.save();X.translate(640,-6);X.rotate(-sw);X.strokeStyle='#121212';X.lineWidth=3;ln(0,0,0,len-20);
   X.fillStyle=verl(-40,0,40,0,'#2a3a34','#5a6e64','#1e2a26');X.beginPath();X.moveTo(-10,len-24);X.lineTo(10,len-24);X.lineTo(40,len+8);X.lineTo(-40,len+8);X.closePath();X.fill();
@@ -1932,7 +1962,9 @@ function raumWerkstatt(){const wer=isAt('otto','workshop'),pS=SHADE;SHADE=false;
   fleck(bx,by+4,70,40,`rgba(255,230,170,${.35*L})`,'rgba(255,220,160,0)');
   X.fillStyle=verl(0,by,0,470,`rgba(255,215,150,${.11*L})`,'rgba(255,200,120,0)');poly([[bx-34,by],[bx+34,by],[fx+260,470],[fx-260,470]]);
   for(let i=0;i<24;i++){const u=hash(i+160),v=(hash(i+161)+T*(.006+hash(i)*.01))%1;X.fillStyle=`rgba(255,228,175,${.5*Math.sin(v*Math.PI)*L})`;X.fillRect(bx+(u-.5)*(60+v*480)+(fx-bx)*v+Math.sin(T*.5+i)*8,by+v*300,2.2,2.2);}
-  X.restore();SHADE=pS;}
+  X.restore();
+  augenDunkel(wD,wer?[['otto',520,660,1.0,wo]]:[],WERK_GLANZ);   // H18: Lampe aus → nur Ottos Augen, Werkzeug glänzt rot
+  SHADE=pS;}
 // ---- Bühne (Fahrplan Hauptbereich H4) ----
 // Vorab gemalt: Prospekt (gemalter Nachthimmel auf Stoff), Holzboden mit Tiefe, Klebeband-Kreuze, Mikrofon, Fußrampe, erste Stuhlreihe.
 // Eigene Bilder für Vorhang (links, rechts gespiegelt), Lambrequin mit Schild oben und Ottos Trommel. Live: zwei Scheinwerfer, Glühbirnen, Staub.

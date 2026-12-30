@@ -446,9 +446,14 @@
    ]
   },
   "https://foxy0561.github.io/Kiko-H-pft/": {
-   "last": "2026-12-13T20:26:12+00:00",
-   "n14": 0,
+   "last": "2026-12-30T10:06:22+00:00",
+   "n14": 1,
    "items": [
+    {
+     "d": "2026-12-30",
+     "t": "Beenden schließt das Spiel im Glutwerk-Player",
+     "en": "Quit closes the game in the Glutwerk player"
+    },
     {
      "d": "2026-12-13",
      "t": "Einladungslink teilen und direkt in die Runde beitreten"
@@ -492,13 +497,9 @@
     {
      "d": "2026-10-30",
      "t": "Figuren-Bildschirm ohne Verschieben, Dino-Ei knackt auf, weicherer Flattersprung"
-    },
-    {
-     "d": "2026-10-28",
-     "t": "Übergänge, Gegner-Animationen, Boss-Phase 2, neue Sounds, Gamepad-Belegung, Aussehen, Reittier Hopsi, neue Gegner"
     }
    ]
   }
  },
- "stand": "2026-12-30T09:44+00:00"
+ "stand": "2026-12-30T10:06+00:00"
 }

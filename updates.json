@@ -123,9 +123,14 @@
    ]
   },
   "funkenflug/": {
-   "last": "2026-12-30T09:58:29+01:00",
-   "n14": 4,
+   "last": "2026-12-30T13:38:56+01:00",
+   "n14": 5,
    "items": [
+    {
+     "d": "2026-12-30",
+     "t": "Dein Drache hat jetzt einen weichen Körper aus einem Guss, mit biegsamem Hals, schwingendem Schwanz, Bauchplatten und schöneren Mustern",
+     "en": "Funkenflug: Your dragon now has one smooth body with a flexible neck, swaying tail, belly plates and nicer patterns"
+    },
     {
      "d": "2026-12-30",
      "t": "Gegner umkreisen dich jetzt und greifen nacheinander an, statt sich im Drachen zu stapeln, und fallen nicht mehr von selbst in Lava oder Abgrund",
@@ -303,7 +308,7 @@
   },
   "mondschein/": {
    "last": "2026-12-30T12:15:59+01:00",
-   "n14": 58,
+   "n14": 57,
    "items": [
     {
      "d": "2026-12-30",
@@ -507,5 +512,5 @@
    ]
   }
  },
- "stand": "2026-12-30T11:16+00:00"
+ "stand": "2026-12-30T12:39+00:00"
 }

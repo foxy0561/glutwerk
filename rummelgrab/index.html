@@ -47,7 +47,7 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 .zeile{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:10px;min-height:46px}.zeile>span{font-weight:700}
 .wahl{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;text-align:center;font-weight:600;font-size:20px;background:#1d3738aa;border-radius:6px}.wahl .b{padding:0;text-align:center}
 .farben{display:flex;flex-wrap:wrap;gap:6px}.farben button{width:36px;height:36px;padding:0;border:2px solid #0008;border-radius:50%;cursor:pointer}.farben button.on{outline:3px solid var(--brass);outline-offset:1px}.farben button:focus-visible{outline:3px solid #fff}.farben .auto{border:3px dashed var(--ink)}
-#reiter .b{text-align:center;padding:8px 10px}#eok{position:sticky;bottom:0;z-index:1;box-shadow:0 0 0 6px #071012,0 44px 0 6px #071012}#eform{display:flex;flex-direction:column;gap:8px}
+#reiter .b{text-align:center;padding:8px 10px}#eok{width:100%}#efuss{position:sticky;display:flex;flex-direction:column;gap:8px;bottom:0;z-index:1;box-shadow:0 0 0 6px #071012,0 44px 0 6px #071012}#eform{display:flex;flex-direction:column;gap:8px}
 #los{position:fixed;inset:0;z-index:30;display:grid;place-content:center;text-align:center;pointer-events:none;background:#0006;font:400 44px/1.1 Sancreek,serif;text-shadow:0 4px 0 #6d2118}#los b{font-weight:400;font-size:min(46vw,240px);line-height:1}
 #plist div{padding:5px 0;border-bottom:1px solid #ffffff22;display:flex;justify-content:space-between;gap:10px}
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none}
@@ -69,7 +69,11 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 .sitzt #touch,.sitzt #dot,.sitzt #bars,.sitzt #tasks{visibility:hidden}#blut{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}#maske{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0}#maske i{position:absolute;top:0;bottom:0;width:50.2%;background:radial-gradient(ellipse 13vmin 17vmin at var(--x) 46%,#0000 86%,#070303 100%)}#maske i:first-child{left:0;--x:calc(100% - 21vmin)}#maske i:last-child{right:0;--x:21vmin}
 .kino #hud>*:not(#red):not(#vig),.kino #touch,.kino #topb{visibility:hidden}#skip{position:fixed;right:16px;bottom:16px;z-index:41;font-weight:600;opacity:.75;pointer-events:none}
 @media(max-height:480px){#kamp{width:min(400px,54vw);bottom:6px;right:6px}#kaml{grid-template-columns:repeat(4,1fr)!important}#kamp .b{min-height:36px;font-size:14px;padding:3px 6px}}
-#marks{position:absolute;inset:0}#marks i{position:absolute;width:22px;height:22px;margin:-11px;border:3px solid #ffd86b;border-radius:50%}#marks i.n{border-color:#ff8f6b;border-radius:3px;transform:rotate(45deg)}
+#probe{position:absolute;left:50%;top:50%;width:min(230px,44vh);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:auto;touch-action:none}
+#tkopf{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-size:22px}#trang{color:var(--brass)}#tlose{font-weight:700}.dr{display:block;height:9px;background:#0008;border-radius:3px;overflow:hidden}#tbalk{display:block;height:100%;background:var(--brass)}
+#tliste .b{display:grid;grid-template-rows:auto 1fr auto;align-content:start}#tliste .b span{font-size:16px;font-weight:700;margin-top:8px;color:var(--brass)}#tliste .b.on span{color:#1a130a}#tliste .b.zu{background:#14262799}#tliste .b.arm{outline:3px solid var(--brass)}
+#epkt{font-weight:600}#epkt div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #ffffff22}#epkt div.g{border:0;font-size:24px;color:var(--brass);font-weight:700}#ekauf{display:flex;flex-direction:column;gap:6px}.farben .zu{opacity:.75}.farben .zu::after{content:"";display:block;width:12px;height:12px;margin:auto;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #000a}
+#marks{position:absolute;inset:0}#marks i{position:absolute;width:22px;height:22px;margin:-11px;border:3px solid #ffd86b;border-radius:50%}#marks i.g{border-color:#8fe0d2;border-radius:3px}#marks i.k{border-color:#ff3b22;width:38px;height:38px;margin:-19px;border-width:5px}#marks i.n{border-color:#ff8f6b;border-radius:3px;transform:rotate(45deg)}
 #team{position:absolute;right:14px;top:66px;text-align:right;font-weight:600;font-size:16px;text-shadow:0 1px 4px #000}
 #topb{position:fixed;right:12px;top:10px;z-index:7;min-height:44px;padding:4px 14px;font-size:17px}
 #mini{position:fixed;inset:0;z-index:12;display:grid;place-items:center;align-content:center;gap:6px;background:#0006;touch-action:none}
@@ -94,7 +98,7 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 <div id="hud" hidden>
   <div id="vig"></div><div id="slit" hidden></div><div id="red"></div><div id="marks"></div>
   <div id="tasks"></div><div id="bars"><div><i id="bat"></i></div><div><i id="sta"></i></div></div>
-  <div id="team"></div><div id="dot"></div><div id="ask" hidden></div><div id="sucher" hidden><i></i><i></i><i></i><i></i></div><div id="msg"></div><canvas id="plan" width="930" height="690" hidden></canvas>
+  <div id="team"></div><div id="dot"></div><div id="ask" hidden></div><div id="sucher" hidden><i></i><i></i><i></i><i></i></div><div id="msg"></div><canvas id="probe" width="220" height="220" hidden></canvas><canvas id="plan" width="930" height="690" hidden></canvas>
 </div>
 <div id="touch" hidden><div id="stick" hidden><i></i></div>
   <button id="tE" style="right:22px;bottom:104px;width:88px;height:88px">Aktion</button><button id="tQ" style="right:122px;bottom:98px">Kraft</button>
@@ -108,14 +112,17 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 
 <section class="scr" id="menu"><h1>Rummelgrab</h1><p>Nachtschicht im Winterlager der Kirmes und im Gasthaus nebenan. Mach deine Arbeit, öffne das Tor, bleib am Leben.</p>
   <span class="push"></span><button class="b" id="play">Schicht 1 beginnen</button><div class="row" id="nights"></div>
-  <div class="row"><button class="b" id="mpb">Mit Freunden spielen</button><button class="b q" id="edb">Charakter anpassen</button></div><div class="row"><button class="b q" id="figb">Figuren</button><button class="b q" id="helpb">Steuerung</button><button class="b q" id="optb">Optionen</button><button class="b q" id="quitb">Beenden</button></div></section>
+  <div class="row"><button class="b" id="mpb">Mit Freunden spielen</button></div><div class="row"><button class="b q" id="talb">Talente</button><button class="b q" id="edb">Charakter anpassen</button></div><div class="row"><button class="b q" id="figb">Figuren</button><button class="b q" id="helpb">Steuerung</button><button class="b q" id="optb">Optionen</button><button class="b q" id="quitb">Beenden</button></div></section>
 
 <section class="scr" id="figs" hidden><h2 id="fn"></h2><p id="fd"></p><span class="push"></span><div class="row"><button class="b q" id="fp">Vorige</button><button class="b q" id="fx">Nächste</button><button class="b q" id="fs">Erschrecken</button></div><button class="b" data-menu>Zurück</button></section>
 
 <section class="scr" id="edit" hidden><h2>Dein Charakter</h2><span class="push"></span>
   <div class="zeile"><span>Rolle</span><div class="wahl"><button class="b q" id="rl" aria-label="Vorige">‹</button><span id="rn"></span><button class="b q" id="rr" aria-label="Nächste">›</button></div></div>
   <div class="row" id="reiter"></div><div id="eform"></div>
-  <div class="row"><button class="b q" id="ezuf">Zufall</button><button class="b q" id="eweg">Zurücksetzen</button></div><button class="b" id="eok">Fertig</button></section>
+    <div class="row"><button class="b q" id="ezuf">Zufall</button><button class="b q" id="eweg">Zurücksetzen</button></div><div id="efuss"><div id="ekauf"></div><button class="b" id="eok">Fertig</button></div></section>
+
+<section class="scr full wide" id="tal" hidden><h2>Talente</h2><div id="tkopf"><b id="trang"></b><span class="dr"><i id="tbalk"></i></span><span id="tlose"></span></div>
+  <div class="row" id="tseite"></div><p id="tplatz"></p><div class="pick" id="tliste"></div><button class="b" id="tzur">Zurück</button></section>
 
 <section class="scr full" id="help" hidden><h2>Steuerung</h2>
   <p><b>PC:</b> WASD laufen, Umschalt rennen, C ducken, Maus schauen, E Aktion, F Lampe ziehen oder weglegen, Tab oder M Plan, Esc Pause. Als Maschine: Klick greift an, Q Kraft.</p>
@@ -125,6 +132,9 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
   <p>Rennen, Kurbeln und Fehler machen Lärm. In Spinden findet dich kaum jemand, außer er sieht dich hineingehen.</p>
   <p><b>Büro und Strom:</b> Das Büro hat zwei Rolltore mit Hebel innen. Geschlossene Tore verlieren Druck, bei Stromausfall gehen sie auf. Strom holst du im Keller zurück: erst Generator, dann Hauptsicherung.</p>
   <p><b>Schreibtisch:</b> Setz dich mit E. 1 bis 8 oder A und D wechseln die Kamera, Leertaste schaltet sie aus, Q und R schließen die Tore, E steht auf. Stelz bleibt auch stehen, wenn du ihn durch eine Kamera ansiehst.</p>
+  <p><b>Reparieren:</b> E halten (Handy: Aktion antippen). Kommt der Kreis, drück die Leertaste oder klick, wenn der Zeiger im Feld steht (Handy: Aktion). Daneben knallt es, und alle Maschinen hören es. Zu zweit geht es schneller.</p>
+  <p><b>Spuren:</b> Wer rennt, hinterlässt Fußabdrücke, Verletzte tropfen. Maschinen sehen beides leuchten.</p>
+  <p><b>Lose und Talente:</b> Jede Runde bringt Lose. Damit holst du dir Talente und Kleidung. Zwei Talente nimmst du mit, für Überlebende und Maschinen getrennt.</p>
   <p><b>Am Boden:</b> Freunde können dir aufhelfen. Nach kurzer Zeit kommt etwas und schleppt dich in den Keller. Nur Licht oder ein Kamerablitz vertreibt es.</p><button class="b" data-menu>Zurück</button></section>
 
 <section class="scr full" id="opt" hidden><h2>Optionen</h2><label class="o">Lautstärke<input type="range" id="oV" min="0" max="1" step=".05"></label><label class="o">Empfindlichkeit<input type="range" id="oS" min=".3" max="2.5" step=".1"></label><label class="o">Helligkeit<input type="range" id="oB" min=".7" max="2" step=".05"></label>
@@ -132,16 +142,16 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 
 <section class="scr full wide" id="mp" hidden><h2>Mit Freunden spielen</h2>
   <div id="mpin" class="row" style="flex-direction:column"><label>Dein Name<input type="text" id="nm" maxlength="14" autocomplete="off"></label><button class="b" id="mk">Raum erstellen</button><label>Raum-Code<input type="text" id="cd" maxlength="4" autocomplete="off" autocapitalize="characters"></label><button class="b" id="jn">Beitreten</button><p id="mpm"></p></div>
-  <div id="lob" hidden><p style="font-size:24px">Raum-Code: <b id="code" style="color:var(--brass);font-size:34px"></b></p><div class="row"><button class="b q" id="inv">Freunde einladen</button><button class="b q" id="edl">Charakter anpassen</button></div><div id="plist"></div>
+  <div id="lob" hidden><p style="font-size:24px">Raum-Code: <b id="code" style="color:var(--brass);font-size:34px"></b></p><div class="row"><button class="b q" id="inv">Freunde einladen</button><button class="b q" id="tall">Talente wählen</button><button class="b q" id="edl">Charakter anpassen</button></div><div id="plist"></div>
    <div class="row" style="margin-top:14px"><button class="b q" id="bots"></button><button class="b" id="rdy">Bereit</button><button class="b" id="go">Runde starten</button></div><p id="lm" style="margin-top:8px"></p>
    <p style="margin:12px 0 6px">Überlebende</p><div class="pick" id="ps"></div><p style="margin:12px 0 6px">Maschinen</p><div class="pick" id="pm"></div></div>
   <button class="b q" id="mpx">Zurück ins Menü</button></section>
 
 <section class="scr" id="pause" hidden><h2>Pause</h2><button class="b" id="pc">Weiter</button><button class="b q" id="po">Optionen</button><button class="b q" id="pq">Aufgeben</button></section>
-<section class="scr full" id="end" hidden><h2 id="eh"></h2><p id="ep"></p><button class="b" id="e1"></button><button class="b q" id="e2">Hauptmenü</button></section>
+<section class="scr full" id="end" hidden><h2 id="eh"></h2><p id="ep"></p><div id="epkt"></div><button class="b" id="e1"></button><button class="b q" id="e3">Talente</button><button class="b q" id="e2">Hauptmenü</button></section>
 
 <script src="lib/three.min.js"></script><script src="lib/peerjs.min.js"></script><script src="netz.js"></script>
-<script src="figuren.js"></script><script src="map.js"></script><script src="klang.js"></script><script src="aufgaben.js"></script><script src="gasthaus.js"></script><script src="welt.js"></script><script src="wesen.js"></script><script src="spiel.js"></script>
+<script src="figuren.js"></script><script src="map.js"></script><script src="klang.js"></script><script src="aufgaben.js"></script><script src="gasthaus.js"></script><script src="welt.js"></script><script src="reparatur.js"></script><script src="wesen.js"></script><script src="spiel.js"></script>
 <script src="../erfolge.js"></script>
 </body>
 </html>

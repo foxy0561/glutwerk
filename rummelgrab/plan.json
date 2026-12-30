@@ -182,6 +182,22 @@
     "Mitspieler heben beim Ziehen noch nicht den Arm zum Griff",
     "aufgaben.js G ist nur noch Rest und wird nicht mehr geöffnet"
    ]
+  },
+  {
+   "datum": "2026-12-30",
+   "figur": "Alle: Talente, Spuren, Reparieren, Lose",
+   "aenderung": [
+    "Vier Reparatur-Aufgaben P Q R S mit Reaktionstest (nur dort, die alten Minispiele bleiben ohne). Fortschritt W.rep beim Host, zu zweit schneller, Fehlversuch kostet 8 % und lärmt",
+    "Fußspuren beim Rennen und Tropfen von Verletzten (SPUR), Maschinen sehen sie leuchten, Hauer-Bot folgt ihnen ab Schicht 2 (spurHost)",
+    "10 Talente für Überlebende, 8 für Maschinen, je 2 tragbar, gelten in p.pk",
+    "Lose nach jeder Runde (PKT), Rang, Kaufkleidung mit Anprobe im Editor"
+   ],
+   "test": "4 Schichten, 3 Browser online, PC/Handy hoch/quer, Englisch: keine Fehler",
+   "offen": [
+    "Preise und Stärke der Talente nach echten Runden abstimmen",
+    "Bot-Maschinen tragen noch keine Talente",
+    "Foxys nächste Wünsche aus dem DBD-Gespräch: umwerfbare Regale und Fenster, Rettung aus dem Kostüm (3 Phasen)"
+   ]
   }
  ],
  "ideen": [

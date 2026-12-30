@@ -74,7 +74,7 @@ const FREE = [], SPOTS = {}, LOCKERS = [], GATE = { x: 26, z: (ROWS - 1) * 2 + 1
 const front = (c, r) => { for (const [a, b] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) if (ch(c + a, r + b) === '.' && ch(c - a, r - b) === '#') return [a, b]; for (const [a, b] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) if (ch(c + a, r + b) === '.') return [a, b]; return [0, 1]; };
 MAP.forEach((row, r) => [...row].forEach((k, c) => {
   if (k === '.') FREE.push([c, r]);
-  if ('ABCDEFHIJMNO'.includes(k)) { const [a, b] = front(c, r); SPOTS[k] = { x: cen(c), z: cen(r), a, b, ry: Math.atan2(a, b) }; }
+  if ('ABCDEFHIJMNOPQRS'.includes(k)) { const [a, b] = front(c, r); SPOTS[k] = { x: cen(c), z: cen(r), a, b, ry: Math.atan2(a, b) }; }
   if (k === 'L') { const [a, b] = front(c, r); LOCKERS.push({ x: cen(c), z: cen(r), a, b, ry: Math.atan2(a, b) }); }
 }));
 const START = [cen(12), cen(19)], SPAWN = { hauer: [cen(12), cen(2)], stelz: [cen(43), cen(9)], motte: [cen(50), cen(15)], pfennig: [cen(39), cen(2)] };

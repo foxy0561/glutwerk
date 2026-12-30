@@ -307,9 +307,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-30T12:15:59+01:00",
-   "n14": 57,
+   "last": "2026-12-30T13:58:58+01:00",
+   "n14": 58,
    "items": [
+    {
+     "d": "2026-12-30",
+     "t": "Neues Laden-Ereignis „Schulklasse“ – eine Lehrerin kommt mit sechs Kindern und zahlt am Ende alles auf einmal; Laden-Menüs auf dem Handy besser lesbar",
+     "en": "Moonlight Theater: New shop event \"School trip\" – a teacher brings six kids and pays for everyone at the end; shop menus easier to read on phones"
+    },
     {
      "d": "2026-12-30",
      "t": "Im Speisesaal und in der Werkstatt fällt die Lampe manchmal kurz aus – dann leuchten nur noch die Augen und spiegeln sich in Tellern und Werkzeug",
@@ -364,11 +369,6 @@
      "d": "2026-12-27",
      "t": "Jede Kamera klingt jetzt anders – summende Röhren, die beim Flackern verstummen, knarrende Dielen, Blasen im Teich – und Schritte kommen von links oder rechts",
      "en": "Moonlight Theater: Every camera now sounds different – humming tubes that cut out when they flicker, creaking floorboards, bubbles in the pond – and footsteps come from the left or right"
-    },
-    {
-     "d": "2026-12-27",
-     "t": "Im eigenen Laden fliegt Trinkgeld jetzt in ein Glas auf der Theke, und nach jedem Tag hängt ein Bewertungs-Zettel mit Sternen an der Wand; Optionen auf dem Handy leichter bedienbar",
-     "en": "Moonlight Theater: In your own place tips now fly into a jar on the counter, and after each day a review note with stars is pinned to the wall; options easier to use on phones"
     }
    ]
   },
@@ -512,5 +512,5 @@
    ]
   }
  },
- "stand": "2026-12-30T12:39+00:00"
+ "stand": "2026-12-30T12:59+00:00"
 }

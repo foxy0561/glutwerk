@@ -71,6 +71,12 @@ export async function abgleich(): Promise<void> {
   const s = await W.GlutwerkLogin.sync({ anwenden: true }); zeigGlut();
   if (s?.angewendet?.length) window.dispatchEvent(new Event("glutwerk-abgeglichen"));
 }
+/** Vor dem Spielstart den neuesten Stand holen (vom Handy, aus dem Browser). Ohne Netz höchstens 4 Sekunden warten. */
+export async function vorSpielstart(): Promise<void> {
+  if (!angemeldet()) return;
+  let fertig = false; const p = abgleich().catch(() => {}).then(() => { fertig = true; }), t0 = Date.now();
+  while (!fertig && (Date.now() - t0 < 4000 || W.__gwLoginFrage)) await Promise.race([p, new Promise(r => setTimeout(r, 150))]);
+}
 export async function onlineZahlen(): Promise<Record<string, number>> {
   try { const a = await rpc("glutwerk_online_counts", {}); if (!a.ok) return {}; const o: Record<string, number> = {}; for (const z of (await a.json()) || []) o[String(z.game)] = Number(z.players) || 0; return o; } catch { return {}; }
 }

@@ -100,16 +100,17 @@ function phasenText(a: Auftrag): string {
 async function starten(id: string, raum?: string): Promise<void> {
   const s = spiel(id); if (!s) return;
   if (laeuft) { melde(L(`${laeuft.titel} läuft noch.`, `${laeuft.titel} is still running.`), true); return; }
-  if (auftrag(id)) return;
+  if (auftrag(id) || startet) return;
   try {
     const r = liste.regeln;
+    if (!istExe(id)) { startet = id; zeichne(); await konto.vorSpielstart(); }
     await ruf("spielen", { id, titel: s.titel, raum: raum || null, glut: { proMinute: s.art === "karten" ? 0 : r.perMinute, amTag: r.minuteCap } });
     if (istExe(id) && prog[id]?.installiert?.installer) { melde(L("Die Einrichtung wurde gestartet.", "Setup has been started.")); return; }
     laeuft = { id, titel: s.titel, seit: Date.now() / 1000 };
     konto.gestartet(s, spiele, r, (n, t) => meldeGlut(n, t));
-  } catch (e) { melde(String(e), true); }
-  zeichne();
+  } catch (e) { melde(String(e), true); } finally { startet = ""; zeichne(); }
 }
+let startet = "";
 function haupt(id: string): void {
   if (auftrag(id)) { gehe("laden"); return; }
   if (laeuft?.id === id) { void ruf("spiel_beenden"); return; }
@@ -142,6 +143,7 @@ function hauptknopf(s: Spiel, gross = true): string {
   if (a) return `<button ${kl} lauf" ${d} data-lauf="${esc(s.id)}" style="--p:${anteil(a)}"><span>${a.art === "reparieren" ? L("Wird geprüft", "Checking") : a.art === "update" ? L("Update lädt", "Updating") : L("Lädt", "Downloading")} <span class="pz">${Math.round(anteil(a) * 100)} %</span></span></button>`;
   if (laeuft?.id === s.id) return `<button ${kl} aus" ${d}>${icon("x")}<span>${L("Beenden", "Close game")}</span></button>`;
   if (!da(s.id)) return `<button ${kl}" ${d}${!online ? " aria-disabled=true" : ""}>${icon("laden")}<span>${L("Installieren", "Install")}</span>${ladeGroesse(s.id) ? `<small>${bytes(ladeGroesse(s.id))}</small>` : ""}</button>`;
+  if (startet === s.id) return `<button ${kl}" ${d} aria-disabled="true">${icon("neu")}<span>${L("Startet", "Starting")}</span></button>`;
   return `<button ${kl}" ${d}${laeuft ? " aria-disabled=true" : ""}>${icon("spiel")}<span>${prog[s.id]?.installiert?.installer ? L("Einrichtung starten", "Run setup") : L("Spielen", "Play")}</span></button>`;
 }
 const updateknopf = (s: Spiel): string => (hatUpdate(s.id) && !auftrag(s.id) ? `<button type="button" class="knopf" data-tu="update" data-id="${esc(s.id)}" data-fokus="update">${icon("neu")}<span>Update</span>${ladeGroesse(s.id) ? `<small>${bytes(ladeGroesse(s.id))}</small>` : ""}</button>` : "");
@@ -366,6 +368,9 @@ async function los(): Promise<void> {
   const zahlen = () => { if (!document.hidden) void konto.onlineZahlen().then(z => { if (JSON.stringify(z) !== JSON.stringify(spielen)) { spielen = z; if (ansicht === "start" || ansicht === "spiel") zeichne(); } }); };
   zahlen(); setInterval(zahlen, 60000);
   setInterval(() => { if (!laeuft) void pruefen(false).then(() => { autoUpdates(); if (!document.activeElement?.matches("input,select")) zeichne(); }); }, 30 * 60000);
+  /* Zurück im Launcher (z. B. vom Browser): gleich nachsehen, ob es woanders weiterging */
+  let geholt = Date.now();
+  addEventListener("focus", () => { if (!laeuft && !startet && Date.now() - geholt > 10000) { geholt = Date.now(); void konto.abgleich().catch(() => {}); } });
   addEventListener("storage", e => { if (e.key === "glutwerk-glut") konto.zeigGlut(); });
   sessionStorage.removeItem("gw-repariert");
   addEventListener("glutwerk-tags", () => { spiele = sichtbar(liste.spiele); zeichne(); });

@@ -302,9 +302,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-30T10:44:26+01:00",
-   "n14": 57,
+   "last": "2026-12-30T12:15:59+01:00",
+   "n14": 58,
    "items": [
+    {
+     "d": "2026-12-30",
+     "t": "Im Speisesaal und in der Werkstatt fällt die Lampe manchmal kurz aus – dann leuchten nur noch die Augen und spiegeln sich in Tellern und Werkzeug",
+     "en": "Moonlight Theater: In the Dining Hall and the Workshop the lamp sometimes cuts out – then only the eyes glow, reflected in plates and tools"
+    },
     {
      "d": "2026-12-30",
      "t": "Nach dem Ende hängt im Ostflur eine neue Kinderzeichnung, an Silvester hört man nachts Böller",
@@ -359,11 +364,6 @@
      "d": "2026-12-27",
      "t": "Im eigenen Laden fliegt Trinkgeld jetzt in ein Glas auf der Theke, und nach jedem Tag hängt ein Bewertungs-Zettel mit Sternen an der Wand; Optionen auf dem Handy leichter bedienbar",
      "en": "Moonlight Theater: In your own place tips now fly into a jar on the counter, and after each day a review note with stars is pinned to the wall; options easier to use on phones"
-    },
-    {
-     "d": "2026-12-27",
-     "t": "Vor jeder Nacht taucht jetzt das Büro aus dem Dunkel auf – die Uhr springt auf Mitternacht, der Bildschirm fährt hoch und die Lampe flackert an",
-     "en": "Moonlight Theater: Before each night the office now emerges from the dark – the clock jumps to midnight, the monitor boots up and the lamp flickers on"
     }
    ]
   },
@@ -507,5 +507,5 @@
    ]
   }
  },
- "stand": "2026-12-30T11:07+00:00"
+ "stand": "2026-12-30T11:16+00:00"
 }

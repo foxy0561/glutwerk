@@ -1,5 +1,18 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-30 – Schwerpunkt A (Letzter Dreh auf dem Handy, Kammerwerk-Check)
+- Keine Codeänderung nötig. Letzter Dreh (390 und 1366 px, DE und EN): Titel, Menü, Einstieg „Aufwachen“ durchgeklickt, kein Seitenüberlauf, keine Skriptfehler, `__gwMiss` leer. Kammerwerk bindet `lang.js`, `uebersetzer.js` und `en.js` bereits ein (die Idee „lang.js einbinden“ war veraltet und ist erledigt).
+- Offen: Letzter Dreh nur bis zum Anfang der Geschichte gespielt, Slot-Maschine und Tod nicht durchgespielt.
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Letzter Dreh: Spielphase (Drehen, Einsatz, Tod) auf dem Handy testen (A).
+2. Klarwasser oder Mondschein: `__gwMiss` im Spiel durchklicken (A).
+3. Foxys Welt: Tabs (Magie, Reiche, Völker …) auf dem Handy durchklicken (A).
+4. Shop: Fokus nach dem Neuzeichnen auf dem bedienten Knopf halten (B).
+
 ## 2026-12-29 – Schwerpunkt B (Shop-Fenster: Tastatur und Fokus)
 - `shop.js`: Tab bleibt im Shop-Fenster (Umschalt+Tab ebenso), Fokus springt beim Öffnen auf „Schließen“ und kehrt beim Schließen zum 🛍️-Knopf zurück, Fenster hat einen Namen für Screenreader, sichtbarer Fokusrahmen.
 - Getestet im Karten-Tab auf 1366 und 390 px (Supabase/Fonts gesperrt): 30× Tab bleibt im Fenster, Escape schließt, Fokus zurück, keine Skriptfehler.

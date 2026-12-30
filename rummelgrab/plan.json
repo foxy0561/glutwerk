@@ -164,7 +164,7 @@
    "figur": "Steuerung (von Foxy gemeldet)",
    "aenderung": [
     "Behoben: Blickrichtung sprang beim Laufen. mausEcht() hält einzelne Sprünge der Maus zurück (Browserfehler bei eingefangener Maus), lock() fragt rohe Mausdaten ab (unadjustedMovement). Nach einem Schreckmoment dreht sich der Blick absichtlich NICHT zurück (Foxys Wunsch)",
-    "vorladen(): Figuren und Shader schon beim Rundenstart, weniger Ruckler"
+    "Ursache der Hänger: Texturen und Formen wurden erst beim ersten Hinsehen auf die Grafikkarte geladen (bis 424 ms). vorladen() zeichnet beim Rundenstart einmal alles, auch die mitspielenden Figuren. Neue Modelle und Texturen deshalb vor dem Rundenstart anlegen, nicht mitten im Spiel. Mausbewegung, die sich während eines Hängers staut, wird verworfen (MF.lag)"
    ],
    "test": "Mausfolgen (normal, Sprünge, schnelle Drehungen), zwei Schichten ohne Maus: 0 Sprünge, Mehrspieler: keine Fehler",
    "offen": [

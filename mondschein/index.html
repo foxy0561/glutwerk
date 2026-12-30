@@ -4106,7 +4106,7 @@ const LADMIN=[{t:'+1000 €',f:()=>{save.laden.geld+=1000;}},{t:'Ruf +1',f:()=>{
   {t:'🌙 Nacht',f:()=>{if(!lFigAktiv().length){lMsg('Keine Figur auf der Bühne.');return;}save.laden.nachtOffen={e:L.einnahmen||0};L.mode='nstart';L.nT=1;}},
   {t:'⏩ 6 Uhr',f:()=>{if(L.mode==='nacht')L.nt=NACHT_DAUER-0.5;}},
   {t:'🎲 Ereignis',f:()=>{if(L.mode!=='tag'||L.t>=TAG_DAUER-8){lMsg('Erst den Laden öffnen.');return;}const i=(LEREIG.findIndex(e=>L.ev&&e.id===L.ev.id)+1)%LEREIG.length;
-    L.dunkel=0;L.party=null;L.krit=null;L.ev={id:LEREIG[i].id,at:0,los:false};}},
+    L.dunkel=0;L.party=null;L.krit=null;L.klasse=null;L.ev={id:LEREIG[i].id,at:0,los:false};}},
   {t:'🏆 Ziel',f:()=>{const o=lWoche(),i=(LWOCHE.findIndex(c=>c.id===o.id)+1)%LWOCHE.length;save.laden.woche=lWocheNeu(o.w,LWOCHE[i]);lMsg('🏆 '+LWOCHE[i].n);}}];
 const lAdminRect=i=>({x:40+i*84,y:672,w:80,h:34});
 function drawLadenAdmin(){if(!LTEST)return;X=ctx;
@@ -4270,7 +4270,7 @@ function lStartTag(){const st=lStats();
   if(!st.theke){lMsg('Du brauchst zuerst eine Theke.');return;}
   if(!st.plaetze){lMsg('Stell mindestens einen Tisch auf.');return;}
   if(!lErreichbar().length){lMsg('Kein Tisch ist vom Eingang aus erreichbar.');SFX.dead();return;}
-  const ge=lGericht();Object.assign(L,{gericht:ge,gN:0,gTip:0,wocheHeute:false,wocheT:0,wocheB:null,undo:[],mode:'tag',t:0,guests:[],koch:[],fertig:[],carry:null,spawn:1.5,einnahmen:0,served:0,lost:0,muenzT:0,sel:-1,showT:SHOW_ABSTAND*0.6,show:0,shows:0,lohn:0,kel:null,ev:lEvWahl(),evBan:0,dunkel:0,dSelbst:false,party:null,krit:null,trink:0,trinkS:0,tFlug:[],moodS:0,renner:{},zettelNeu:false,glasT:0});
+  const ge=lGericht();Object.assign(L,{gericht:ge,gN:0,gTip:0,wocheHeute:false,wocheT:0,wocheB:null,undo:[],mode:'tag',t:0,guests:[],koch:[],fertig:[],carry:null,spawn:1.5,einnahmen:0,served:0,lost:0,muenzT:0,sel:-1,showT:SHOW_ABSTAND*0.6,show:0,shows:0,lohn:0,kel:null,ev:lEvWahl(),evBan:0,dunkel:0,dSelbst:false,party:null,krit:null,klasse:null,trink:0,trinkS:0,tFlug:[],moodS:0,renner:{},zettelNeu:false,glasT:0});
   if(lHat('kellner')){const h=lKelHeim();L.kel={x:h.x,y:h.y,path:[],pi:0,job:null,tray:[],t:0,pause:0,served:0};}
   SFX.chime&&tone(880,0.4,{gain:0.08});}
 // ---- Kellner (A7) ----
@@ -4352,16 +4352,33 @@ function lSpawnGuest(opt){const taken=new Set(L.guests.map(g=>g.seat.key)),grid=
 // 🎂 Geburtstag: 4 Kinder mit Partyhut kommen fast gleichzeitig, jedes gibt +5 € Trinkgeld.
 // ⚡ Stromausfall: Licht aus, die Küche steht still, bis man den Sicherungskasten (rechte Wand) antippt (sonst 10 s).
 // 🧐 Kritiker: ungeduldiger Gast mit Zylinder. Zufrieden bedient = ★★★★★ (Ruf +0,5), sonst ★★★, verärgert = ★ (Ruf −0,3).
-const LEREIG=[{id:'party',e:'🎂',n:'Geburtstag!'},{id:'strom',e:'⚡',n:'Stromausfall!'},{id:'kritik',e:'🧐',n:'Ein Kritiker!'}];
+// 🎒 Schulklasse (A17): eine Lehrerin und 6 Kinder kommen nacheinander. Die Kinder zahlen nicht einzeln – die Lehrerin zahlt
+// alles gesammelt, wenn die ganze Klasse fertig ist (große Münzwolke). Ohne Verärgerte gibt es +25 % obendrauf. Braucht 6 Plätze.
+const LEREIG=[{id:'party',e:'🎂',n:'Geburtstag!'},{id:'strom',e:'⚡',n:'Stromausfall!'},{id:'kritik',e:'🧐',n:'Ein Kritiker!'},{id:'klasse',e:'🎒',n:'Schulklasse!'}];
+const KLASSE_N=6,KLASSE_BONUS=0.25;
 const LEV=Object.fromEntries(LEREIG.map(e=>[e.id,e]));
 const LKRIT_RUF={5:0.5,3:0,1:-0.3};
 function lEvWahl(){const l=save.laden;if((l.tag||1)<3||Math.random()>0.5)return null;
-  const ids=LEREIG.map(e=>e.id).filter(id=>id!==l.evLetzt),id=ids[Math.floor(Math.random()*ids.length)];
+  const ids=LEREIG.map(e=>e.id).filter(id=>id!==l.evLetzt&&(id!=='klasse'||lSeats().length>=KLASSE_N)),id=ids[Math.floor(Math.random()*ids.length)];
   return{id,at:rnd(TAG_DAUER*0.2,TAG_DAUER*0.55),los:false};}
 function lEvStart(){const e=L.ev;e.los=true;L.evBan=2.6;
   if(e.id==='party'){L.party={q:4,n:0,ok:0,weg:0,t:0};[784,988,1175,1568].forEach((f,i)=>tone(f,0.16,{gain:0.06,when:i*0.12}));}
   if(e.id==='strom'){L.dunkel=10;L.dSelbst=false;SFX.powerdown();}
-  if(e.id==='kritik'){L.krit={q:1,sterne:0};tone(392,0.25,{gain:0.06});tone(330,0.35,{gain:0.06,when:0.2});}}
+  if(e.id==='kritik'){L.krit={q:1,sterne:0};tone(392,0.25,{gain:0.06});tone(330,0.35,{gain:0.06,when:0.2});}
+  if(e.id==='klasse'){L.klasse={q:KLASSE_N+1,n:0,ok:0,weg:0,t:0,kasse:0};for(let i=0;i<6;i++)tone(i%2?880:1175,0.09,{type:'square',gain:0.04,when:i*0.09});}}
+// Schulklasse: Lehrerin zahlt alles auf einmal (spaet = Ladenschluss, dann ohne Bonus)
+function lKlasseZahlen(spaet){const k=L.klasse;if(!k||k.bezahlt||!k.n)return;k.bezahlt=true;
+  const bonus=!spaet&&!k.weg&&k.ok>=KLASSE_N+1?Math.round(k.kasse*KLASSE_BONUS):0,sum=k.kasse+bonus;k.sum=sum;k.bonus=bonus;
+  if(sum>0){L.einnahmen+=sum;save.laden.geld+=sum;}
+  const lg=L.guests.find(g=>g.lehrer);k.wolke={t:0,x:lg?lg.x:lPx(lTx()),y:lg?lg.y-30:lPy(LG.r)-50,m:[]};
+  for(let i=0;i<Math.min(40,8+Math.round(sum/6));i++)k.wolke.m.push({a:Math.random()*7,v:rnd(60,190),d:rnd(0,0.35),r:rnd(5,8)});
+  [784,988,1175,1568,1175,1568,2093].forEach((f,i)=>tone(f,0.12,{type:'square',gain:0.04,when:i*0.07}));
+  if(bonus)(window.glutwerkErfolg||function(){})('mt-laden-klasse');}
+// Münzwolke über der Lehrerin (in Welt-Koordinaten gezeichnet)
+function lDrawKlasseWolke(){const k=L.klasse;if(!k||!k.wolke)return;const w=k.wolke;if(w.t>2.4)return;X=ctx;
+  for(const m of w.m){const t=w.t-m.d;if(t<0)continue;const a=Math.max(0,1-t/1.6),px=w.x+Math.cos(m.a)*m.v*Math.min(t,0.6),py=w.y+Math.sin(m.a)*m.v*0.6*Math.min(t,0.6)+t*t*60;
+    if(a<=0)continue;ctx.globalAlpha=a;ctx.fillStyle='#e3b341';ctx.beginPath();ctx.ellipse(px,py,m.r*Math.abs(Math.cos(t*9+m.a))+1,m.r,0,0,7);ctx.fill();ctx.fillStyle='#fff3b0';ctx.fillRect(px-1,py-m.r*0.5,2,m.r*0.6);}
+  ctx.globalAlpha=Math.min(1,(2.4-w.t)*2);txt('🎒 +'+k.sum+' €',w.x,w.y-40-w.t*14,k.bonus?26:22,k.bonus?'#ffd040':'#7f7','center');ctx.globalAlpha=1;}
 function lStromAn(selbst){if(!(L.dunkel>0))return;L.dunkel=0;L.dSelbst=!!selbst;SFX.click();tone(660,0.08,{type:'square',gain:0.05});tone(1320,0.12,{gain:0.05,when:0.08});}
 // Sicherungskasten: oben an der rechten Wand (Welt-Koordinaten)
 const lSich=()=>({x:lPx(LG.c)+7,y:LG.y+52});
@@ -4371,6 +4388,10 @@ function lEvUpdate(dt){const e=L.ev;if(!e)return;L.evBan=Math.max(0,(L.evBan||0)
   if(p&&p.q>0){p.t-=dt;if(p.t<=0){if(L.t>=TAG_DAUER)p.q=0;else{const g=lSpawnGuest({party:true,kind:true});p.t=g?0.7:1;if(g){p.q--;p.n++;}}}}
   if(p&&!p.fertig&&p.q===0&&p.n>=3&&p.ok+p.weg>=p.n){p.fertig=true;
     if(!p.weg){[523,659,784,1046,1318].forEach((f,i)=>tone(f,0.18,{gain:0.06,when:i*0.1}));(window.glutwerkErfolg||function(){})('mt-laden-party');}}
+  const kl=L.klasse;
+  if(kl){if(kl.wolke)kl.wolke.t+=dt;
+    if(kl.q>0){kl.t-=dt;if(kl.t<=0){if(L.t>=TAG_DAUER)kl.q=0;else{const erst=!kl.n,g=lSpawnGuest(erst?{klasse:true,lehrer:true,kind:false,col:'#5a6e8a'}:{klasse:true,kind:true});kl.t=g?(erst?1.1:0.6):1;if(g){kl.q--;kl.n++;}}}}
+    if(!kl.bezahlt&&kl.q===0&&kl.n&&kl.ok+kl.weg>=kl.n)lKlasseZahlen(false);}
   const k=L.krit;
   if(k&&k.q>0){k.t=(k.t||0)-dt;if(k.t<=0){if(L.t>=TAG_DAUER)k.q=0;else if(lSpawnGuest({krit:true,kind:false}))k.q=0;else k.t=1;}}
   if(L.dunkel>0){L.dunkel-=dt;if(L.dunkel<=0){L.dunkel=0.001;lStromAn(false);}}}
@@ -4387,6 +4408,7 @@ function lLeave(g,angry){g.state='geht';g.angry=angry;
   if(L.kel){const i=L.kel.tray.indexOf(g);if(i>=0)L.kel.tray.splice(i,1);if(L.kel.job&&L.kel.job.g===g)L.kel.job=null;}g.kelZiel=false;
   if(angry){L.lost++;tone(220,0.3,{type:'square',gain:0.05,slide:150});
     if(g.party&&L.party)L.party.weg++;
+    if(g.klasse&&L.klasse)L.klasse.weg++;
     if(g.krit&&L.krit){L.krit.sterne=1;g.sterne=1;g.sternT=2.6;}}}
 function updateLaden(dt){
   if(!L)return;L.msgT=Math.max(0,L.msgT-dt);if(L.fotoT>0)L.fotoT=Math.max(0,L.fotoT-dt);if(L.wocheT>0)L.wocheT=Math.max(0,L.wocheT-dt);
@@ -4417,12 +4439,14 @@ function updateLaden(dt){
         if(tagG){L.gN++;L.gTip+=tip;g.payG=true;tone(2637,0.18,{gain:0.04,when:0.16});if(L.gN===8)(window.glutwerkErfolg||function(){})('mt-laden-gericht');}
         if(g.party&&L.party)L.party.ok++;
         if(g.krit&&L.krit){g.sterne=g.mood>0.5?5:3;g.sternT=2.6;L.krit.sterne=g.sterne;[659,784,988,1318].forEach((f,i)=>tone(f,0.14,{gain:0.05,when:i*0.1}));}
-        lTrinkFlug(g,bonus);L.moodS=(L.moodS||0)+g.mood;if(L.renner)L.renner[g.essen]=(L.renner[g.essen]||0)+1;L.einnahmen+=sum;save.laden.geld+=sum;L.served++;save.laden.bedient++;g.pay=sum;g.payT=1.4;lLeave(g,false);tone(1568,0.12,{type:'square',gain:0.05});tone(2093,0.15,{type:'square',gain:0.05,when:0.08});}}
+        const kla=g.klasse&&L.klasse&&!L.klasse.bezahlt;if(kla){L.klasse.ok++;L.klasse.kasse+=sum;}   // Schulklasse: kommt auf die Sammelrechnung
+        if(!kla)lTrinkFlug(g,bonus);L.moodS=(L.moodS||0)+g.mood;if(L.renner)L.renner[g.essen]=(L.renner[g.essen]||0)+1;if(!kla){L.einnahmen+=sum;save.laden.geld+=sum;}L.served++;save.laden.bedient++;g.pay=sum;g.payT=1.4;g.payK=kla;lLeave(g,false);tone(1568,0.12,{type:'square',gain:0.05});tone(2093,0.15,{type:'square',gain:0.05,when:0.08});}}
     else if(g.state==='geht'){g.sternT=(g.sternT||0)-dt;if(lFollow(g,dt))g.gone=true;}}
   L.guests=L.guests.filter(g=>!g.gone);lTrinkUpdate(dt);
   if(L.kel)lKelUpdate(L.kel,dt);
   lWocheCheck();
   if(L.t>=TAG_DAUER&&(L.guests.length===0||L.t>TAG_DAUER+25)){
+    lKlasseZahlen(true);
     const ks=L.krit?L.krit.sterne:0,d=clamp((L.served-L.lost*1.5)/8+(L.served?st.stil*0.02:0),-1,1)+(LKRIT_RUF[ks]||0);
     if(L.ev)save.laden.evLetzt=L.ev.id;if(ks===5){save.laden.kritik5=(+save.laden.kritik5||0)+1;(window.glutwerkErfolg||function(){})('mt-laden-kritik');}save.laden.ruf=clamp(Math.round((save.laden.ruf+d)*10)/10,0,5);
     L.rufDelta=d;lZettelNeu();lWocheTagEnde();L.wocheB=Object.assign({},lWoche());save.laden.tag++;lWoche();
@@ -4815,6 +4839,9 @@ function lDrawGuest(g){X=ctx;const b=g.state==='kommt'||g.state==='geht'?Math.ab
   {const hy=g.y-(g.kind?18:22)-b,hr=g.kind?8:9;
     if(g.party){const bx=g.x+20,by=g.y-26-b+Math.sin(g.t*2.2)*2;ctx.strokeStyle='rgba(240,240,240,.7)';ctx.lineWidth=1;ln(g.x+9,g.y-4-b,bx,by+9);
       ctx.fillStyle=g.col;ell(bx,by,7,9);ctx.fillStyle='rgba(255,255,255,.5)';ell(bx-2,by-3,2,3);ctx.fillStyle=g.col;poly([[g.x-6,hy-hr+3],[g.x+6,hy-hr+3],[g.x+1,hy-hr-13]]);ctx.fillStyle='#fff';ctx.fillRect(g.x-4,hy-hr-3,8,2);ctx.fillStyle='#ffd040';ell(g.x+1,hy-hr-13,3,3);}
+    if(g.klasse&&!g.lehrer){ctx.fillStyle='#d23a2a';rr(g.x-14,g.y-12-b,7,13,2);ctx.fillStyle='#ffd040';ctx.beginPath();ctx.arc(g.x,hy-hr+5,hr,Math.PI,0);ctx.fill();ctx.fillRect(g.x-1,hy-hr+3,hr+4,3);}
+    if(g.lehrer){ctx.fillStyle='#6b4a2a';ell(g.x,hy-hr-1,5,4);ctx.strokeStyle='#222';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(g.x-3.5,hy+1,2.6,0,7);ctx.moveTo(g.x+6.1,hy+1);ctx.arc(g.x+3.5,hy+1,2.6,0,7);ctx.moveTo(g.x-0.9,hy+1);ctx.lineTo(g.x+0.9,hy+1);ctx.stroke();
+      ctx.fillStyle='#e8e0cc';ctx.fillRect(g.x+9,g.y-12-b,9,12);ctx.fillStyle='#8a3a2a';ctx.fillRect(g.x+9,g.y-12-b,2,12);}
     if(g.krit){ctx.fillStyle='#111';ctx.fillRect(g.x-11,hy-hr+1,22,3);ctx.fillRect(g.x-7,hy-hr-11,14,13);ctx.fillStyle='#a33';ctx.fillRect(g.x-7,hy-hr-2,14,2);
       ctx.strokeStyle='#e3c070';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(g.x+4,hy+1,3.5,0,7);ctx.stroke();}}
 }
@@ -4822,7 +4849,8 @@ function lDrawGuest(g){X=ctx;const b=g.state==='kommt'||g.state==='geht'?Math.ab
 function lDrawGuestInfo(g){X=ctx;
   if(g.sternT>0&&g.sterne)txt('★'.repeat(g.sterne),g.x,g.y-64-(2.6-g.sternT)*10,g.sterne>=5?18:15,g.sterne>=5?'#ffd040':g.sterne===1?'#f88':'#ddd','center');
   if(g.angry){txt('😠',g.x,g.y-44,18,'#fff','center');}
-  if(g.payT>0)txt((g.payG?'★ +':'+')+g.pay+' €',g.x+(g.state==='geht'?0:g.seat.bx||0),g.y-(g.state==='ruft'||g.state==='wartet'?82:44)-(1.4-g.payT)*20,g.payG?19:16,g.payG?'#ffd040':'#7f7','center');
+  if(g.payT>0&&g.payK)txt('✔',g.x,g.y-44-(1.4-g.payT)*20,18,'#9cf','center');
+  else if(g.payT>0)txt((g.payG?'★ +':'+')+g.pay+' €',g.x+(g.state==='geht'?0:g.seat.bx||0),g.y-(g.state==='ruft'||g.state==='wartet'?82:44)-(1.4-g.payT)*20,g.payG?19:16,g.payG?'#ffd040':'#7f7','center');
   if(g.state==='ruft'||g.state==='wartet'||(L.carry===g)){
     if(L.carry===g){ctx.strokeStyle=`rgba(255,210,80,${0.55+0.45*Math.sin(T*7)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(g.x,g.y-8,25+3*Math.sin(T*7),0,7);ctx.stroke();}   // hierhin bringen
     const bx=g.x+(g.state==='geht'?0:g.seat.bx||0),by=g.y-56;ctx.fillStyle=L.carry===g?'#e3b341':'#f2ede0';rr(bx-18,by-16,36,30,8);poly([[bx-5,by+13],[bx+5,by+13],[bx-(g.seat.bx||0)*0.3,by+20]]);
@@ -4925,6 +4953,7 @@ function lDrawDunkel(){if(!(L.dunkel>0))return;X=ctx;const a=Math.min(1,(10-L.du
 function lDrawEvLeiste(){if(!L.ev||!L.ev.los)return;const e=L.ev,r={x:880,y:548,w:360,h:40};let t='',c='#bba',hi=false;
   if(e.id==='party'&&L.party){const p=L.party;t='🎂 '+p.ok+' / '+(p.n+p.q)+(p.weg?'  😠 '+p.weg:'');c=p.weg?'#f99':'#ffe0a0';hi=!p.fertig;}
   else if(e.id==='strom'){if(L.dunkel>0){t=IS_TOUCH?'⚡ Sicherung antippen!':'⚡ Sicherung anklicken!';c=Math.sin(T*8)>0?'#ffd040':'#fff';hi=true;}else t='⚡ ✔';}
+  else if(e.id==='klasse'&&L.klasse){const k=L.klasse;t=k.bezahlt?'🎒 ✔ +'+k.sum+' €':'🎒 '+k.ok+' / '+(k.n+k.q)+(k.weg?'  😠 '+k.weg:'')+'   💰 '+k.kasse+' €';c=k.weg?'#f99':'#ffe0a0';hi=!k.bezahlt;}
   else if(e.id==='kritik'&&L.krit){const s=L.krit.sterne;t=s?'🧐 '+'★'.repeat(s)+'☆'.repeat(5-s):'🧐 …';c=s>=5?'#ffe0a0':s===1?'#f99':'#bba';hi=!s;}
   if(!t)return;X.fillStyle=hi?'#3a2a14':'#1c1612';rr(r.x,r.y,r.w,r.h,8);txt(t,r.x+r.w/2,r.y+r.h/2,IS_TOUCH?19:18,c,'center');}
 // ---- Wochenziel (A12) ----
@@ -4972,6 +5001,7 @@ const lGerBericht=()=>L.gericht&&L.gN?'★ '+spE(L.gericht)+' ×'+L.gN+' +'+L.gT
 function lEvBericht(){const e=L.ev;if(!e||!e.los)return'';
   if(e.id==='party'&&L.party)return'🎂 '+L.party.ok+' / '+L.party.n+(L.party.weg?'':' 🎉');
   if(e.id==='strom')return L.dSelbst?'⚡ ✔':'⚡';
+  if(e.id==='klasse'&&L.klasse)return'🎒 '+L.klasse.ok+' / '+L.klasse.n+' +'+(L.klasse.sum||0)+' €'+(L.klasse.bonus?' 🎉':'');
   if(e.id==='kritik'&&L.krit&&L.krit.sterne)return'🧐 '+'★'.repeat(L.krit.sterne)+'☆'.repeat(5-L.krit.sterne);return'';}
 // ---- Spielautomat selbst spielen (A13) ----
 // Am geöffneten Tag: Automat antippen = Mini-Spiel „Mondfang“ (der Tag pausiert). Ein Mond schwingt hin und her,
@@ -5048,7 +5078,7 @@ function drawLaden(){
   if(L.mode==='bau'&&!FOTO&&L.held){const it=L.held,[w,h]=lDim(it);ctx.save();ctx.setLineDash([8,6]);ctx.strokeStyle='#e3b341';ctx.lineWidth=2;ctx.strokeRect(lPx(it.x)+3,lPy(it.y)+3,w*LG.s-6,h*LG.s-6);ctx.restore();}
   if(lNachtModus())drawNacht();
   for(const g of [...L.guests].sort((a,b)=>a.y-b.y))lDrawGuestInfo(g);
-  if(L.mode==='tag'){lDrawTrinkFlug();lDrawDunkel();}
+  if(L.mode==='tag'){lDrawTrinkFlug();lDrawKlasseWolke();lDrawDunkel();}
   lDrawAutoMarken();
   ctx.restore();if(FOTO)return;
   if(L.mode==='tag'&&L.evBan>0&&L.ev){const e=LEV[L.ev.id],a=Math.min(1,L.evBan*2,(2.6-L.evBan)*5),sc=0.8+0.2*Math.min(1,(2.6-L.evBan)*4);
@@ -5070,28 +5100,28 @@ function drawLaden(){
     FIGUREN.forEach((f,i)=>{const r=lFigRect(i),hat=s.figuren.includes(f.id),an=hat&&!s.figurenAus.includes(f.id),can=s.geld>=f.p&&hatB;
       X.fillStyle=inR(mx,my,r)?'#2e2418':'#1c1612';rr(r.x,r.y,r.w,r.h,8);ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();if(hat&&!an)ctx.globalAlpha=0.45;
       drawAnim(f.id,r.x+48,r.y+8+SPR[f.id].H*0.3,0.3,{shadow:false,act:inR(mx,my,r)?1:0,bright:hat||can?1:0.55});ctx.restore();ctx.save();if(hat&&!an)ctx.globalAlpha=0.45;
-      txt(f.n,r.x+96,r.y+24,20,hat||can?'#fff':'#777');
-      txt((f.spass?'Spaß +'+f.spass:'')+(f.spass&&f.stil?' · ':'')+(f.stil?'Stil +'+f.stil:''),r.x+96,r.y+52,IS_TOUCH?15:14,'#bba');ctx.restore();
-      if(!hat)txt(f.p+' €',r.x+r.w-14,r.y+r.h/2,18,can?'#e3b341':'#a55','right');
+      txt(f.n,r.x+96,r.y+24,IS_TOUCH?23:20,hat||can?'#fff':'#777');
+      txt((f.spass?'Spaß +'+f.spass:'')+(f.spass&&f.stil?' · ':'')+(f.stil?'Stil +'+f.stil:''),r.x+96,r.y+54,IS_TOUCH?19:14,'#bba');ctx.restore();
+      if(!hat)txt(f.p+' €',r.x+r.w-14,IS_TOUCH?r.y+24:r.y+r.h/2,IS_TOUCH?21:18,can?'#e3b341':'#a55','right');
       else{const px=r.x+r.w-64,py=r.y+r.h/2-10;X.fillStyle=an?'#2f6a2a':'#3a2a2a';rr(px,py,50,20,10);X.fillStyle=an?'#bfe8b0':'#887';ell(an?px+40:px+10,py+10,7,7);}});
-    if(!hatB){X.fillStyle='rgba(120,30,30,.35)';rr(880,430,360,44,8);txt('🎭 Erst eine Bühne bauen',1060,452,16,'#f0c0b0','center');}
-    {txt(`Spaß ${st.spass} · Stil ${st.stil}`,880,612,15,'#aa9');}
+    if(!hatB){X.fillStyle='rgba(120,30,30,.35)';rr(880,430,360,44,8);txt('🎭 Erst eine Bühne bauen',1060,452,IS_TOUCH?19:16,'#f0c0b0','center');}
+    {txt(`Spaß ${st.spass} · Stil ${st.stil}`,880,612,IS_TOUCH?17:15,'#aa9');}
     const ob={x:880,y:640,w:360,h:56};X.fillStyle=inR(mx,my,ob)?'#3a5a2a':'#2a4a1e';rr(ob.x,ob.y,ob.w,ob.h,8);txt('Laden öffnen ▶',ob.x+ob.w/2,ob.y+28,22,'#fff','center');}
   if(L.mode==='bau'&&L.tab==='team'){
     PERSONAL.forEach((p,i)=>{const r=lFigRect(i),hat=s.personal.includes(p.id),an=hat&&!s.personalAus.includes(p.id),can=s.geld>=p.p;
       X.fillStyle=inR(mx,my,r)?'#2e2418':'#1c1612';rr(r.x,r.y,r.w,r.h,8);ctx.save();if(hat&&!an)ctx.globalAlpha=0.45;
       const b=inR(mx,my,r)?Math.abs(Math.sin(T*8))*3:0;if(p.id==='koch')lDrawKoch(r.x+48,r.y+58,1.25,b);else lDrawKellner(r.x+44,r.y+58,1.25,b,'pizza');
-      txt(p.n,r.x+96,r.y+20,20,hat||can?'#fff':'#777');txt(p.info,r.x+96,r.y+44,IS_TOUCH?15:14,'#bba');txt('Lohn '+p.lohn+' € / Tag',r.x+96,r.y+66,IS_TOUCH?15:13,'#d9a070');ctx.restore();
-      if(!hat)txt(p.p+' €',r.x+r.w-14,r.y+r.h/2,18,can?'#e3b341':'#a55','right');
-      else{const px=r.x+r.w-64,py=r.y+r.h/2-10;X.fillStyle=an?'#2f6a2a':'#3a2a2a';rr(px,py,50,20,10);X.fillStyle=an?'#bfe8b0':'#887';ell(an?px+40:px+10,py+10,7,7);}});
-    {const lohn=lPersAktiv().reduce((a,p)=>a+p.lohn,0);if(lohn)txt('Lohn heute: '+lohn+' €',880,612,15,'#d9a070');}
+      txt(p.n,r.x+96,r.y+(IS_TOUCH?19:20),IS_TOUCH?23:20,hat||can?'#fff':'#777');txt(p.info,r.x+96,r.y+(IS_TOUCH?46:44),IS_TOUCH?18:14,'#bba');txt('Lohn '+p.lohn+' € / Tag',r.x+96,r.y+(IS_TOUCH?70:66),IS_TOUCH?18:13,'#d9a070');ctx.restore();
+      if(!hat)txt(p.p+' €',r.x+r.w-14,IS_TOUCH?r.y+20:r.y+r.h/2,IS_TOUCH?21:18,can?'#e3b341':'#a55','right');
+      else{const px=r.x+r.w-64,py=IS_TOUCH?r.y+9:r.y+r.h/2-10;X.fillStyle=an?'#2f6a2a':'#3a2a2a';rr(px,py,50,20,10);X.fillStyle=an?'#bfe8b0':'#887';ell(an?px+40:px+10,py+10,7,7);}});
+    {const lohn=lPersAktiv().reduce((a,p)=>a+p.lohn,0);if(lohn)txt('Lohn heute: '+lohn+' €',880,612,IS_TOUCH?17:15,'#d9a070');}
     const ob={x:880,y:640,w:360,h:56};X.fillStyle=inR(mx,my,ob)?'#3a5a2a':'#2a4a1e';rr(ob.x,ob.y,ob.w,ob.h,8);txt('Laden öffnen ▶',ob.x+ob.w/2,ob.y+28,22,'#fff','center');}
   if(L.mode==='bau'&&L.tab==='stil')lDrawStil(s,st);
   if(L.mode==='bau'&&L.tab==='karte'){
     SPEISEN.forEach((k,i)=>{const r=lSpeiseRect(i),hat=s.karte.includes(k.id),an=hat&&!s.karteAus.includes(k.id),can=s.geld>=k.p;
       X.fillStyle=inR(mx,my,r)?'#2e2418':'#1c1612';rr(r.x,r.y,r.w,r.h,6);ctx.save();if(hat&&!an)ctx.globalAlpha=0.45;
-      txt(k.e,r.x+34,r.y+r.h/2+1,34,'#000','center');txt(k.n,r.x+68,r.y+21,20,hat||can?'#fff':'#777');
-      txt(k.preis+' € · ⏱ '+k.koch+' s',r.x+68,r.y+45,16,'#bba');ctx.restore();
+      txt(k.e,r.x+34,r.y+r.h/2+1,34,'#000','center');txt(k.n,r.x+68,r.y+21,IS_TOUCH?22:20,hat||can?'#fff':'#777');
+      txt(k.preis+' € · ⏱ '+k.koch+' s',r.x+68,r.y+45,IS_TOUCH?19:16,'#bba');ctx.restore();
       if(!hat)txt(k.p+' €',r.x+r.w-14,r.y+r.h/2,18,can?'#e3b341':'#a55','right');
       else{const px=r.x+r.w-64,py=r.y+r.h/2-10;X.fillStyle=an?'#2f6a2a':'#3a2a2a';rr(px,py,50,20,10);X.fillStyle=an?'#bfe8b0':'#887';ell(an?px+40:px+10,py+10,7,7);}
       if(k.id===lGericht()){ctx.strokeStyle='#e3b341';ctx.lineWidth=2;ctx.strokeRect(r.x+2,r.y+2,r.w-4,r.h-4);txt('★ 2× 🪙',r.x+r.w-76,r.y+21,17,'#ffd040','right');}});

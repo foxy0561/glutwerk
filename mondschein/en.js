@@ -51,7 +51,7 @@ window.GW_EN = { exact: {
 "🌙 Nachtschicht":"🌙 Night shift","🌙 NACHTSCHICHT":"🌙 NIGHT SHIFT","Im Licht bleiben sie stehen":"They freeze in the light","Bis 6 Uhr durchhalten":"Hold out until 6 AM","Los!":"Go!",
 "🚪 Eingang":"🚪 Entrance","🚪 Personal":"🚪 Staff door","OFFEN":"OPEN","ZU":"SHUT","AN":"ON","AUS":"OFF","📷 Kamera":"📷 Camera","Leertaste":"Space","Strom weg …":"Power's out …",
 "#:# – geschafft!":"#:# – you made it!","Einnahmen bleiben: # €":"Earnings kept: # €","+# € Nachtzuschlag":"+# € night bonus","Erwischt!":"Caught!",
-"Geburtstag!":"Birthday!","Stromausfall!":"Power cut!","Ein Kritiker!":"A critic!","⚡ Sicherung antippen!":"⚡ Tap the fuse box!","⚡ Sicherung anklicken!":"⚡ Click the fuse box!","Erst den Laden öffnen.":"Open the shop first.",
+"Geburtstag!":"Birthday!","Stromausfall!":"Power cut!","Ein Kritiker!":"A critic!","Schulklasse!":"School trip!","⚡ Sicherung antippen!":"⚡ Tap the fuse box!","⚡ Sicherung anklicken!":"⚡ Click the fuse box!","Erst den Laden öffnen.":"Open the shop first.",
 "Überlebe Nacht #":"Survive Night #","★ 20/20/20/5 geschafft!":"★ 20/20/20/5 beaten!",
 "LICHT":"LIGHT","CAM # · Bühne":"CAM # · Stage","CAM # · Speisesaal":"CAM # · Dining Hall","CAM # · Werkstatt":"CAM # · Workshop","CAM # · Westflur":"CAM # · West Hall","CAM # · Ostflur":"CAM # · East Hall","CAM # · Küche":"CAM # · Kitchen","CAM # · Teichraum":"CAM # · Pond Room",
 "CAM # · Lüftung":"CAM # · Vent","DU":"YOU","– KAMERA DEFEKT –":"– CAMERA BROKEN –","NUR TON":"AUDIO ONLY","VERBINDE …":"CONNECTING …","VERMISST":"MISSING","SERVO":"SERVO","MONDSCHEIN-THEATER":"MOONLIGHT THEATER","SICHERHEIT":"SECURITY",

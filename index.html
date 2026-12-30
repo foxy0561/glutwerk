@@ -1397,6 +1397,11 @@ function openPlayer(g) {
   $("frame").src = g.url;
 }
 let ladePlayer = null;
+window.addEventListener("message", e => {
+  if (!e.data || e.data.glutwerk !== "beenden") return;
+  const f = $("frame");
+  if (f && e.source === f.contentWindow && $("player").classList.contains("open")) closePlayer();
+});
 function closePlayer() {
   stopOnline();
   stopPlayTimer();

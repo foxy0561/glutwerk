@@ -3,7 +3,7 @@
   var X = {
 "Rummelgrab – Glutwerk":"Rummelgrab – Glutwerk",
 "Nachtschicht im Winterlager der Kirmes und im Gasthaus nebenan. Mach deine Arbeit, öffne das Tor, bleib am Leben.":"Night shift at the fair's winter storage and the inn next door. Do your job, open the gate, stay alive.",
-"Schicht # beginnen":"Start shift #","Mit Freunden spielen":"Play with friends","Figuren":"Characters","Steuerung":"Controls","Optionen":"Options","Vorige":"Previous","Nächste":"Next","Erschrecken":"Jump scare","Zurück":"Back","Zurück ins Menü":"Back to menu","Weiter":"Continue","Aufgeben":"Give up","Pause":"Pause","Hauptmenü":"Main menu","Endlosschicht":"Endless shift","Nochmal":"Again","Nochmal versuchen":"Try again","Zurück in den Raum":"Back to the room",
+"Schicht # beginnen":"Start shift #","Mit Freunden spielen":"Play with friends","Figuren":"Characters","Steuerung":"Controls","Optionen":"Options","Beenden":"Quit","Vorige":"Previous","Nächste":"Next","Erschrecken":"Jump scare","Zurück":"Back","Zurück ins Menü":"Back to menu","Weiter":"Continue","Aufgeben":"Give up","Pause":"Pause","Hauptmenü":"Main menu","Endlosschicht":"Endless shift","Nochmal":"Again","Nochmal versuchen":"Try again","Zurück in den Raum":"Back to the room",
 "Aktion":"Use","Kraft":"Power","Licht":"Light","Ducken":"Crouch","Kurbel":"Crank","Plan":"Map","Angriff":"Attack",
 "PC:":"PC:","Handy:":"Phone:","Ziel:":"Goal:","Büro und Strom:":"Office and power:",
 "WASD laufen, Umschalt rennen, C ducken, Maus schauen, E Aktion, F Lampe ziehen oder weglegen, Tab oder M Plan, Esc Pause. Als Maschine: Klick greift an, Q Kraft.":"WASD to walk, Shift to run, C to crouch, mouse to look, E to use, F to draw or stow the lamp, Tab or M for the map, Esc to pause. As a machine: click to attack, Q for your power.",

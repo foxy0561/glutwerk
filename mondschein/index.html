@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head>
-<script src="../lang.js"></script><script src="../uebersetzer.js"></script><script src="en.js"></script><meta charset="utf-8">
+<script src="../lang.js"></script><script src="../beenden.js"></script><script src="../uebersetzer.js"></script><script src="en.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Fünf Nächte im Mondschein-Theater</title>
 <meta name="claude:search" content="Ein Horror-Überlebensspiel im Browser im Stil von Five Nights at Freddy's: Als Nachtwache in einem verlassenen Familientheater beobachtest du Kameras, schließt Türen und Lüftung und sparst Strom, bis 6 Uhr morgens. Eigene Animatronics – ein Otter, eine Eule, ein Froschkönig und eine geheimnisvolle Motte – mit Jumpscares, dunkler Optik und kurzer Lore über fünf Nächte plus Custom Night.">
@@ -5121,6 +5121,7 @@ function buildMenu(){
   menuItems.push(save.beat5?{t:'Mein Laden',f:openLaden}:{t:'Mein Laden 🔒',f:()=>{menuLock=2.5;SFX.dead();}});
   menuItems.push({t:'Animatronics',f:()=>{scene='extras';}});
   menuItems.push({t:'Optionen',f:()=>openOptions('menu')});
+  menuItems.push({t:'Beenden',f:()=>{window.GlutwerkBeenden&&GlutwerkBeenden.beenden();}});
 }
 // Menü-Abstand passt sich der Anzahl an, damit nichts über die Steuerungs-Zeile rutscht
 // Auf Touch-Geräten: größere Schrift und mehr Abstand, damit man die Menüpunkte sicher trifft

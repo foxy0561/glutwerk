@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-<script src="../lang.js"></script><script src="../uebersetzer.js"></script><script src="en.js"></script>
+<script src="../lang.js"></script><script src="../beenden.js"></script><script src="../uebersetzer.js"></script><script src="en.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Ameisenbau: Grab deine eigene Ameisenkolonie unter der Erde. Pixel-Spiel für PC und Handy auf Glutwerk.">
@@ -391,7 +391,7 @@ details.help[open] summary{margin-bottom:8px}
     <button class="btn menu" id="tWeek">Wochen-Welt<small id="tWeekInfo">Alle spielen dieselbe Welt</small></button>
     <button class="btn menu" id="tTut">Tutorial<small id="tTutInfo">Lerne das Spiel in ein paar Minuten</small></button>
     <button class="btn menu" id="tOpt">Optionen</button>
-    <button class="btn menu" id="tQuit">Verlassen</button>
+    <button class="btn menu" id="tQuit">Beenden</button>
     <p class="tmsg" id="tMsg" hidden></p>
   </div>
   <div class="tfoot">Glutwerk · Version 2.3.5</div>
@@ -2263,6 +2263,7 @@ $('tCont').addEventListener('click',()=>{
 $('tNew').addEventListener('click',()=>{AU.init();AU.play('menu');openSetup();});
 $('tOpt').addEventListener('click',()=>{AU.init();AU.play('menu');openOptions('title');});
 $('tQuit').addEventListener('click',()=>{
+  if(window.GlutwerkBeenden){GlutwerkBeenden.beenden();return;}
   if(/github\.io$/.test(location.hostname)){location.href='../';return;}
   $('tMsg').textContent='Du kannst diesen Tab jetzt schließen. Dein Spiel ist gespeichert.';$('tMsg').hidden=false;
 });

@@ -18,7 +18,7 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../manifest.json">
-<script src="../lang.js"></script>
+<script src="../lang.js"></script><script src="../beenden.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Special+Elite&family=Rajdhani:wght@500;600;700&display=swap">
 <style>
@@ -313,6 +313,7 @@ body.bebt{animation:beben .4s}
       <button class="btn ghost" id="mRegeln">❓ <span data-en="Rules">Regeln</span></button>
       <button class="btn ghost" id="mTon" aria-label="Ton">🔊</button>
     </div>
+    <button class="btn ghost" id="mEnde" data-en="Quit">Beenden</button>
   </div>
   <div class="menu-fuss" id="mFuss"></div>
 </div>
@@ -444,6 +445,7 @@ $("mWeiter").onclick = () => { ac(); starte({ art: "fall", nr: naechsterFall() }
 $("mTag").onclick = () => { ac(); starte({ art: "tag", datum: heute() }); };
 $("mAkten").onclick = () => { ac(); aktenListe(); };
 $("mRegeln").onclick = () => { ac(); regeln(); };
+$("mEnde").onclick = () => { window.GlutwerkBeenden && GlutwerkBeenden.beenden(); };
 $("mTon").onclick = () => { O.ton = !O.ton; optSpeichern(); $("mTon").textContent = O.ton ? "🔊" : "🔇"; if (O.ton) SFX.waehlen(); };
 
 /* Regen + Blitz */

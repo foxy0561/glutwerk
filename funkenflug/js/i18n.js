@@ -2,7 +2,7 @@
 const STR = {
   de: {
     sub: 'Ein junger Drache. Vier gestohlene Siegel. Ein Himmel voller Freunde.',
-    play: '▶ Spielen', solo: '▶ Allein spielen', editDragon: '🎨 Mein Drache', together: '👥 Mit Freunden',
+    quit: 'Beenden', play: '▶ Spielen', solo: '▶ Allein spielen', editDragon: '🎨 Mein Drache', together: '👥 Mit Freunden',
     host: '🏠 Raum erstellen', join: '🔑 Beitreten', back: '← Zurück', code: 'Code', joining: 'Verbinde …',
     editor: 'Dein Drache', randomize: '🎲 Zufall', done: '✔ Fertig',
     o_body: 'Körper', o_accent: 'Muster-Farbe', o_wing: 'Flügel-Farbe', o_eye: 'Augen-Farbe', o_breath: 'Atem-Farbe',
@@ -26,7 +26,7 @@ const STR = {
   },
   en: {
     sub: 'A young dragon. Four stolen seals. A sky full of friends.',
-    play: '▶ Play', solo: '▶ Play solo', editDragon: '🎨 My dragon', together: '👥 With friends',
+    quit: 'Quit', play: '▶ Play', solo: '▶ Play solo', editDragon: '🎨 My dragon', together: '👥 With friends',
     host: '🏠 Create room', join: '🔑 Join', back: '← Back', code: 'Code', joining: 'Connecting …',
     editor: 'Your dragon', randomize: '🎲 Random', done: '✔ Done',
     o_body: 'Body', o_accent: 'Pattern colour', o_wing: 'Wing colour', o_eye: 'Eye colour', o_breath: 'Breath colour',

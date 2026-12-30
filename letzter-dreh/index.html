@@ -1,5 +1,5 @@
 <!doctype html><html><head>
-<script src="../lang.js"></script><script src="../uebersetzer.js"></script><script src="en.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script src="../lang.js"></script><script src="../beenden.js"></script><script src="../uebersetzer.js"></script><script src="en.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Letzter Dreh</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3220,7 +3220,8 @@ function showMenu(){
     +menuTag('new',sv?'Neues Spiel':'Aufwachen',sv?'Spielstand wird gelöscht':'Ein neues Leben','red')
     +menuTag('book','Tagebuch','Einstellungen & Regeln','rust')
     +menuTag('help','Steuerung','So spielst du')
-    +(mpUnlocked()?menuTag('multi','Mehrspieler','Testraum','rust'):menuTag('multi','Mehrspieler','Geplant · bald','rust locked'));
+    +(mpUnlocked()?menuTag('multi','Mehrspieler','Testraum','rust'):menuTag('multi','Mehrspieler','Geplant · bald','rust locked'))
+    +menuTag('quit','Beenden','Zurück zum Glutwerk','');
   const best=loadBest();
   updateMenuFoot();
   $('mpanel').hidden=true;$('menu').hidden=false;
@@ -3243,6 +3244,7 @@ function menuAct(act,el){
   }
   else if(act==='yes'){clearSave();$('mpanel').hidden=true;startNew();}
   else if(act==='no'||act==='close'){$('mpanel').hidden=true;}
+  else if(act==='quit'){window.GlutwerkBeenden&&GlutwerkBeenden.beenden();}
   else if(act==='book'){openBook();}
   else if(act==='multi'){
     menuPanel(`<h3>Mehrspieler</h3><p>Bald wacht ihr zu zweit in diesem Keller auf. Gleicher Raum, verschiedene Aufgaben.</p><p>Noch nicht spielbar.</p>

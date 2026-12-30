@@ -680,10 +680,11 @@
       if (e.target === w && w.id !== "end" && w.id !== "pause") ui.close(w.id);
     }));
 
-    if (window.shardfallDesktop && window.shardfallDesktop.isDesktop) {
-      $("btnQuit").hidden = false;
-      $("btnQuit").onclick = () => window.shardfallDesktop.quit();
-    }
+    $("btnQuit").hidden = false;
+    $("btnQuit").onclick = () => {
+      if (window.shardfallDesktop && window.shardfallDesktop.isDesktop) window.shardfallDesktop.quit();
+      else if (window.GlutwerkBeenden) GlutwerkBeenden.beenden();
+    };
     ui.loadLeaderboard();
   };
 })();

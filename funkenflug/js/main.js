@@ -79,12 +79,13 @@ function renderTitle(view = 'main', status = '') {
       <div class="col">${cur ? `<button id="tCont">${t('cont')} <small>🔱${cur.sigils.length} · 💎${cur.crystals}</small></button>` : ''}
       <button id="tNew" class="${cur ? 'ghost' : ''}">${t('newGame')}</button>
       ${any ? `<button class="ghost" id="tLoad">${t('load')}</button>` : ''}
-      <button class="ghost" id="tFriends">${t('together')}</button><button class="ghost" id="tEdit">${t('editDragon')}</button></div>`;
+      <button class="ghost" id="tFriends">${t('together')}</button><button class="ghost" id="tEdit">${t('editDragon')}</button><button class="ghost" id="tQuit">${t('quit')}</button></div>`;
     if (cur) $('tCont').onclick = () => withDragon(startSolo);
     $('tNew').onclick = () => { const f = freeSlot(); if (f) beginNew(f); else renderTitle('slots', { mode: 'overwrite' }); };
     if (any) $('tLoad').onclick = () => renderTitle('slots', { mode: 'load' });
     $('tFriends').onclick = () => renderTitle('friends');
     $('tEdit').onclick = () => openEditor('title');
+    $('tQuit').onclick = () => { if (window.GlutwerkBeenden) window.GlutwerkBeenden.beenden(); };
   } else if (view === 'slots') {
     const mode = status.mode;
     let rows = '';

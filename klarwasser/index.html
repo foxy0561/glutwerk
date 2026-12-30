@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-<script src="../lang.js"></script><script src="../uebersetzer.js"></script><script src="en.js"></script>
+<script src="../lang.js"></script><script src="../beenden.js"></script><script src="../uebersetzer.js"></script><script src="en.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Klarwasser</title>
@@ -147,6 +147,7 @@ button.on{background:#1f4a52;border-color:#4c8b93}
 .empty{color:var(--mut);font-size:14px;padding:6px 2px}
 footer{display:flex;justify-content:flex-end;align-items:center;gap:12px}
 .ver{color:var(--mut);font:500 12px var(--fm)}
+footer button#quitGw{margin-right:auto}
 footer button{font-size:13px;color:var(--mut)}
 
 .modal{position:fixed;inset:0;z-index:40;background:rgba(4,12,15,.74);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
@@ -215,7 +216,7 @@ footer button{font-size:13px;color:var(--mut)}
     <div class="bags" id="bags"></div>
     <div class="fishgrid" id="fish"></div>
   </section>
-  <footer><span class="ver">Klarwasser v1.1</span><button id="reset" data-a="reset">Neues Spiel</button></footer>
+  <footer><span class="ver">Klarwasser v1.1</span><button id="quitGw">Beenden</button><button id="reset" data-a="reset">Neues Spiel</button></footer>
 </div>
 
 <div class="modal" id="m-shop" hidden><div class="sheet" id="shop"></div></div>
@@ -945,6 +946,7 @@ function start(data){
   window.addEventListener('pagehide',save);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+document.getElementById('quitGw').onclick=function(){if(window.GlutwerkBeenden)GlutwerkBeenden.beenden();};
 </script>
 
 <script src="../erfolge.js"></script>

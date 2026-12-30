@@ -95,6 +95,6 @@ window.GW_EN = { exact: {
 "Zum Menü":"To menu",
 "Leertaste: weiter":"Space: continue",
 "Testreihe abgeschlossen. Ihre Ergebnisse wurden gespeichert und werden nun sorgfältig ignoriert.":"Test series complete. Your results have been saved and will now be carefully ignored.",
-"Nochmal von vorn":"Start over",
+"Nochmal von vorn":"Start over","Beenden":"Quit",
 "Testkammer # von #":"Test chamber # of #"
 }, pat: [] };

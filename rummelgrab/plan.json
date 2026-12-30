@@ -167,8 +167,20 @@
     "Ursache der Hänger: Texturen und Formen wurden erst beim ersten Hinsehen auf die Grafikkarte geladen (bis 424 ms). vorladen() zeichnet beim Rundenstart einmal alles, auch die mitspielenden Figuren. Neue Modelle und Texturen deshalb vor dem Rundenstart anlegen, nicht mitten im Spiel. Mausbewegung, die sich während eines Hängers staut, wird verworfen (MF.lag)"
    ],
    "test": "Mausfolgen (normal, Sprünge, schnelle Drehungen), zwei Schichten ohne Maus: 0 Sprünge, Mehrspieler: keine Fehler",
+   "offen": []
+  },
+  {
+   "datum": "2026-12-30",
+   "figur": "Karte: Torhebel",
+   "aenderung": [
+    "Echter Hebel an der Ostwand vor dem Tor (HEBEL, hebel in welt.js): Wandplatte, Schlitz, Griff, Kette mit Gegengewicht, Lampe, Schild",
+    "Statt Minispiel: E halten und Maus nach unten ziehen (hebelTick in spiel.js), linke Hand greift sichtbar, Raste klickt, loslassen lässt ihn zurückschnellen, nur halten geht langsam. Vor den Aufgaben klemmt er",
+    "Mitspieler sehen den Hebel über p.hz mitgehen"
+   ],
+   "test": "PC, Handy hochkant, zwei Browser online, Schicht 1 und 4 bis zum Tor: keine Fehler",
    "offen": [
-    "Auf Foxys PC bestätigen lassen, ob es ganz weg ist"
+    "Mitspieler heben beim Ziehen noch nicht den Arm zum Griff",
+    "aufgaben.js G ist nur noch Rest und wird nicht mehr geöffnet"
    ]
   }
  ],

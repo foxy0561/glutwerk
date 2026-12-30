@@ -70,7 +70,7 @@ const DEEP = 3.4, LAGER_W = 31;
 const zone = (c, r) => c < LAGER_W ? 'lager' : (c === 46 || c === 47) && r >= 9 && r <= 12 || r >= 19 && c >= 32 && c <= 35 ? 'treppe' : c >= 46 && r >= 13 || c >= 36 && r >= 19 ? 'keller' : c <= 45 && r <= 6 || c >= 49 && r >= 9 && r <= 11 ? 'kueche' : c >= 49 && r <= 5 ? 'buero' : c >= 46 && r <= 8 ? 'flur' : 'gast';
 const ZONES = { lager: 'Winterlager', gast: 'Gastraum', kueche: 'Küche', flur: 'Flur', buero: 'Büro', keller: 'Keller' };
 const gy = (x, z) => { const c = idx(x), r = idx(z), q = zone(c, r); return q === 'keller' ? -DEEP : q !== 'treppe' ? 0 : -DEEP * (r >= 19 ? (x - 64) / 8 : (z - 18) / 8); };
-const FREE = [], SPOTS = {}, LOCKERS = [], GATE = { x: 26, z: (ROWS - 1) * 2 + 1 };
+const FREE = [], SPOTS = {}, LOCKERS = [], GATE = { x: 26, z: (ROWS - 1) * 2 + 1 }; const HEBEL = { x: 28, z: 42.3 }; // Torhebel an der Ostwand vor dem Tor
 const front = (c, r) => { for (const [a, b] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) if (ch(c + a, r + b) === '.' && ch(c - a, r - b) === '#') return [a, b]; for (const [a, b] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) if (ch(c + a, r + b) === '.') return [a, b]; return [0, 1]; };
 MAP.forEach((row, r) => [...row].forEach((k, c) => {
   if (k === '.') FREE.push([c, r]);
@@ -154,7 +154,20 @@ const WORLD = (() => {
   const gate = grp(scene, GATE.x, 0, GATE.z - .3); for (let i = 0; i < 9; i++) add(gate, box(4, .48, .1), i % 2 ? M.red : M.cream, 0, .26 + i * .5, 0);
   FORM.tor = FORM.kasten(GATE.x, GATE.z - .3, 0, 2, .06, 0, HIGH); // y0 steigt mit dem Tor (spiel.js)
   const out = add(scene, new T3.PlaneGeometry(4, HIGH), new T3.MeshBasicMaterial({ color: 0xb9d6e6, fog: false }), GATE.x, HIGH / 2, GATE.z + 1.4, 0, Math.PI);
-  const lever = grp(scene, GATE.x + 2.5, 0, GATE.z - 1.05); FORM.kasten(GATE.x + 2.5, GATE.z - 1.05, 0, .25, .1, .9, 1.7); add(lever, box(.5, .8, .2), M.steel, 0, 1.3, 0); add(lever, cyl(.04, .04, .6), M.red, 0, 1.5, .0, -.8); lampMat.G = new T3.MeshStandardMaterial({ color: 0x221510, emissive: 0xffb43c, emissiveIntensity: 0 }); add(lever, sph(.11), lampMat.G, 0, 1.85, -.1);
+  // Torhebel: hängt rechts neben dem Tor an der Wand. hebel.arm dreht sich, z = 0 (oben) bis 1 (unten)
+  const hebel = (() => {
+    const g = grp(scene, HEBEL.x, 0, HEBEL.z); g.rotation.y = -Math.PI / 2; const H = Math.PI / 2, streif = canvasTex(256, 64, (c, w, h) => { c.fillStyle = '#d8a634'; c.fillRect(0, 0, w, h); c.fillStyle = '#1b1613'; for (let i = -1; i < 9; i++) { c.beginPath(); c.moveTo(i * 36, h); c.lineTo(i * 36 + 18, h); c.lineTo(i * 36 + 50, 0); c.lineTo(i * 36 + 32, 0); c.fill(); } grime(c, w, h, 40, '#1a120d', .4); });
+    add(g, box(.62, 1.5, .07), M.dark, 0, 1.4, .04); add(g, box(.54, 1.42, .05), M.steel, 0, 1.4, .07); for (const y of [.76, 2.04]) add(g, box(.54, .14, .02), new T3.MeshStandardMaterial({ map: streif, roughness: .7 }), 0, y, .1); for (const a of [-.22, .22]) for (const y of [.88, 1.4, 1.92]) add(g, sph(.022, 10, 8), M.brass, a, y, .1);
+    for (const a of [-.075, .075]) { add(g, box(.03, .95, .1), M.dark, a, 1.4, .13); add(g, cyl(.13, .13, .03, 22), M.brass, a, 1.4, .2, 0, 0, H); } for (let i = 0; i < 9; i++) add(g, box(.05, .02, .05), M.brass, .115, 1.05 + i * .085, .13);
+    const arm = grp(g, 0, 1.4, .2); add(arm, cyl(.075, .075, .2, 20), M.steel, 0, 0, 0, 0, 0, H); add(arm, cyl(.026, .034, .62, 14), M.steel, 0, .31, 0); add(arm, tor(.04, .012, 16), M.brass, 0, .56, 0, H); const griff = grp(arm, 0, .7, 0); add(griff, cyl(.043, .038, .24, 16), M.red, 0, 0, 0); add(griff, sph(.05, 14, 10), M.red, 0, .13, 0); add(griff, cyl(.047, .047, .02, 16), M.brass, 0, -.12, 0);
+    // Kette mit Gegengewicht, sie läuft über Rollen zum Tor
+    const kette = grp(g, -.42, 0, .12), glied = new T3.TorusGeometry(.028, .009, 6, 10); for (let i = 0; i < 34; i++) add(kette, glied, M.steel, 0, 1.15 + i * .1, 0, 0, i % 2 * H, 0, 1, 1.5, 1); add(kette, cyl(.09, .1, .34, 16), M.dark, 0, .95, 0); add(kette, tor(.095, .012, 18), M.brass, 0, 1.08, 0, H); add(g, cyl(.13, .13, .06, 22), M.brass, -.42, 4.38, .12, H); add(g, box(.06, .5, .06), M.dark, -.42, 4.4, .05);
+    const quer = grp(scene, HEBEL.x - .12, 4.44, HEBEL.z); for (let i = 0; i < 22; i++) add(quer, glied, M.steel, 0, 0, -.42 + (HEBEL.z < GATE.z ? 1 : -1) * i * .1, 0, H, i % 2 * H, 1, 1, 1);
+    add(g, new T3.PlaneGeometry(.86, .22), new T3.MeshStandardMaterial({ map: sign('Tor'), emissive: 0x442211, emissiveIntensity: .8, roughness: .8 }), 0, 2.42, .08); lampMat.G = new T3.MeshStandardMaterial({ color: 0x221510, emissive: 0xffb43c, emissiveIntensity: 0 }); add(g, sph(.1), lampMat.G, 0, 2.68, .12); add(g, cyl(.12, .12, .03, 18), M.dark, 0, 2.68, .05, H);
+    // Linke Hand am Griff (nur in der eigenen Ansicht)
+    const hand = grp(griff, 0, .02, 0), hm = mat(0x4a3527, .9), am = mat(0x2f6f86, .9); hand.visible = false; add(hand, sph(.062, 16, 12), hm, 0, 0, .045, 0, 0, 0, .8, 1.2, .75); for (let i = 0; i < 4; i++) add(hand, new T3.TorusGeometry(.049, .0185, 10, 18, 4.9), hm, 0, .05 - i * .031, 0, H, 0, 2.0); add(hand, new T3.TorusGeometry(.048, .016, 8, 12, 2.6), hm, 0, .075, 0, H, 0, -.4); const unter = grp(hand, 0, -.01, .05); add(unter, cyl(.034, .038, .1, 14), hm, 0, 0, .05, H); add(unter, cyl(.075, .046, 1.5, 20), am, 0, 0, .87, H); add(unter, tor(.049, .012, 20), am, 0, 0, .13); for (let i = 0; i < 9; i++) add(unter, tor(.051 + i * .0021, .009, 20), am, 0, 0, .2 + i * .11); add(unter, cyl(.0585, .057, .05, 20), mat(0xe9e2b0, .5, .1, 0x8a8455, .4), 0, 0, .42, H);
+    return { arm, griff, hand, unter, hm, am, kette, set(z) { arm.rotation.x = .38 + z * 2.2; kette.position.y = z * .85; } };
+  })(); hebel.set(0);
   // Licht
   const hemi = new T3.HemisphereLight(0x8fb4c4, 0x3a2418, .5); scene.add(hemi);
   const pool = [...Array(4)].map(() => { const l = new T3.PointLight(0xffb566, 0, 15, 1.6); scene.add(l); return l; });
@@ -167,7 +180,7 @@ const WORLD = (() => {
   const staub = (x, y, z, dt) => { const wrap = (v, m, h) => { const d = v - m; return d > h || d < -h ? m + ((d + h) % (2 * h) + 2 * h) % (2 * h) - h : v; }; for (let i = 0; i < 500; i++) { const k = i * 3, v = dv[i]; dp[k] = wrap(dp[k] + v[0] * dt, x, 12); dp[k + 1] = wrap(dp[k + 1] + v[1] * dt, y + 2, 2); dp[k + 2] = wrap(dp[k + 2] + v[2] * dt, z, 12); } dustG.attributes.position.needsUpdate = true; };
   let power = 1, flick = 1, timer = 0;
   return {
-    scene, torch, spots, face, lampMat, gate, hemi, M, haus, setPower(p) { power = p; },
+    scene, torch, spots, face, lampMat, gate, hemi, M, haus, hebel, setPower(p) { power = p; },
     items: {}, item(id, x, z) { const g = grp(scene, x, .55, z); g.userData.y = gy(x, z); add(g, tor(.2, .06), M.brass); add(g, cyl(.05, .05, .5), M.brass, 0, 0, 0, 0, 0, .8); const l = add(g, sph(.07), new T3.MeshBasicMaterial({ color: 0xffd05a }), 0, .42, 0); this.items[id] = g; }, clearItems() { for (const k in this.items) scene.remove(this.items[k]); this.items = {}; }, dropItem(id) { if (this.items[id]) { scene.remove(this.items[id]); delete this.items[id]; } },
     frame(t, dt, x, z, carSpin) {
       flick += ((Math.random() < .015 ? .25 : 1) - flick) * .25; const k = power * flick; M.bulb.emissiveIntensity = .05 + 1.5 * k; hemi.intensity += ((.22 + .5 * power) - hemi.intensity) * .05;

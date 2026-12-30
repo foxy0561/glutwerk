@@ -62,7 +62,9 @@ export class MainMenu {
     const win = {};
     const box = frame(h('div', { class: 'window confirm' }, h('div', { class: 'h-title' }, t('quitTitle')), h('p', {}, t('quitText')),
       h('div', { class: 'row' },
-        h('a', { class: 'btn primary pe', href: 'https://foxy0561.github.io/glutwerk/', target: '_top', rel: 'noopener', style: { textDecoration: 'none' } }, t('toGlutwerk')),
+        h('a', { class: 'btn primary pe', href: 'https://foxy0561.github.io/glutwerk/', target: '_top', rel: 'noopener', style: { textDecoration: 'none' },
+          // Im PC-Launcher das Spielfenster schließen statt die Webseite zu öffnen
+          onclick: e => { if (window.__TAURI_INTERNALS__ && window.top === window) { e.preventDefault(); window.close(); } } }, t('toGlutwerk')),
         button(t('back'), () => this.ui.pop(win)))));
     win.el = h('div', { class: 'overlay' }, box);
     this.ui.push(win);

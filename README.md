@@ -44,6 +44,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 | `src-tauri/src/spiel.js` | läuft in jedem Spielfenster (F11, Glut pro Minute) |
 | `ui/src/` | Oberfläche |
 | `pruefung/windows.py` | Probelauf auf echtem Windows bei GitHub |
+| `pruefung/oberflaeche.py` | Schnelltest der Oberfläche ohne Windows, macht Bilder |
 
 ## Noch offen
 

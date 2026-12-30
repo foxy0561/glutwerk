@@ -1,0 +1,65 @@
+"""Schnelltest der Oberfläche ohne Windows und ohne echte Datenbank.
+Der Rust-Teil und der Server sind nachgestellt. Die Webseite (Zweig main) muss daneben ausgecheckt sein.
+  npm run ui && python3 pruefung/oberflaeche.py [Ordner der Webseite, sonst ../glutwerk]
+Bilder landen in bilder/. Braucht: pip install playwright (mit Chromium)."""
+import datetime, json, mimetypes, os, re, sys
+from playwright.sync_api import sync_playwright
+HIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SEITE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else HIER + "/../glutwerk")
+LIB = open(HIER + "/src-tauri/src/lib.rs", encoding="utf8").read(); VERSION = json.load(open(HIER + "/package.json"))["version"]
+CSP = re.search(r'const CSP: &str = "(.*?)";', LIB, re.S).group(1).replace("\\\n", ""); LES = re.search(r'const CSP_LESER: &str = "(.*?)";', LIB, re.S).group(1)
+MOCK = r"""
+if(location.pathname.startsWith('/_launcher/')&&window.top===window){
+const H={};const E=(n,p)=>(H[n]||[]).forEach(f=>f({payload:p}));window.__E=E;
+const S=window.__S=JSON.parse(sessionStorage.__S||'null')||{basis:false,inst:{},upd:{},eins:{tempo_mb:0,beim_spielen:'minimieren',auto_update:true,spiel_vollbild:false},online:true};
+const save=()=>sessionStorage.__S=JSON.stringify(S);window.__save=save;const warte=ms=>new Promise(r=>setTimeout(r,ms));let ab=false;window.__log=[];
+const G=id=>id=='_basis'?4e6:id=='mondschein'?8e6:id=='rummelgrab'?2.5e6:9e5;
+const C={start:()=>({version:window.__V,basis:S.basis,einstellungen:S.eins,laeuft:null,ordner:'C:\\Users\\Foxy\\AppData\\Local\\io.github.foxy0561.glutwerk\\spiele',belegt:14.2e6}),
+stand:({ids})=>({online:S.online,fehler:S.online?'':'Keine Verbindung',spiele:ids.filter(i=>!i.startsWith('exe:')).map(id=>({id,installiert:id=='_basis'?S.basis:!!S.inst[id],update:!!S.upd[id],laden:S.inst[id]&&!S.upd[id]?0:G(id)*(S.upd[id]?.2:1),groesse:G(id),commit:'x',zeit:1,zurueck:!!S.inst[id],angehalten:!!(S.halt||{})[id]})),programme:ids.filter(i=>i.startsWith('exe:')).map(id=>({id,installiert:null,neu:'v1.2',groesse:88e6,fehler:''}))}),
+installieren:async({id})=>{ab=false;const g=G(id),n=window.__LANG||12;for(let i=0;i<=n;i++){if(ab)throw 'abgebrochen';E('fortschritt',{id,phase:'laden',fertig:g*i/n,gesamt:g,datei:'x',fehler:''});await warte(60)}if(id=='_basis')S.basis=true;else S.inst[id]=1;delete S.upd[id];save()},
+abbrechen:()=>{ab=true},entfernen:({id})=>{delete S.inst[id];save()},reparieren:async()=>{await warte(300);return 0},zurueck:({id})=>{(S.halt=S.halt||{})[id]=1;S.upd[id]=1;save()},
+spielen:a=>{window.__log.push(a)},spiel_beenden:()=>E('spiel-ende',{}),einstellungen_setzen:({neu})=>{S.eins=neu;save();return neu},fenster:a=>{window.__log.push(a)},link_oeffnen:a=>{window.__log.push(a)},ordner_oeffnen:()=>{},netz_leeren:()=>{}};
+window.__TAURI__={core:{invoke:async(b,d)=>{if(!C[b])throw 'unbekannt '+b;return C[b](d||{})}},event:{listen:(n,f)=>{(H[n]=H[n]||[]).push(f)}}};}
+"""
+gesendet = []
+def antwort(r):
+    u = r.request.url; kopf = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}
+    if "supabase" in u:
+        if r.request.method == "OPTIONS": return r.fulfill(status=204, headers=kopf)
+        fn = u.split("/")[-1]; gesendet.append((fn, r.request.post_data))
+        return r.fulfill(json={"rev": 1, "ok": {}, "konflikt": [], "zeilen": []} if fn == "glutwerk_stand_sync" else [], headers=kopf)
+    if "glut.localhost" not in u: return r.abort()
+    p = u.split("glut.localhost", 1)[1].split("?")[0].split("#")[0]
+    f = HIER + "/ui/dist" + p[len("/_launcher"):] if p.startswith("/_launcher/") else SEITE + p[len("/glutwerk"):]
+    if not os.path.isfile(f): return r.fulfill(status=404, body="")
+    h = {"content-type": mimetypes.guess_type(f)[0] or "application/octet-stream"}
+    if f.endswith(".html") and "/ui/dist/" in f: h["content-security-policy"] = LES if f.endswith("leser.html") else CSP
+    r.fulfill(status=200, body=open(f, "rb").read(), headers=h)
+schlecht = []
+def ok(n, c, x=""):
+    print("OK  " if c else "FAIL", n, x)
+    if not c: schlecht.append(n)
+ID = "11111111-1111-1111-1111-111111111111"
+KONTO = {"glutwerk-device": ID, "glutwerk-name": "Testerin", "glutwerk-avatar": "fuchs", "glutwerk-glut": "6125", "glutwerk-erfolge": '{"gw-start":1}',
+         "glutwerk-glut-state": json.dumps({"login": datetime.date.today().isoformat(), "streak": 2, "welcomed": True}), "glutwerk-accsync-" + ID: json.dumps({"t": "test", "rev": 0, "b": {}})}
+INST = {"basis": True, "inst": {"rummelgrab": 1, "mondschein": 1, "karten": 1}, "upd": {}, "eins": {"tempo_mb": 0, "beim_spielen": "minimieren", "auto_update": True, "spiel_vollbild": False}, "online": True}
+os.makedirs("bilder", exist_ok=True)
+with sync_playwright() as pw:
+    br = pw.chromium.launch()
+    def neu(w=1280, h=760, ls=KONTO, sprache="de-DE"):
+        c = br.new_context(viewport={"width": w, "height": h}, locale=sprache, service_workers="block"); c.route("**/*", antwort); c.add_init_script("window.__V=%r;" % VERSION + MOCK)
+        p = c.new_page(); p.fehler = []; p.on("pageerror", lambda e: p.fehler.append(str(e))); p.on("console", lambda m: p.fehler.append(m.text) if m.type == "error" else None)
+        p.goto("http://glut.localhost/_launcher/leer.html"); p.evaluate("([l,s])=>{Object.entries(l).forEach(([k,v])=>localStorage.setItem(k,v));sessionStorage.__S=JSON.stringify(s)}", [ls, INST])
+        p.goto("http://glut.localhost/_launcher/index.html"); return p
+    p = neu(ls={}); p.wait_for_selector("#tor [data-erst]"); p.screenshot(path="bilder/tor.png"); ok("Anmeldung erscheint", "Anmelden" in p.inner_text("#tor"))
+    for w, h, s in [(1280, 760, "de-DE"), (1920, 1040, "de-DE"), (900, 600, "en-US")]:
+        p = neu(w, h, sprache=s); p.wait_for_selector(".held h1"); p.wait_for_timeout(1500)
+        for a in ["start", "bib", "laden", "opt"]:
+            p.click(f"nav [data-id={a}]"); p.wait_for_timeout(500); p.screenshot(path=f"bilder/{a}-{w}.png")
+            ok(f"{a} {w}: nichts zu breit", p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+        p.click("nav [data-id=start]"); p.click(".held [data-tu=details]"); p.wait_for_timeout(500); p.screenshot(path=f"bilder/details-{w}.png")
+        p.click("nav [data-tu=melden]"); p.fill(".mld-text", "Test"); p.screenshot(path=f"bilder/melden-{w}.png"); p.keyboard.press("Escape"); p.wait_for_timeout(200)
+        ok(f"{w}: Esc schließt nur das Fenster", p.locator("#inhalt.v-spiel").count() == 1 and not p.locator(".mld-wrap").is_visible())
+        p.keyboard.press("Escape"); p.wait_for_timeout(200); ok(f"{w}: Esc geht zurück", p.locator(".held").count() == 1)
+        p.click(".held [data-tu=haupt]"); p.wait_for_timeout(2500); ok(f"{w}: Spiel startet", "rummelgrab" in p.evaluate("JSON.stringify(__log)"))
+        ok(f"{w}: keine Seitenfehler", not [f for f in p.fehler if "serviceWorker" not in f], p.fehler[:3])
+print("Fehlgeschlagen:", schlecht); sys.exit(1 if schlecht else 0)

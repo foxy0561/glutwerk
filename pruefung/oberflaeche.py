@@ -40,6 +40,7 @@ def ok(n, c, x=""):
     if not c: schlecht.append(n)
 ID = "11111111-1111-1111-1111-111111111111"
 KONTO = {"glutwerk-device": ID, "glutwerk-name": "Testerin", "glutwerk-avatar": "fuchs", "glutwerk-glut": "6125", "glutwerk-erfolge": '{"gw-start":1}',
+         "glutwerk-stats": '{"v":1,"seit":"2026-12-01","j":{"2025":{"zeit":{"rummelgrab":3600},"start":{"rummelgrab":4}},"2026":{"zeit":{"rummelgrab":3900},"start":{"rummelgrab":3}}}}', "glutwerk-accstarts": '{"rummelgrab":%d}' % (datetime.datetime.now().timestamp() * 1000),
          "glutwerk-glut-state": json.dumps({"login": datetime.date.today().isoformat(), "streak": 2, "welcomed": True}), "glutwerk-accsync-" + ID: json.dumps({"t": "test", "rev": 0, "b": {}})}
 INST = {"basis": True, "inst": {"rummelgrab": 1, "mondschein": 1, "karten": 1}, "upd": {}, "eins": {"tempo_mb": 0, "beim_spielen": "minimieren", "auto_update": True, "spiel_vollbild": False}, "online": True}
 os.makedirs("bilder", exist_ok=True)
@@ -57,6 +58,14 @@ with sync_playwright() as pw:
             p.click(f"nav [data-id={a}]"); p.wait_for_timeout(500); p.screenshot(path=f"bilder/{a}-{w}.png")
             ok(f"{a} {w}: nichts zu breit", p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         p.click("nav [data-id=start]"); p.click(".held [data-tu=details]"); p.wait_for_timeout(500); p.screenshot(path=f"bilder/details-{w}.png")
+        ok(f"details {w}: Text ganz lesbar", p.evaluate("(e=>e.scrollHeight<=e.clientHeight+1)(document.querySelector('.held>p'))"))
+        ok(f"details {w}: nichts zu breit", p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+        ok(f"details {w}: Spielzeit", ("2 Std. 5 Min." if s == "de-DE" else "2 h 5 min") in p.inner_text("#inhalt"))
+        p.click("[data-tu=weg]"); p.evaluate("dispatchEvent(new Event('glutwerk-abgeglichen'))"); p.wait_for_timeout(100)
+        ok(f"{w}: Nachfrage beim Deinstallieren bleibt stehen", ("Wirklich" if s == "de-DE" else "Really") in p.inner_text("[data-tu=weg]")); p.screenshot(path=f"bilder/weg-{w}.png")
+        p.click("nav [data-id=bib]"); p.click("#suche"); p.keyboard.type("run"); p.evaluate("dispatchEvent(new Event('glutwerk-abgeglichen'))"); p.keyboard.press("Backspace"); p.keyboard.type("mmel")
+        ok(f"{w}: Suche überlebt Neuzeichnen", p.input_value("#suche") == "rummel" and p.locator("#raster .kachel").count() == 1, p.input_value("#suche"))
+        p.fill("#suche", ""); p.click("nav [data-id=start]"); p.click(".held [data-tu=details]"); p.wait_for_timeout(200)
         p.click("nav [data-tu=melden]"); p.fill(".mld-text", "Test"); p.screenshot(path=f"bilder/melden-{w}.png"); p.keyboard.press("Escape"); p.wait_for_timeout(200)
         ok(f"{w}: Esc schließt nur das Fenster", p.locator("#inhalt.v-spiel").count() == 1 and not p.locator(".mld-wrap").is_visible())
         p.keyboard.press("Escape"); p.wait_for_timeout(200); ok(f"{w}: Esc geht zurück", p.locator(".held").count() == 1)

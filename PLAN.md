@@ -10,7 +10,7 @@ Gedächtnis der täglichen Aufgabe. Zuerst lesen, am Ende kurz ergänzen. Nichts
 
 ## Offen
 - [ ] Favoriten: Lieblingsspiele stehen vorne
-- [ ] Spielzeit je Spiel auf der Detailseite (Daten stehen in `glutwerk-stats`)
+- [x] (0.1.4) Spielzeit je Spiel auf der Detailseite (Daten stehen in `glutwerk-stats`)
 - [ ] „Was ist neu“ nach einem Launcher-Update (Text aus `NEUES.md`)
 - [ ] Desktop-Verknüpfung pro Spiel
 - [ ] Zufallsspiel-Knopf
@@ -18,7 +18,14 @@ Gedächtnis der täglichen Aufgabe. Zuerst lesen, am Ende kurz ergänzen. Nichts
 - [ ] Eigenes Hintergrundbild aus den Spielen
 - [ ] Bildschirmfotos mit Galerie
 
+## Für Foxy
+- Kiko Hüpft (eigenes Repo) lädt `erfolge.js`/`level.js` nicht. Im Launcher wird dort keine Spielzeit gezählt, deshalb zeigt die Detailseite dafür nur „Zuletzt auf diesem PC“ (`zeiten.ts`).
+- Favoriten: `glutwerk-favoriten` braucht auf main eine Regel in `ZUSAMMEN` (`anmelden.js`), sonst gewinnt bei gleichzeitiger Änderung ein Gerät.
+
 ## Ideen-Speicher
+- Bibliothek sortieren: zuletzt gespielt, Name, Spielzeit, neueste
+- Bilder auf der Detailseite groß ansehen und mit Pfeiltasten oder Controller durchblättern
 
 ## Log
 - 2026-12-30, 0.1.3: erste öffentliche Version, Melden-Knopf, Hinweis auf neue Launcher-Versionen, Esc schließt nur noch das oberste Fenster.
+- 2026-12-30, 0.1.4: Spielzeit auf der Detailseite; behoben: abgeschnittene Beschreibung im kleinen Fenster, springende Schreibmarke in der Suche, verschwindende Nachfrage beim Deinstallieren.

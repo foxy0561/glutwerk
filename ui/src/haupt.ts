@@ -1,9 +1,10 @@
 /* Glutwerk Launcher: Ansichten und Ablauf */
-import { ruf, hoer, L, EN, esc, $, icon, FLAMME, bytes, tag, lies, schreib, Stand, ProgrammStand, Uebersicht, Einstellungen, StartInfo, Lauf, Fortschritt } from "./kern";
+import { ruf, hoer, L, EN, esc, $, icon, FLAMME, bytes, zahl, tag, lies, schreib, Stand, ProgrammStand, Uebersicht, Einstellungen, StartInfo, Lauf, Fortschritt } from "./kern";
 import { laden as listeLaden, sichtbar, zaehlId, Spiel, Liste } from "./spiele";
 import * as konto from "./konto";
 import { funkenAn, glutKraft } from "./funken";
 import { steuerungAn } from "./steuerung";
+import { dauer } from "./zeiten";
 
 type Ansicht = "start" | "bib" | "laden" | "opt" | "spiel";
 interface Auftrag { id: string; art: "neu" | "update" | "reparieren"; fertig: number; gesamt: number; phase: string; tempo: number; zeit: number; mark: number }
@@ -223,14 +224,21 @@ function optionen(): string {
     <p class="leise">Glutwerk Launcher ${esc(info.version)} · <button type="button" class="link" data-tu="link" data-id="https://foxy0561.github.io/glutwerk/">${L("Webseite", "Website")}</button> · <button type="button" class="link" data-tu="link" data-id="https://foxy0561.github.io/glutwerk/datenschutz/">${L("Datenschutz", "Privacy")}</button></p></div>`;
 }
 /* ---------- Ansicht: Spiel-Details ---------- */
+function deineZeit(s: Spiel): string {
+  const z = konto.spielzeit(s), t = konto.zuletztGespielt()[s.id], w: [string, string][] = [];
+  if (z?.sekunden) w.push([L("Gespielt", "Played"), dauer(z.sekunden)]);
+  if (z?.starts) w.push([L("Gestartet", "Started"), z.starts === 1 ? L("1-mal", "once") : L(`${zahl(z.starts)}-mal`, `${zahl(z.starts)} times`)]);
+  if (t) { const d = new Date(t); w.push([L("Zuletzt auf diesem PC", "Last on this PC"), tag(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`)]); }
+  return w.length ? `<h3>${L("Deine Spielzeit", "Your playtime")}</h3><dl class="werte">${w.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : "";
+}
 function details(): string {
   const s = spiel(wahl); if (!s) return start();
   const x = stand[s.id], p = prog[s.id], e = konto.erfolge(s), hat = e.filter(i => i.da).length;
   const groesse = istExe(s.id) ? p?.installiert?.groesse || p?.groesse || 0 : x?.groesse || 0;
   const verw = da(s.id) && !auftrag(s.id) ? `<h3>${L("Verwalten", "Manage")}</h3><div class="reihe eng">
-      ${istExe(s.id) ? "" : `<button type="button" class="knopf klein" data-tu="rep" data-id="${esc(s.id)}">${icon("werkzeug")}<span>${L("Reparieren", "Repair")}</span></button>`}
-      ${x?.zurueck ? `<button type="button" class="knopf klein" data-tu="zurueckv" data-id="${esc(s.id)}">${icon("zurueck")}<span>${L("Alte Version", "Previous version")}</span></button>` : ""}
-      <button type="button" class="knopf klein" data-tu="weg" data-id="${esc(s.id)}">${icon("weg")}<span>${L("Deinstallieren", "Uninstall")}</span></button></div>
+      ${istExe(s.id) ? "" : `<button type="button" class="knopf klein" data-tu="rep" data-id="${esc(s.id)}" data-fokus="rep">${icon("werkzeug")}<span>${L("Reparieren", "Repair")}</span></button>`}
+      ${x?.zurueck ? `<button type="button" class="knopf klein" data-tu="zurueckv" data-id="${esc(s.id)}" data-fokus="zurueckv">${icon("zurueck")}<span>${L("Alte Version", "Previous version")}</span></button>` : ""}
+      <button type="button" class="knopf klein${sicher === s.id ? " rot" : ""}" data-tu="weg" data-id="${esc(s.id)}" data-fokus="weg">${icon("weg")}<span>${sicher === s.id ? L("Wirklich entfernen?", "Really remove?") : L("Deinstallieren", "Uninstall")}</span></button></div>
       <p class="leise">${groesse ? bytes(groesse) + " · " : ""}${L("Spielstände bleiben beim Deinstallieren erhalten.", "Your saves are kept when you uninstall.")}</p>` : p?.fehler ? `<p class="leise">${esc(p.fehler)}</p>` : "";
   return `<button type="button" class="zurueck" data-tu="zurueck" data-fokus="zurueck">${icon("links")}<span>${L("Zurück", "Back")}</span></button>
     <section class="held flach"><h1${s.titel.length > 20 ? ' class="lang"' : ""}>${esc(s.titel)}</h1>${fakten(s)}<p>${esc(s.text)}</p>
@@ -239,7 +247,7 @@ function details(): string {
     <div class="spalten"><div>
       ${s.bilder.length ? `<div class="galerie">${s.bilder.map((b, i) => `<button type="button" data-tu="bild" data-id="${i}" aria-label="${L("Bild", "Picture")} ${i + 1}"><img src="${esc(b)}" alt=""></button>`).join("")}</div>` : ""}
       ${s.neues.length ? `<h3>${L("Neuigkeiten", "News")}</h3><ul class="news">${s.neues.slice(0, 8).map(n => `<li><b>${tag(n.d)}</b>${esc(n.t)}</li>`).join("")}</ul>` : ""}</div>
-      <div>${e.length ? `<h3>${L("Erfolge", "Achievements")} <span>${hat}/${e.length}</span></h3><div class="fort" style="--p:${hat / e.length}"></div><ul class="erfolge">${[...e].sort((a, b) => Number(b.da) - Number(a.da)).map(i => `<li class="${i.da ? "da " : ""}${esc(i.stufe)}">${icon("pokal")}<div><b>${esc(i.name)}</b><small>${esc(i.text)}</small></div></li>`).join("")}</ul>` : ""}${verw}</div></div>`;
+      <div>${deineZeit(s)}${e.length ? `<h3>${L("Erfolge", "Achievements")} <span>${hat}/${e.length}</span></h3><div class="fort" style="--p:${hat / e.length}"></div><ul class="erfolge">${[...e].sort((a, b) => Number(b.da) - Number(a.da)).map(i => `<li class="${i.da ? "da " : ""}${esc(i.stufe)}">${icon("pokal")}<div><b>${esc(i.name)}</b><small>${esc(i.text)}</small></div></li>`).join("")}</ul>` : ""}${verw}</div></div>`;
 }
 const leer = (t: string, u: string): string => `<div class="leer">${FLAMME}<h2>${t}</h2><p>${u}</p></div>`;
 
@@ -251,7 +259,8 @@ function navi(): void {
 }
 function zeichne(): void {
   if (!info || document.body.classList.contains("laden")) return;
-  const m = $("#inhalt"), alt = (document.activeElement as HTMLElement | null)?.dataset?.fokus, oben = m.scrollTop, band = document.getElementById("band")?.scrollLeft || 0, code = (document.getElementById("code") as HTMLInputElement | null)?.value;
+  const vorher = document.activeElement as HTMLElement | null, schreibt = vorher?.id === "suche" || vorher?.id === "code" ? [(vorher as HTMLInputElement).selectionStart, (vorher as HTMLInputElement).selectionEnd] : null;
+  const m = $("#inhalt"), alt = vorher?.dataset?.fokus, oben = m.scrollTop, band = document.getElementById("band")?.scrollLeft || 0, code = (document.getElementById("code") as HTMLInputElement | null)?.value;
   navi();
   m.className = "v-" + ansicht;
   m.innerHTML = { start, bib, laden: downloads, opt: optionen, spiel: details }[ansicht]();
@@ -259,6 +268,7 @@ function zeichne(): void {
   const b = document.getElementById("band"); if (b) { b.scrollLeft = band; $(".kachel.an", b)?.scrollIntoView({ inline: "nearest", block: "nearest" }); }
   if (code) { const c = document.getElementById("code") as HTMLInputElement | null; if (c) c.value = code; }
   if (alt) document.querySelector<HTMLElement>(`[data-fokus="${CSS.escape(alt)}"]`)?.focus({ preventScroll: true });
+  if (schreibt && /^(suche|code)$/.test(document.activeElement?.id || "")) (document.activeElement as HTMLInputElement).setSelectionRange(schreibt[0], schreibt[1]);   // Schreibmarke bleibt, wo sie war
   hintergrund(); ich(); knopfZustand();
 }
 function knopfZustand(): void { const b = document.getElementById("suchen") as HTMLButtonElement | null; if (b) { b.disabled = prueft; $("span", b).textContent = prueft ? L("Suche läuft", "Checking") : L("Nach Updates suchen", "Check for updates"); } }
@@ -278,7 +288,7 @@ function ich(): void {
 }
 function gehe(a: Ansicht): void {
   if (a === "spiel" && ansicht !== "spiel") davor = ansicht;
-  ansicht = a; $("#inhalt").scrollTop = 0; zeichne();
+  ansicht = a; sicher = ""; $("#inhalt").scrollTop = 0; zeichne();
   if (document.body.classList.contains("tasten")) ($("#inhalt [data-erst]") || $("#inhalt button"))?.focus();
   if (a === "opt") void ruf<StartInfo>("start").then(i => { info.belegt = i.belegt; if (ansicht === "opt") zeichne(); });
 }
@@ -316,7 +326,7 @@ document.addEventListener("click", e => {
     case "allesrep": Object.values(stand).filter(s => s.installiert).forEach(s => einreihen(s.id, "reparieren")); gehe("laden"); break;
     case "zurueckv": void ruf("zurueck", { id }).then(() => { melde(L("Die alte Version ist aktiv. Updates sind für dieses Spiel angehalten.", "The previous version is active. Updates are paused for this game.")); return pruefen(false); }).catch(x => melde(String(x), true)).then(zeichne); break;
     case "weg":
-      if (sicher !== id) { sicher = id; const t = b.querySelector("span"); if (t) t.textContent = L("Wirklich entfernen?", "Really remove?"); b.classList.add("rot"); break; }
+      if (sicher !== id) { sicher = id; zeichne(); break; }
       sicher = ""; void ruf("entfernen", { id }).then(() => pruefen(false)).catch(x => melde(String(x), true)).then(zeichne); break;
     case "ordner": void ruf("ordner_oeffnen"); break;
     case "konto": konto.kontoFenster(); break;

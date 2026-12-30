@@ -1,6 +1,7 @@
 /* Konto, Glut und Zählung: benutzt dieselben Bausteine wie die Webseite (profil.js, konto.js, anmelden.js …) */
 import { lies, schreib, json, L, $ } from "./kern";
 import { Spiel, Regeln, zaehlId } from "./spiele";
+import { zeiten, Zeiten } from "./zeiten";
 
 const W = window as any;
 const DB = "https://fqidanxjcwdpjdtngimu.supabase.co/rest/v1/rpc/", KEY = "sb_publishable_BSiWVUEtRP2hE6RL77pI8Q_J57eHlaj";
@@ -64,6 +65,7 @@ export function gestartet(s: Spiel, alle: Spiel[], r: Regeln, melde: (n: number,
 let uhr = 0;
 const ping = (id: string | null): void => { rpc("glutwerk_ping", { p_device: lies("glutwerk-device"), p_game: id }).catch(() => {}); };
 export function beendet(): void { if (uhr) { clearInterval(uhr); uhr = 0; ping(null); } zeigGlut(); void abgleich(); }
+export const spielzeit = (s: Spiel): Zeiten | null => zeiten(json<any>("glutwerk-stats", null), s.id, W.GlutwerkLevel?.SPIELE || []);
 export const zuletztGespielt = (): Record<string, number> => json("glutwerk-accstarts", {});
 
 /** Fortschritt hochladen und holen. true = die Oberfläche wird gerade neu geladen */

@@ -36,7 +36,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 |---|---|
 | `src-tauri/src/kern/` | Download, Updates, Reparieren, Server (ohne Fenster, mit Tests) |
 | `src-tauri/src/lib.rs` | Fenster und Befehle |
-| `src-tauri/src/spiel.js` | läuft in jedem Spielfenster (Beenden-Knopf, F10, F11, Glut pro Minute) |
+| `src-tauri/src/spiel.js` | läuft in jedem Spielfenster (F11, Glut pro Minute) |
 | `ui/src/` | Oberfläche |
 | `pruefung/windows.py` | Probelauf auf echtem Windows bei GitHub |
 

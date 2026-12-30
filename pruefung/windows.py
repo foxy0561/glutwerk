@@ -84,8 +84,9 @@ try:
         r = jetzt.evaluate("(()=>{const T=window.__TAURI_INTERNALS__;return Promise.all(['installieren','stand','spielen','link_oeffnen','fenster','start'].map(b=>T.invoke(b,{id:'x',ids:[],sofort:false,titel:'',url:'https://github.com/foxy0561',aktion:'zu'}).then(()=>b+' ERLAUBT',()=>'gesperrt')))})()")
         ok("  Spiel darf keine Launcher-Befehle", isinstance(r, list) and all(x == "gesperrt" for x in r), r)
         js("addEventListener('pagehide',()=>localStorage.setItem('rummelgrab-test-'+location.pathname.length,'ja'))"); n = js("return location.pathname.length")
-        jetzt.keyboard.press("F10"); pause(.5); bild("6-beenden-" + g.strip("@"))
-        for t in ["ArrowUp", "ArrowUp", "Enter"]: jetzt.keyboard.press(t)
+        bild("6-ohne-knopf-" + g.strip("@"))
+        # so schließt ein eigener Beenden-Knopf im Hauptmenü das Spiel
+        jetzt.evaluate("setTimeout(()=>window.close(),50)&&0")
         jetzt = H
         ok("  geschlossen", warte(knopf + ".includes('Spielen')", 10)); pause(.6)
         ok("  hat beim Schließen gespeichert", js(f"return localStorage['rummelgrab-test-{n}']") == "ja")

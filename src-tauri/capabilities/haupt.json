@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "haupt",
+  "description": "Das Launcher-Fenster",
+  "windows": ["haupt"],
+  "permissions": [
+    "core:event:allow-listen", "core:event:allow-unlisten",
+    "core:window:allow-start-dragging", "core:window:allow-internal-toggle-maximize",
+    "allow-start", "allow-stand", "allow-installieren", "allow-abbrechen", "allow-entfernen", "allow-reparieren", "allow-zurueck",
+    "allow-spielen", "allow-spiel-beenden", "allow-einstellungen-setzen", "allow-fenster", "allow-link-oeffnen", "allow-ordner-oeffnen", "allow-netz-leeren"
+  ]
+}

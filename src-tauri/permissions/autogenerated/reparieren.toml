@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-reparieren"
+description = "Enables the reparieren command without any pre-configured scope."
+commands.allow = ["reparieren"]
+
+[[permission]]
+identifier = "deny-reparieren"
+description = "Denies the reparieren command without any pre-configured scope."
+commands.deny = ["reparieren"]

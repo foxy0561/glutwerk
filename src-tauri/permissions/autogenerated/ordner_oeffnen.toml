@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-ordner-oeffnen"
+description = "Enables the ordner_oeffnen command without any pre-configured scope."
+commands.allow = ["ordner_oeffnen"]
+
+[[permission]]
+identifier = "deny-ordner-oeffnen"
+description = "Denies the ordner_oeffnen command without any pre-configured scope."
+commands.deny = ["ordner_oeffnen"]

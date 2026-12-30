@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-fenster"
+description = "Enables the fenster command without any pre-configured scope."
+commands.allow = ["fenster"]
+
+[[permission]]
+identifier = "deny-fenster"
+description = "Denies the fenster command without any pre-configured scope."
+commands.deny = ["fenster"]

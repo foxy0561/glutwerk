@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-link-oeffnen"
+description = "Enables the link_oeffnen command without any pre-configured scope."
+commands.allow = ["link_oeffnen"]
+
+[[permission]]
+identifier = "deny-link-oeffnen"
+description = "Denies the link_oeffnen command without any pre-configured scope."
+commands.deny = ["link_oeffnen"]

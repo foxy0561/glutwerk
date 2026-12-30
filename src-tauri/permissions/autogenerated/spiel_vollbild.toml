@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-spiel-vollbild"
+description = "Enables the spiel_vollbild command without any pre-configured scope."
+commands.allow = ["spiel_vollbild"]
+
+[[permission]]
+identifier = "deny-spiel-vollbild"
+description = "Denies the spiel_vollbild command without any pre-configured scope."
+commands.deny = ["spiel_vollbild"]

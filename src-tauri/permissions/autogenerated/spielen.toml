@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-spielen"
+description = "Enables the spielen command without any pre-configured scope."
+commands.allow = ["spielen"]
+
+[[permission]]
+identifier = "deny-spielen"
+description = "Denies the spielen command without any pre-configured scope."
+commands.deny = ["spielen"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-einstellungen-setzen"
+description = "Enables the einstellungen_setzen command without any pre-configured scope."
+commands.allow = ["einstellungen_setzen"]
+
+[[permission]]
+identifier = "deny-einstellungen-setzen"
+description = "Denies the einstellungen_setzen command without any pre-configured scope."
+commands.deny = ["einstellungen_setzen"]

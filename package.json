@@ -1,0 +1,19 @@
+{
+  "name": "glutwerk-launcher",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "ui": "node ui/bauen.mjs",
+    "pruefen": "tsc --noEmit -p ui",
+    "test": "node --test ui/test/",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "^6.0.1",
+    "@fontsource/rajdhani": "^6.0.0",
+    "@tauri-apps/cli": "^2.13.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

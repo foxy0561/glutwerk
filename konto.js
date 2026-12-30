@@ -188,9 +188,11 @@
     const name = P.getName();
     if (!name || laeuft) return;
     laeuft = true;
-    rpc("glutwerk_konto_sync", { p_device: deviceId(), p_name: name, p_avatar: P.getAvatar(), p_glut: glutGet() }).then(res => {
+    const G = window.GlutwerkLogin;
+    rpc("glutwerk_konto_sync", { p_device: deviceId(), p_name: G ? G.nameSenden(name) : name, p_avatar: P.getAvatar(), p_glut: glutGet() }).then(res => {
       letzter = Date.now();
       if (!res) return;
+      if (G && !res.name_problem) G.nameGesendet(res.name || name);
       if (res.name && res.name !== name) {
         P.setName(res.name);
         try { window.dispatchEvent(new CustomEvent("glutwerk-profil")); } catch (e) {}

@@ -359,6 +359,9 @@ async function verwaltenDialog(id) {
     <label>🔑 Passwort vergessen</label>
     <div class="sub" style="margin:0 0 8px">Erst den Beweis prüfen, dass es wirklich sein Konto ist (z. B. Name, Glut-Stand, Freunde nennen lassen). Der Reset gilt 3 Tage und einmalig: Der Spieler tippt bei „Wechseln“ (oder beim Passwort ändern) auf „Passwort vergessen?“, kommt ohne Passwort ins Konto und legt ein neues fest, ohne das alte zu kennen.</div>
     <div class="mrow"><button class="btn" id="vReset">${k.pw_reset ? "Reset ist freigegeben (erneuern)" : "Passwort-Reset freigeben"}</button>${k.pw_reset ? `<button class="btn ghost" id="vResetAus">Freigabe zurücknehmen</button>` : ""}</div>
+    <label>☁ Anmeldung auf allen Geräten: Passwort vergessen</label>
+    <div class="sub" style="margin:0 0 8px">Erst prüfen, dass es wirklich sein Konto ist. Der Code gilt 3 Tage und nur einmal: Der Spieler tippt beim Anmelden auf „Passwort vergessen?“. Alle seine Geräte werden dabei abgemeldet.</div>
+    <div class="mrow"><button class="btn" id="vCode">Code erstellen</button><b id="vCodeOut" style="font-size:20px;letter-spacing:2px;user-select:all"></b></div>
     <label>👥 Freunde und Anfragen <span id="vFAnz"></span></label>
     <div id="vFreunde" class="sub">Lade …</div>
     <div class="err" id="vErr"></div>
@@ -372,6 +375,7 @@ async function verwaltenDialog(id) {
   };
   m.querySelector("#vReset").onclick = () => freigabe(false);
   const aus = m.querySelector("#vResetAus"); if (aus) aus.onclick = () => freigabe(true);
+  m.querySelector("#vCode").onclick = async () => { err(); try { m.querySelector("#vCodeOut").textContent = await rpc("glutwerk_admin_login_code", { p_pass: pass, p_device: id }); } catch (e) { err(e.message); } };
   const ladeF = async () => {
     const box = m.querySelector("#vFreunde");
     try {

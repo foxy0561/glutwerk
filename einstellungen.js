@@ -119,6 +119,11 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
   async function kontoLoeschen() {
     const dev = store("glutwerk-device");
     if (/^[0-9a-f-]{36}$/i.test(dev || "")) await rpc("glutwerk_konto_loeschen", { p_device: dev });   // schlägt das fehl, wird nichts gelöscht
+    if (window.GlutwerkLogin) GlutwerkLogin.vergessen(dev);
+    lokalEntfernen();
+  }
+  /* Das aktive Konto von diesem Gerät nehmen (beim Löschen und beim Abmelden) */
+  function lokalEntfernen() {
     const m = metaGet();
     if (m && m.list.length > 1) {   // es gibt noch ein anderes Konto: nur dieses hier entfernen und zum anderen wechseln
       m.list = m.list.filter(a => a.id !== m.active);
@@ -135,10 +140,13 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
   function sicherungSpeichern() {
     const keys = {};
     ownKeys().filter(k => k !== "glutwerk-device").forEach(k => { const v = store(k); if (v !== null) keys[k] = v; });
-    const blob = new Blob([JSON.stringify({ format: "glutwerk-sicherung", v: 1, erstellt: new Date().toISOString(), keys })], { type: "application/json" });
+    herunterladen(JSON.stringify({ format: "glutwerk-sicherung", v: 1, erstellt: new Date().toISOString(), keys }), "glutwerk-sicherung-" + new Date().toLocaleDateString("sv") + ".json");
+  }
+  function herunterladen(text, name) {
+    const blob = new Blob([text], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "glutwerk-sicherung-" + new Date().toLocaleDateString("sv") + ".json";
+    a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
@@ -202,12 +210,13 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
   }
   /* Kleines Eingabe-Fenster mit Passwort-Feldern */
   function dialog(opt) {
+    addCss();
     const w = document.createElement("div");
     w.className = "ge-cw";
     w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
     w.innerHTML = `<div class="ge-c gw-neutral"><h2>${opt.titel}</h2>${opt.html || ""}
-      ${opt.felder.map((f, i) => `<label for="geF${i}">${f.label}</label><input class="ge-in" id="geF${i}" type="password" maxlength="64" autocomplete="off" style="width:100%;margin-bottom:10px">`).join("")}
-      <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="geShow"> ${L("Passwörter anzeigen", "Show passwords")}</label>
+      ${opt.felder.map((f, i) => `<label for="geF${i}">${f.label}</label><input class="ge-in" id="geF${i}" type="${f.typ || "password"}" maxlength="64" autocomplete="${f.auto || "off"}" spellcheck="false" style="width:100%;margin-bottom:10px">`).join("")}
+      <label style="display:${opt.felder.some(f => !f.typ) ? "flex" : "none"};gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="geShow"> ${L("Passwörter anzeigen", "Show passwords")}</label>
       <div class="ge-msg err" id="geDErr"></div>
       <div class="ge-row" style="margin-top:12px;justify-content:flex-end">${opt.vergessen ? `<button class="ge-b" id="geDVerg" type="button" style="margin-right:auto">${L("Passwort vergessen?", "Forgot password?")}</button>` : ""}<button class="ge-b" id="geDNein" type="button">${L("Abbrechen", "Cancel")}</button><button class="ge-b hot" id="geDJa" type="button">${opt.knopf}</button></div></div>`;
     document.body.appendChild(w);
@@ -215,7 +224,7 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
     const zu = () => { w.remove(); document.removeEventListener("keydown", onKey, true); };
     const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); zu(); } else if (e.key === "Enter" && !ja.disabled) { e.stopPropagation(); ja.click(); } };
     document.addEventListener("keydown", onKey, true);
-    w.querySelector("#geShow").onchange = e => ins.forEach(i => { i.type = e.target.checked ? "text" : "password"; });
+    w.querySelector("#geShow").onchange = e => ins.filter((_, n) => !opt.felder[n].typ).forEach(i => { i.type = e.target.checked ? "text" : "password"; });
     w.querySelector("#geDNein").onclick = zu;
     const vg = w.querySelector("#geDVerg");
     if (vg) vg.onclick = async () => {
@@ -304,6 +313,8 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
         <div class="ge-note">${L("Bis zu 20 Zeichen. Der Name gilt in allen Spielen.", "Up to 20 characters. The name is used in every game.")}</div>
         <div class="ge-msg" id="geProfMsg"></div></div>
 
+      ${window.GlutwerkLogin && GlutwerkLogin.sichtbar() ? `<div class="ge-sec" id="geLogin"></div>` : ""}
+
       <div class="ge-sec"><h3>${L("Konten auf diesem Gerät", "Accounts on this device")}</h3>
         <div id="geAccs"></div>
         <div class="ge-row"><button class="ge-b" id="geAccPw" type="button">🔑 ${L("Passwort festlegen", "Set password")}</button><button class="ge-b" id="geAccNew" type="button">➕ ${L("Zweites Konto erstellen", "Create second account")}</button></div>
@@ -382,6 +393,8 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
       $("geName").value = n; pm.className = "ge-msg"; pm.textContent = L("Gespeichert!", "Saved!");
     };
 
+    if ($("geLogin")) GlutwerkLogin.abschnitt($("geLogin"));
+
     /* Konten */
     const am = $("geAccMsg");
     const zeigeAcc = () => {
@@ -429,13 +442,16 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
             const dev = stashGet(ziel.id)["glutwerk-device"];
             if (/^[0-9a-f-]{36}$/i.test(dev || "")) await rpc("glutwerk_konto_loeschen", { p_device: dev }).catch(() => { throw new Error(L("Keine Verbindung: Es wurde nichts gelöscht.", "No connection: nothing was deleted.")); });
             mm.list = mm.list.filter(a => a.id !== ziel.id); try { localStorage.removeItem(STASH + ziel.id); } catch (e) {}
+            if (window.GlutwerkLogin) GlutwerkLogin.vergessen(dev);
             metaSet(mm); am.className = "ge-msg"; am.textContent = L("Konto entfernt.", "Account removed."); zeigeAcc();
           } });
       });
     };
     zeigeAcc();
+    { const h = e => { if (!w.isConnected) removeEventListener("glutwerk-login", h); else zeigeAcc(); }; addEventListener("glutwerk-login", h); }
     { const m0 = metaGet(); if (m0 && m0.list.length > 1 && !m0.list.find(a => a.id === m0.active).hash) setTimeout(() => { am.className = "ge-msg err"; am.textContent = L("Dein Passwort wurde zurückgesetzt. Mit mehreren Konten braucht jedes Konto ein Passwort, bitte lege eins fest.", "Your password was reset. With several accounts each one needs a password, please set one."); $("geAccPw").click(); }, 200); }
     $("geAccPw").onclick = () => {
+      if (window.GlutwerkLogin && GlutwerkLogin.aktiv()) { GlutwerkLogin.pwAendern(() => { am.className = "ge-msg"; am.textContent = L("Passwort gespeichert.", "Password saved."); }); return; }
       const m = metaGet(), cur = m ? m.list.find(a => a.id === m.active) : null;
       const felder = [];
       if (cur && cur.hash) felder.push({ label: L("Aktuelles Passwort", "Current password") });
@@ -508,13 +524,13 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
     const sicherungHinweis = L("Tipp: Speichere vorher oben eine Sicherung.", "Tip: save a backup above first.");
     $("geReset").onclick = () => bestaetigen({
       titel: L("Fortschritt zurücksetzen?", "Reset progress?"),
-      html: `<ul><li>${L("Glut, Staub, Karten und Decks sind weg.", "Glut, dust, cards and decks are gone.")}</li><li>${L("Erfolge und Spielstände aller Spiele sind weg.", "Achievements and game saves of all games are gone.")}</li><li>${L("Name und Profilbild werden gelöscht, du wählst sie neu aus.", "Name and profile picture are deleted, you pick them again.")}</li><li>${L("Bleiben: dein Konto, Sprache und Tonregler.", "Stays: your account, language and sound settings.")}</li></ul><p style="font-size:13px;color:#c3c9d6">${sicherungHinweis}</p>`,
+      html: `<ul><li>${L("Glut, Staub, Karten und Decks sind weg.", "Glut, dust, cards and decks are gone.")}</li><li>${L("Erfolge und Spielstände aller Spiele sind weg.", "Achievements and game saves of all games are gone.")}</li><li>${L("Name und Profilbild werden gelöscht, du wählst sie neu aus.", "Name and profile picture are deleted, you pick them again.")}</li><li>${L("Bleiben: dein Konto, Sprache und Tonregler.", "Stays: your account, language and sound settings.")}</li>${window.GlutwerkLogin && GlutwerkLogin.aktiv() ? `<li><b>${L("Du bist angemeldet: Das gilt auf allen deinen Geräten.", "You are signed in: this applies to all your devices.")}</b></li>` : ""}</ul><p style="font-size:13px;color:#c3c9d6">${sicherungHinweis}</p>`,
       wort: [L("ZURÜCKSETZEN", "RESET"), "ZURÜCKSETZEN", "RESET"], knopf: L("Alles zurücksetzen", "Reset everything"),
       aktion: async () => wipeAndReload(false),
     });
     $("geDel").onclick = () => bestaetigen({
       titel: L("Konto löschen?", "Delete account?"),
-      html: `<ul><li>${L("Dein Konto bei Foxy wird gelöscht, auch Nachrichten an dich.", "Your account at Foxy is deleted, including messages to you.")}</li><li>${L("Alles auf diesem Gerät wird entfernt: Glut, Karten, Erfolge, Spielstände, Name, Bild und Einstellungen.", "Everything on this device is removed: Glut, cards, achievements, game saves, name, picture and settings.")}</li><li>${L("Du bist danach ein neuer Besucher und startest bei 0.", "Afterwards you are a new visitor starting from 0.")}</li></ul><p style="font-size:13px;color:#c3c9d6">${sicherungHinweis}</p>`,
+      html: `<ul><li>${L("Dein Konto bei Foxy wird gelöscht, auch Nachrichten an dich.", "Your account at Foxy is deleted, including messages to you.")}</li><li>${L("Alles auf diesem Gerät wird entfernt: Glut, Karten, Erfolge, Spielstände, Name, Bild und Einstellungen.", "Everything on this device is removed: Glut, cards, achievements, game saves, name, picture and settings.")}</li><li>${L("Du bist danach ein neuer Besucher und startest bei 0.", "Afterwards you are a new visitor starting from 0.")}</li>${window.GlutwerkLogin && GlutwerkLogin.aktiv() ? `<li><b>${L("Auch der Fortschritt im Konto wird gelöscht. Willst du nur dieses Gerät abmelden, nimm „Abmelden“.", "The progress in your account is deleted too. To only sign out this device, use “Sign out”.")}</b></li>` : ""}</ul><p style="font-size:13px;color:#c3c9d6">${sicherungHinweis}</p>`,
       wort: [L("LÖSCHEN", "DELETE"), "LÖSCHEN", "DELETE"], knopf: L("Konto endgültig löschen", "Delete account for good"),
       fehler: L("Keine Verbindung: Das Konto konnte nicht gelöscht werden, es wurde nichts verändert. Bitte nochmal versuchen.", "No connection: the account could not be deleted and nothing was changed. Please try again."),
       aktion: kontoLoeschen,
@@ -540,5 +556,6 @@ html.gw-calm *,html.gw-calm *::before,html.gw-calm *::after{animation-duration:.
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", knopf); else knopf();
 
-  window.GlutwerkEinst = { open, PREFIXES, KEEP };
+  window.GlutwerkEinst = { open, PREFIXES, KEEP, L,
+    konten: { esc, addCss, isOwn, ownKeys, metaGet, metaSet, stashGet, pwNeu, pwOk, accWechseln, dialog, lokalEntfernen, herunterladen } };   // für anmelden.js
 })();

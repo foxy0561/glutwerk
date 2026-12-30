@@ -62,9 +62,14 @@
    ]
   },
   "rummelgrab/": {
-   "last": "2026-12-30T11:36:53+01:00",
-   "n14": 11,
+   "last": "2026-12-30T20:21:03+01:00",
+   "n14": 12,
    "items": [
+    {
+     "d": "2026-12-30",
+     "t": "Hauer hat neue Pranken mit Fingern, die sich zum Zupacken krümmen, eine glühende Feuerluke am Rücken und schnaubt Atemdampf in die Kälte. Der Kamerablitz des Fotografen leuchtet jetzt auch für Mitspieler sichtbar auf",
+     "en": "Rummelgrab: Tusker has new paws with fingers that curl to grab, a glowing firebox door on his back, and snorts steamy breath into the cold. The photographer's camera flash now lights up visibly for other players too"
+    },
     {
      "d": "2026-12-30",
      "t": "Neu sind Talente für Überlebende und Maschinen, Lose und Ränge, neue Kleidung, Reparaturen mit Reaktionstest und Spuren am Boden",
@@ -313,7 +318,7 @@
   },
   "mondschein/": {
    "last": "2026-12-30T13:58:58+01:00",
-   "n14": 57,
+   "n14": 56,
    "items": [
     {
      "d": "2026-12-30",
@@ -517,5 +522,5 @@
    ]
   }
  },
- "stand": "2026-12-30T17:10+00:00"
+ "stand": "2026-12-30T19:21+00:00"
 }

@@ -1400,7 +1400,14 @@ function bueroTick(dt){const g=G;raumKlang(g,dt);
   // fernes Donnergrollen (ohne Bedeutung für das Spiel)
   g.donT-=dt;if(g.donT<=0){g.donT=rnd(75,150);g.donK=1;
     noise(3.4,{freq:85,type:'lowpass',gain:0.55,attack:0.7,dest:atmoBus});noise(1.4,{freq:150,type:'lowpass',gain:0.22,attack:0.06,when:0.35,dest:atmoBus});}
+  // Silvester/Neujahr (31.12., 1.1.): kurz nach Mitternacht hört man durchs Mauerwerk ganz dumpf ein paar Böller,
+  // Staub rieselt, das Kamerabild zuckt kurz (ohne Bedeutung für das Spiel; aus mit „Event-Deko“ aus)
+  if(mwF()==='feuer'&&!g.powerOut){const B=BOELLER,i=g.boelI||0;if(i<B.length&&g.t>=B[i]){g.boelI=i+1;
+    const f=rnd(48,62);noise(0.9,{freq:f+20,type:'lowpass',gain:0.5,attack:0.01,dest:atmoBus});tone(f,0.5,{type:'sine',gain:0.05,slide:f*0.6,dest:atmoBus});
+    if(i%2)noise(0.6,{freq:90,type:'lowpass',gain:0.25,attack:0.01,when:0.18,dest:atmoBus});
+    g.donK=Math.max(g.donK||0,0.45);if(g.camUp)g.camGlitch=Math.max(g.camGlitch,0.25);}}
 }
+const BOELLER=[7,8.4,9.1,15.5,16.2,24,31.5,32.1];   // Sekunden nach Schichtbeginn (12 AM)
 // Helligkeit der Schreibtischlampe 0..1 (nur Optik)
 // ---- H11: Stromausfall – Notleuchte (zwei Strahler über der linken Tür) und Eula im Takt der Spieluhr (nur Optik/Ton) ----
 const NOTL={x:380,y:122,k:[[364,135,-1],[396,135,1]]};let NOTIMG=null;
@@ -1679,6 +1686,40 @@ function flurLicht(o){const k=flurK(o),pS=SHADE;SHADE=false;
   X.fillStyle=verl(0,500,0,700,'rgba(255,245,210,0)',`rgba(255,245,210,${.2*k})`,'rgba(255,245,210,0)');poly([[596,500],[684,500],[712,700],[568,700]]);
   X.restore();SHADE=pS;}
 function flurStaub(o){const k=flurK(o);X.save();X.globalCompositeOperation='lighter';for(let i=0;i<22;i++){const v=(hash(i+o*9)+T*(.008+hash(i+3)*.012))%1;X.fillStyle=`rgba(255,240,205,${.42*Math.sin(v*Math.PI)*k})`;X.fillRect(640+(hash(i+20+o)-.5)*(160+v*560)+Math.sin(T*.6+i)*9,110+v*560,2,2);}X.restore();}
+// Schritt 26: Nach dem ganzen Ende (save.endeGanz) hängt im Ostflur zwischen den Kinderzeichnungen eine neue:
+// Lina mit ihrer Mottenlaterne, mit Wachsmalstift gemalt, frisch und etwas tiefer angeklebt. Die Laterne glimmt ganz schwach.
+// Wird über das zwischengespeicherte Raumbild gezeichnet (raumBild bleibt gleich), nur Deko, kein Klick.
+const LB={u:462,v:.48};
+function linaBild(){if(!save.endeGanz)return;const pS=SHADE,pO=OUTLINE;SHADE=OUTLINE=false;const[x,y]=wand(1,LB.u,LB.v),s=LB.u/520;
+  X.save();X.translate(x,y);X.transform(.8,-.4,0,1,0,0);X.rotate(-.06);X.scale(s,s);paper(84,100,'#e2dccb');
+  X.lineCap=X.lineJoin='round';const strich=(c,w,pts)=>{X.strokeStyle=c;X.lineWidth=w;X.beginPath();pts.forEach(([a,b],i)=>i?X.lineTo(a,b):X.moveTo(a,b));X.stroke();};
+  // Nachthimmel-Gekritzel oben und ein Mond
+  X.globalAlpha=.55;for(let i=0;i<6;i++)strich('#2d3a6a',4,[[-36,-44+i*4],[34,-46+i*4+(i%2?2:-1)]]);X.globalAlpha=1;
+  X.fillStyle='#e8d36a';ell(26,-38,7,7);X.fillStyle='#2d3a6a';ell(29,-40,5.5,6);
+  // Boden
+  strich('#4f7a3a',3,[[-38,40],[-20,38],[0,41],[20,38],[38,40]]);
+  // Lina: Kopf, Zöpfe mit roten Schleifen, Dreieck-Kleid, Strichbeine
+  strich('#2a1a10',2.4,[[-14,10],[-16,36]]);strich('#2a1a10',2.4,[[-6,10],[-4,36]]);
+  X.fillStyle='#b8402e';poly([[-10,-14],[-24,14],[4,14]]);strich('#7a2418',1.5,[[-10,-14],[-24,14],[4,14],[-10,-14]]);
+  X.fillStyle='#f0c9a0';ell(-10,-22,8,8.5);strich('#3a2414',1.6,[[-18,-24],[-10,-31],[-2,-24]]);
+  strich('#3a2414',3,[[-17,-22],[-21,-12]]);strich('#3a2414',3,[[-3,-22],[1,-12]]);X.fillStyle='#d23a2a';ell(-21,-14,3,2,.4);ell(1,-14,3,2,-.4);
+  X.fillStyle='#2a1a10';ell(-13,-23,1.2,1.2);ell(-7,-23,1.2,1.2);strich('#2a1a10',1.2,[[-13,-18],[-10,-16.5],[-7,-18]]);
+  // Arm hoch zur Laterne, die an einem Stock hängt
+  strich('#f0c9a0',2.6,[[-4,-6],[8,-14]]);strich('#6b4424',2.2,[[8,-14],[18,-28]]);strich('#2a1a10',1.2,[[18,-28],[18,-22]]);
+  // Mottenlaterne: oranges Oval, zwei Flügel mit Augenflecken
+  X.fillStyle='#e2c58a';ell(10,-10,7,6,-.5);ell(26,-10,7,6,.5);X.fillStyle='#8a5a2a';ell(9,-11,2,2);ell(27,-11,2,2);
+  X.fillStyle='#ef8a2a';ell(18,-12,6,9);strich('#b0521a',1.3,[[14,-19],[14,-5]]);strich('#b0521a',1.3,[[22,-19],[22,-5]]);
+  X.fillStyle='#ffd77a';ell(18,-12,2.6,4.2);
+  // eine kleine Motte fliegt zum Licht
+  X.fillStyle='#d8ccae';ell(28,-26,3.5,2.2,-.5);ell(33,-26,3.5,2.2,.5);
+  // „LINA“ in Kinderschrift
+  X.save();X.rotate(-.05);txt('LINA',-6,30,11,'#7a2418','center','"Comic Sans MS","Chalkboard SE",cursive');X.restore();
+  tape(-2,-50,.18);tape(38,44,-.6);
+  X.restore();SHADE=pS;OUTLINE=pO;}
+// Ganz schwacher warmer Schein der gemalten Laterne – nach der Flurbeleuchtung gezeichnet, also auch im Dunkeln zu sehen
+function linaBildSchein(){if(!save.endeGanz)return;const[x,y]=wand(1,LB.u,LB.v),s=LB.u/520;
+  const lx=x+(18*.8)*s,ly=y+(-12-18*.4)*s,k=.1+.035*Math.sin(T*.8)+.015*Math.sin(T*2.1);
+  X.save();X.globalCompositeOperation='lighter';fleck(lx,ly,34,34,`rgba(255,170,80,${k})`,'rgba(255,170,80,0)');fleck(lx,ly,7,9,`rgba(255,210,130,${k*1.6})`,'rgba(255,210,130,0)');X.restore();}
 // Punkt auf der Seitenwand: u = Abstand von der Bildmitte (120 hinten … 640 vorne), v = Höhe 0 (Decke) … 1 (Boden)
 const wand=(sd,u,v)=>{const x=640-u,a=x*250/520,b=H-x*280/520;return[640+sd*u,a+(b-a)*v];};
 const wandU=(i,n)=>1/(1/640+(1/120-1/640)*i/n);
@@ -2225,7 +2266,7 @@ function drawRoom(cam){
     if(isAt('otto','westhall')){if(IMG.westflur)westOttoSchatten(620,690,1.15);drawAnim('otto',620,690,1.15,{bright:0.12+0.45*flurK(0),glowEyes:true});}flurStaub(0);
     break;}
   case'easthall':{
-    X.drawImage(raumBild('ostflur',maleOstflur),0,0);flurLicht(5);flurLaternen();
+    X.drawImage(raumBild('ostflur',maleOstflur),0,0);linaBild();flurLicht(5);linaBildSchein();flurLaternen();
     if(isAt('eula','easthall'))drawAnim('eula',640,690,1.1,{bright:0.12+0.45*flurK(5),glowEyes:true});flurStaub(5);
     break;}
   case'kitchen':{

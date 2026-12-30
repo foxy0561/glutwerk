@@ -2,6 +2,7 @@
 // laufen, springen, gleiten, Krallen, Hornsturm, Feueratem. Dann öffnet sich das Portal nach Nebelhorst.
 import * as THREE from 'three';
 import { getLang } from './i18n.js';
+import { seeThrough } from './sight.js';
 
 export const NEST_DEF = {
   sky: ['#3b3f9a', '#ffb07a'], fog: ['#e8a888', 60, 260], light: ['#ffe2c0', '#4a3a6a', '#ffcf9a'], sunDir: [-30, 40, -80],
@@ -51,7 +52,7 @@ export function buildNest(state, quality, skyDome) {
   // Begehbare Flächen (Rechtecke mit Höhe)
   const blocks = [];
   function block(x0, x1, z0, z1, y, mat = grass, depth = 5) {
-    blocks.push({ x0, x1, z0, z1, y });
+    blocks.push({ x0, x1, z0, z1, y, y0: y - 0.6 - depth });
     const w = x1 - x0, d = z1 - z0;
     const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.6, d), mat); top.position.set((x0 + x1) / 2, y - 0.3, (z0 + z1) / 2);
     const side = new THREE.Mesh(new THREE.BoxGeometry(w * 0.96, depth, d * 0.96), rock); side.position.set((x0 + x1) / 2, y - 0.6 - depth / 2, (z0 + z1) / 2);
@@ -65,6 +66,7 @@ export function buildNest(state, quality, skyDome) {
   block(-10, 10, -122, -92, 0);              // D: Feuerschale und Portal
   const groundAt = (x, z, y = Infinity) => { let g = -1000; for (const b of blocks) if (x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && y >= b.y - 0.9 && b.y > g) g = b.y; return g; };
   const terrainAt = (x, z) => groundAt(x, z);
+  const solidAt = (x, y, z, pad = 0) => blocks.some((b) => x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad && y < b.y + pad && y > b.y0 - pad);
 
   // Wolkenmeer unten, ein paar ferne Inseln
   {
@@ -93,7 +95,7 @@ export function buildNest(state, quality, skyDome) {
   // Bäume und Felsen am Rand (Deko, bleibt aus dem Weg)
   {
     const R = mulberry(3);
-    const trunkM = new THREE.MeshStandardMaterial({ color: '#6a4428', flatShading: true }), leafM = new THREE.MeshStandardMaterial({ color: '#4f9a3a', flatShading: true });
+    const trunkM = seeThrough(new THREE.MeshStandardMaterial({ color: '#6a4428', flatShading: true })), leafM = seeThrough(new THREE.MeshStandardMaterial({ color: '#4f9a3a', flatShading: true }));
     const spots = [[-8, 6], [8, 4], [-8.5, -10], [8.5, -18], [-9, -24], [9.5, -62], [-9.5, -74], [-8.5, -100], [8.5, -118], [-8.5, -118], [8.5, -96]];
     for (const [x, z] of spots) {
       const y = groundAt(x, z), s = 0.8 + R() * 0.5;
@@ -169,7 +171,7 @@ export function buildNest(state, quality, skyDome) {
 
   let time = 0;
   return {
-    id, def, group, groundAt, terrainAt, platforms: [], colliders, crystals, chests: new Map(), runes, portals, enemySpawns, bossSpawn: null,
+    id, def, group, groundAt, terrainAt, solidAt, platforms: [], colliders, crystals, chests: new Map(), runes, portals, enemySpawns, bossSpawn: null,
     spawn: new THREE.Vector3(0, 0, 2), breakables, sun, sunOff, mentorPos: null, arena: new THREE.Vector3(0, 0, -100),
     killY: -14, lavaY: null, waterY: null, bounds: 160, puzzleId: id + ':kp', tutorial: true, showPortal,
     removeCrystal(cid) { const m = crystals.get(cid); if (m) { group.remove(m); crystals.delete(cid); return m; } return null; },

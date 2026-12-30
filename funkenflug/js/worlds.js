@@ -3,6 +3,7 @@
 // dazwischen. Gelände, Bäume, Kristall-Spuren, Laternen und Gegner-Lager richten sich nach Pfaden und Orten.
 import * as THREE from 'three';
 import { buildNest } from './tutorial.js';
+import { seeThrough } from './sight.js';
 
 export const WORLD_ORDER = ['hub', 'forest', 'lava', 'ice', 'cloud'];
 export const ELEMENTS = ['fire', 'earth', 'ice', 'lightning'];
@@ -369,6 +370,16 @@ export function buildWorld(id, state = {}, quality = 'high') {
     for (const p of platforms) if ((x - p.x) ** 2 + (z - p.z) ** 2 < p.r * p.r && y >= p.y - 0.9 && p.y > g) g = p.y;
     return g;
   };
+  // Für die Kamera: steckt der Punkt im Gelände oder in einer schwebenden Insel (Scheibe + Kegel darunter)?
+  const solidAt = (x, y, z, pad = 0) => {
+    if (y < terrainAt(x, z) + pad * 0.5) return true;
+    for (const p of platforms) {
+      const below = p.y - y; if (below < -pad || below > 1.2 + p.r * 1.4 + pad) continue;
+      const r = (below < 1.2 ? p.r : p.r * 0.92 * Math.max(0, 1 - (below - 1.2) / (p.r * 1.4))) + pad;
+      if ((x - p.x) ** 2 + (z - p.z) ** 2 < r * r) return true;
+    }
+    return false;
+  };
   const isBlocked = (x, z, pad = 0) => {
     for (const p of pois) if (Math.hypot(x - p.x, z - p.z) < p.r + pad) return true;
     return false;
@@ -390,8 +401,8 @@ export function buildWorld(id, state = {}, quality = 'high') {
     }
     const kinds = {};
     for (const [x, z] of spots) { const k = T.kinds[Math.floor(R() * T.kinds.length)]; (kinds[k] = kinds[k] || []).push([x, z]); }
-    const trunkMat = new THREE.MeshStandardMaterial({ color: id === 'lava' ? '#2a1e1a' : '#5a3a24', flatShading: true });
-    const leafMat = new THREE.MeshStandardMaterial({ color: '#ffffff', flatShading: true, roughness: 0.9 });
+    const trunkMat = seeThrough(new THREE.MeshStandardMaterial({ color: id === 'lava' ? '#2a1e1a' : '#5a3a24', flatShading: true }));
+    const leafMat = seeThrough(new THREE.MeshStandardMaterial({ color: '#ffffff', flatShading: true, roughness: 0.9 }));
     const c0 = new THREE.Color(T.colors[0]), c1 = new THREE.Color(T.colors[1]), tc = new THREE.Color();
     for (const [kind, list] of Object.entries(kinds)) {
       const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.42, 2.6, 6), trunkMat, list.length);
@@ -411,8 +422,8 @@ export function buildWorld(id, state = {}, quality = 'high') {
     }
   }
   if (def.mushrooms) {
-    const cap = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#7af0ff', emissive: '#2ad0f0', emissiveIntensity: 1.2 }), def.mushrooms);
-    const stem = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.16, 0.6, 6), new THREE.MeshStandardMaterial({ color: '#f0ead8' }), def.mushrooms);
+    const cap = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), seeThrough(new THREE.MeshStandardMaterial({ color: '#7af0ff', emissive: '#2ad0f0', emissiveIntensity: 1.2 })), def.mushrooms);
+    const stem = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.16, 0.6, 6), seeThrough(new THREE.MeshStandardMaterial({ color: '#f0ead8' })), def.mushrooms);
     let k = 0;
     // Pilze wachsen in Gruppen am Fuß von Bäumen
     for (let tries = 0; tries < 2000 && k < def.mushrooms; tries++) {
@@ -463,7 +474,7 @@ export function buildWorld(id, state = {}, quality = 'high') {
     fl.count = k; group.add(fl);
   }
   if (def.rocks && !def.noTerrain) {
-    const rock = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: def.pal.rock, flatShading: true, roughness: 0.9 }), def.rocks);
+    const rock = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), seeThrough(new THREE.MeshStandardMaterial({ color: def.pal.rock, flatShading: true, roughness: 0.9 })), def.rocks);
     let k = 0;
     for (let t = 0; t < def.rocks * 30 && k < def.rocks; t++) {
       const x = (R() * 2 - 1) * S * 0.9, z = (R() * 2 - 1) * S * 0.9;
@@ -478,7 +489,7 @@ export function buildWorld(id, state = {}, quality = 'high') {
     rock.count = k; rock.castShadow = rock.receiveShadow = true; group.add(rock);
   }
   if (def.spikes) {
-    const sp = new THREE.InstancedMesh(new THREE.ConeGeometry(0.8, 4, 5), new THREE.MeshStandardMaterial({ color: '#bfe8ff', transparent: true, opacity: 0.85, roughness: 0.05, emissive: '#4aa8e0', emissiveIntensity: 0.25, flatShading: true }), def.spikes);
+    const sp = new THREE.InstancedMesh(new THREE.ConeGeometry(0.8, 4, 5), seeThrough(new THREE.MeshStandardMaterial({ color: '#bfe8ff', transparent: true, opacity: 0.85, roughness: 0.05, emissive: '#4aa8e0', emissiveIntensity: 0.25, flatShading: true })), def.spikes);
     let k = 0;
     // Eiszapfen wachsen aus den Schluchtwänden und in Gruppen
     for (let t = 0; t < 4000 && k < def.spikes; t++) {
@@ -553,7 +564,7 @@ export function buildWorld(id, state = {}, quality = 'high') {
   const chests = new Map();
   const chestBox = new THREE.BoxGeometry(1.4, 0.9, 1), lidGeo = new THREE.BoxGeometry(1.5, 0.35, 1.1);
   const wood = new THREE.MeshStandardMaterial({ color: '#8a5a2a', flatShading: true }), gold = new THREE.MeshStandardMaterial({ color: '#ffcf4a', metalness: 0.6, roughness: 0.3, flatShading: true, emissive: '#6a4a00', emissiveIntensity: 0.3 });
-  const stoneMat = new THREE.MeshStandardMaterial({ color: '#6a6470', flatShading: true });
+  const stoneMat = seeThrough(new THREE.MeshStandardMaterial({ color: '#6a6470', flatShading: true }));
   let chestN = 0;
   function makeChest(cid, p, big = false, faceTo = null) {
     const g = new THREE.Group(); g.position.copy(p);
@@ -679,7 +690,7 @@ export function buildWorld(id, state = {}, quality = 'high') {
 
   let time = 0;
   return {
-    id, def, group, groundAt, terrainAt, platforms, colliders, crystals, chests, runes, portals, enemySpawns, bossSpawn, spawn, breakables,
+    id, def, group, groundAt, terrainAt, solidAt, platforms, colliders, crystals, chests, runes, portals, enemySpawns, bossSpawn, spawn, breakables,
     sun, sunOff, mentorPos, arena: new THREE.Vector3(arena.x, bossSpawn.pos.y, arena.z),
     killY: def.killY ?? (def.water ? def.water.level - 6 : -30),
     lavaY: def.water && def.water.lava ? def.water.level : null,

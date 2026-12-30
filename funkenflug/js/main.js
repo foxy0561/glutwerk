@@ -17,6 +17,7 @@ import { createGfx, Ambient } from './gfx.js';
 import { Hazards } from './hazards.js';
 import { INTRO, OUTRO, BOSS_TEXT, PHASE_TEXT, mentorLine, buildMentor, Cutscene } from './story.js';
 import { getLang } from './i18n.js';
+import { sightDist, freeDist } from './sight.js';
 
 // Schaden pro Atem-Geschoss (Feuer trifft oft, Erde selten aber stark)
 const BREATH_DMG = { fire: 0.3, ice: 0.25, lightning: 1.5, earth: 2.5 };
@@ -43,7 +44,7 @@ const editor = createEditor(onEditorDone);
 
 let screen = 'loading', editorReturn = 'title', paused = false;
 let world = null, player = null, elIdx = 0;
-const cam = { yaw: Math.PI, pitch: 0.28, dist: 7.5, idle: 0 };
+const cam = { yaw: Math.PI, pitch: 0.28, dist: 7.5, idle: 0, free: 1, lift: 0 };
 const pending = new Set();
 let travelCd = 2, hurtFlash = 0, saveT = 0, sendT = 0, esT = 0, ramHits = new Map(), ramCounted = false, remoteBreathT = 0;
 
@@ -460,7 +461,7 @@ function loadWorld(id, state) {
     sp.y = world.groundAt(sp.x, sp.z, sp.y + 5);
     player.place(sp); player.hp = player.maxHp; player.energy = 100; player.yaw = Math.PI;
   }
-  cam.yaw = Math.PI; cam.pitch = 0.28; travelCd = 2.5;
+  cam.yaw = Math.PI; cam.pitch = 0.28; cam.free = 1; cam.lift = 0; travelCd = 2.5;
   for (const r of remotes.values()) r.seen = false;
   if (screen === 'game' && !trav) toast(WORLD_ICON[id] + ' ' + t('w_' + id), 2200);
   showTut();
@@ -878,9 +879,16 @@ function updateCamera(dt) {
   const target = new THREE.Vector3(player.pos.x, player.pos.y + 1.7, player.pos.z);
   const cp = Math.cos(cam.pitch);
   const pos = target.clone().add(new THREE.Vector3(-Math.sin(cam.yaw) * cp * cam.dist, Math.sin(cam.pitch) * cam.dist, -Math.cos(cam.yaw) * cp * cam.dist));
-  const g = world.groundAt(pos.x, pos.z, pos.y + 1);
-  if (pos.y < g + 0.6) pos.y = g + 0.6;
+  // Sanfter Boden hebt die Kamera an, Steilwände und Inseln schieben sie an den Drachen heran
+  const g = Math.max(world.groundAt(pos.x, pos.z, pos.y + 1), (world.lavaY ?? world.waterY ?? -1000) - 0.2);
+  const lift = THREE.MathUtils.clamp(g + 0.6 - pos.y, 0, 7);
+  cam.lift = lift > cam.lift ? lift : cam.lift + (lift - cam.lift) * Math.min(1, dt * 5); pos.y += cam.lift;
+  const len = pos.distanceTo(target), free = freeDist(world, target, pos) / len;
+  cam.free = free < cam.free ? free : cam.free + (free - cam.free) * Math.min(1, dt * 4);
+  pos.lerpVectors(target, pos, cam.free);
   camera.position.copy(pos); camera.lookAt(target);
+  sightDist.value = len * cam.free;
+  if (sightDist.value < 1.7) player.dragon.group.visible = false; // Kamera wäre im Drachen
   if (shake > 0) { shake -= dt; const k = Math.min(0.5, shake) * 0.6; camera.position.x += (Math.random() - 0.5) * k; camera.position.y += (Math.random() - 0.5) * k; }
 }
 
@@ -893,6 +901,7 @@ function frame(now) {
 }
 function tick(dt) {
   pollInput(dt);
+  if (screen !== 'game' || trav) sightDist.value = 0;
   if (hitStop > 0) { hitStop -= dt; dt *= 0.08; }
   if (sess.role !== 'solo' && player && world && (screen === 'editor' || screen === 'cutscene')) idleUpdate(dt);
   if (screen === 'editor') { editor.update(dt); renderer.render(editor.scene, editor.camera); return; }
@@ -929,4 +938,4 @@ const roomParam = cleanCode(params.get('room') || params.get('join'));
 if (roomParam) { renderTitle('friends', { code: roomParam }); withDragon(() => { markStarted(); startJoin(roomParam); }); }
 requestAnimationFrame(frame);
 // Für Tests im Browser
-window.__ff = { tut, get trav() { return trav; }, toTitle, tick, get screen() { return screen; }, get hitStop() { return hitStop; }, hazards, gfx, get mentor() { return mentor; }, travel: (w) => emitEvent({ e: 'travel', world: w, state: worldState(w) }), save, get world() { return world; }, get player() { return player; }, enemies, sess, remotes, cam, input };
+window.__ff = { tut, get trav() { return trav; }, toTitle, tick, get screen() { return screen; }, get hitStop() { return hitStop; }, hazards, gfx, get mentor() { return mentor; }, travel: (w) => emitEvent({ e: 'travel', world: w, state: worldState(w) }), save, get world() { return world; }, get player() { return player; }, enemies, sess, remotes, cam, camera, input };

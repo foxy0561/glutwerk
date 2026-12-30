@@ -34,6 +34,7 @@ js/enemies.js       Gegnertypen, Bosse, KI
 js/net.js           Mehrspieler-Transport (PeerJS online, BroadcastChannel lokal zum Testen)
 js/achievements.js  Erfolge
 js/audio.js         Sound-Effekte
+js/sight.js         Freie Sicht der Kamera
 ```
 
 ## 2. Welten
@@ -133,3 +134,8 @@ Ordner `funkenflug/` unverändert ins Glutwerk-Repo kopieren und auf der Launche
 - **Haut** (dragon.js): Hals, Rumpf und Schwanz sind ein `SkinnedMesh`. `bodyGeometry()` baut es aus Querschnitten (`STATIONS`); die Geometrie teilen sich alle Drachen (je Schwanzlänge, mit/ohne Zacken). Knochen: Rumpf, Hals unten, Hals oben, Schwanzglieder. Der Kopf hängt am oberen Halsknochen.
 - **Muster**: Bauchplatten, Streifen und Flecken rechnet der Shader (`skinMaterial`) aus dem Attribut `aBody` (Winkel um den Körper, Länge ab Kopf, Radius, Zacken ja/nein).
 - Wird ein Drache ersetzt, `dragon.dispose()` aufrufen (gibt Material und Knochen-Textur frei).
+
+## Update 5: Freie Sicht
+
+- **sight.js**: `freeDist()` tastet die Strecke Drache–Kamera ab; `world.solidAt()` (worlds.js, tutorial.js) kennt Gelände und schwebende Inseln. `updateCamera()` (main.js) rückt sofort heran und langsam zurück.
+- Kleines blockiert die Kamera nicht, sondern wird durchsichtig: Material mit `seeThrough(mat)` anlegen. Neue Welten brauchen `solidAt`, neue hohe Deko `seeThrough`.

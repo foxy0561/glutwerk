@@ -47,6 +47,8 @@ pub struct Kern {
     /// Pfad auf der Seite -> Datei, für den eingebauten Server
     pub karte: RwLock<HashMap<String, speicher::Datei>>,
     pub indexe: Mutex<HashMap<String, pakete::Index>>,
+    /// Neueste Programm-Versionen: (abgefragt um, Version, Größe)
+    pub releases: Mutex<HashMap<String, (u64, String, u64)>>,
     /// Es läuft immer nur ein Download zur gleichen Zeit
     pub sperre: Mutex<()>,
     pub abbruch: Arc<AtomicBool>,
@@ -74,6 +76,7 @@ impl Kern {
             zustand: Mutex::new(zustand),
             karte: RwLock::default(),
             indexe: Mutex::default(),
+            releases: Mutex::default(),
             sperre: Mutex::new(()),
             abbruch: Arc::new(AtomicBool::new(false)),
             zaehler: AtomicU64::new(0),

@@ -272,7 +272,7 @@ fn programme() {
     assert!(k.programm_installieren(id, &still).is_err());
     let paket = zip(&[("Spiel/UnityCrashHandler64.exe", b"cccccccccccc"), ("Spiel/Horror.exe", b"MZ"), ("Spiel/Daten/level0", b"d")]);
     w.lock().unwrap().release = Some(("v1.0".into(), "Horror-win64.zip".into(), paket.clone()));
-    assert_eq!(k.programm_neu(id).unwrap().0, "v1.0");
+    assert_eq!(k.programm_neu(id, true).unwrap().0, "v1.0");
     k.programm_installieren(id, &still).unwrap();
     let p = k.programm_start(id).unwrap();
     assert!(p.ends_with("Spiel/Horror.exe"));

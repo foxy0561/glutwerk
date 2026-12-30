@@ -61,7 +61,7 @@ try:
         for _ in range(40):
             S = next((p for p in seiten() if "/_launcher/" not in p.url and "glut.localhost" in p.url), None)
             if S: break
-            time.sleep(.3)
+            H.wait_for_timeout(300)
         ok("  Spielfenster offen", S is not None, [p.url for p in seiten()])
         if not S: continue
         jetzt = S; time.sleep(9)

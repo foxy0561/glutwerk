@@ -79,10 +79,17 @@ impl Kern {
         }
     }
 
-    /// (neueste Version, Größe)
-    pub fn programm_neu(&self, id: &str) -> Erg<(String, u64)> {
-        let r = self.release(repo_von(id)?)?;
+    /// (neueste Version, Größe). GitHub erlaubt nur 60 Fragen pro Stunde, deshalb 15 Minuten merken.
+    pub fn programm_neu(&self, id: &str, sofort: bool) -> Erg<(String, u64)> {
+        let repo = repo_von(id)?;
+        if let Some((t, tag, g)) = self.releases.lock().unwrap().get(id) {
+            if jetzt().saturating_sub(*t) < if sofort { 60 } else { 900 } {
+                return Ok((tag.clone(), *g));
+            }
+        }
+        let r = self.release(repo)?;
         let g = auswahl(&r.assets).map(|d| d.size).ok_or("In der neuesten Version ist keine Windows-Datei.")?;
+        self.releases.lock().unwrap().insert(id.into(), (jetzt(), r.tag_name.clone(), g));
         Ok((r.tag_name, g))
     }
 

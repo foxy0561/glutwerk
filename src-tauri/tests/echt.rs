@@ -26,5 +26,5 @@ fn echtes_glutwerk() {
     assert!(m.contains("javascript") && js.len() > 400_000);
     println!("Zwischenspeicher: {} Dateien", std::fs::read_dir(o.path().join("netz")).unwrap().count());
     // Foxy Launcher: gibt es eine Windows-Datei?
-    println!("Foxy Launcher: {:?}", k.programm_neu("exe:Foxy-Launcher-Releases"));
+    println!("Foxy Launcher: {:?}", k.programm_neu("exe:Foxy-Launcher-Releases", true));
 }

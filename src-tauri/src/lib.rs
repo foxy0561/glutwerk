@@ -83,7 +83,7 @@ async fn stand(k: State<'_, K>, ids: Vec<String>, sofort: bool) -> Erg<Uebersich
         for id in ids.iter().take(200) {
             if id.starts_with("exe:") {
                 let installiert = k.zustand.lock().unwrap().programme.get(id).cloned();
-                let (neu, groesse, fehler) = if !u.online { (String::new(), 0, String::new()) } else { k.programm_neu(id).map(|(t, g)| (t, g, String::new())).unwrap_or_else(|e| (String::new(), 0, e)) };
+                let (neu, groesse, fehler) = if !u.online { (String::new(), 0, String::new()) } else { k.programm_neu(id, sofort).map(|(t, g)| (t, g, String::new())).unwrap_or_else(|e| (String::new(), 0, e)) };
                 u.programme.push(ProgrammStand { id: id.clone(), installiert, neu, groesse, fehler });
                 continue;
             }

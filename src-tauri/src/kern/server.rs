@@ -91,6 +91,11 @@ impl Kern {
         let d = self.karte.read().unwrap().get(&p).cloned();
         let Some(d) = d else { return Antwort::text(404, "Nicht gefunden") };
         match std::fs::read(self.datei_pfad(&d.sha)) {
+            // Kaputte Datei nie ausliefern. Gelöscht erkennt „Reparieren“ sie sofort.
+            Ok(daten) if super::speicher::git_sha(&daten) != d.sha => {
+                let _ = std::fs::remove_file(self.datei_pfad(&d.sha));
+                Antwort::text(500, "Datei beschädigt. Bitte im Launcher auf „Reparieren“ klicken.")
+            }
             Ok(daten) => {
                 let m = mime(&p);
                 let daten = if m.starts_with("text/html") || m.starts_with("text/css") || m.starts_with("text/javascript") { umschreiben(daten, m.starts_with("text/html")) } else { daten };

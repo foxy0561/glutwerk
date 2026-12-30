@@ -24,6 +24,7 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
+            ~/.cargo/bin/tauri-driver.exe
             src-tauri/target
           key: win-${{ hashFiles('src-tauri/Cargo.lock') }}
           restore-keys: win-
@@ -32,6 +33,7 @@ jobs:
       - run: npm test
       - run: npm run ui
       - run: cargo test --release --manifest-path src-tauri/Cargo.toml
+      - run: cargo test --release --manifest-path src-tauri/Cargo.toml --test echt -- --ignored --nocapture
       - run: npx tauri build
       - uses: actions/upload-artifact@v4
         with:
@@ -41,3 +43,21 @@ jobs:
             src-tauri/target/release/glutwerk-launcher.exe
           if-no-files-found: error
           retention-days: 30
+      - name: Fertige Version unter Windows ausprobieren
+        id: probe
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Add-Content $env:SystemRoot\System32\drivers\etc\hosts "`n127.0.0.1 fqidanxjcwdpjdtngimu.supabase.co"
+          if (-not (Get-Command tauri-driver -ErrorAction SilentlyContinue)) { cargo install tauri-driver --locked }
+          pip install pillow
+          python pruefung/windows.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Bilder
+          path: bilder/
+          retention-days: 7
+      - name: Ergebnis der Probe
+        if: steps.probe.outcome != 'success'
+        run: exit 1

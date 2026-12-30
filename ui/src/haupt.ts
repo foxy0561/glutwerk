@@ -1,5 +1,5 @@
 /* Glutwerk Launcher: Ansichten und Ablauf */
-import { ruf, hoer, L, EN, esc, $, icon, FLAMME, bytes, tag, zahl, lies, schreib, Stand, ProgrammStand, Uebersicht, Einstellungen, StartInfo, Lauf, Fortschritt } from "./kern";
+import { ruf, hoer, L, EN, esc, $, icon, FLAMME, bytes, tag, lies, schreib, Stand, ProgrammStand, Uebersicht, Einstellungen, StartInfo, Lauf, Fortschritt } from "./kern";
 import { laden as listeLaden, sichtbar, zaehlId, Spiel, Liste } from "./spiele";
 import * as konto from "./konto";
 import { funkenAn, glutKraft } from "./funken";
@@ -66,7 +66,7 @@ async function abarbeiten(): Promise<void> {
     if (fehler !== "abgebrochen") { erledigt.unshift({ id: a.id, art: a.art, zeit: Date.now(), fehler: fehler || undefined }); erledigt.length = Math.min(erledigt.length, 20); }
     if (fehler && fehler !== "abgebrochen") melde(`${titelVon(a.id)}: ${fehler}`, true);
     else if (!fehler && a.art === "neu") melde(L(`${titelVon(a.id)} ist bereit.`, `${titelVon(a.id)} is ready.`));
-    if (a.id === BASIS && !fehler) await neuLesen();
+    if (a.id === BASIS && !fehler) await neuLesen().catch(e => console.warn(e));
     await pruefen(false); zeichne();
   }
   arbeitet = false; glutKraft(0.25); zeichne();
@@ -341,7 +341,7 @@ function torAnmelden(): void {
     <p class="leise">${L("Noch kein Passwort? Öffne Glutwerk im Browser, dann Zahnrad und „Dieses Konto einrichten“.", "No password yet? Open Glutwerk in your browser, then the gear and “Set up this account”.")}<br><button type="button" class="link" data-tu="link" data-id="https://foxy0561.github.io/glutwerk/?konto=test">${L("Glutwerk im Browser öffnen", "Open Glutwerk in browser")}</button></p>`);
   $("#tor [data-erst]").focus();
 }
-async function neuLesen(): Promise<void> { try { liste = await listeLaden(); spiele = sichtbar(liste.spiele); } catch (e) { console.warn("Spiele-Liste:", e); } }
+async function neuLesen(): Promise<void> { liste = await listeLaden(); spiele = sichtbar(liste.spiele); }
 
 async function los(): Promise<void> {
   funkenAn($<HTMLCanvasElement>("#funken"));
@@ -367,8 +367,18 @@ async function los(): Promise<void> {
   zahlen(); setInterval(zahlen, 60000);
   setInterval(() => { if (!laeuft) void pruefen(false).then(() => { autoUpdates(); if (!document.activeElement?.matches("input,select")) zeichne(); }); }, 30 * 60000);
   addEventListener("storage", e => { if (e.key === "glutwerk-glut") konto.zeigGlut(); });
+  sessionStorage.removeItem("gw-repariert");
   addEventListener("glutwerk-tags", () => { spiele = sichtbar(liste.spiele); zeichne(); });
   addEventListener("glutwerk-profil", ich); addEventListener("glutwerk-abgeglichen", () => zeichne()); addEventListener("glutwerk-login", () => { if (!konto.angemeldet()) location.reload(); });
 }
-void los().catch(e => { console.error(e); tor(`${kopfTor}<h1>${L("Der Launcher konnte nicht starten", "The launcher couldn't start")}</h1><p>${esc(e?.message || e)}</p><button type="button" class="knopf heiss gross" data-tu="nochmal">${L("Nochmal versuchen", "Try again")}</button>`); });
-void zahl;
+void los().catch(async e => {
+  console.error(e);
+  /* Eigene Dateien kaputt (z. B. nach einem Absturz)? Einmal selbst reparieren und neu starten */
+  if (info?.basis && !sessionStorage.getItem("gw-repariert")) {
+    sessionStorage.setItem("gw-repariert", "1");
+    tor(`${kopfTor}<h1>${L("Einen Moment", "One moment")}</h1><p>${L("Der Launcher repariert sich gerade selbst.", "The launcher is repairing itself.")}</p>`);
+    try { if (await ruf<number>("reparieren", { id: BASIS })) { location.reload(); return; } } catch { /* offline */ }
+  }
+  tor(`${kopfTor}<h1>${L("Der Launcher konnte nicht starten", "The launcher couldn't start")}</h1><p>${esc(e?.message || e)}</p><button type="button" class="knopf heiss gross" data-tu="nochmal" data-erst>${L("Nochmal versuchen", "Try again")}</button>`);
+  sessionStorage.removeItem("gw-repariert");
+});

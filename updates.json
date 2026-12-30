@@ -297,9 +297,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-29T20:15:42+01:00",
+   "last": "2026-12-30T10:44:26+01:00",
    "n14": 57,
    "items": [
+    {
+     "d": "2026-12-30",
+     "t": "Nach dem Ende hängt im Ostflur eine neue Kinderzeichnung, an Silvester hört man nachts Böller",
+     "en": "Moonlight Theater: After the ending a new child's drawing hangs in the East Hall, and on New Year's Eve you can hear fireworks at night"
+    },
     {
      "d": "2026-12-29",
      "t": "Manchmal springen Otto, Eula und die Motte nicht sofort – sie stehen erst still im Dunkeln und starren dich an",
@@ -354,11 +359,6 @@
      "d": "2026-12-27",
      "t": "Vor jeder Nacht taucht jetzt das Büro aus dem Dunkel auf – die Uhr springt auf Mitternacht, der Bildschirm fährt hoch und die Lampe flackert an",
      "en": "Moonlight Theater: Before each night the office now emerges from the dark – the clock jumps to midnight, the monitor boots up and the lamp flickers on"
-    },
-    {
-     "d": "2026-12-27",
-     "t": "Im Hauptmenü regnet und blitzt es jetzt hinter einem hohen Fenster – nach dem Ende klart der Himmel auf und der Mond scheint herein",
-     "en": "Moonlight Theater: It now rains and storms behind a tall window in the main menu – after the ending the sky clears and moonlight shines in"
     }
    ]
   },
@@ -500,5 +500,5 @@
    ]
   }
  },
- "stand": "2026-12-30T08:58+00:00"
+ "stand": "2026-12-30T09:44+00:00"
 }

@@ -1,0 +1,43 @@
+# Baut die Windows-Version. Ergebnis: Actions -> letzter Lauf -> "Glutwerk-Launcher-Windows".
+# Veröffentlicht nichts.
+name: Launcher bauen
+on:
+  push:
+    branches: [launcher]
+    paths-ignore: ["*.md"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: launcher
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: win-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: win-
+      - run: npm ci
+      - run: npm run pruefen
+      - run: npm test
+      - run: npm run ui
+      - run: cargo test --release --manifest-path src-tauri/Cargo.toml
+      - run: npx tauri build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Glutwerk-Launcher-Windows
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/glutwerk-launcher.exe
+          if-no-files-found: error
+          retention-days: 30

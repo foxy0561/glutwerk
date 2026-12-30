@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><script>
+/* Abgeschotteter Rahmen: rechnet nur die Spiele-Liste der Webseite aus und gibt reine Daten zurück */
+addEventListener("message", e => {
+  let r; try { r = JSON.stringify(new Function(e.data + "\n;return { GLUT, GAMES };")()); } catch (x) { r = ""; }
+  parent.postMessage(r, "*");
+});
+parent.postMessage("bereit", "*");
+</script>

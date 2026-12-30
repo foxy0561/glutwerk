@@ -1,4 +1,4 @@
-/* Läuft in jedem Spielfenster vor dem Spiel. Darf nur eines: Vollbild umschalten. */
+/* Läuft in jedem Spielfenster vor dem Spiel. Darf nur zwei Dinge: Vollbild umschalten und sich schließen. */
 (function () {
   if (window.top !== window) return;
   const ruf = an => { try { window.__TAURI_INTERNALS__.invoke("spiel_vollbild", { an }).catch(() => {}); } catch (e) {} };
@@ -7,6 +7,10 @@
     /* F5 / Strg+R würden das Spiel neu starten: aus Versehen ist das ärgerlich */
     if (e.key === "F5" || (e.ctrlKey && /^[rR]$/.test(e.key))) e.preventDefault();
   }, true);
+  /* „Beenden“ im Spiel schließt hier das Spielfenster */
+  const zu = () => { try { window.__TAURI_INTERNALS__.invoke("spiel_beenden").catch(() => {}); } catch (e) {} };
+  window.close = zu;
+  addEventListener("click", e => { const t = e.target && e.target.closest && e.target.closest("#tQuit"); if (t) { e.stopImmediatePropagation(); zu(); } }, true);
   /* Vollbild-Knöpfe in den Spielen selbst */
   document.addEventListener("fullscreenchange", () => ruf(!!document.fullscreenElement));
 

@@ -361,10 +361,10 @@ fn netz_leeren(k: State<'_, K>) {
     }
 }
 
-const CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; \
-connect-src 'self' ipc: http://ipc.localhost https://fqidanxjcwdpjdtngimu.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'self'";
-/// Die Spiele-Liste wird in einem abgeschotteten Rahmen gelesen, der sonst nichts darf
-const CSP_LESER: &str = "default-src 'none'; script-src 'self' 'unsafe-eval'; sandbox allow-scripts";
+const CSP: &str = "default-src 'self' glut:; script-src 'self' glut:; style-src 'self' glut: 'unsafe-inline'; img-src 'self' glut: data: blob:; font-src 'self' glut: data:; media-src 'self' glut: data: blob:; \
+connect-src 'self' glut: ipc: http://ipc.localhost https://fqidanxjcwdpjdtngimu.supabase.co; frame-src 'self' glut:; object-src 'none'; base-uri 'self'";
+/// Die Spiele-Liste (Programmcode aus der Webseite) wird in einem abgeschotteten Rahmen gelesen, der sonst nichts darf
+const CSP_LESER: &str = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; sandbox allow-scripts";
 
 fn bedienen(app: &AppHandle, fenster: &str, r: &Request<Vec<u8>>) -> Response<Vec<u8>> {
     let u = r.uri();
@@ -385,10 +385,6 @@ fn bedienen(app: &AppHandle, fenster: &str, r: &Request<Vec<u8>>) -> Response<Ve
                 let mut b = antwort(200).header(header::CONTENT_TYPE, server::mime(p));
                 if p.ends_with(".html") {
                     b = b.header(header::CONTENT_SECURITY_POLICY, if p == "leser.html" { CSP_LESER } else { CSP });
-                }
-                if p == "leser.js" {
-                    // der abgeschottete Rahmen gilt als fremde Seite
-                    b = b.header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*");
                 }
                 b.body(if kopf_nur { vec![] } else { a.bytes }).unwrap()
             }

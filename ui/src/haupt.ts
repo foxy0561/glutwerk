@@ -149,7 +149,7 @@ function fakten(s: Spiel): string {
   const n = spielen[zaehlId(s)] || 0;
   return `<ul class="fakten">${n ? `<li class="live">${n === 1 ? L("1 spielt gerade", "1 playing now") : L(`${n} spielen gerade`, `${n} playing now`)}</li>` : ""}${s.beta ? `<li>Beta</li>` : ""}${s.tags.slice(0, 3).map(t => `<li>${esc(t)}</li>`).join("")}${s.multi ? `<li>${icon("leute")}${esc(s.multi)}</li>` : ""}</ul>`;
 }
-const kachel = (s: Spiel, an: boolean, tu: string): string => `<button type="button" class="kachel${an ? " an" : ""}${da(s.id) ? "" : " fern"}" data-tu="${tu}" data-id="${esc(s.id)}" data-fokus="k-${esc(s.id)}" aria-label="${esc(s.titel)}"><span class="kb" style="${flaeche(s)}">${cover(s)}${marke(s)}</span><span class="kt">${esc(s.titel)}</span></button>`;
+const kachel = (s: Spiel, an: boolean, tu: string, erst = false): string => `<button type="button"${erst ? " data-erst" : ""} class="kachel${an ? " an" : ""}${da(s.id) ? "" : " fern"}" data-tu="${tu}" data-id="${esc(s.id)}" data-fokus="k-${esc(s.id)}" aria-label="${esc(s.titel)}"><span class="kb" style="${flaeche(s)}">${cover(s)}${marke(s)}</span><span class="kt">${esc(s.titel)}</span></button>`;
 
 /* ---------- Ansicht: Start ---------- */
 function start(): string {
@@ -168,7 +168,7 @@ function gefiltert(): Spiel[] {
   const q = suche.trim().toLowerCase();
   return sortiert().filter(s => (!q || (s.titel + " " + s.tags.join(" ")).toLowerCase().includes(q)) && (nur === "alle" || (nur === "da" ? da(s.id) : s.online)));
 }
-const raster = (): string => { const l = gefiltert(); return l.length ? `<div class="raster">${l.map(s => kachel(s, false, "details")).join("")}</div>` : leer(L("Nichts gefunden", "Nothing found"), L("Probier einen anderen Namen oder Filter.", "Try another name or filter.")); };
+const raster = (): string => { const l = gefiltert(); return l.length ? `<div class="raster">${l.map((s, i) => kachel(s, false, "details", !i)).join("")}</div>` : leer(L("Nichts gefunden", "Nothing found"), L("Probier einen anderen Namen oder Filter.", "Try another name or filter.")); };
 function bib(): string {
   const f = (k: typeof nur, t: string) => `<button type="button" class="wahl${nur === k ? " an" : ""}" data-tu="filter" data-id="${k}" data-fokus="f-${k}" aria-pressed="${nur === k}">${t}</button>`;
   return `<div class="kopf"><h1>${L("Bibliothek", "Library")}</h1><label class="suche">${icon("suche")}<input id="suche" type="search" placeholder="${L("Spiel suchen", "Search games")}" value="${esc(suche)}" data-fokus="suche" autocomplete="off" spellcheck="false"></label></div>
@@ -252,8 +252,8 @@ function zeichne(): void {
 }
 function knopfZustand(): void { const b = document.getElementById("suchen") as HTMLButtonElement | null; if (b) { b.disabled = prueft; $("span", b).textContent = prueft ? L("Suche läuft", "Checking") : L("Nach Updates suchen", "Check for updates"); } }
 let hg = "";
-function hintergrund(nr = 0): void {
-  const s = spiel(wahl), b = s?.bilder[nr] || "", key = s ? b || s.id : "";
+function hintergrund(nr = 1): void {                        // Bild 2 zeigt meist das Spiel selbst, Bild 1 oft nur den Titel
+  const s = spiel(wahl), b = s?.bilder[nr] || s?.bilder[0] || "", key = s ? b || s.id : "";
   document.body.dataset.ansicht = ansicht;
   if (key === hg) return; hg = key;
   const [weg, neu] = document.querySelectorAll<HTMLElement>("#bild .b.a").length ? [$("#bild .b.a"), $("#bild .b:not(.a)")] : [$("#bild .b"), $("#bild .b")];
@@ -281,7 +281,7 @@ document.addEventListener("click", e => {
   const l = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
   if (l) {                                                   // Links aus den Bausteinen der Webseite (z. B. „Gratis-Pack abholen“)
     e.preventDefault(); const u = new URL(l.href);
-    if (u.pathname.startsWith("/glutwerk/karten")) { document.querySelectorAll(".dl-wrap").forEach(x => x.remove()); wahl = "karten"; if (da("karten")) haupt("karten"); else gehe("spiel"); }
+    if (/\/karten\//.test(u.pathname)) { document.querySelectorAll(".dl-wrap").forEach(x => x.remove()); wahl = "karten"; if (da("karten")) haupt("karten"); else gehe("spiel"); }
     else if (u.protocol === "https:") void ruf("link_oeffnen", { url: u.href }).catch(() => {});
     else void ruf("link_oeffnen", { url: "https://foxy0561.github.io" + u.pathname }).catch(() => {});
     return;

@@ -17,7 +17,7 @@ export function bewegen(r: Richtung): boolean {
     const vor = r === "rechts" ? b.left - a.right : r === "links" ? a.left - b.right : r === "runter" ? b.top - a.bottom : a.top - b.bottom;
     if (vor < -4) continue;
     const quer = r === "links" || r === "rechts" ? Math.max(0, Math.abs(dy) - (a.height + b.height) / 2) : Math.max(0, Math.abs(dx) - (a.width + b.width) / 2);
-    const w = Math.max(0, vor) + quer * 3 + (r === "links" || r === "rechts" ? Math.abs(dy) : Math.abs(dx)) * 0.15;
+    const w = Math.max(0, vor) + quer * 3 + (r === "links" || r === "rechts" ? Math.abs(dy) : Math.abs(dx)) * 0.15 + (e.closest("#leiste,.knoepfe") && !jetzt.closest("#leiste,.knoepfe") ? 500 : 0);
     if (w < wert) { wert = w; beste = e; }
   }
   if (!beste) return false;

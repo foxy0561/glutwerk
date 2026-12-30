@@ -24,7 +24,6 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            ~/.cargo/bin/tauri-driver.exe
             src-tauri/target
           key: win-${{ hashFiles('src-tauri/Cargo.lock') }}
           restore-keys: win-
@@ -49,8 +48,7 @@ jobs:
         shell: pwsh
         run: |
           Add-Content $env:SystemRoot\System32\drivers\etc\hosts "`n127.0.0.1 fqidanxjcwdpjdtngimu.supabase.co"
-          if (-not (Get-Command tauri-driver -ErrorAction SilentlyContinue)) { cargo install tauri-driver --locked }
-          pip install pillow
+          pip install pillow playwright
           python pruefung/windows.py
       - uses: actions/upload-artifact@v4
         if: always()

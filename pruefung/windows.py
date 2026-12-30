@@ -1,20 +1,35 @@
 """Startet die fertige Windows-Version, lädt echte Spiele und öffnet sie. Läuft bei GitHub Actions.
 Das Konto ist erfunden, die Datenbank ist dabei gesperrt (hosts-Datei), es wird nichts gespeichert."""
-import base64, json, os, subprocess, sys, time, urllib.request, urllib.error
+import os, subprocess, sys, time
 from PIL import ImageGrab
 sys.stdout.reconfigure(encoding="utf-8")
 EXE = os.path.abspath("src-tauri/target/release/glutwerk-launcher.exe")
 os.makedirs("bilder", exist_ok=True)
-t = subprocess.Popen(["tauri-driver", "--port", "4444", "--native-driver", os.path.join(os.environ["EDGEWEBDRIVER"], "msedgedriver.exe")])
-time.sleep(3)
-def w(m, p, b=None):
-    r = urllib.request.Request("http://127.0.0.1:4444" + p, method=m, data=json.dumps(b).encode() if b is not None else None, headers={"Content-Type": "application/json"})
-    try: return json.loads(urllib.request.urlopen(r, timeout=60).read())["value"]
-    except urllib.error.HTTPError as e: return {"FEHLER": e.read().decode()[:600]}
-S = w("POST", "/session", {"capabilities": {"alwaysMatch": {"browserName": "wry", "tauri:options": {"application": EXE}}}})
-print(str(S)[:500]); sid = S["sessionId"]
-js = lambda c, *a: w("POST", f"/session/{sid}/execute/sync", {"script": c, "args": list(a)})
-ajs = lambda c: w("POST", f"/session/{sid}/execute/async", {"script": c, "args": []})
+from playwright.sync_api import sync_playwright
+env = dict(os.environ, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9222 --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --force_high_performance_gpu --enable-gpu-rasterization")
+app = subprocess.Popen([EXE], env=env)
+pw = sync_playwright().start(); br = None
+for _ in range(40):
+    time.sleep(1)
+    try: br = pw.chromium.connect_over_cdp("http://127.0.0.1:9222"); break
+    except Exception as e: letzter = str(e)[:200]
+def schirm(n):
+    try: ImageGrab.grab().save(f"bilder/{n}-bildschirm.png")
+    except Exception as e: print("kein Bildschirmfoto", e)
+if not br:
+    schirm("0-kein-start"); print("Keine Verbindung", letzter, "App-Ende:", app.poll()); print(subprocess.run("tasklist", capture_output=True, text=True, errors="replace").stdout[-3000:]); sys.exit(1)
+seiten = lambda: [p for c in br.contexts for p in c.pages]
+def haupt_seite():
+    for _ in range(60):
+        for p in seiten():
+            if "/_launcher/index.html" in p.url: return p
+        time.sleep(.5)
+    raise SystemExit("Hauptfenster fehlt: " + str([p.url for p in seiten()]))
+H = haupt_seite(); jetzt = H
+H.on("pageerror", lambda e: print("  Seitenfehler", str(e)[:300])); H.on("console", lambda m: print("  Konsole", m.text[:300]) if m.type == "error" else None)
+def js(c, *a):
+    try: return jetzt.evaluate("(a)=>(function(){" + c + "}).apply(null,a)", list(a))
+    except Exception as e: return {"FEHLER": str(e)[:300]}
 def warte(c, s=20):
     e = time.time() + s
     while time.time() < e:
@@ -23,10 +38,9 @@ def warte(c, s=20):
         time.sleep(.4)
     return False
 def bild(n):
-    r = w("GET", f"/session/{sid}/screenshot")
-    if isinstance(r, str): open(f"bilder/{n}.png", "wb").write(base64.b64decode(r))
-    try: ImageGrab.grab().save(f"bilder/{n}-bildschirm.png")
-    except Exception as e: print("kein Bildschirmfoto", e)
+    try: jetzt.screenshot(path=f"bilder/{n}.png", timeout=15000)
+    except Exception as e: print("  kein Seitenbild", str(e)[:120])
+    schirm(n)
 schlecht = []
 def ok(n, c, x=""):
     print("OK  " if c else "FAIL", n, x, flush=True)
@@ -43,24 +57,25 @@ try:
         js("document.querySelector('.held [data-tu=haupt]').click()")
         ok("installiert " + g, warte(knopf + ".includes('Spielen')", 90), js("return " + knopf))
         js("document.querySelector('.held [data-tu=haupt]').click()")
-        H = []
+        S = None
         for _ in range(40):
-            H = w("GET", f"/session/{sid}/window/handles")
-            if isinstance(H, list) and len(H) > 1: break
+            S = next((p for p in seiten() if "/_launcher/" not in p.url and "glut.localhost" in p.url), None)
+            if S: break
             time.sleep(.3)
-        ok("  Spielfenster offen", isinstance(H, list) and len(H) > 1, "")
-        me = w("GET", f"/session/{sid}/window"); w("POST", f"/session/{sid}/window", {"handle": [x for x in H if x != me][0]}); time.sleep(9)
+        ok("  Spielfenster offen", S is not None, [p.url for p in seiten()])
+        if not S: continue
+        jetzt = S; time.sleep(9)
         print("  ", js("return [location.href, document.title, localStorage['glutwerk-name'], navigator.userAgent.slice(-40)]"), js("const c=document.createElement('canvas').getContext('webgl2');return c?'WebGL2 ok':'kein WebGL2'"))
         bild("3-" + g.strip("@"))
-        r = ajs("const d=arguments[0];const T=window.__TAURI_INTERNALS__;Promise.all(['installieren','stand','spielen','link_oeffnen','fenster','start'].map(b=>T.invoke(b,{id:'x',ids:[],sofort:false,titel:'',url:'https://github.com/foxy0561',aktion:'zu'}).then(()=>b+' ERLAUBT',()=>'gesperrt'))).then(d)")
+        r = jetzt.evaluate("(()=>{const T=window.__TAURI_INTERNALS__;return Promise.all(['installieren','stand','spielen','link_oeffnen','fenster','start'].map(b=>T.invoke(b,{id:'x',ids:[],sofort:false,titel:'',url:'https://github.com/foxy0561',aktion:'zu'}).then(()=>b+' ERLAUBT',()=>'gesperrt')))})()")
         ok("  Spiel darf keine Launcher-Befehle", isinstance(r, list) and all(x == "gesperrt" for x in r), r)
         js("addEventListener('pagehide',()=>localStorage.setItem('rummelgrab-test-'+location.pathname.length,'ja'))"); n = js("return location.pathname.length")
-        w("POST", f"/session/{sid}/window", {"handle": me})
+        jetzt = H
         js("window.__TAURI__.core.invoke('spiel_beenden')")
         ok("  geschlossen", warte(knopf + ".includes('Spielen')", 10)); time.sleep(.6)
         ok("  hat beim Schließen gespeichert", js(f"return localStorage['rummelgrab-test-{n}']") == "ja")
     js("document.querySelector('nav [data-id=laden]').click()"); time.sleep(.8); bild("4-downloads")
     js("document.querySelector('nav [data-id=bib]').click()"); time.sleep(.8); bild("5-bibliothek")
 finally:
-    w("DELETE", f"/session/{sid}"); t.kill()
+    app.kill(); print("Seiten am Ende:", len(seiten()))
 print("Fehlgeschlagen:", schlecht); sys.exit(1 if schlecht else 0)

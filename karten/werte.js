@@ -177,6 +177,7 @@ window.WERTE = {
   "gw-freund":     { t: "wesen", hp: 3, atk: [["Winken", 1, 1], ["Rückendeckung", 2, 2, "schild"]] },
   "ameisenlarve":  { t: "wesen", hp: 2, pas: "wachstum", atk: [["Knabbern", 1, 1]] },
   "gw-schneemann": { t: "wesen", hp: 4, waechter: true, atk: [["Schneeball", 1, 1, "frost"]] },
+  "tunnelgraeberin": { t: "wesen", hp: 4, atk: [["Graben", 1, 1], ["Einsturz", 3, 2, "kette"]] },
   "ameisenpuppe":  { t: "wesen", hp: 3, schild: true, atk: [["Zucken", 1, 1]] },
   "lagerbot":      { t: "wesen", hp: 4, atk: [["Kistenstoß", 1, 1], ["Kistenwurf", 3, 3]] },
   "drachenzahn":   { t: "ausr", kosten: 2, plusSchaden: 2 },
@@ -349,7 +350,7 @@ window.STARTERDECK = [
 
 /* Decks des Computers (eins wird zufällig gewählt) */
 window.GEGNER_DECKS = [
-  { name: "Ameisenvolk", deck: ["waldameise", "waldameise", "ernteameise", "ernteameise", "blattschneider", "spinne", "honigtopf", "koenigin", "treiberameise", "flugameise", "waechterameise", "kraeuter", "blattlausfarm", "pilzgarten", "funke", "duftspur", "ameisenpuppe", "ameisenlarve", "rivalen", "ameisensaeure"] },
+  { name: "Ameisenvolk", deck: ["waldameise", "waldameise", "ernteameise", "ernteameise", "blattschneider", "spinne", "honigtopf", "koenigin", "treiberameise", "flugameise", "waechterameise", "kraeuter", "blattlausfarm", "pilzgarten", "funke", "duftspur", "ameisenpuppe", "tunnelgraeberin", "rivalen", "ameisensaeure"] },
   { name: "Turmwacht", deck: ["bolzenturm", "wartungsturm", "kanone-sf", "zielturm", "frostkristall", "schildprojektor", "blitzspule", "raketenwerfer", "wartbot", "notaus", "saeureturm", "flammenwerfer", "kristallkern", "energiekugel", "emp-turm", "kammerkamera", "eisturm", "laserschranke", "saeurebecken", "lagerbot"] },
   { name: "Nebelwald", deck: ["spinne", "blattschneider", "golem", "drako", "rissbestie", "gw-lehrling", "kiko", "gw-freund", "waldameise", "gw-schneemann", "gw-sicherung", "gw-level", "gw-shop", "bombe", "pfotentrank", "grimoire", "fuchsschild", "umhang", "uralter-baum", "gw-woche"] },
   { name: "Letzter Dreh", deck: ["ld-automat", "ld-glaeubiger", "ld-augen", "ld-augen", "ld-schatten", "ld-schatten", "ld-kassierer", "ld-777", "ld-schaedel", "ld-joker", "ld-risiko", "ld-risiko", "ld-strom", "ld-licht", "ld-telefon", "ld-messer", "ld-gewitter", "ld-zahltag", "ld-hebel", "ld-zelle"] },

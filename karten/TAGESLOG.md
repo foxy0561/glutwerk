@@ -1,3 +1,8 @@
+## 2026-12-30
+- Neu (gesamt 225): **Tunnelgräberin** (Ameisenbau, common, Wesen, 4 Leben, Graben 1/1, Einsturz 3/2 mit Kette; Ameisenbau 17 → 18). Eigenes SVG (Ameise mit Spitzhacke im Tunnel), EN-Text + Angriffe in en.js. Nur 1 Karte: Mondschein ist foto-basiert (SVG würde stilfremd), Kammerwerk-Ausrüstungsideen wären Kopien von Schuppe/Heiltrank.
+- Computer-Deck „Ameisenvolk“: Ameisenlarve → Tunnelgräberin. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 310:290 bzw. 278:322. Screenshot PC, keine Konsolenfehler.
+- Keine Karten überarbeitet. Grafik geprüft: Tunnelgräberin.
+
 ## 2026-12-29
 - Neu (gesamt 224): **Drachenzahn** (Drako, common, Ausrüstung 2 Energie: +2 Schaden; Drako 15 → 16, erste Drako-Waffe außer Schuppe) und **Raketenwerfer** (Riftward, common, Wesen, 3 Leben, Zündfunke 1/1, Raketensalve 3/3 mit Kette; Riftward 15 → 16). Eigene SVGs, EN-Texte + Angriffe in en.js.
 - Computer-Decks: „Drachenfeuer“ Drachenkristall → Drachenzahn, „Turmwacht“ Mörser → Raketenwerfer. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 303:297 bzw. 296:304. Screenshot PC + Handy, keine Konsolenfehler.
@@ -140,7 +145,7 @@
 5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.
 
 ## Grafik geprüft (bisher)
-Drachenzahn, Raketenwerfer (12-29). Ameisenpuppe, Lagerroboter, Portale, Wachposten, Katapult, Glaskäfig, Sprung-Gel, Bodenknopf, Pilzgarten, Rivalenkolonie (12-28). Der Glut-Shop, Notaus (12-25). Ameisenlarve, Level-Aufstieg (12-24). Duftspur, Schildprojektor (12-23). Glutfreund, Doppel-XP (12-22). Überwachungskamera, Ausgangsaufzug (12-21). Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus, EMP-Turm, Lavasäule, Drako-Set (siehe 12-18), Ameisensäure, Funkenfuchs, Drachenkristall. Shardfall-Türme/Gegner (12-20). Als Nächstes: Kiko-Karten, restliche Shardfall-Gegner.
+Tunnelgräberin (12-30). Drachenzahn, Raketenwerfer (12-29). Ameisenpuppe, Lagerroboter, Portale, Wachposten, Katapult, Glaskäfig, Sprung-Gel, Bodenknopf, Pilzgarten, Rivalenkolonie (12-28). Der Glut-Shop, Notaus (12-25). Ameisenlarve, Level-Aufstieg (12-24). Duftspur, Schildprojektor (12-23). Glutfreund, Doppel-XP (12-22). Überwachungskamera, Ausgangsaufzug (12-21). Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus, EMP-Turm, Lavasäule, Drako-Set (siehe 12-18), Ameisensäure, Funkenfuchs, Drachenkristall. Shardfall-Türme/Gegner (12-20). Als Nächstes: Kiko-Karten, restliche Shardfall-Gegner.
 
 ## Offene Probleme
 - Drako-Karte (Epic): Grafik `fig/drako.webp` schwach, neu rendern aus glb.

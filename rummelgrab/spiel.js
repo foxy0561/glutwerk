@@ -207,8 +207,13 @@ let kamT = 0; function kamFrame(dt) {
   if (an) { const g = kg, r = me.rausch > 0 ? .8 : W.wz && Math.hypot(W.wz[0] - KAM[me.cam].x, W.wz[1] - KAM[me.cam].z) < 12 ? .3 : .1; g.clearRect(0, 0, 200, 120); for (let i = 0; i < 900 * r + 60; i++) { const v = Math.random() * 255 | 0; g.fillStyle = `rgba(${v},${v},${v},${.25 + r * .6})`; g.fillRect(Math.random() * 200, Math.random() * 120, 1 + Math.random() * 5, 1); } }
   $('kamo').textContent = an ? `KAM ${me.cam + 1}` : ''; [...$('kaml').children].forEach((e, i) => { e.classList.toggle('on', i === me.cam); e.disabled = !W.pw; }); [...$('kamt').children].forEach((e, i) => { const zu = W.dr[i], t = (i ? 'Tor Süd' : 'Tor West') + (zu ? ': zu' : ': offen'); if (e.textContent !== t) e.textContent = t; e.classList.toggle('on', !!zu); }); $('kamd').style.width = W.dp * 100 + '%'; const o = $('kamu').firstElementChild, t = an ? 'Kamera aus' : 'Kamera an'; if (o.textContent !== t) o.textContent = t;
 }
+// Figuren schon beim Rundenstart bauen und für die Grafikkarte vorbereiten, sonst ruckelt es beim ersten Auftritt
+let warm = ''; function vorladen() {
+  const l = [...new Set([...W.bots.map(b => b[0]), ...peers().filter(p => isM(p.r)).map(p => p.r)])], k = l.join() + SAVE.high; if (k === warm) return; warm = k; l.forEach(n => { if (!scareFig[n]) { scareFig[n] = FIG[n](); sc.add(scareFig[n].root); } });
+  const w = FIG.wesen(), weg = []; sc.add(w.root); l.forEach(n => scareFig[n].root.visible = true); sc.traverse(o => { if (!o.visible) { weg.push(o); o.visible = true; } }); try { ren.compile(sc, cam); } catch (_) { } weg.forEach(o => o.visible = false); l.forEach(n => scareFig[n].root.visible = false); sc.remove(w.root);
+}
 function begin() {
-  aufstehen(); stopfEnde(false); KOST.leer(); blutWeg(); kamBit = 0; blutX = null; rid = W.rid; mode = 'play'; bereit = false; losT = 0; losZeig(0); paused = false; clearEnts(); WORLD.clearItems(); shownItems = ''; gateOpen = false; shut[0] = shut[1] = false; DOORS.forEach(d => d.form.an = 0); FORM.tor.y0 = 0; doorVer++; WORLD.gate.position.y = 0; evSeen = Math.max(0, ...W.ev.map(e => e[0])); killed = false; endT = 0; scareT = 0; scareCb = null; Object.values(scareFig).forEach(f => f.root.visible = false);
+  aufstehen(); stopfEnde(false); KOST.leer(); blutWeg(); kamBit = 0; blutX = null; rid = W.rid; mode = 'play'; bereit = false; losT = 0; losZeig(0); paused = false; clearEnts(); WORLD.clearItems(); shownItems = ''; gateOpen = false; shut[0] = shut[1] = false; DOORS.forEach(d => d.form.an = 0); FORM.tor.y0 = 0; doorVer++; WORLD.gate.position.y = 0; evSeen = Math.max(0, ...W.ev.map(e => e[0])); killed = false; endT = 0; scareT = 0; scareCb = null; scareZur = null; vorladen(); Object.values(scareFig).forEach(f => f.root.visible = false);
   const M = isM(me.role), s = M ? SPAWN[me.role] : [START[0] + (Math.random() * 2 - 1) * (NET.solo ? 0 : 1), START[1] + (NET.solo ? 0 : Math.random() * 1.6 - .8)];
   Object.assign(me, { x: s[0], z: s[1], yaw: M ? Math.PI : 0, pitch: 0, light: false, crouch: false, hid: -1, mv: 0, step: 0, bat: 1, sta: 1, cd: M ? 5 : 0, teil: 'leer', will: 'lampe', zug: 0, hoch: 0, dreh: 0, lade: 1, kd: 0, rmb: false, hochT: false, kurbelt: false, wund: false, act: 0, atk: 0, hurtT: 0 }); wasSt = 0; wasHp = st(NET.id)[0]; plan = false;
   handBau(M ? null : me.role); WORLD.setPower(1); show(''); $('hud').hidden = false; $('touch').hidden = !touch; $('topb').hidden = false; closeTask(); $('slit').hidden = true; hudRole(); key = {}; if (!W.p[NET.id]) wasSt = 2;
@@ -218,8 +223,9 @@ function endRound() { if (stopf) { stopf.cb = null; stopfEnde(false); } aufstehe
 function hudRole() { const M = isM(me.role), ab = M ? !NET.solo && MACH[me.role].ab : WERK[me.role].n; $('bars').style.display = M ? 'none' : ''; $('tQ').hidden = !ab; $('tF').hidden = $('tC').hidden = $('tR').hidden = M; $('tE').textContent = M ? 'Angriff' : 'Aktion'; if (ab) $('tQ').textContent = ab.split(' ')[0].slice(0, 9); }
 
 /* ---------- Schreckmoment ---------- */
+let scareZur = null; // Blickrichtung vor dem Schreck, danach schaut man wieder dorthin
 function scare(k, dur, cb) {
-  if (!scareFig[k]) { scareFig[k] = FIG[k](); sc.add(scareFig[k].root); } Object.values(scareFig).forEach(f => f.root.visible = false); scareK = k; scareD = scareT = dur; scareCb = cb; msgT = 0; $('msg').style.opacity = 0; let best = -1, by = me.yaw; // dorthin schauen, wo nach vorn und zu den Seiten Platz ist, sonst verdeckt eine Wand die halbe Figur
+  if (!scareFig[k]) { scareFig[k] = FIG[k](); sc.add(scareFig[k].root); } Object.values(scareFig).forEach(f => f.root.visible = false); scareK = k; scareD = scareT = dur; scareCb = cb; if (!scareZur) scareZur = [me.yaw, me.pitch]; msgT = 0; $('msg').style.opacity = 0; let best = -1, by = me.yaw; // dorthin schauen, wo nach vorn und zu den Seiten Platz ist, sonst verdeckt eine Wand die halbe Figur
   const room = (a, m) => { let d = 0; while (d < m && FORM.frei(me.x - Math.sin(a) * d, me.z - Math.cos(a) * d, .12, 1.7)) d += .2; return d; }; for (let i = 0; i < 24; i++) { const a = me.yaw + i * PI2 / 24, q = room(a, 4) + Math.min(room(a - .45, 3), room(a + .45, 3)) * 1.6 + Math.min(room(a - .85, 2.2), room(a + .85, 2.2)); if (q > best + .05) { best = q; by = a; } } me.yaw = by; me.pitch = 0; closeTask(); me.hid = -1; $('slit').hidden = true; SND.S.schreck(k, SAVE.soft); cam.position.set(me.x, gy(me.x, me.z) + 1.62, me.z);
 }
 function scareFrame(dt) {
@@ -228,13 +234,22 @@ function scareFrame(dt) {
   f.root.visible = true; f.root.position.set(cam.position.x + fx * d, cam.position.y - f.face - (scareK === 'stelz' ? .1 : .04), cam.position.z + fz * d); f.root.rotation.y = me.yaw; f.anim(time, { move: .3, alert: 1, step: time * 3, scare: SAVE.soft ? .5 : 1 });
   f.root.updateMatrixWorld(true); f.p.head.getWorldPosition(v3); const D2 = 2.5 - e * ({ hauer: 1.15, stelz: 1.2, motte: 1.45, pfennig: 1.2 }[scareK]) - p * .12, low = { hauer: .22, stelz: .06, motte: .05, pfennig: -.06 }[scareK]; f.root.position.x += cam.position.x + fx * D2 - v3.x; f.root.position.z += cam.position.z + fz * D2 - v3.z; f.root.position.y += cam.position.y - low - v3.y;
   WORLD.face.position.set(cam.position.x + fx * .3, cam.position.y - .5, cam.position.z + fz * .3); WORLD.face.intensity = 7; $('black').style.opacity = p > .82 && scareCb ? (p - .82) * 5.6 : 0;
-  if (scareT <= 0) { f.root.visible = false; WORLD.face.intensity = 0; $('black').style.opacity = 0; const c = scareCb; scareCb = null; c && c(); }
+  if (scareT <= 0) { f.root.visible = false; WORLD.face.intensity = 0; $('black').style.opacity = 0; if (scareZur) { me.yaw = scareZur[0]; me.pitch = scareZur[1]; scareZur = null; } const c = scareCb; scareCb = null; c && c(); }
 }
 
 /* ---------- Eingabe ---------- */
 let key = {}, joy = null, look = null, wasLocked = false, joyV = [0, 0], tR = false; const hold = { E: false };
 const lock = () => { if (!touch && !task && !me.sitz && !stopf && mode === 'play' && !paused && cv.requestPointerLock) { try { const p = cv.requestPointerLock(); p && p.catch && p.catch(() => { }); } catch (_) { } } };
-document.addEventListener('pointerlockchange', () => { const l = document.pointerLockElement === cv; if (l && (me.sitz || stopf)) return document.exitPointerLock(); if (l) wasLocked = true; else { if (wasLocked && mode === 'play' && !task && !paused && scareT <= 0 && !me.sitz && !stopf) pause(true); wasLocked = false; } });
+document.addEventListener('pointerlockchange', () => { const l = document.pointerLockElement === cv; if (l && (me.sitz || stopf)) return document.exitPointerLock(); mausNeu(); if (l) wasLocked = true; else { if (wasLocked && mode === 'play' && !task && !paused && scareT <= 0 && !me.sitz && !stopf) pause(true); wasLocked = false; } });
+// Browser melden bei eingefangener Maus manchmal einen einzelnen Riesensprung, vor allem nach einem Ruckler. Ein Ausreißer wird
+// zurückgehalten und zählt nur, wenn die nächste Meldung in dieselbe Richtung weitergeht (echte schnelle Drehung).
+const MF = { m: 0, t: 0, x: 0, y: 0, da: false }, mausNeu = () => { MF.m = 0; MF.da = false; };
+function mausEcht(x, y, t) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null; const l = Math.hypot(x, y); if (!l) return null; const pause = t - MF.t; MF.t = t; if (pause > 120) MF.m = 0; if (MF.da && pause > 120) MF.da = false;
+  if (l > Math.max(130, MF.m * 4 + 60)) { const h = Math.hypot(MF.x, MF.y); if (MF.da && l < 700 && h < 700 && (x * MF.x + y * MF.y) / (l * h) > .8) { MF.da = false; MF.m = l; return [x + MF.x, y + MF.y]; } MF.da = true; MF.x = x; MF.y = y; return null; }
+  if (MF.da) { const h = Math.hypot(MF.x, MF.y), echt = l > 45 && h < 700 && (x * MF.x + y * MF.y) / (l * h) > .8; MF.da = false; if (echt) { MF.m = l; return [x + MF.x, y + MF.y]; } }
+  MF.m += (l - MF.m) * .4; return [x, y];
+}
 const turn = (dx, dy, k) => { if (scareT > 0 || paused || stopf) return; if (me.sitz) { if (me.cam >= 0) return; me.yaw = clamp(me.yaw - dx * k * SAVE.sens, -1.9, 1.9); me.pitch = clamp(me.pitch - dy * k * SAVE.sens, -.8, .8); return; } if (me.kurbelt) return kreis(dx, dy); me.yaw -= dx * k * SAVE.sens; me.pitch = clamp(me.pitch - dy * k * SAVE.sens, -1.35, 1.35); };
 cv.addEventListener('pointerdown', e => {
   SND.start(); maus = e.pointerType === 'mouse'; if (mode !== 'play' || paused) return; if (stopf) { if (stopf.cb && stopf.t > .8) { const q = stopf; setTimeout(() => stopf === q && stopfEnde(false), 380); } return; } /* kurz warten, sonst trifft derselbe Tipp den Knopf dahinter */ if (me.sitz) { if (!look) look = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; } if (maus) { if (document.pointerLockElement !== cv) { lock(); look = { id: e.pointerId, x: e.clientX, y: e.clientY }; } if (isM(me.role) && e.button === 0) attack(); return; }
@@ -243,7 +258,7 @@ cv.addEventListener('pointerdown', e => {
 // Rechte Maustaste hält das Werkzeug vor sich, die linke benutzt es. (mousedown, weil Zeiger-Ereignisse nur die erste Taste melden)
 let maus = false; addEventListener('mousedown', e => { if (!maus || mode !== 'play' || paused || task || isM(me.role) || document.pointerLockElement !== cv) return; if (e.button === 2) { me.rmb = true; if (alive()) me.will = 'werk'; } if (e.button === 0) benutzen(); }); addEventListener('mouseup', e => { if (e.button === 2) me.rmb = false; });
 addEventListener('pointermove', e => {
-  if (document.pointerLockElement === cv) return turn(e.movementX, e.movementY, .0023);
+  if (document.pointerLockElement === cv) { const m = mausEcht(e.movementX, e.movementY, performance.now()); return m && turn(m[0], m[1], .0023); }
   if (joy && e.pointerId === joy.id) { let x = (e.clientX - joy.x) / 50, y = (e.clientY - joy.y) / 50; const l = Math.hypot(x, y); if (l > 1.15) { x /= l / 1.15; y /= l / 1.15; } joyV = [x, y]; $('stick').firstElementChild.style.transform = `translate(${x * 38}px,${y * 38}px)`; } else if (look && e.pointerId === look.id) { turn(e.clientX - look.x, e.clientY - look.y, .0062); look.x = e.clientX; look.y = e.clientY; }
 });
 const up = e => { if (joy && e.pointerId === joy.id) { joy = null; joyV = [0, 0]; $('stick').hidden = true; $('stick').firstElementChild.style.transform = ''; } if (look && e.pointerId === look.id) look = null; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);

@@ -158,6 +158,18 @@
     "Balance: 12 s bis das Wesen kommt, Tragezeit 13 bis 58 s",
     "Auf echten Handys ungeprüft"
    ]
+  },
+  {
+   "datum": "2026-12-30",
+   "figur": "Steuerung (von Foxy gemeldet)",
+   "aenderung": [
+    "Behoben: Blickrichtung sprang. mausEcht() hält einzelne Riesensprünge der Maus zurück (Browserfehler bei eingefangener Maus), scare() dreht danach zur alten Blickrichtung zurück (scareZur)",
+    "vorladen(): Figuren und Shader schon beim Rundenstart, weniger Ruckler"
+   ],
+   "test": "Mausfolgen (normal, Sprünge, schnelle Drehungen), zwei Schichten ohne Maus: 0 Sprünge, Mehrspieler: keine Fehler",
+   "offen": [
+    "Auf Foxys PC bestätigen lassen, ob es ganz weg ist"
+   ]
   }
  ],
  "ideen": [

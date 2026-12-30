@@ -163,7 +163,7 @@
    "datum": "2026-12-30",
    "figur": "Steuerung (von Foxy gemeldet)",
    "aenderung": [
-    "Behoben: Blickrichtung sprang. mausEcht() hält einzelne Riesensprünge der Maus zurück (Browserfehler bei eingefangener Maus), scare() dreht danach zur alten Blickrichtung zurück (scareZur)",
+    "Behoben: Blickrichtung sprang beim Laufen. mausEcht() hält einzelne Sprünge der Maus zurück (Browserfehler bei eingefangener Maus), lock() fragt rohe Mausdaten ab (unadjustedMovement). Nach einem Schreckmoment dreht sich der Blick absichtlich NICHT zurück (Foxys Wunsch)",
     "vorladen(): Figuren und Shader schon beim Rundenstart, weniger Ruckler"
    ],
    "test": "Mausfolgen (normal, Sprünge, schnelle Drehungen), zwei Schichten ohne Maus: 0 Sprünge, Mehrspieler: keine Fehler",

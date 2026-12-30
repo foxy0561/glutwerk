@@ -49,6 +49,7 @@ jobs:
         run: |
           Add-Content $env:SystemRoot\System32\drivers\etc\hosts "`n127.0.0.1 fqidanxjcwdpjdtngimu.supabase.co"
           pip install pillow playwright
+          cargo build --release --manifest-path src-tauri/Cargo.toml --features pruefung,tauri/custom-protocol
           python pruefung/windows.py
       - uses: actions/upload-artifact@v4
         if: always()

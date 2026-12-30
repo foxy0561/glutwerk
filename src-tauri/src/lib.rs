@@ -15,6 +15,14 @@ const SPIELFENSTER: &str = "spiel";
 /// Muss für alle Fenster gleich sein. Der erste Teil ist der Tauri-Standard.
 const WEBVIEW: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --force_high_performance_gpu --enable-gpu-rasterization";
 
+fn webview_args() -> String {
+    #[cfg(feature = "pruefung")]
+    if let Ok(p) = std::env::var("GLUTWERK_DEVTOOLS") {
+        return format!("{WEBVIEW} --remote-debugging-port={p}");
+    }
+    WEBVIEW.into()
+}
+
 type K = Arc<Kern>;
 
 #[derive(Default)]
@@ -194,7 +202,7 @@ async fn spielen(app: AppHandle, k: State<'_, K>, l: State<'_, Laeuft>, id: Stri
         .center()
         .fullscreen(e.spiel_vollbild)
         .background_color(tauri::window::Color(11, 13, 18, 255))
-        .additional_browser_args(WEBVIEW)
+        .additional_browser_args(&webview_args())
         .zoom_hotkeys_enabled(false)
         .disable_drag_drop_handler()
         .initialization_script(format!("window.__GLUT={regeln};\n{}", include_str!("spiel.js")))
@@ -442,7 +450,7 @@ pub fn los() {
                 .center()
                 .decorations(false)
                 .background_color(tauri::window::Color(11, 13, 18, 255))
-                .additional_browser_args(WEBVIEW)
+                .additional_browser_args(&webview_args())
                 .zoom_hotkeys_enabled(false)
                 .disable_drag_drop_handler()
                 .on_navigation(|u| {

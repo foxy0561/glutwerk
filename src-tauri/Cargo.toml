@@ -10,6 +10,10 @@ rust-version = "1.85"
 name = "glutwerk_launcher_lib"
 crate-type = ["rlib"]
 
+[features]
+# Nur für den Probelauf bei GitHub: Fernsteuerung über GLUTWERK_DEVTOOLS (Port). Nie in der fertigen Version.
+pruefung = []
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

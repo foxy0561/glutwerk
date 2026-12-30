@@ -1,12 +1,12 @@
 """Startet die fertige Windows-Version, lädt echte Spiele und öffnet sie. Läuft bei GitHub Actions.
 Das Konto ist erfunden, die Datenbank ist dabei gesperrt (hosts-Datei), es wird nichts gespeichert."""
-import os, subprocess, sys, time
+import base64, io, os, subprocess, sys, time
 from PIL import ImageGrab
 sys.stdout.reconfigure(encoding="utf-8")
 EXE = os.path.abspath("src-tauri/target/release/glutwerk-launcher.exe")
 os.makedirs("bilder", exist_ok=True)
 from playwright.sync_api import sync_playwright
-env = dict(os.environ, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9222 --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --force_high_performance_gpu --enable-gpu-rasterization")
+env = dict(os.environ, GLUTWERK_DEVTOOLS="9222")
 app = subprocess.Popen([EXE], env=env)
 pw = sync_playwright().start(); br = None
 for _ in range(40):
@@ -14,7 +14,11 @@ for _ in range(40):
     try: br = pw.chromium.connect_over_cdp("http://127.0.0.1:9222"); break
     except Exception as e: letzter = str(e)[:200]
 def schirm(n):
-    try: ImageGrab.grab().save(f"bilder/{n}-bildschirm.png")
+    """Bildschirmfoto, dazu klein ins Protokoll (als Text)"""
+    try:
+        b = ImageGrab.grab(); b.save(f"bilder/{n}-bildschirm.png")
+        k = b.convert("RGB"); k.thumbnail((900, 700)); o = io.BytesIO(); k.save(o, "JPEG", quality=55); t = base64.b64encode(o.getvalue()).decode()
+        for i in range(0, len(t), 4000): print(f"BILD {n} {t[i:i+4000]}")
     except Exception as e: print("kein Bildschirmfoto", e)
 if not br:
     schirm("0-kein-start"); print("Keine Verbindung", letzter, "App-Ende:", app.poll()); print(subprocess.run("tasklist", capture_output=True, text=True, errors="replace").stdout[-3000:]); sys.exit(1)

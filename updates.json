@@ -62,9 +62,14 @@
    ]
   },
   "rummelgrab/": {
-   "last": "2026-12-30T00:55:59+01:00",
-   "n14": 5,
+   "last": "2026-12-30T01:30:18+01:00",
+   "n14": 6,
    "items": [
+    {
+     "d": "2026-12-30",
+     "t": "Setz dich im Büro an den Schreibtisch, sieh durch acht Kameras und schließ die Tore vom Stuhl aus. Und wer am Boden liegt, wird jetzt von etwas geholt: Es schleppt dich in den Keller und näht dich in ein Kostüm ein, wenn dich keiner mit Licht rettet (Blut abschaltbar)",
+     "en": "Sit down at the office desk, watch eight cameras and close the doors from your chair. And if you are down, something now comes for you: it drags you to the cellar and sews you into a costume unless someone saves you with light (blood can be turned off)"
+    },
     {
      "d": "2026-12-30",
      "t": "Mehr Auswahl im Charakter-Editor – Bauhelm, Tierohren, lange Haare, Locken, Irokese, Rucksack und drei eigene Speicherplätze; Verletzte halten sich jetzt den Bauch",
@@ -470,5 +475,5 @@
    ]
   }
  },
- "stand": "2026-12-29T23:56+00:00"
+ "stand": "2026-12-30T00:30+00:00"
 }

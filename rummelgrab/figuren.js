@@ -34,6 +34,9 @@ const FIG = (() => {
   };
   const S = Math.sin, C = Math.cos;
 
+  // Lichtfleck des Kamerablitzes (einmal für alle Fotografen)
+  let blitzT = null; const BLITZ = () => blitzT = blitzT || canvasTex(64, 64, g => { const d = g.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, '#ffffff'); d.addColorStop(.25, '#fff4d0aa'); d.addColorStop(1, '#fff4d000'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); });
+
   /* HAUER – Walross, eine laufende Dampforgel */
   function hauer() {
     const root = new T.Group(), p = {}, PI = Math.PI, R = Math.random;
@@ -51,7 +54,7 @@ const FIG = (() => {
       blot(g, w, h, 40, '#5b2f18', .6, 34); for (let i = 0; i < 26; i++) { g.globalAlpha = .1 + R() * .2; g.fillStyle = '#4f2a16'; g.fillRect(R() * w, R() * h * .8, 2 + R() * 6, 30 + R() * 110); } g.globalAlpha = 1;
     });
     const green = new T.MeshStandardMaterial({ map: boiler, roughness: .55, metalness: .3 }), coat = new T.MeshStandardMaterial({ map: worn('#4a6848', '#26382a'), roughness: .8, metalness: .1 }), skin = new T.MeshStandardMaterial({ map: hide, roughness: .7 });
-    const brass = mat(0xc4964a, .36, .6), dark = mat(0x1a1512, .85, .1), ivory = mat(0xe2d3ac, .4, .05), felt = mat(0x22342e, .85, 0), maw = new T.MeshStandardMaterial({ color: 0x4a1418, roughness: .5, side: 2 }), tongueM = mat(0xa8484e, .4, 0);
+    const brass = mat(0xc4964a, .36, .6), dark = mat(0x1a1512, .85, .1), ivory = mat(0xe2d3ac, .4, .05), felt = mat(0x22342e, .85, 0), maw = new T.MeshStandardMaterial({ color: 0x4a1418, roughness: .5, side: 2 }), tongueM = mat(0xa8484e, .4, 0), padM = mat(0x2e1d18, .92, 0), iron = mat(0x2a2420, .6, .55);
     const eye = mat(0x331800, .3, 0, 0xff8a18, 3), glow = mat(0x1a0a04, .9, 0, 0xff5a14, 1);
     const flat = (g, x, y, z) => g.scale(x, y, z);
     // Orgelpfeife: Fuß im Ursprung, mit Kragen, Mundstück und dunkler Öffnung
@@ -78,19 +81,29 @@ const FIG = (() => {
     // Druckmesser: der Zeiger steigt, wenn er dich jagt
     const ga = grp(p.body, .475, 1.02, .53); ga.rotation.set(-.42, .72, 0, 'YXZ'); add(ga, merge([[cyl(.095, .095, .05, 22), 0, 0, 0, PI / 2], [tor(.095, .016, 22), 0, 0, .025]]), brass); add(ga, new T.CircleGeometry(.086, 22), ivory, 0, 0, .027); p.needle = grp(ga, 0, 0, .034); add(p.needle, box(.012, .075, .004), dark, 0, .03, 0); add(ga, new T.RingGeometry(.06, .08, 12, 1, -.9, .9), tongueM, 0, 0, .029);
     // Rückenorgel auf einer Windlade
-    add(p.body, box(1.14, .17, .3), coat, 0, 1.0, -.62); add(p.body, merge([[box(1.2, .035, .34), 0, 1.09, -.62], [box(1.2, .035, .34), 0, .91, -.62], [cyl(.05, .05, .5, 10), -.4, .72, -.66, .16], [cyl(.05, .05, .5, 10), .4, .72, -.66, .16]]), brass);
+    add(p.body, box(1.14, .17, .3), coat, 0, 1.0, -.62); add(p.body, merge([[box(1.2, .035, .34), 0, 1.09, -.62], [box(1.2, .035, .34), 0, .91, -.62], ...[-1, 1].flatMap(q => [[cyl(.035, .04, .34, 10), q * .4, .76, -.665, .1], [box(.11, .11, .035), q * .4, .6, -.676, 0, Math.atan2(q * .4, -.68)], [sph(.018, 8, 6), q * .43, .63, -.705], [sph(.018, 8, 6), q * .37, .57, -.705]])]), brass);
+    // Feuerluke hinten: Glut zwischen den Schlitzen, Scharniere und Riegel
+    const fb = grp(p.body, 0, .47, -rad(.47) - .03); fb.rotation.set(.22, PI, 0); add(fb, merge([[cyl(.2, .2, .05, 28), 0, 0, 0, PI / 2], ...[-1, 1].map(q => [cyl(.03, .03, .09, 10), -.21, q * .1, 0])]), iron);
+    add(fb, merge([[tor(.2, .022, 30)], ...[...Array(8)].map((_, i) => [sph(.017, 8, 6), C(i * PI / 4) * .2, S(i * PI / 4) * .2, .02])]), brass, 0, 0, .025);
+    add(fb, merge([-.1, -.035, .035, .1].map(x => [box(.032, .2 - Math.abs(x) * .6, .02), x, .02, .02])), glow, 0, 0, .02); add(fb, merge([[box(.08, .022, .03), .17, 0, .04], [cyl(.016, .016, .07, 8), .2, 0, .055, PI / 2]]), brass);
     p.back = []; for (let i = 0; i < 7; i++) { const h = .62 + .17 * (3 - Math.abs(i - 3)), g = grp(p.body, (i - 3) * .157, 1.1, -.64); g.rotation.x = -.1; add(g, pipe(.066, h), brass); add(g, lip(.066, h), dark, 0, 0, 0, 0, PI); if (i === 5) g.rotation.z = -.16; g.userData.h = h; p.back.push(g); }
     // Dampf: vier weiche Wolken, die aus den Pfeifen steigen
     const puffT = canvasTex(64, 64, g => { const d = g.createRadialGradient(32, 32, 2, 32, 32, 31); d.addColorStop(0, '#ffffffcc'); d.addColorStop(.5, '#ffffff55'); d.addColorStop(1, '#ffffff00'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); });
+    p.breath = [-1, 1].map(i => { const q = new T.Sprite(new T.SpriteMaterial({ map: puffT, color: 0xc9d2d6, transparent: true, opacity: 0, depthWrite: false })); q.userData.s = i; return q; });
     p.puffs = [0, 1, 2, 3].map(i => { const q = new T.Sprite(new T.SpriteMaterial({ map: puffT, color: 0x9fb0b2, transparent: true, opacity: 0, depthWrite: false })); p.body.add(q); q.userData.b = p.back[[1, 4, 2, 6][i]]; return q; });
 
     // Arme: Schulterkappe, Ärmel, Ellbogenscharnier, Unterarm mit Manschette, Pranke
     const fing = [-1, 0, 1], fore = new T.LatheGeometry(new T.SplineCurve([[.095, -.5], [.115, -.42], [.155, -.24], [.15, -.08], [.1, 0]].map(a => new T.Vector2(a[0], a[1]))).getPoints(12), 18);
-    const palm = merge([[flat(sph(.19, 18, 12), .88, .92, .46), 0, -.14, 0], ...fing.map(i => [flat(sph(.07, 12, 8), .9, 1.5, .85), i * .1, -.31 + Math.abs(i) * .025, .02, .12, 0, i * .16])]), claw = merge(fing.map(i => [cone(.04, .2, 8), i * .118, -.46 + Math.abs(i) * .03, .055, PI - .28, 0, i * .16]));
+    // Pranke: Handballen mit Knöcheln und Lederpolster, drei Finger aus zwei Gliedern, Krallen in Messinghülsen. Die Finger krümmen sich als Ganzes.
+    const palm = merge([[flat(sph(.19, 18, 12), .9, .84, .5), 0, -.13, 0], ...fing.map(i => [flat(sph(.058, 10, 8), 1, .8, .9), i * .1, -.245 + Math.abs(i) * .02, .032])]), pad = merge([[flat(sph(.13, 14, 8), 1, .82, .32), 0, -.15, -.07]]);
+    const fin = g => fing.map(i => [g.clone().rotateZ(i * .16).translate(i * .1, Math.abs(i) * .02, 0)]), part = (...l) => fin(merge(l));
+    const kn = .105, dl = .085, dA = -.42, dz = -S(dA) * dl, dy = -C(dA) * dl;
+    const fingerG = merge(part([cyl(.05, .055, kn, 12).translate(0, -kn / 2, 0)], [flat(sph(.054, 12, 8), 1, 1, .9), 0, -kn, 0], [cyl(.04, .049, dl, 12).translate(0, -dl / 2, 0), 0, -kn, 0, dA]));
+    const sheath = merge(part([cyl(.045, .041, .035, 12).translate(0, -dl * .8, 0), 0, -kn, 0, dA])), claw = merge(part([cone(.036, .15, 8).translate(0, .075, 0), 0, -kn + dy, dz, PI - .62]));
     p.arms = [-1, 1].map(s => {
       const a = grp(p.body, s * .74, 1.02, .05); add(a, sph(.19), brass); add(p.body, new T.SphereGeometry(.23, 20, 8, 0, PI * 2, 0, 1.1), coat, s * .735, 1.03, .05, 0, 0, -s * .35); add(p.body, new T.TorusGeometry(.205, .014, 6, 24), brass, s * (.735 + .036), 1.03 + .098, .05, PI / 2, -s * .35, 0); add(a, merge([[cyl(.13, .148, .42, 16), 0, -.27]]), coat);
       const f = grp(a, 0, -.56, 0); add(f, merge([[sph(.15, 16, 12)], [cyl(.06, .06, .33, 12), 0, 0, 0, 0, 0, PI / 2]]), brass); add(f, fore, skin, 0, -.04, 0); add(f, merge([[cyl(.118, .124, .08, 18), 0, -.5]]), dark);
-      const h = grp(f, 0, -.53, 0); add(h, palm, skin); add(h, claw, ivory); return { a, f, h, s };
+      const h = grp(f, 0, -.53, 0); add(h, palm, skin); add(h, pad, padM); const g = grp(h, 0, -.27, .01); add(g, fingerG, skin); add(g, sheath, brass); add(g, claw, ivory); return { a, f, h, g, s };
     });
 
     // Hals aus Faltenbalg, Kopf sitzt weiter vorn, damit Zähne und Maul frei sind
@@ -98,7 +111,7 @@ const FIG = (() => {
     p.head = grp(p.body, 0, 1.52, .24); const H = p.head;
     add(H, sph(.4, 28, 20), skin, 0, .2, -.02, 0, 0, 0, 1, .95, .98);
     add(H, sph(.235, 22, 16), skin, -.155, .055, .33, 0, 0, 0, 1, .8, .9); add(H, sph(.235, 22, 16), skin, .155, .055, .33, 0, 0, 0, 1, .8, .9);
-    add(H, flat(sph(.2, 16, 10), .95, .5, 1.1), skin, 0, .2, .3); p.nose = add(H, merge([[flat(sph(.095, 16, 10), 1.3, .8, .9), 0, .2, .5]]), dark);
+    add(H, flat(sph(.2, 16, 10), .95, .5, 1.1), skin, 0, .2, .3); p.nose = add(H, merge([[flat(sph(.095, 16, 10), 1.3, .8, .9), 0, .2, .5]]), dark); p.breath.forEach(q => H.add(q));
     // Offene Stelle am Hinterkopf: Messingplatte mit Nieten
     add(H, merge([[new T.SphereGeometry(.392, 14, 8, 2.35, 1.0, .75, .8), 0, .2, -.02], ...[[2.42, .85], [3.28, .85], [2.42, 1.46], [3.28, 1.46], [2.85, .85], [2.85, 1.46]].map(([f, h]) => [sph(.016, 8, 6), -.4 * C(f) * S(h), .2 + .39 * C(h), -.02 + .4 * S(f) * S(h)])]), brass, 0, .008, 0, 0, 0, 0, 1.018, .985, 1.0);
     // Schnurrhaare: gebogene Borsten
@@ -138,7 +151,7 @@ const FIG = (() => {
       p.body.rotation.set(.02 + .1 * al * (1 - k) + hit * .025, -s * .22 * w, C(st * PI) * .075 * w); p.body.scale.set(1 + br * .01 + hit * .012, 1 - hit * .018, 1 + br * .014 + hit * .012);
       p.arms.forEach(a => {
         const sw = a.s * s * .42 * w, j = S(t * 23 + a.s) * .07 * k; a.a.rotation.set((-.05 - sw) * (1 - al * .5) - al * .75 * (1 - k) - k * .5 + j, 0, a.s * (.17 + al * .1 * (1 - k) + k * .85));
-        a.f.rotation.set(-.28 - Math.max(0, -sw) * .5 - al * .65 * (1 - k) + k * .5, 0, a.s * k * (2.05 + S(t * 19 + a.s) * .08)); a.h.rotation.set(-.12 - al * .35 - k * .3 + S(t * 1.3 + a.s) * .05, 0, 0);
+        a.f.rotation.set(-.28 - Math.max(0, -sw) * .5 - al * .65 * (1 - k) + k * .5, 0, a.s * k * (2.05 + S(t * 19 + a.s) * .08)); a.h.rotation.set(-.12 - al * .35 - k * .3 + S(t * 1.3 + a.s) * .05, 0, 0); a.g.rotation.x = -.12 - al * .38 * (1 - k) - k * (.75 + S(t * 17 + a.s) * .12) - Math.max(0, -a.s * s) * .15 * w;
       });
       // Horchen: hält alle paar Sekunden den Kopf schief und schnuppert
       const c = (t % 7.5) / 2.4, li = c < 1 ? S(c * PI) * (1 - al) * (1 - k) : 0, sn2 = S(t * 15) * li;
@@ -149,6 +162,7 @@ const FIG = (() => {
       const wind = Math.min(1, w * .6 + al); p.pipes.forEach((q, i) => q.scale.y = 1 + .05 * S(t * 6 + i * 1.3) * wind); p.keys.forEach((q, i) => q.rotation.x = Math.max(0, S(t * 6 + i * PI)) * .13 * wind); p.back.forEach((q, i) => { q.position.y = 1.1 + Math.max(0, S(t * 9 + i * 2)) * .014 * wind; });
       p.needle.rotation.z = 1.7 - al * 2.6 - k * .4 - w * .3 + S(t * 19) * .05 * (.4 + al);
       p.puffs.forEach((q, i) => { const e = ((t * (.28 + al * .22) + i * .25) % 1 + 1) % 1, b = q.userData.b, h = b.userData.h + .05 + e * .75; q.position.set(b.position.x - b.rotation.z * h + S(e * 5 + i) * .05, b.position.y + h, b.position.z - .1 * h - e * .15); q.scale.setScalar(.12 + e * .5); q.material.opacity = (.12 + wind * .2) * Math.min(1, e * 6) * (1 - e); });
+      const bp = ((t * (.21 + al * .35) + li * .1) % 1 + 1) % 1, be = bp / .4; p.breath.forEach(q => { const e = Math.min(1, be), u = q.userData.s; q.position.set(u * (.05 + e * .07), .16 - e * .12, .6 + e * .3); q.scale.setScalar(.07 + e * .32); q.material.opacity = be < 1 ? (.2 + al * .15) * Math.min(1, be * 7) * (1 - e) * (1 - k) : 0; });
       eye.emissiveIntensity = 1.5 + al * .9 + k * .5; glow.emissiveIntensity = .5 + al * 1.1 + k * .6 + S(t * 3.1) * .12 + S(t * 7.7) * .08;
     } };
   }
@@ -664,7 +678,7 @@ const FIG = (() => {
     p.body = grp(p.hip); const J = grp(p.body); J.scale.x = L.w; add(J, G.rumpf, M.stoff); add(J, G.refl, M.refl); if (G.glanz) add(J, G.glanz, M.glatt);
     p.arms = [-1, 1].map((s, i) => { const a = grp(p.body, s * .2 * L.w, .458, 0); a.rotation.order = 'ZXY'; add(a, G.arm, M.stoff); if (G.binde) add(a, G.binde, M.stoff); const b = grp(a, 0, -.27, 0); add(b, G.unterarm, M.stoff); add(b, G.armrefl, M.refl); const h = grp(b, 0, -.235, 0); add(h, G.hand[i], M.stoff); return { a, b, h, s }; });
     p.torch = grp(p.arms[0].h, .012, -.05, .004); add(p.torch, G.lampe, M.glatt); p.lens = add(p.torch, G.linse, M.aus, 0, -.1915); p.cone = new T.Mesh(M.kg, M.kegel); p.cone.position.y = -3.2; p.torch.add(p.cone);
-    const WZ = werkzeug(r); p.werk = grp(p.body); p.werk.add(WZ.root); p.neck = grp(p.body, 0, .655, 0); p.head = p.neck; add(p.head, G.kopf, M.stoff); p.eyes = grp(p.head, 0, .118, .106); add(p.eyes, G.auge, M.glatt); p.iris = add(p.eyes, G.iris, M.glatt); p.lid = add(p.eyes, G.lid, M.stoff); if (G.brille) add(p.eyes, G.brille, M.glatt, 0, 0, .031);
+    const WZ = werkzeug(r); p.werk = grp(p.body); p.werk.add(WZ.root); let fl = 0, flT = 0; if (r === 'blitz') { p.blitz = new T.Sprite(new T.SpriteMaterial({ map: BLITZ(), color: 0xfff3d6, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); p.blitz.position.set(0, .057, .045); p.blitz.visible = false; WZ.root.add(p.blitz); } p.neck = grp(p.body, 0, .655, 0); p.head = p.neck; add(p.head, G.kopf, M.stoff); p.eyes = grp(p.head, 0, .118, .106); add(p.eyes, G.auge, M.glatt); p.iris = add(p.eyes, G.iris, M.glatt); p.lid = add(p.eyes, G.lid, M.stoff); if (G.brille) add(p.eyes, G.brille, M.glatt, 0, 0, .031);
     p.brow = [-1, 1].map(s => add(p.head, G.braue, M.stoff, s * .044, .152, .123)); p.mouth = add(p.head, G.mund, M.stoff, 0, .04, G.vb ? .1385 : .1295); if (G.zopf) { p.tail = grp(p.head, 0, G.zopfY, G.zopfZ); add(p.tail, G.zopf, M.stoff); }
     root.traverse(o => { if (o.isMesh && (o.material === M.kegel || o.parent === p.eyes || o === p.lens)) o.castShadow = false; });
     let hu = 0, sz = 0, wh = 0, wk = 0, lt = null, d = 0, k = 0, li = 0, sch = .8, px = 0, pz = 0, ps = 0, dx = 0, dz = 1, sw = 0, sv = 0; const zu = (a, b, u) => a + (b - a) * u;
@@ -673,7 +687,8 @@ const FIG = (() => {
       const ox = -.02, hY = hy + ox * C(pit), hZ = ox * S(pit), vy = y - hY, vz = z - hZ, D = Math.max(.12, Math.min(L1 + L2 - .002, Math.hypot(vy, vz, x))), al = Math.acos((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D)), kn = PI - Math.acos((L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2)), th = Math.atan2(-vz, -vy) - al;
       l.a.rotation.x = th - pit; l.a.rotation.z = Math.atan2(x, Math.max(.2, -vy)); l.b.rotation.x = kn; l.f.rotation.x = fw - th - kn;
     };
-    return { root, p, h: 1.8, face: 1.63, rolle: r, anim(t, o) {
+    return { root, p, h: 1.8, face: 1.63, rolle: r, blitz() { fl = 1; }, anim(t, o) {
+      if (p.blitz) { fl = Math.max(0, fl - Math.max(0, t - flT) * 3.2); flT = t; p.blitz.visible = fl > 0; p.blitz.material.opacity = Math.min(1, fl * 1.6); p.blitz.scale.setScalar(.25 + (1 - fl) * 1.1); }
       let dt = lt === null ? 1 : t - lt; lt = t; if (dt < 0 || dt > .4) dt = 1; const e = Math.min(1, dt * 9), w = clampT(o.move), sc = o.scare || 0, al = Math.max(o.alert || 0, sc);
       d += ((o.down ? 1 : 0) - d) * Math.min(1, dt * 6); k += ((o.crouch && !o.down ? 1 : 0) - k) * e; li += ((o.light && !o.down ? 1 : 0) - li) * e; hu += ((o.hurt && !o.down ? 1 : 0) - hu) * e; sz += ((o.sitz && !o.down ? 1 : 0) - sz) * e;
       // Schrittlänge und Laufrichtung aus der echten Bewegung, damit der Standfuß nicht gleitet

@@ -63,6 +63,12 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 #sucher{position:absolute;inset:9% 12% 22%;pointer-events:none}#sucher i{position:absolute;width:46px;height:46px;border:3px solid #f3e4c2cc}#sucher i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}#sucher i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}#sucher i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}#sucher i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
 #vig{position:absolute;inset:0;box-shadow:inset 0 0 130px 30px #000;}#red{position:absolute;inset:0;background:radial-gradient(#0000 35%,#a31a10);opacity:0}
 #slit{position:absolute;inset:0;background:repeating-linear-gradient(#0a1111 0 7vh,#0a111166 7vh 7.6vh,#0000 7.6vh 11vh,#0a111166 11vh 11.4vh)}
+#kam{position:fixed;inset:0;z-index:6;pointer-events:none}#kam>div,#kam button{pointer-events:auto}#kamn{position:absolute;inset:0;width:100%;height:100%;opacity:.55;image-rendering:pixelated;display:none}.kamera #kamn{display:block}
+.kamera #kam::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0005 2px 4px);box-shadow:inset 0 0 160px 50px #000}.kamera #c{filter:saturate(.35) contrast(1.15) sepia(.25) hue-rotate(65deg) brightness(1.7)}
+#kamo{position:absolute;left:18px;top:14px;font:700 26px "Barlow Condensed",monospace;color:#c8f0d6;text-shadow:0 0 8px #3fae78}#kamp{position:absolute;right:12px;bottom:12px;width:min(300px,58vw);display:flex;flex-direction:column;gap:6px;background:#0b1517cc;padding:8px;border-radius:8px}#kamp>div{display:grid;grid-template-columns:1fr 1fr;gap:5px}#kamp .b{min-height:40px;padding:4px 8px;font-size:17px;text-align:left}#kaml .b::before{content:attr(data-k) " ";opacity:.6}#kamt .b{background:#24543f}#kamt .b.on{background:#9c3428;color:#fff}#kamp .dr{display:block;height:8px;background:#000a;border-radius:3px;overflow:hidden}#kamd{display:block;height:100%;background:var(--brass)}
+.sitzt #touch,.sitzt #dot,.sitzt #bars,.sitzt #tasks{visibility:hidden}#blut{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}#maske{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0}#maske i{position:absolute;top:0;bottom:0;width:50.2%;background:radial-gradient(ellipse 13vmin 17vmin at var(--x) 46%,#0000 86%,#070303 100%)}#maske i:first-child{left:0;--x:calc(100% - 21vmin)}#maske i:last-child{right:0;--x:21vmin}
+.kino #hud>*:not(#red):not(#vig),.kino #touch,.kino #topb{visibility:hidden}#skip{position:fixed;right:16px;bottom:16px;z-index:41;font-weight:600;opacity:.75;pointer-events:none}
+@media(max-height:480px){#kamp{width:min(400px,54vw);bottom:6px;right:6px}#kaml{grid-template-columns:repeat(4,1fr)!important}#kamp .b{min-height:36px;font-size:14px;padding:3px 6px}}
 #marks{position:absolute;inset:0}#marks i{position:absolute;width:22px;height:22px;margin:-11px;border:3px solid #ffd86b;border-radius:50%}#marks i.n{border-color:#ff8f6b;border-radius:3px;transform:rotate(45deg)}
 #team{position:absolute;right:14px;top:66px;text-align:right;font-weight:600;font-size:16px;text-shadow:0 1px 4px #000}
 #topb{position:fixed;right:12px;top:10px;z-index:7;min-height:44px;padding:4px 14px;font-size:17px}
@@ -96,7 +102,9 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
   <button id="tR" style="right:18px;bottom:206px">Kurbel</button><button id="tM" style="right:102px;bottom:186px">Plan</button></div>
 <button id="topb" class="b q" hidden>Pause</button>
 <div id="mini" hidden><div><p id="mh"></p><button class="b q" id="mx">Zurück</button></div><canvas id="mc" width="720" height="800"></canvas></div>
-<div id="black"></div><div id="los" hidden><span>Gleich geht es los</span><b id="losn"></b></div>
+<canvas id="blut" width="640" height="400"></canvas><div id="maske"><i></i><i></i></div>
+<div id="kam" hidden><canvas id="kamn" width="200" height="120"></canvas><span id="kamo"></span><div id="kamp"><div id="kaml"></div><div id="kamt"></div><span class="dr"><i id="kamd"></i></span><div id="kamu"></div></div></div>
+<div id="black"></div><p id="skip" hidden>Tippen zum Überspringen</p><div id="los" hidden><span>Gleich geht es los</span><b id="losn"></b></div>
 
 <section class="scr" id="menu"><h1>Rummelgrab</h1><p>Nachtschicht im Winterlager der Kirmes und im Gasthaus nebenan. Mach deine Arbeit, öffne das Tor, bleib am Leben.</p>
   <span class="push"></span><button class="b" id="play">Schicht 1 beginnen</button><div class="row" id="nights"></div>
@@ -115,10 +123,12 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
   <p><b>Handy:</b> Linke Hälfte laufen (ganz nach außen: rennen), rechte Hälfte schauen, Knöpfe rechts. Zum Aufladen Kurbel halten und mit einem zweiten Finger kreisen.</p>
   <p><b>Ziel:</b> Sammle glänzende Teile, erledige alle Aufgaben und zieh dann den Hebel am Tor. Der Plan zeigt dir, wo du hinmusst.</p>
   <p>Rennen, Kurbeln und Fehler machen Lärm. In Spinden findet dich kaum jemand, außer er sieht dich hineingehen.</p>
-  <p><b>Büro und Strom:</b> Das Büro hat zwei Rolltore mit Hebel innen. Geschlossene Tore verlieren Druck, bei Stromausfall gehen sie auf. Strom holst du im Keller zurück: erst Generator, dann Hauptsicherung.</p><button class="b" data-menu>Zurück</button></section>
+  <p><b>Büro und Strom:</b> Das Büro hat zwei Rolltore mit Hebel innen. Geschlossene Tore verlieren Druck, bei Stromausfall gehen sie auf. Strom holst du im Keller zurück: erst Generator, dann Hauptsicherung.</p>
+  <p><b>Schreibtisch:</b> Setz dich mit E. 1 bis 8 oder A und D wechseln die Kamera, Leertaste schaltet sie aus, Q und R schließen die Tore, E steht auf. Stelz bleibt auch stehen, wenn du ihn durch eine Kamera ansiehst.</p>
+  <p><b>Am Boden:</b> Freunde können dir aufhelfen. Nach kurzer Zeit kommt etwas und schleppt dich in den Keller. Nur Licht oder ein Kamerablitz vertreibt es.</p><button class="b" data-menu>Zurück</button></section>
 
 <section class="scr full" id="opt" hidden><h2>Optionen</h2><label class="o">Lautstärke<input type="range" id="oV" min="0" max="1" step=".05"></label><label class="o">Empfindlichkeit<input type="range" id="oS" min=".3" max="2.5" step=".1"></label><label class="o">Helligkeit<input type="range" id="oB" min=".7" max="2" step=".05"></label>
-  <button class="b q" id="oG"></button><button class="b q" id="oJ"></button><button class="b" id="oX">Zurück</button></section>
+  <button class="b q" id="oG"></button><button class="b q" id="oJ"></button><button class="b q" id="oU"></button><button class="b" id="oX">Zurück</button></section>
 
 <section class="scr full wide" id="mp" hidden><h2>Mit Freunden spielen</h2>
   <div id="mpin" class="row" style="flex-direction:column"><label>Dein Name<input type="text" id="nm" maxlength="14" autocomplete="off"></label><button class="b" id="mk">Raum erstellen</button><label>Raum-Code<input type="text" id="cd" maxlength="4" autocomplete="off" autocapitalize="characters"></label><button class="b" id="jn">Beitreten</button><p id="mpm"></p></div>
@@ -131,7 +141,7 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 <section class="scr full" id="end" hidden><h2 id="eh"></h2><p id="ep"></p><button class="b" id="e1"></button><button class="b q" id="e2">Hauptmenü</button></section>
 
 <script src="lib/three.min.js"></script><script src="lib/peerjs.min.js"></script><script src="netz.js"></script>
-<script src="figuren.js"></script><script src="map.js"></script><script src="klang.js"></script><script src="aufgaben.js"></script><script src="gasthaus.js"></script><script src="welt.js"></script><script src="spiel.js"></script>
+<script src="figuren.js"></script><script src="map.js"></script><script src="klang.js"></script><script src="aufgaben.js"></script><script src="gasthaus.js"></script><script src="welt.js"></script><script src="wesen.js"></script><script src="spiel.js"></script>
 <script src="../erfolge.js"></script>
 </body>
 </html>

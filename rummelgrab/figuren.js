@@ -659,7 +659,7 @@ const FIG = (() => {
     const WZ = werkzeug(r); p.werk = grp(p.body); p.werk.add(WZ.root); p.neck = grp(p.body, 0, .655, 0); p.head = p.neck; add(p.head, G.kopf, M.stoff); p.eyes = grp(p.head, 0, .118, .106); add(p.eyes, G.auge, M.glatt); p.iris = add(p.eyes, G.iris, M.glatt); p.lid = add(p.eyes, G.lid, M.stoff); if (G.brille) add(p.eyes, G.brille, M.glatt, 0, 0, .031);
     p.brow = [-1, 1].map(s => add(p.head, G.braue, M.stoff, s * .044, .152, .123)); p.mouth = add(p.head, G.mund, M.stoff, 0, .04, G.vb ? .1385 : .1295); if (G.zopf) { p.tail = grp(p.head, 0, G.zopfY, G.zopfZ); add(p.tail, G.zopf, M.stoff); }
     root.traverse(o => { if (o.isMesh && (o.material === M.kegel || o.parent === p.eyes || o === p.lens)) o.castShadow = false; });
-    let hu = 0, wh = 0, wk = 0, lt = null, d = 0, k = 0, li = 0, sch = .8, px = 0, pz = 0, ps = 0, dx = 0, dz = 1, sw = 0, sv = 0; const zu = (a, b, u) => a + (b - a) * u;
+    let hu = 0, sz = 0, wh = 0, wk = 0, lt = null, d = 0, k = 0, li = 0, sch = .8, px = 0, pz = 0, ps = 0, dx = 0, dz = 1, sw = 0, sv = 0; const zu = (a, b, u) => a + (b - a) * u;
     // Bein auf den Knöchelpunkt rechnen (z vor, y hoch, ab Boden), pit = Neigung der Hüfte, fw = Neigung des Fußes
     const bein = (l, hy, pit, x, y, z, fw) => {
       const ox = -.02, hY = hy + ox * C(pit), hZ = ox * S(pit), vy = y - hY, vz = z - hZ, D = Math.max(.12, Math.min(L1 + L2 - .002, Math.hypot(vy, vz, x))), al = Math.acos((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D)), kn = PI - Math.acos((L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2)), th = Math.atan2(-vz, -vy) - al;
@@ -667,12 +667,12 @@ const FIG = (() => {
     };
     return { root, p, h: 1.8, face: 1.63, rolle: r, anim(t, o) {
       let dt = lt === null ? 1 : t - lt; lt = t; if (dt < 0 || dt > .4) dt = 1; const e = Math.min(1, dt * 9), w = clampT(o.move), sc = o.scare || 0, al = Math.max(o.alert || 0, sc);
-      d += ((o.down ? 1 : 0) - d) * Math.min(1, dt * 6); k += ((o.crouch && !o.down ? 1 : 0) - k) * e; li += ((o.light && !o.down ? 1 : 0) - li) * e; hu += ((o.hurt && !o.down ? 1 : 0) - hu) * e;
+      d += ((o.down ? 1 : 0) - d) * Math.min(1, dt * 6); k += ((o.crouch && !o.down ? 1 : 0) - k) * e; li += ((o.light && !o.down ? 1 : 0) - li) * e; hu += ((o.hurt && !o.down ? 1 : 0) - hu) * e; sz += ((o.sitz && !o.down ? 1 : 0) - sz) * e;
       // Schrittlänge und Laufrichtung aus der echten Bewegung, damit der Standfuß nicht gleitet
       const q = root.position, mx = q.x - px, mz = q.z - pz, ds = o.step - ps, m = Math.hypot(mx, mz), ry = root.rotation.y; px = q.x; pz = q.z; ps = o.step;
       if (m > .002 && m < 1 && ds > .002) { sch += (Math.max(.5, Math.min(1.1, m / ds)) - sch) * Math.min(1, dt * 6); dx += ((mx * C(ry) - mz * S(ry)) / m - dx) * e; dz += ((mx * S(ry) + mz * C(ry)) / m - dz) * e; } else if (m < 1e-5) { dx -= dx * e; dz += (1 - dz) * e; sch += (.8 - sch) * e; }
       const st = Math.min(1, .8 / sch), A = sch * st / 2 * w, renn = weich(.88, 1.02, sch) * w, kopfruck = S(t * 23) * .02 * al, atem = S(t * (1.5 + al * 3));
-      const hoehe = zu(zu(HOCH - .012 + atem * .002, HOCH - .092 - .02 * renn + .018 * C((o.step) * PI * 2) * w, w), .5 + .012 * C(o.step * PI * 2) * w, k), hy = zu(hoehe, .18, d), pit = zu(.03 * w + .1 * renn + k * .3 - sc * .08, -1.42, d);
+      const hoehe = zu(zu(HOCH - .012 + atem * .002, HOCH - .092 - .02 * renn + .018 * C((o.step) * PI * 2) * w, w), .5 + .012 * C(o.step * PI * 2) * w, k), hy = zu(zu(hoehe, .57, sz), .18, d), pit = zu(.03 * w + .1 * renn + k * .3 - sc * .08, -1.42, d);
       p.hip.position.y = hy; p.hip.rotation.x = pit; /* pit, hy bleiben für die Beine gleich */ const fz = [0, 0];
       p.legs.forEach((l, i) => {
         const f = ((o.step - .5 - (i ? 0 : 1)) % 2 + 2) % 2; let z, wi, he = 0, u = f / st;
@@ -680,7 +680,7 @@ const FIG = (() => {
         const vor = dz < -.3 ? -.3 : 1; wi *= w * vor * (1 - .5 * k); he *= w; fz[i] = z * dz; const ruhe = (1 - w) * (i ? .035 : -.03) + k * (1 - w) * (i ? .12 : -.13); if (k > .01 && !i) wi += .5 * k * (1 - w);
         let zz = z * dz + ruhe, xx = z * dx * .8 + l.s * (.012 + .03 * k), yy; const cw = C(wi), swi = S(wi); // Abrollen um Ballen oder Ferse
         if (wi > 0) { yy = SOHLE * cw + BALL * swi; zz += BALL + SOHLE * swi - BALL * cw; } else { yy = SOHLE * cw - FERSE * swi; zz += -FERSE + SOHLE * swi + FERSE * cw; } yy += he;
-        const dy = i ? .092 : .125, dzz = i ? .46 + .02 * S(t * 1.7) : .795, dw = i ? 0 : -1.25; bein(l, hy, pit, zu(xx, l.s * .05, d), zu(yy, dy, d), zu(zz, dzz, d), zu(wi, dw, d)); l.f.rotation.y = l.s * .12 * (1 - w);
+        const dy = i ? .092 : .125, dzz = i ? .46 + .02 * S(t * 1.7) : .795, dw = i ? 0 : -1.25; zz = zu(zz, .4, sz); bein(l, hy, pit, zu(xx, l.s * .05, d), zu(yy, dy, d), zu(zz, dzz, d), zu(wi, dw, d)); l.f.rotation.y = l.s * .12 * (1 - w);
       });
       // Oberkörper dreht gegen das Becken, Arme schwingen gegen die Beine
       const tw = (fz[1] - fz[0]) * .28; p.hip.rotation.y = -tw * .35 * (1 - d); p.body.rotation.y = tw * .9; p.body.rotation.x = k * .14 + .012 * atem + d * .1 - sc * .1 + hu * (.16 + .05 * w * S(o.step * PI)); p.body.rotation.z = hu * .06; const RX = pit + p.body.rotation.x, [a0, a1] = p.arms;

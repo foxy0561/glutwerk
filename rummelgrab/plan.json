@@ -142,6 +142,22 @@
     "Als Nächstes dran: Hauer, dann Stelz, Motte, Pfennig",
     "Alles auf echten Handys und über echtes Internet ungeprüft"
    ]
+  },
+  {
+   "datum": "2026-12-30",
+   "figur": "Das Wesen, Büro (Wunsch von Foxy)",
+   "aenderung": [
+    "Neu: wesen.js mit FIG.wesen (namenlos, Kopf aus Leinen mit Naht, zwei Trage- und zwei Nadelarme), KOST (Kostümwerkstatt im Keller, Blut), KAM (8 Kameras), MONITOR, STUHL",
+    "Liegende sind nicht mehr nach Zeit raus: Nach 12 s kommt das Wesen (wesenTick, W.wz = [x, z, rot, mv, step, m, id, t, licht], m: 1 kommt, 2 trägt, 3 näht, 4 geht), trägt sie in die Werkstatt und näht sie ein (NAEHZEIT, stopfFrame aus Opfersicht). Licht 1,4 s oder Kamerablitz vertreibt es. Allein kommt die Szene nach dem Schreckmoment, sie ist überspringbar",
+    "Schreibtisch: hinsetzen(), kamera(), kamFrame(); presence si (sitzt) und ca (Kamera). Tore vom Stuhl aus, Stelz bleibt auch bei Blick durch die Kamera stehen",
+    "Blut ist hier von Foxy ausdrücklich gewünscht, bleibt aber auf das Wesen beschränkt und ist in den Optionen abschaltbar (SAVE.blut). Das Wesen bleibt unbekannt: nicht in die Figuren-Ansicht stellen, keinen Namen geben"
+   ],
+   "test": "4 Schichten, alle Werkzeuge, Schreibtisch und Szene auf PC, Handy hoch und quer (Deutsch, Englisch), 60 zufällige Verschlepp-Wege, Mehrspieler mit zwei Browsern: holen, tragen, retten, aufhelfen, einnähen, Rundenende, zweite Runde: keine Fehler",
+   "offen": [
+    "Klänge nur gemessen, nicht angehört",
+    "Balance: 12 s bis das Wesen kommt, Tragezeit 13 bis 58 s",
+    "Auf echten Handys ungeprüft"
+   ]
   }
  ],
  "ideen": [

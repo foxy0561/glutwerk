@@ -62,9 +62,14 @@
    ]
   },
   "rummelgrab/": {
-   "last": "2026-12-30T01:51:23+01:00",
-   "n14": 8,
+   "last": "2026-12-30T01:58:20+01:00",
+   "n14": 9,
    "items": [
+    {
+     "d": "2026-12-30",
+     "t": "Kein Hängen mehr beim ersten Umschauen, alles wird jetzt schon beim Rundenstart geladen, und nach einem Lag springt die Sicht nicht mehr weiter",
+     "en": "No more freezing when you look around for the first time, everything now loads at the start of the round, and your view no longer jumps ahead after a lag"
+    },
     {
      "d": "2026-12-30",
      "t": "Beim Laufen springt die Blickrichtung nicht mehr plötzlich woandershin, die Maus wird jetzt direkt abgefragt",
@@ -485,5 +490,5 @@
    ]
   }
  },
- "stand": "2026-12-30T00:51+00:00"
+ "stand": "2026-12-30T00:58+00:00"
 }

@@ -505,14 +505,16 @@
       if (l.length && Date.now() - start > 15000 && !window.__gwLoginWar) { /* sehr langsame Verbindung: trotzdem neu laden, solange kein Spiel läuft */ if (imSpiel()) { neues = true; P.freigeben(); return; } }
       if (!zeigen(l)) P.freigeben();
     });
-    let weg = 0;
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) { weg = Date.now(); sync({ nurSenden: true, keepalive: true }); }
-      else if (Date.now() - weg > 60e3) sync({}).then(hinweis);
-    });
+    /* Wer das Fenster verlässt (anderes Programm, Launcher, anderer Tab), hat sofort alles hochgeladen. Wer zurückkommt, bekommt den neuen Stand angeboten.
+       hasFocus() statt blur: ein Klick ins Spiel (iframe) zählt nicht als Verlassen. */
+    let weg = 0, da = document.hasFocus();
+    const raus = () => { weg = Date.now(); sync({ nurSenden: true, keepalive: document.hidden }); };
+    const rein = () => { if (weg && Date.now() - weg > 10e3) sync({}).then(hinweis); };
+    document.addEventListener("visibilitychange", () => { if (document.hidden) raus(); });
+    setInterval(() => { const f = document.hasFocus() && !document.hidden; if (f === da) return; da = f; if (f) rein(); else if (!document.hidden) raus(); }, 1000);
     window.addEventListener("pagehide", () => { if (!laeuft) sync({ nurSenden: true, keepalive: true }); });
     window.addEventListener("online", () => sync({}).then(hinweis));
-    setInterval(() => { if (!document.hidden && Date.now() - letzter > 40e3) sync({ nurSenden: true }); }, 15e3);
+    setInterval(() => { if (!document.hidden && Date.now() - letzter > 15e3) sync({ nurSenden: true }); }, 5e3);
   }
 
   window.GlutwerkLogin = {

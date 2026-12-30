@@ -338,6 +338,10 @@ html.gw-calm .gw-av svg *{animation:none!important}
   /* ---------- Bereit-Meldung: Tagesbonus & Co. warten, bis es einen Namen gibt ---------- */
   const waiting = [];
   let ready = !!getName();
+  /* Angemeldet auf mehreren Geräten (anmelden.js): erst den Stand vom Server holen, dann Tagesbonus & Co. Notfalls nach 3,5 s trotzdem weiter. */
+  const angemeldet = ready && (() => { try { return !!JSON.parse(store("glutwerk-accsync-" + store("glutwerk-device"))).t; } catch (e) { return false; } })();
+  if (angemeldet) { ready = false; const t = setInterval(() => { if (!window.__gwLoginFrage) { clearInterval(t); freigeben(); } }, 3500); }
+  function freigeben() { if (!ready && getName()) finish(); }
   function onReady(fn) { if (ready) { try { fn(); } catch (e) { console.error(e); } } else waiting.push(fn); }
   function finish() {
     ready = true;
@@ -407,9 +411,9 @@ html.gw-calm .gw-av svg *{animation:none!important}
     setTimeout(() => input.focus({ preventScroll: true }), 80);
   }
 
-  window.GlutwerkProfil = { base: BASE, checkName, pruefeName, nameFrei, nameMsg, NAME_KEYS, NAME_JSON_KEYS, AVATARS, getName, setName, cleanName, getAvatar, setAvatar, avatarHTML, picker, onReady, addCss, fangen, get ready() { return ready; } };
+  window.GlutwerkProfil = { base: BASE, checkName, pruefeName, nameFrei, nameMsg, NAME_KEYS, NAME_JSON_KEYS, AVATARS, getName, setName, cleanName, getAvatar, setAvatar, avatarHTML, picker, onReady, addCss, fangen, freigeben, get ready() { return ready; } };
 
-  if (!ready) {
+  if (!ready && !angemeldet) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", willkommen);
     else willkommen();
   } else if (!avById(store(AV_KEY))) {

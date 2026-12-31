@@ -36,6 +36,7 @@ js/achievements.js  Erfolge
 js/audio.js         Sound-Effekte, Lautstärke (save.settings.sound / music, je 0 bis 2)
 js/music.js         Melodie je Welt (SONGS) und Boss-Fassung, taktweise aus der Spielschleife geplant
 js/sight.js         Freie Sicht der Kamera
+js/upgrades.js      Aufwertungen bei Ahnin Brasa: Preise, Kauf, Wirkung
 ```
 
 ## 2. Welten
@@ -140,3 +141,9 @@ Ordner `funkenflug/` unverändert ins Glutwerk-Repo kopieren und auf der Launche
 
 - **sight.js**: `freeDist()` tastet die Strecke Drache–Kamera ab; `world.solidAt()` (worlds.js, tutorial.js) kennt Gelände und schwebende Inseln. `updateCamera()` (main.js) rückt sofort heran und langsam zurück.
 - Kleines blockiert die Kamera nicht, sondern wird durchsichtig: Material mit `seeThrough(mat)` anlegen. Neue Welten brauchen `solidAt`, neue hohe Deko `seeThrough`.
+
+## Update 6: Aufwertungen
+
+- **upgrades.js**: Stufen in `save.up` (`hearts`, `breath`, `claws`, je 0 bis 3). `save.crystals` zählt alles je Gesammelte (Erfolge lesen es) und wird nie kleiner; ausgegeben wird über `save.spent`, angezeigt wird `wallet(save)`.
+- Menü: `renderPause('shop')`, geöffnet durch Angriff neben Brasa oder im Pausemenü (nur im Nebelhorst).
+- Mehrspieler: Jeder kauft für sich. Der stärkere Schaden steckt in der Aktion `hit`, der Host begrenzt ihn auf 4,5 je Treffer.

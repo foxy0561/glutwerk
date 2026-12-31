@@ -6,30 +6,34 @@ Je Lauf eine Verbesserung, getestet, dann erst hochgeladen.
 ## Ideen (oben = als Nächstes)
 
 1. (Drache: eigene Aufgabe, siehe Abschnitt "Drache")
-2. Aufwertungen im Nebelhorst: Kristalle gegen mehr Herzen, stärkeren Atem, längere Kombos
-3. Tageszeit und Wetter je Welt (Regen im Wald, Ascheregen auf der Glutinsel)
-4. Neue kleine Gegner mit eigenem Verhalten je Welt
-5. Ringflug-Rennen mit Bestzeit, auch gegen Freunde
-6. Einstellungen: Kamera-Tempo, Kamera umkehren, weniger Wackeln (Lautstärke und Grafikstufe gibt es schon)
-7. Zielhilfe am Handy und größere, verschiebbare Knöpfe
-8. Mehrspieler: gefallene Freunde wiederbeleben statt allein am Start neu beginnen
-9. Mehrspieler: kurze Zeichen über dem Kopf (Hallo, Hilfe, Hierher) ohne Chat
-10. Namensschilder im Mehrspieler schrumpfen aus der Nähe und zeigen Freunde am Bildschirmrand
-11. Knöpfe am Handy vibrieren leicht bei Treffern und zeigen, wenn eine Attacke gerade nicht geht
-12. Linkshänder-Modus am Handy: Joystick rechts, Knöpfe links
-13. Wegweiser: kleiner Leuchtfunke zeigt den Weg zum nächsten Ziel (Portal, Boss, Rätsel)
-14. Perfektes Ausweichen: Wer im letzten Moment wegspringt, bekommt kurz Zeitlupe und einen starken Gegenschlag
-15. Anführer im Lager: ein größerer Gegner mit Krone, der die anderen anfeuert und eine Kiste bewacht
-16. Gegner laufen um Bäume und Felsen herum, statt hindurch
-17. Lager gesäubert: kleiner Jubel und Bonus-Kristalle, wenn alle Gegner eines Lagers besiegt sind
-18. Bosse zielen im Mehrspieler abwechselnd auf alle Spieler, mit Zeichen über dem Ziel
-19. Große Gegner direkt vor der Kamera werden durchsichtig, damit man im Getümmel den eigenen Drachen sieht
-20. Boss-Kamera: rückt im Bosskampf etwas weiter weg und hält Boss und Drache zusammen im Bild
-21. Umgebungsklänge je Welt: Vögel im Wald, blubbernde Lava, Wind in der Frostkluft
-22. Gegner hört man aus ihrer Richtung (links/rechts, nah/fern), mit eigenem Laut vor dem Angriff
-23. Klang-Rätsel: Leuchtpilze oder Eiskristalle in der gehörten Reihenfolge antippen, dann öffnet sich eine Truhe
-24. Boss-Musik wird in jeder Phase dichter, nach dem Sieg spielt eine kurze Siegesmelodie der Welt
-25. Kurzes Zwischenbild nach jedem Siegel: Ahnin Brasa erzählt ein Stück der Geschichte
+2. Tageszeit und Wetter je Welt (Regen im Wald, Ascheregen auf der Glutinsel)
+3. Neue kleine Gegner mit eigenem Verhalten je Welt
+4. Ringflug-Rennen mit Bestzeit, auch gegen Freunde
+5. Einstellungen: Kamera-Tempo, Kamera umkehren, weniger Wackeln (Lautstärke und Grafikstufe gibt es schon)
+6. Zielhilfe am Handy und größere, verschiebbare Knöpfe
+7. Mehrspieler: gefallene Freunde wiederbeleben statt allein am Start neu beginnen
+8. Mehrspieler: kurze Zeichen über dem Kopf (Hallo, Hilfe, Hierher) ohne Chat
+9. Namensschilder im Mehrspieler schrumpfen aus der Nähe und zeigen Freunde am Bildschirmrand
+10. Knöpfe am Handy vibrieren leicht bei Treffern und zeigen, wenn eine Attacke gerade nicht geht
+11. Linkshänder-Modus am Handy: Joystick rechts, Knöpfe links
+12. Wegweiser: kleiner Leuchtfunke zeigt den Weg zum nächsten Ziel (Portal, Boss, Rätsel)
+13. Perfektes Ausweichen: Wer im letzten Moment wegspringt, bekommt kurz Zeitlupe und einen starken Gegenschlag
+14. Anführer im Lager: ein größerer Gegner mit Krone, der die anderen anfeuert und eine Kiste bewacht
+15. Gegner laufen um Bäume und Felsen herum, statt hindurch
+16. Lager gesäubert: kleiner Jubel und Bonus-Kristalle, wenn alle Gegner eines Lagers besiegt sind
+17. Bosse zielen im Mehrspieler abwechselnd auf alle Spieler, mit Zeichen über dem Ziel
+18. Große Gegner direkt vor der Kamera werden durchsichtig, damit man im Getümmel den eigenen Drachen sieht
+19. Boss-Kamera: rückt im Bosskampf etwas weiter weg und hält Boss und Drache zusammen im Bild
+20. Umgebungsklänge je Welt: Vögel im Wald, blubbernde Lava, Wind in der Frostkluft
+21. Gegner hört man aus ihrer Richtung (links/rechts, nah/fern), mit eigenem Laut vor dem Angriff
+22. Klang-Rätsel: Leuchtpilze oder Eiskristalle in der gehörten Reihenfolge antippen, dann öffnet sich eine Truhe
+23. Boss-Musik wird in jeder Phase dichter, nach dem Sieg spielt eine kurze Siegesmelodie der Welt
+24. Kurzes Zwischenbild nach jedem Siegel: Ahnin Brasa erzählt ein Stück der Geschichte
+25. Flug-Aufwertung bei Ahnin Brasa: längere Flugkraft und ein kurzer Schub in der Luft
+26. Menüs und Aufwertungen ganz mit dem Gamepad bedienen
+27. Sammel-Anzeige je Welt: wie viele Kristalle, Truhen und Rätsel noch fehlen
+28. Gegner lassen manchmal ein kleines Herz fallen, wenn man wenig Leben hat
+29. Nach dem Sieg über Vorrak: Bosse noch einmal herausfordern, stärker und mit Bestzeit
 
 ## Drache
 
@@ -53,11 +57,13 @@ Eigene Aufgabe nur für Aussehen und Animation des Drachen. Oben = als Nächstes
 ## Noch nicht geprüft
 
 - Echtes Handy, echtes Gamepad, Online-Spiel über zwei verschiedene Internet-Anschlüsse
-- Mehrspieler mit 4 Spielern, Eiszahnwurm, Sturmgreif und Vorrak zu zweit
+- Mehrspieler mit 4 Spielern, Sturmgreif und Vorrak zu zweit
 
 ## Erledigt
 
 ### 2026-12-31
+- Aufwertungen bei Ahnin Brasa: Im Nebelhorst neben ihr angreifen (oder Pausemenü) und Kristalle gegen mehr Herzen (bis 8), stärkeren Atem oder stärkere Krallen mit längerer Luft-Kombo tauschen, je drei Stufen. Jeder kauft für sich, auch Gäste. Alle Stufen kosten 1040 von rund 1300 Kristallen im Spiel. Erfolge zählen weiter alle gesammelten Kristalle. Neuer Erfolg "Alles aufgewertet". Acht Herzen passen auch auf kleine Handys.
+- Geprüft: Eiszahnwurm zu zweit (lokal), alle drei Phasen, Sieg durch den Gast, Siegel und Weiterreise für beide.
 - Musik und Klang: Jede Welt hat eine eigene ruhige Melodie, im Bosskampf wird daraus eine schnelle Fassung (auch für Gäste). Neu sind Schritte je nach Boden, Landung und satte Treffer, die mit der Kombo höher werden. Kristallspuren klingen wie eine Tonleiter. Lautstärke für Musik und Klänge im Pausemenü (laut, leise, aus). Am Handy startet der Ton nach einer Unterbrechung wieder.
 - Pausemenü am Handy: Spielknöpfe liegen nicht mehr über dem Menü. Im Querformat zwei Spalten, vorher war "Weiter" abgeschnitten.
 - Drache: Neuer Kopf statt Kugel mit Kasten. Runde Schnauze mit Nüstern, Brauen und Wangen, beweglicher Unterkiefer mit Zunge und Zähnen. Das Maul geht beim Atem weit auf, beim Zuschlagen faucht er, bei Treffern kneift er die Augen zu. Er blinzelt. Streifen und Flecken laufen bis auf die Stirn, Augen haben Iris, Pupille und Glanzpunkt. Gilt auch für Mitspieler, Ahnin Brasa und Vorrak. 4 Drachen mit Schatten: 294 statt 374 Zeichenaufrufe, 59.700 statt 46.900 Dreiecke, Rechenzeit nicht höher.

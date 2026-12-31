@@ -1,4 +1,5 @@
 // Spielstände im localStorage: 3 Plätze. Keine echten Namen, keine E-Mail – nur ein Zufalls-Spitzname.
+import { cleanUpgrades } from './upgrades.js';
 const OLD_KEY = 'funkenflug.save.v1';
 const slotKey = (n) => 'funkenflug.slot.' + n;
 const META = 'funkenflug.meta';
@@ -14,7 +15,7 @@ export function randomNick() {
 function defaults() {
   return {
     v: 1, nick: randomNick(), dragon: null,
-    crystals: 0, collected: {}, chests: {}, runes: {}, sigils: [], elements: ['fire'],
+    crystals: 0, spent: 0, up: cleanUpgrades(), collected: {}, chests: {}, runes: {}, sigils: [], elements: ['fire'],
     achievements: {}, stats: { kills: 0, rams: 0, chests: 0, flight: 0, bosses: 0, coop: 0, puzzles: 0 },
     broken: {}, seenIntro: false, tutorialDone: false, canFly: false, started: false, playTime: 0, savedAt: 0,
     world: 'hub', settings: { sens: 1, invertY: false, quality: null, sound: 2, music: 2 },
@@ -23,6 +24,7 @@ function defaults() {
 function fix(raw) {
   const d = defaults();
   const s = { ...d, ...raw, stats: { ...d.stats, ...raw.stats }, settings: { ...d.settings, ...raw.settings } };
+  s.up = cleanUpgrades(s.up); s.spent = Math.max(0, Number(s.spent) || 0);
   if (s.sigils.length > 0) s.canFly = true;
   // Frühere Einladungslink-Spiele galten als nicht begonnen und fehlten im Menü
   if (!s.started && (s.crystals > 0 || s.sigils.length > 0)) s.started = s.tutorialDone = s.seenIntro = true;

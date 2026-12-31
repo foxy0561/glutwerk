@@ -83,7 +83,7 @@ input[type=color] { width: 34px; height: 34px; border: none; background: none; p
 
 /* Pause */
 #pause { background: #0b0816d0; align-items: center; justify-content: center; flex-direction: column; justify-content: safe center; gap: 12px; padding: 10px; overflow-y: auto; touch-action: pan-y; }
-#pause.show ~ #touch { display: none; } /* Spielknöpfe nicht über dem Menü */
+#pause.show ~ #touch, #pause.show ~ .bosscard { display: none; } /* Spielknöpfe und Titel nicht über dem Menü */
 #pause h2 { margin: 0 0 8px; color: #ffd27a; font-size: 36px; }
 #pause .col { display: flex; flex-direction: column; gap: 10px; min-width: 260px; }
 #pause .vols { display: flex; gap: 10px; }
@@ -96,6 +96,16 @@ input[type=color] { width: 34px; height: 34px; border: none; background: none; p
 #pause .ach div { background: #ffffff12; border-radius: 12px; padding: 10px; font-size: 14px; display: flex; gap: 10px; align-items: center; }
 #pause .ach div.lock { opacity: .4; filter: grayscale(1); }
 #pause .ach b { font-size: 26px; }
+.gemsum { font-size: 22px; font-weight: 700; }
+.ups { display: flex; flex-direction: column; gap: 10px; width: min(440px, 94vw); }
+.up { display: flex; align-items: center; gap: 12px; background: #ffffff12; border-radius: 14px; padding: 10px 14px; font-weight: 700; }
+.up > b { font-size: 28px; }
+.up > div { flex: 1; }
+.up small { opacity: .75; font-weight: 400; }
+.up button { min-width: 92px; min-height: 42px; }
+.pips { display: flex; gap: 5px; margin-top: 5px; }
+.pips i { width: 22px; height: 6px; border-radius: 3px; background: #ffffff30; }
+.pips i.on { background: #ffd27a; }
 .code { font-size: 34px; letter-spacing: 6px; font-weight: 800; color: #ffd27a; }
 
 /* Toasts */
@@ -123,6 +133,7 @@ input[type=color] { width: 34px; height: 34px; border: none; background: none; p
 .touch #hud .boss { top: 132px; }
 .touch #hud .boss .bar { width: 100%; }
 .touch #hud .boss:not(.hidden) ~ .hint { top: 196px; }
+.touch #hud .hearts.many { font-size: 13px; letter-spacing: 0; line-height: 26px; }
 .touch #hud .cross { display: none; }
 .touch #toasts { top: 150px; }
 #touch .tb.big { width: 74px; height: 74px; font-size: 32px; margin: -5px; background: #ff9d3b55; border-color: #ffd27a; }
@@ -177,6 +188,7 @@ input[type=color] { width: 34px; height: 34px; border: none; background: none; p
 }
 @media (max-width: 350px) and (orientation: portrait) {
   .touch #hud .tl { font-size: 18px; }
+  .touch #hud .hearts.many { font-size: 12px; }
   .touch #hud .tr { font-size: 13px; }
   .touch #touch .stick { width: 104px; height: 104px; }
   .touch #touch .btns { grid-template-columns: repeat(3, 48px); }
@@ -194,6 +206,7 @@ input[type=color] { width: 34px; height: 34px; border: none; background: none; p
 /* Niedriger Bildschirm: Pausemenü in zwei Spalten, damit alles ohne Scrollen passt */
 @media (max-height: 560px) and (min-width: 560px) {
   #pause h2 { margin: 0; font-size: 24px; }
+  .ups { gap: 6px; } .up { padding: 5px 12px; }
   #pause .col { display: grid; grid-template-columns: 1fr 1fr; width: min(560px, 90vw); }
   #pause .col > div:last-child { grid-column: 1 / -1; justify-self: center; }
 }

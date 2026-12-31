@@ -22,7 +22,7 @@ export class Player {
   constructor(cfg, scene) {
     this.scene = scene;
     this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3();
-    this.yaw = 0; this.mode = 'ground'; this.hp = 5; this.maxHp = 5; this.energy = 100;
+    this.yaw = 0; this.mode = 'ground'; this.hp = 5; this.maxHp = 5; this.airMax = 3; this.energy = 100;
     this.invuln = 0; this.charging = false; this.chargeT = 0; this.needRelease = false; this.breathT = 0; this.breathing = false;
     this.safe = new THREE.Vector3(); this.safeT = 0; this.bank = 0; this.pitch = 0;
     this.atk = null; this.atkT = 0; this.atkHit = false; this.buffered = false; this.airCombo = 0; this.hurtT = 0; this.landed = false; this.stride = 0;
@@ -70,7 +70,7 @@ export class Player {
       if (this.atk) { if (ATTACKS[this.atk] && this.atkT > (ATTACKS[this.atk].hit || 0) * 0.5) this.buffered = true; }
       else if (!inAir) this.startAttack(input.jump ? 'upper' : 'claw1', hooks);
       else if (input.descend || (this.mode === 'fly' && input.my < -0.5)) this.startAttack('pound', hooks);
-      else if (this.airCombo < 3) { this.airCombo++; this.startAttack('airclaw', hooks); }
+      else if (this.airCombo < this.airMax) { this.airCombo++; this.startAttack('airclaw', hooks); }
     }
     if (this.atk === 'poundEnd') this.atkT += dt;
     else if (this.atk) {
@@ -87,7 +87,7 @@ export class Player {
         if (!this.atkHit && this.atkT >= A.hit) { this.atkHit = true; hooks.melee && hooks.melee(this.atk, A, this.pos, this.yaw); }
         if (this.atk === 'airclaw') this.vel.y = Math.max(this.vel.y, -1.5);
         if (this.atkT >= A.dur) {
-          if (this.buffered && A.next && (A.next !== 'airclaw' || this.airCombo < 3)) { if (A.next === 'airclaw') this.airCombo++; this.startAttack(A.next, hooks); }
+          if (this.buffered && A.next && (A.next !== 'airclaw' || this.airCombo < this.airMax)) { if (A.next === 'airclaw') this.airCombo++; this.startAttack(A.next, hooks); }
           else this.atk = null;
         }
       }

@@ -19,6 +19,7 @@ import { Hazards } from './hazards.js';
 import { INTRO, OUTRO, BOSS_TEXT, PHASE_TEXT, mentorLine, buildMentor, Cutscene } from './story.js';
 import { getLang } from './i18n.js';
 import { sightDist, freeDist } from './sight.js';
+import { UPGRADES, level, wallet, nextCost, canBuy, buy, maxHearts, breathPower, clawPower, airClaws } from './upgrades.js';
 
 // Schaden pro Atem-Geschoss (Feuer trifft oft, Erde selten aber stark)
 const BREATH_DMG = { fire: 0.3, ice: 0.25, lightning: 1.5, earth: 2.5 };
@@ -78,7 +79,7 @@ function renderTitle(view = 'main', status = '') {
   if (view === 'main') {
     const cur = slotInfo(slot), any = [1, 2, 3].some((k) => slotInfo(k));
     el.innerHTML = `${nick}${corner}<h1>Funkenflug</h1><div class="sub">${t('sub')}</div>
-      <div class="col">${cur ? `<button id="tCont">${t('cont')} <small>🔱${cur.sigils.length} · 💎${cur.crystals}</small></button>` : ''}
+      <div class="col">${cur ? `<button id="tCont">${t('cont')} <small>🔱${cur.sigils.length} · 💎${wallet(cur)}</small></button>` : ''}
       <button id="tNew" class="${cur ? 'ghost' : ''}">${t('newGame')}</button>
       ${any ? `<button class="ghost" id="tLoad">${t('load')}</button>` : ''}
       <button class="ghost" id="tFriends">${t('together')}</button><button class="ghost" id="tEdit">${t('editDragon')}</button><button class="ghost" id="tQuit">${t('quit')}</button></div>`;
@@ -93,7 +94,7 @@ function renderTitle(view = 'main', status = '') {
     let rows = '';
     for (let k = 1; k <= SLOTS; k++) {
       const info = slotInfo(k);
-      const label = info && mode === 'overwrite' && status.confirm === k ? `${t('slot')} ${k} · ${t('sureNew')}` : info ? `<span class="sdot" style="background:${esc(info.dragon ? info.dragon.body : '#888')}"></span>${t('slot')} ${k} · 🔱${info.sigils.length} · 💎${info.crystals} · ${WORLD_ICON[info.world] || '🥚'} <small>${info.savedAt ? new Date(info.savedAt).toLocaleDateString() : ''}</small>`
+      const label = info && mode === 'overwrite' && status.confirm === k ? `${t('slot')} ${k} · ${t('sureNew')}` : info ? `<span class="sdot" style="background:${esc(info.dragon ? info.dragon.body : '#888')}"></span>${t('slot')} ${k} · 🔱${info.sigils.length} · 💎${wallet(info)} · ${WORLD_ICON[info.world] || '🥚'} <small>${info.savedAt ? new Date(info.savedAt).toLocaleDateString() : ''}</small>`
         : `${t('slot')} ${k} <small>${t('empty')}</small>`;
       rows += `<div class="row"><button class="slotbtn ${k === slot && info ? '' : 'ghost'}" data-n="${k}">${label}</button>${info && mode === 'load' ? `<button class="small ghost sdel" data-n="${k}">${status.confirm === k ? t('sure') : t('del')}</button>` : ''}</div>`;
     }
@@ -155,11 +156,12 @@ function enterGame() {
   screen = 'game'; paused = false; showScreen(null);
   $('hud').classList.remove('hidden');
   if (isTouch) $('touch').classList.remove('hidden');
-  if (!player) player = new Player(save.dragon, scene);
+  if (!player) { player = new Player(save.dragon, scene); applyUpgrades(); player.hp = player.maxHp; }
   player.shadow.visible = true;
   if (!world) loadWorld('hub');
   buildHud(); onResize();
 }
+function applyUpgrades() { player.maxHp = maxHearts(save); player.airMax = airClaws(save); }
 function startSolo() {
   sess.role = 'solo'; elIdx = 0;
   if (player) player.setDragon(save.dragon);
@@ -363,7 +365,7 @@ function hostAction(a, from) {
     case 'hit': {
       const el = ELEMENTS.includes(a.el) ? a.el : null;
       const cl = (v, m) => Math.max(-m, Math.min(m, Number(v) || 0));
-      const res = enemies.damage(a.id, { dmg: Math.min(3, Math.max(0, Number(a.dmg) || 0)), el, ram: !!a.ram, breaker: !!a.br, kx: cl(a.kx, 20), kz: cl(a.kz, 20), ky: Math.max(0, cl(a.ky, 15)), from });
+      const res = enemies.damage(a.id, { dmg: Math.min(4.5, Math.max(0, Number(a.dmg) || 0)), el, ram: !!a.ram, breaker: !!a.br, kx: cl(a.kx, 20), kz: cl(a.kz, 20), ky: Math.max(0, cl(a.ky, 15)), from });
       if (res === 'kill') {
         const boss = enemies.list.get(a.id).def.boss;
         emitEvent({ e: 'kill', id: a.id });
@@ -498,8 +500,9 @@ function setHud(key, val, html = false) {
 function bossFight() { const b = enemies.boss; return !!(b && b.active && b.alive && player && b.pos.distanceTo(player.pos) < 80); }
 function updateHud(hint) {
   if (!hud.hearts) return;
+  hud.hearts.classList.toggle('many', player.maxHp > 5);
   setHud('hearts', '❤️'.repeat(Math.max(0, player.hp)) + '🖤'.repeat(Math.max(0, player.maxHp - player.hp)));
-  setHud('gems', '💎 ' + save.crystals);
+  setHud('gems', '💎 ' + wallet(save));
   setHud('elem', ELEMENT_ICON[save.elements[elIdx]]);
   hud.energy.style.width = player.energy + '%';
   const b = enemies.boss;
@@ -522,15 +525,30 @@ const volBtn = (id, k, icon) => `<button class="ghost" id="${id}" title="${t(k)}
 function cycleVol(k) { unlockAudio(); save.settings[k] = (vol(k) + 2) % 3; persist(true); setVolumes(vol('sound'), vol('music'), true); if (k === 'sound') sfx('elem'); renderPause('main'); }
 function openPause(view = 'main') {
   paused = sess.role === 'solo'; document.exitPointerLock?.();
+  if (view === 'shop') $('toasts').innerHTML = ''; // Preise nicht verdecken
   showScreen('pause'); renderPause(view);
 }
 function closePause() { showScreen(null); paused = false; }
+function buyUpgrade(id) {
+  if (!buy(save, id)) return;
+  applyUpgrades(); if (id === 'hearts') player.hp = player.maxHp;
+  persist(true); sfx('chest'); achCheck(); renderPause('shop');
+}
 function renderPause(view) {
   const el = $('pause');
   if (view === 'ach') {
     el.innerHTML = `<h2>${t('achievements')}</h2><div class="ach">${ACH.map((a) => `<div class="${save.achievements[a.id] ? '' : 'lock'}"><b>${a.icon}</b>${a[document.documentElement.lang] || a.de}</div>`).join('')}</div>
       <button class="ghost" id="pBack">${t('back')}</button>`;
     $('pBack').onclick = () => renderPause('main'); return;
+  }
+  if (view === 'shop') {
+    el.innerHTML = `<h2>⬆️ ${t('shop')}</h2><div class="gemsum">💎 ${wallet(save)}</div><div class="ups">${UPGRADES.map((u) => {
+      const c = nextCost(save, u), l = level(save, u.id);
+      return `<div class="up"><b>${u.icon}</b><div><div>${t('up_' + u.id)}</div><small>${t('ud_' + u.id)}</small><div class="pips" aria-label="${l}/${u.cost.length}">${u.cost.map((_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div></div>
+        <button class="small" data-up="${u.id}" ${canBuy(save, u) ? '' : 'disabled'}>${c === null ? t('upFull') : '💎 ' + c}</button></div>`;
+    }).join('')}</div><button class="ghost" id="pBack">${t('back')}</button>`;
+    el.querySelectorAll('[data-up]').forEach((b) => b.onclick = () => buyUpgrade(b.dataset.up));
+    $('pBack').onclick = closePause; return;
   }
   if (view === 'invite') {
     el.innerHTML = `<h2>${t('invite')}</h2><div>${t('roomCode')}</div><div class="code">${sess.code}</div>
@@ -541,6 +559,7 @@ function renderPause(view) {
   el.innerHTML = `<h2>⏸</h2><div class="col">
     <button id="pResume">${t('resume')}</button>
     ${sess.role !== 'guest' ? `<button class="ghost" id="pInvite">${t('invite')}</button>` : ''}
+    ${mentor ? `<button class="ghost" id="pShop">⬆️ ${t('shop')}</button>` : ''}
     <button class="ghost" id="pEdit">${t('editDragon')}</button>
     <button class="ghost" id="pAch">${t('achievements')}</button>
     ${world && world.id !== 'hub' && sess.role !== 'guest' ? `<button class="ghost" id="pHub">${world.id === 'nest' ? t('skipTut') : t('toHub')}</button>` : ''}
@@ -552,6 +571,7 @@ function renderPause(view) {
     <div style="opacity:.6;font-size:13px;text-align:center;max-width:320px">${isTouch ? '' : t('help')}</div></div>`;
   $('pResume').onclick = closePause;
   if ($('pInvite')) $('pInvite').onclick = async () => { if (!sess.code) await startHosting(false); if (sess.code) renderPause('invite'); };
+  if ($('pShop')) $('pShop').onclick = () => renderPause('shop');
   $('pEdit').onclick = () => openEditor('game');
   $('pAch').onclick = () => renderPause('ach');
   if ($('pHub')) $('pHub').onclick = () => { closePause(); requestAction({ a: 'travel', to: 'hub', sig: save.sigils.length }); };
@@ -606,7 +626,7 @@ const hooks = {
       e.flashT = 0.15; hits++;
       fx.burst(ec.clone().lerp(c, 0.4), e.armor && !A.breaker ? '#cfe6ff' : '#fff2b0', 8, 7, 0.16, 0.3);
       if (e.armor && !A.breaker) sfx('clink');
-      requestAction({ a: 'hit', id: e.id, dmg: A.dmg, kx: nx * A.knock, kz: nz * A.knock, ky: A.launch || A.juggle || 0, br: A.breaker ? 1 : 0 });
+      requestAction({ a: 'hit', id: e.id, dmg: A.dmg * clawPower(save), kx: nx * A.knock, kz: nz * A.knock, ky: A.launch || A.juggle || 0, br: A.breaker ? 1 : 0 });
     }
     for (const b of world.breakables.values()) if (!b.heavy && !pending.has(b.id) && b.pos.distanceTo(c) < A.range + 0.9) { pending.add(b.id); requestAction({ a: 'break', id: b.id }); }
     if (name === 'pound') { fx.wave(new THREE.Vector3(pos.x, pos.y + 0.2, pos.z), save.dragon.breath); fx.burst(c, '#d8c0a0', 20, 8, 0.25, 0.5); sfx('pound'); shake = Math.max(shake, 0.35); }
@@ -640,7 +660,7 @@ const fxCallbacks = {
       const c = enemyCenter(e);
       if (c.distanceTo(p.m.position) < e.def.radius + 0.4) {
         p.hit.add(e.id); e.flashT = 0.12;
-        requestAction({ a: 'hit', id: e.id, dmg: BREATH_DMG[p.el], el: p.el });
+        requestAction({ a: 'hit', id: e.id, dmg: BREATH_DMG[p.el] * breathPower(save), el: p.el });
         if (p.el === 'earth') for (const b of world.breakables.values()) if (!b.heavy && b.pos.distanceTo(p.m.position) < 2) requestAction({ a: 'break', id: b.id });
         return true;
       }
@@ -673,6 +693,9 @@ function gameUpdate(dt) {
     world.update(dt, player.pos); ambient.update(dt, camera.position);
     return;
   }
+  // Bei Brasa öffnet Angriff die Aufwertungen
+  const byMentor = mentor && player.mode === 'ground' && !player.charging && mentor.group.position.distanceTo(player.pos) < 5;
+  if (byMentor && input.attackP) { input.attackP = false; openPause('shop'); return; }
   if (world.tutorial) tutUpdate();
   const sens = 0.0028 * (save.settings.sens || 1);
   cam.yaw -= input.cx * sens; cam.pitch = THREE.MathUtils.clamp(cam.pitch + input.cy * sens, -0.9, 1.2);
@@ -736,7 +759,7 @@ function gameUpdate(dt) {
     const near = mentor.group.position.distanceTo(player.pos) < 9;
     if (near && !mentorNear) { mentorN++; sfx('rune'); }
     mentorNear = near;
-    if (near) hint = '🐉 <b>Brasa:</b> ' + esc(mentorLine(save, mentorN - 1));
+    if (near) hint = '🐉 <b>Brasa:</b> ' + esc(mentorLine(save, mentorN - 1)) + (byMentor ? `<br><b>⚔️ ${isTouch ? '' : '(J) '}${t('shop')}</b>` : '');
   }
   hurtFlash -= dt;
   if (player.hp <= 0) {
@@ -862,6 +885,7 @@ function travelUpdate(dt) {
     trav = null; fade.style.opacity = 0;
     player.place(sp); player.yaw = Math.PI; cam.yaw = Math.PI; cam.pitch = 0.28; player.shadow.visible = true;
     if (screen === 'game') { $('hud').classList.remove('hidden'); if (isTouch) $('touch').classList.remove('hidden'); buildHud(); }
+    if (mentor && UPGRADES.some((u) => canBuy(save, u))) toast(t('canUp'), 4000);
   }
 }
 function hostPlayers() { const pl = [{ pos: player.pos, slot: sess.slot }]; for (const r of remotes.values()) if (r.seen) pl.push({ pos: r.pos, slot: r.slot }); return pl; }

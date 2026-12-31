@@ -1,4 +1,5 @@
 // Erfolge. test(save) -> true, wenn erreicht.
+import { UPGRADES } from './upgrades.js';
 export const ACH = [
   { id: 'gem1', icon: '💎', de: 'Erster Funke', en: 'First spark', test: (s) => s.crystals >= 1 },
   { id: 'gem100', icon: '💰', de: '100 Kristalle', en: '100 crystals', test: (s) => s.crystals >= 100 },
@@ -13,6 +14,7 @@ export const ACH = [
   { id: 'elements', icon: '🌈', de: 'Alle vier Atem', en: 'All four breaths', test: (s) => s.elements.length >= 4 },
   { id: 'sigils', icon: '🔱', de: 'Vier Siegel', en: 'Four seals', test: (s) => s.sigils.length >= 4 },
   { id: 'vorrak', icon: '🐉', de: 'Aschenkönig besiegt', en: 'Ash King defeated', test: (s) => !!s.victory },
+  { id: 'upAll', icon: '⬆️', de: 'Alles aufgewertet', en: 'Fully upgraded', test: (s) => UPGRADES.every((u) => s.up[u.id] >= u.cost.length) },
   { id: 'coop', icon: '👥', de: 'Mit Freunden geflogen', en: 'Flew with friends', test: (s) => s.stats.coop >= 1 },
   { id: 'coop4', icon: '🎉', de: 'Volle Gruppe (4)', en: 'Full party (4)', test: (s) => s.stats.coop >= 3 },
 ];

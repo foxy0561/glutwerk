@@ -71,6 +71,8 @@ window.CARDS_EN = {
   "gw-freund": ["Ember Friend", "Together, the fire lasts longer."],
   "ameisenlarve": ["Ant Larva", "Small and hungry today. A worker tomorrow."],
   "gw-schneemann": ["The Snowman", "It does not melt. It waits for spring."],
+  "drachenfluegel": ["Dragon Wings", "Whoever wears them needs no path on the ground."],
+  "minenfeld": ["Minefield", "Whoever crosses the rift is bound to step on one."],
   "tunnelgraeberin": ["Tunnel Digger", "Where nobody sees a way, she digs one."],
   "ameisenpuppe": ["Ant Pupa", "Wrapped up and quiet. Inside, it is already getting strong."],
   "lagerbot": ["Warehouse Bot", "Crate up, crate away. You too."],

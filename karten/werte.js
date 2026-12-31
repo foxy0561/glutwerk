@@ -177,6 +177,8 @@ window.WERTE = {
   "gw-freund":     { t: "wesen", hp: 3, atk: [["Winken", 1, 1], ["Rückendeckung", 2, 2, "schild"]] },
   "ameisenlarve":  { t: "wesen", hp: 2, pas: "wachstum", atk: [["Knabbern", 1, 1]] },
   "gw-schneemann": { t: "wesen", hp: 4, waechter: true, atk: [["Schneeball", 1, 1, "frost"]] },
+  "drachenfluegel": { t: "ausr", kosten: 2, gibFlink: true, plusLeben: 1 },
+  "minenfeld":     { t: "zauber", kosten: 3, schadenAlleFeinde: 1, frostAlle: true },
   "tunnelgraeberin": { t: "wesen", hp: 4, atk: [["Graben", 1, 1], ["Einsturz", 3, 2, "kette"]] },
   "ameisenpuppe":  { t: "wesen", hp: 3, schild: true, atk: [["Zucken", 1, 1]] },
   "lagerbot":      { t: "wesen", hp: 4, atk: [["Kistenstoß", 1, 1], ["Kistenwurf", 3, 3]] },
@@ -351,7 +353,7 @@ window.STARTERDECK = [
 /* Decks des Computers (eins wird zufällig gewählt) */
 window.GEGNER_DECKS = [
   { name: "Ameisenvolk", deck: ["waldameise", "waldameise", "ernteameise", "ernteameise", "blattschneider", "spinne", "honigtopf", "koenigin", "treiberameise", "flugameise", "waechterameise", "kraeuter", "blattlausfarm", "pilzgarten", "funke", "duftspur", "ameisenpuppe", "tunnelgraeberin", "rivalen", "ameisensaeure"] },
-  { name: "Turmwacht", deck: ["bolzenturm", "wartungsturm", "kanone-sf", "zielturm", "frostkristall", "schildprojektor", "blitzspule", "raketenwerfer", "wartbot", "notaus", "saeureturm", "flammenwerfer", "kristallkern", "energiekugel", "emp-turm", "kammerkamera", "eisturm", "laserschranke", "saeurebecken", "lagerbot"] },
+  { name: "Turmwacht", deck: ["bolzenturm", "wartungsturm", "kanone-sf", "zielturm", "frostkristall", "schildprojektor", "blitzspule", "raketenwerfer", "wartbot", "notaus", "saeureturm", "flammenwerfer", "kristallkern", "energiekugel", "emp-turm", "kammerkamera", "eisturm", "laserschranke", "minenfeld", "lagerbot"] },
   { name: "Nebelwald", deck: ["spinne", "blattschneider", "golem", "drako", "rissbestie", "gw-lehrling", "kiko", "gw-freund", "waldameise", "gw-schneemann", "gw-sicherung", "gw-level", "gw-shop", "bombe", "pfotentrank", "grimoire", "fuchsschild", "umhang", "uralter-baum", "gw-woche"] },
   { name: "Letzter Dreh", deck: ["ld-automat", "ld-glaeubiger", "ld-augen", "ld-augen", "ld-schatten", "ld-schatten", "ld-kassierer", "ld-777", "ld-schaedel", "ld-joker", "ld-risiko", "ld-risiko", "ld-strom", "ld-licht", "ld-telefon", "ld-messer", "ld-gewitter", "ld-zahltag", "ld-hebel", "ld-zelle"] },
   { name: "Rissbrut", deck: ["sf-laeufer", "sf-laeufer", "sf-laeufer", "sf-flitzer", "sf-flitzer", "sf-splitterling", "sf-schwebling", "sf-schwebling", "sf-heiler", "sf-panzerkoloss", "sf-panzerkoloss", "sf-teiler", "sf-teiler", "schildtraeger", "phantom", "risslaeufer", "riftkoloss", "riss", "rissbestie", "kristallkern"] },
@@ -359,5 +361,5 @@ window.GEGNER_DECKS = [
   { name: "Klarwasser", deck: ["kw-neon", "kw-neon", "kw-guppy", "kw-guppy", "kw-cory", "kw-shrimp", "kw-gourami", "kw-loach", "kw-pleco", "kw-betta", "kw-malawi", "kw-angel", "kw-root", "kw-holey", "kw-cave", "kw-castle", "kw-leaves", "kw-fern", "kw-wreck", "kw-becken"] },
   { name: "Wildnis", deck: ["w-schwein", "w-schwein", "w-huhn", "w-kuh", "w-wolf", "w-wolf", "w-zombie", "w-zombie", "w-skelett", "w-hoehlenspinne", "w-drache", "w-spitzhacke", "w-spitzhacke", "w-fackel", "w-eisen", "w-gold", "w-werkbank", "w-diamant", "w-dschungel", "heiltrank"] },
   { name: "Mondscheinschicht", deck: ["mt-henrik", "mt-henrik", "mt-otto", "mt-otto", "mt-eula", "mt-eula", "mt-kasimir", "mt-kasimir", "mt-motte", "mt-motte", "mt-lina", "mt-lampe", "mt-lampe", "mt-lueftung", "mt-lueftung", "mt-tuer", "mt-strom", "mt-teich", "mt-theater", "funke"] },
-  { name: "Drachenfeuer", deck: ["drako", "kiko", "kristallwurm", "drachenjunges", "lavasaeule", "kristallfalter", "rissbestie", "lavaechse", "golem", "phantom", "feueratem", "feueratem", "funke", "gw-fuchs", "drachenzahn", "kristalltal", "drachenschuppe", "heiltrank", "gw-post", "glut"] },
+  { name: "Drachenfeuer", deck: ["drako", "kiko", "kristallwurm", "drachenjunges", "lavasaeule", "kristallfalter", "rissbestie", "lavaechse", "golem", "phantom", "feueratem", "feueratem", "funke", "gw-fuchs", "drachenfluegel", "kristalltal", "drachenschuppe", "heiltrank", "gw-post", "glut"] },
 ];

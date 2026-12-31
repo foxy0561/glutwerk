@@ -27,6 +27,14 @@ export function bewegen(r: Richtung): boolean {
   beste.focus(); beste.scrollIntoView({ block: "nearest", inline: "nearest" });
   return true;
 }
+/** Auswahlfelder klappen mit dem Controller nicht auf: A nimmt stattdessen den nächsten Eintrag */
+function druecken(e: HTMLElement | null): void {
+  if (!(e instanceof HTMLSelectElement)) { e?.click(); return; }
+  if (e.options.length < 2) return;
+  e.selectedIndex = (e.selectedIndex + 1) % e.options.length;
+  e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true }));
+}
+const taste = (key: string): void => { document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })); };
 export function steuerungAn(a: Aktionen): void {
   const pfeile: Record<string, Richtung> = { ArrowLeft: "links", ArrowRight: "rechts", ArrowUp: "hoch", ArrowDown: "runter" };
   addEventListener("keydown", e => {
@@ -34,12 +42,13 @@ export function steuerungAn(a: Aktionen): void {
     const ziel = e.target as HTMLElement, tippt = /^(INPUT|SELECT|TEXTAREA)$/.test(ziel.tagName) && !/^(checkbox|radio)$/.test((ziel as HTMLInputElement).type);
     if (e.key in pfeile && !e.ctrlKey && !e.altKey) { if (tippt && !(/Up|Down/.test(e.key) && ziel.tagName === "INPUT" && (ziel as HTMLInputElement).type !== "range")) return; if (bewegen(pfeile[e.key])) e.preventDefault(); }
     else if (e.key === "Escape") { if (!fensterOffen) a.zurueck(); }
-    else if (e.ctrlKey && e.key === "Tab") { e.preventDefault(); a.blaettern(e.shiftKey ? -1 : 1); }
+    else if (e.ctrlKey && e.key === "Tab") { e.preventDefault(); if (!fensterOffen) a.blaettern(e.shiftKey ? -1 : 1); }
     if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Tab"].includes(e.key)) document.body.classList.add("tasten");
   });
   addEventListener("pointerdown", () => { document.body.classList.remove("tasten", "pad"); });
 
   let vorher: boolean[] = [], halten = 0, richtung: Richtung | null = null;
+  const frei = () => bereich() === document.body, bilder = () => "blaettern" in bereich().dataset;   // Fenster offen? Bilderansicht offen?
   const lauf = () => {
     const g = navigator.getGamepads?.().find(x => x && x.connected);
     if (!g) { an = 0; document.body.classList.remove("pad"); return; }
@@ -48,14 +57,14 @@ export function steuerungAn(a: Aktionen): void {
     if (document.hasFocus()) {
       const x = g.axes[0] || 0, y = g.axes[1] || 0;
       const r: Richtung | null = k[14] || x < -0.55 ? "links" : k[15] || x > 0.55 ? "rechts" : k[12] || y < -0.55 ? "hoch" : k[13] || y > 0.55 ? "runter" : null, t = performance.now();
-      if (r && (r !== richtung || t > halten)) { halten = t + (r !== richtung ? 380 : 120); bewegen(r); document.body.classList.add("pad", "tasten"); }
+      if (r && (r !== richtung || t > halten)) { halten = t + (r !== richtung ? 380 : 120); if (bilder() && (r === "links" || r === "rechts")) taste(r === "links" ? "ArrowLeft" : "ArrowRight"); else bewegen(r); document.body.classList.add("pad", "tasten"); }
       richtung = r;
       if (k.some((b, i) => b && !vorher[i])) document.body.classList.add("pad", "tasten");
-      if (neu(0)) (document.activeElement as HTMLElement | null)?.click();
-      if (neu(1)) { const m = bereich(); if (m === document.body) a.zurueck(); else document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); }
-      if (neu(2)) a.details();
-      if (neu(4)) a.blaettern(-1);
-      if (neu(5)) a.blaettern(1);
+      if (neu(0)) druecken(document.activeElement as HTMLElement | null);
+      if (neu(1)) { const m = bereich(); if (m === document.body) a.zurueck(); else taste("Escape"); }
+      if (neu(2) && frei()) a.details();
+      if (neu(4)) { if (bilder()) taste("ArrowLeft"); else if (frei()) a.blaettern(-1); }
+      if (neu(5)) { if (bilder()) taste("ArrowRight"); else if (frei()) a.blaettern(1); }
       const s = g.axes[3] || 0; if (Math.abs(s) > 0.2) $("#inhalt").scrollBy(0, s * 18);
     }
     vorher = k;

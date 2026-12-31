@@ -2,6 +2,13 @@
 
 Für Spieler geschrieben, neueste Version oben. Der Abschnitt der aktuellen Version wird der Text beim Download.
 
+## 0.1.5
+
+- Bilder groß ansehen: Klick auf der Detailseite auf ein Bild und blättere mit Maus, Pfeiltasten oder Controller.
+- „Zurück“ bringt dich in der Bibliothek wieder an die Stelle, an der du warst.
+- Die Liste der Erfolge springt nicht mehr von selbst nach oben.
+- Controller: In den Optionen ändert A jetzt auch Auswahlfelder wie Sprache und Download-Bremse. LB, RB und X tun nichts mehr hinter einem offenen Fenster.
+
 ## 0.1.4
 
 - Deine Spielzeit: Auf der Detailseite siehst du, wie lange und wie oft du ein Spiel gespielt hast und wann zuletzt.

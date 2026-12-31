@@ -11,6 +11,8 @@ Gedächtnis der täglichen Aufgabe. Zuerst lesen, am Ende kurz ergänzen. Nichts
 ## Offen
 - [ ] Favoriten: Lieblingsspiele stehen vorne
 - [x] (0.1.4) Spielzeit je Spiel auf der Detailseite (Daten stehen in `glutwerk-stats`)
+- [x] (0.1.5) Bilder auf der Detailseite groß ansehen und durchblättern (`schau.ts`)
+- [ ] Erfolge-Liste auf der Detailseite mit Pfeiltasten und Controller scrollen (geht bisher nur mit der Maus)
 - [ ] „Was ist neu“ nach einem Launcher-Update (Text aus `NEUES.md`)
 - [ ] Desktop-Verknüpfung pro Spiel
 - [ ] Zufallsspiel-Knopf
@@ -24,8 +26,11 @@ Gedächtnis der täglichen Aufgabe. Zuerst lesen, am Ende kurz ergänzen. Nichts
 
 ## Ideen-Speicher
 - Bibliothek sortieren: zuletzt gespielt, Name, Spielzeit, neueste
-- Bilder auf der Detailseite groß ansehen und mit Pfeiltasten oder Controller durchblättern
+- „Fast geschafft“: auf der Detailseite die nächsten leichten Erfolge oben zeigen
+- Kachelgröße in der Bibliothek wählen (klein, mittel, groß)
+- „Was ist neu“ braucht auch englische Texte, `NEUES.md` ist nur Deutsch (z. B. `NEUES-en.md`)
 
 ## Log
 - 2026-12-30, 0.1.3: erste öffentliche Version, Melden-Knopf, Hinweis auf neue Launcher-Versionen, Esc schließt nur noch das oberste Fenster.
 - 2026-12-30, 0.1.4: Spielzeit auf der Detailseite; behoben: abgeschnittene Beschreibung im kleinen Fenster, springende Schreibmarke in der Suche, verschwindende Nachfrage beim Deinstallieren.
+- 2026-12-31, 0.1.5: große Bildansicht; behoben: Bibliothek vergisst die Stelle, Erfolge-Liste springt nach oben, Controller ändert keine Auswahlfelder und blättert hinter offenen Fenstern.

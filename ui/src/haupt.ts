@@ -5,6 +5,7 @@ import * as konto from "./konto";
 import { funkenAn, glutKraft } from "./funken";
 import { steuerungAn } from "./steuerung";
 import { dauer } from "./zeiten";
+import { schau } from "./schau";
 
 type Ansicht = "start" | "bib" | "laden" | "opt" | "spiel";
 interface Auftrag { id: string; art: "neu" | "update" | "reparieren"; fertig: number; gesamt: number; phase: string; tempo: number; zeit: number; mark: number }
@@ -245,7 +246,7 @@ function details(): string {
       <div class="reihe">${hauptknopf(s)}${updateknopf(s)}</div>
       ${s.online && da(s.id) && !istExe(s.id) ? `<form class="raum" id="raum"><label for="code">${L("Raumcode von Freunden", "Room code from friends")}</label><input id="code" maxlength="40" autocomplete="off" spellcheck="false" data-fokus="code"><button class="knopf klein">${L("Beitreten", "Join")}</button></form>` : ""}</section>
     <div class="spalten"><div>
-      ${s.bilder.length ? `<div class="galerie">${s.bilder.map((b, i) => `<button type="button" data-tu="bild" data-id="${i}" aria-label="${L("Bild", "Picture")} ${i + 1}"><img src="${esc(b)}" alt=""></button>`).join("")}</div>` : ""}
+      ${s.bilder.length ? `<div class="galerie">${s.bilder.map((b, i) => `<button type="button" data-tu="bild" data-id="${i}" data-fokus="b-${i}" aria-label="${L(`Bild ${i + 1} groß ansehen`, `View picture ${i + 1} in large`)}"><img src="${esc(b)}" alt=""></button>`).join("")}</div>` : ""}
       ${s.neues.length ? `<h3>${L("Neuigkeiten", "News")}</h3><ul class="news">${s.neues.slice(0, 8).map(n => `<li><b>${tag(n.d)}</b>${esc(n.t)}</li>`).join("")}</ul>` : ""}</div>
       <div>${deineZeit(s)}${e.length ? `<h3>${L("Erfolge", "Achievements")} <span>${hat}/${e.length}</span></h3><div class="fort" style="--p:${hat / e.length}"></div><ul class="erfolge">${[...e].sort((a, b) => Number(b.da) - Number(a.da)).map(i => `<li class="${i.da ? "da " : ""}${esc(i.stufe)}">${icon("pokal")}<div><b>${esc(i.name)}</b><small>${esc(i.text)}</small></div></li>`).join("")}</ul>` : ""}${verw}</div></div>`;
 }
@@ -257,14 +258,16 @@ function navi(): void {
   const n = schlange.length || spiele.filter(s => hatUpdate(s.id)).length;
   $("#nav").innerHTML = NAV.map(([a, i, t]) => `<button type="button" data-tu="gehe" data-id="${a}" data-fokus="n-${a}" class="${ansicht === a || (ansicht === "spiel" && davor === a) ? "an" : ""}"${ansicht === a ? ' aria-current="page"' : ""}>${icon(i)}<span>${t}</span>${a === "laden" && n ? `<em>${n}</em>` : ""}</button>`).join("") + `<button type="button" data-tu="melden" data-fokus="n-melden" title="${L("Fehler oder Idee melden", "Report a bug or idea")}">${icon("melden")}<span>${L("Melden", "Report")}</span></button>`;
 }
+let gezeichnet = "";                                         // zuletzt gezeichnete Ansicht und Spiel
 function zeichne(): void {
   if (!info || document.body.classList.contains("laden")) return;
   const vorher = document.activeElement as HTMLElement | null, schreibt = vorher?.id === "suche" || vorher?.id === "code" ? [(vorher as HTMLInputElement).selectionStart, (vorher as HTMLInputElement).selectionEnd] : null;
   const m = $("#inhalt"), alt = vorher?.dataset?.fokus, oben = m.scrollTop, band = document.getElementById("band")?.scrollLeft || 0, code = (document.getElementById("code") as HTMLInputElement | null)?.value;
+  const hier = ansicht + "/" + wahl, liste = hier === gezeichnet ? $(".erfolge", m)?.scrollTop || 0 : 0; gezeichnet = hier;
   navi();
   m.className = "v-" + ansicht;
   m.innerHTML = { start, bib, laden: downloads, opt: optionen, spiel: details }[ansicht]();
-  m.scrollTop = oben;
+  m.scrollTop = oben; if (liste) { const e = $(".erfolge", m); if (e) e.scrollTop = liste; }
   const b = document.getElementById("band"); if (b) { b.scrollLeft = band; $(".kachel.an", b)?.scrollIntoView({ inline: "nearest", block: "nearest" }); }
   if (code) { const c = document.getElementById("code") as HTMLInputElement | null; if (c) c.value = code; }
   if (alt) document.querySelector<HTMLElement>(`[data-fokus="${CSS.escape(alt)}"]`)?.focus({ preventScroll: true });
@@ -273,8 +276,8 @@ function zeichne(): void {
 }
 function knopfZustand(): void { const b = document.getElementById("suchen") as HTMLButtonElement | null; if (b) { b.disabled = prueft; $("span", b).textContent = prueft ? L("Suche läuft", "Checking") : L("Nach Updates suchen", "Check for updates"); } }
 let hg = "";
-function hintergrund(nr = 1): void {                        // Bild 2 zeigt meist das Spiel selbst, Bild 1 oft nur den Titel
-  const s = spiel(wahl), b = s?.bilder[nr] || s?.bilder[0] || "", key = s ? b || s.id : "";
+function hintergrund(): void {                              // Bild 2 zeigt meist das Spiel selbst, Bild 1 oft nur den Titel
+  const s = spiel(wahl), b = s?.bilder[1] || s?.bilder[0] || "", key = s ? b || s.id : "";
   document.body.dataset.ansicht = ansicht;
   if (key === hg) return; hg = key;
   const [weg, neu] = document.querySelectorAll<HTMLElement>("#bild .b.a").length ? [$("#bild .b.a"), $("#bild .b:not(.a)")] : [$("#bild .b"), $("#bild .b")];
@@ -286,10 +289,14 @@ function ich(): void {
   const b = $("#ich"); b.hidden = !konto.angemeldet(); b.innerHTML = `${konto.bild(26)}<span>${esc(konto.name())}</span>`; b.title = L("Konto", "Account");
   const g = $("#glut"); g.hidden = b.hidden; if (!g.firstChild) g.innerHTML = `${FLAMME}<b></b>`; g.title = L("Deine Glut", "Your Glut"); konto.zeigGlut();
 }
+let bibOben = 0;                                            // so weit war die Bibliothek gescrollt
 function gehe(a: Ansicht): void {
+  const heim = a === "bib" && ansicht === "spiel"; if (a === "spiel" && ansicht === "bib") bibOben = $("#inhalt").scrollTop;
   if (a === "spiel" && ansicht !== "spiel") davor = ansicht;
   ansicht = a; sicher = ""; $("#inhalt").scrollTop = 0; zeichne();
-  if (document.body.classList.contains("tasten")) ($("#inhalt [data-erst]") || $("#inhalt button"))?.focus();
+  const kachelVon = heim ? document.querySelector<HTMLElement>(`#raster [data-fokus="${CSS.escape("k-" + wahl)}"]`) : null;
+  if (heim) $("#inhalt").scrollTop = bibOben;                 // zurück an die alte Stelle
+  if (document.body.classList.contains("tasten")) (kachelVon || $("#inhalt [data-erst]") || $("#inhalt button"))?.focus();
   if (a === "opt") void ruf<StartInfo>("start").then(i => { info.belegt = i.belegt; if (ansicht === "opt") zeichne(); });
 }
 const zurueck = (): void => { if ([...document.querySelectorAll(".ge-cw,.ge-wrap,.kp-wrap,.dl-wrap,[aria-modal=true]")].some(e => e.getClientRects().length)) return; if (ansicht === "spiel") gehe(davor); else if (ansicht !== "start") gehe("start"); };
@@ -321,7 +328,7 @@ document.addEventListener("click", e => {
     case "suchen": void pruefen(true).then(() => { if (!online) melde(netzfehler, true); else if (!spiele.some(s => hatUpdate(s.id)) && !stand[BASIS]?.update) melde(L("Alles ist aktuell.", "Everything is up to date.")); autoUpdates(); zeichne(); }); break;
     case "filter": nur = id as typeof nur; zeichne(); break;
     case "zurueck": zurueck(); break;
-    case "bild": hintergrund(Number(id)); break;
+    case "bild": { const s = spiel(wahl); if (s) schau(s.bilder, s.titel, Number(id), n => document.querySelector<HTMLElement>(`[data-fokus="b-${n}"]`)?.focus()); break; }
     case "rep": einreihen(id, "reparieren"); break;
     case "allesrep": Object.values(stand).filter(s => s.installiert).forEach(s => einreihen(s.id, "reparieren")); gehe("laden"); break;
     case "zurueckv": void ruf("zurueck", { id }).then(() => { melde(L("Die alte Version ist aktiv. Updates sind für dieses Spiel angehalten.", "The previous version is active. Updates are paused for this game.")); return pruefen(false); }).catch(x => melde(String(x), true)).then(zeichne); break;

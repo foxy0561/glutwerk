@@ -1,5 +1,5 @@
 /* Konto, Glut und Zählung: benutzt dieselben Bausteine wie die Webseite (profil.js, konto.js, anmelden.js …) */
-import { lies, schreib, json, L, $ } from "./kern";
+import { lies, schreib, json, zahl, L, $ } from "./kern";
 import { Spiel, Regeln, zaehlId } from "./spiele";
 import { zeiten, Zeiten } from "./zeiten";
 
@@ -37,7 +37,7 @@ let zuletzt = -1;
 export function zeigGlut(): void {
   const g = glut(), e = $("#glut"); if (g === zuletzt) return;
   const mehr = zuletzt >= 0 && g > zuletzt; zuletzt = g;
-  $("b", e).textContent = g.toLocaleString();
+  $("b", e).textContent = zahl(g);
   if (mehr) { e.classList.remove("huepf"); void e.offsetWidth; e.classList.add("huepf"); }
 }
 const heute = (): string => new Date().toISOString().slice(0, 10);

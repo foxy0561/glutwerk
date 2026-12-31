@@ -1,3 +1,9 @@
+## 2026-12-31
+- Neu (gesamt 227): **Drachenflügel** (Drako, common, Ausrüstung 2 Energie: +1 Leben, Wesen wird flink; Drako 16 → 17, flinke Ausrüstung fehlte im Set) und **Minenfeld** (Riftward, rare, Zauber 3 Energie: 1 Schaden auf alle gegnerischen Wesen + Frost; Riftward hatte kaum Zauber; Riftward 16 → 17). Eigene SVGs (`dwings`, `minefield`), EN-Texte in en.js. Nur 2 Karten, eine Rare, keine neue Mechanik (Werte wie „Stromschlag“ im Letzten Dreh).
+- Computer-Decks: „Drachenfeuer“ Drachenzahn → Drachenflügel, „Turmwacht“ Säurebecken → Minenfeld. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 300:299 bzw. 303:297. Screenshot PC, keine Konsolenfehler.
+- Überarbeitet: **Flatterling** (Kiko): Figur war winzig auf dunklem Grund, Bild herangezoomt (Pixel-Look bleibt, `kiko-fledermaus.webp`, Dateiname gleich).
+- Grafik geprüft: Drachenflügel, Minenfeld, Kiko-Set (alle 14, außer Flatterling okay), Foxy-Set (Fotos, okay).
+
 ## 2026-12-30
 - Neu (gesamt 225): **Tunnelgräberin** (Ameisenbau, common, Wesen, 4 Leben, Graben 1/1, Einsturz 3/2 mit Kette; Ameisenbau 17 → 18). Eigenes SVG (Ameise mit Spitzhacke im Tunnel), EN-Text + Angriffe in en.js. Nur 1 Karte: Mondschein ist foto-basiert (SVG würde stilfremd), Kammerwerk-Ausrüstungsideen wären Kopien von Schuppe/Heiltrank.
 - Computer-Deck „Ameisenvolk“: Ameisenlarve → Tunnelgräberin. Sim 600 Spiele PC + Handy: 0 Fehler, Siege 310:290 bzw. 278:322. Screenshot PC, keine Konsolenfehler.
@@ -132,7 +138,7 @@
 ## 2026-12-06
 - Riftward 4 → 6 Karten: Reparaturdrohne, Regenerator.
 
-## Ideen für kommende Tage (Stand 12-29: Drako 16, Riftward 16; Stand 12-28: Ameisenbau 17, Kammerwerk 17; Stand 12-25: Glutwerk 18, Kammerwerk 16; Stand 12-24: Ameisenbau 16, Glutwerk 17; Stand 12-20: Riftward 14, Kammerwerk 13, Mondschein 12, Drako 14, Ameisenbau 14, Glutwerk 14)
+## Ideen für kommende Tage (Stand 12-31: Drako 17, Riftward 17; Stand 12-29: Drako 16, Riftward 16; Stand 12-28: Ameisenbau 17, Kammerwerk 17; Stand 12-25: Glutwerk 18, Kammerwerk 16; Stand 12-24: Ameisenbau 16, Glutwerk 17; Stand 12-20: Riftward 14, Kammerwerk 13, Mondschein 12, Drako 14, Ameisenbau 14, Glutwerk 14)
 1. Riftward (12): Gott-Turm (legendär) oder Eisturm mit neuer Mechanik; Taverne als Ort (braucht neuen Ort-Effekt).
 2. Glutwerk-Set (11): Ort „Die Esse“ (neuer Ort-Effekt nötig) oder Karte zu Erfolgen/Wochenbonus; Computer-Deck mit Glutwerk-Karten.
 3. Drako (11): Drachentempel als Ort, Lavasäule; Kammerwerk (12): Lift (Zauber), Energiekugel.
@@ -145,7 +151,7 @@
 5. Foxy-Set (5, mythisch) nur bei echtem Grafik-Anlass anfassen.
 
 ## Grafik geprüft (bisher)
-Tunnelgräberin (12-30). Drachenzahn, Raketenwerfer (12-29). Ameisenpuppe, Lagerroboter, Portale, Wachposten, Katapult, Glaskäfig, Sprung-Gel, Bodenknopf, Pilzgarten, Rivalenkolonie (12-28). Der Glut-Shop, Notaus (12-25). Ameisenlarve, Level-Aufstieg (12-24). Duftspur, Schildprojektor (12-23). Glutfreund, Doppel-XP (12-22). Überwachungskamera, Ausgangsaufzug (12-21). Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus, EMP-Turm, Lavasäule, Drako-Set (siehe 12-18), Ameisensäure, Funkenfuchs, Drachenkristall. Shardfall-Türme/Gegner (12-20). Als Nächstes: Kiko-Karten, restliche Shardfall-Gegner.
+Drachenflügel, Minenfeld, Kiko-Set, Foxy-Set (12-31). Tunnelgräberin (12-30). Drachenzahn, Raketenwerfer (12-29). Ameisenpuppe, Lagerroboter, Portale, Wachposten, Katapult, Glaskäfig, Sprung-Gel, Bodenknopf, Pilzgarten, Rivalenkolonie (12-28). Der Glut-Shop, Notaus (12-25). Ameisenlarve, Level-Aufstieg (12-24). Duftspur, Schildprojektor (12-23). Glutfreund, Doppel-XP (12-22). Überwachungskamera, Ausgangsaufzug (12-21). Kristallkern, Rissbestie, Bestenliste, Der Riss, Reparaturdrohne, Regenerator, Säureturm, Flammenwerfer, Lavaechse, Energiekugel, Wächterameise, Zielturm, Kristallfalter, Eisturm, Flugameise, Waldameise, Ernteameise, Blattschneider, Königin, Treiberameise, Honigtopf, Spinne, Türchen, Drachenjunges, Wartungsbot, Wochenbonus, EMP-Turm, Lavasäule, Drako-Set (siehe 12-18), Ameisensäure, Funkenfuchs, Drachenkristall. Shardfall-Türme/Gegner (12-20). Als Nächstes: Thyrvenna-, Wildnis-, Klarwasser-Karten, restliche Shardfall-Gegner. Kiko: Goldmünze/Sternblock wirken leer (Bild ggf. zoomen).
 
 ## Offene Probleme
 - Drako-Karte (Epic): Grafik `fig/drako.webp` schwach, neu rendern aus glb.

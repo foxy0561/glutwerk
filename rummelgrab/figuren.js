@@ -12,7 +12,10 @@ const FIG = (() => {
   const box = (a, b, c) => new T.BoxGeometry(a, b, c);
   const cone = (r, h, s = 12) => new T.ConeGeometry(r, h, s);
   const tor = (r, t, s = 24, arc = Math.PI * 2) => new T.TorusGeometry(r, t, 8, s, arc);
-  const canvasTex = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
+  // Schilder mit eigener Schrift: Ist sie beim Malen noch nicht geladen, wird das Bild danach einmal neu gemalt
+  const SCHRIFT = ['400 20px Sancreek', '600 20px "Barlow Condensed"'], daSchrift = () => { try { return !document.fonts || SCHRIFT.every(s => document.fonts.check(s)); } catch (_) { return true; } }; let warten = daSchrift() ? null : [];
+  if (warten) Promise.all(SCHRIFT.map(s => document.fonts.load(s))).catch(() => { }).then(() => { const l = warten; warten = null; l.forEach(f => f()); });
+  const canvasTex = (w, h, fn) => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; fn(g, w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; if (warten && /Sancreek|Barlow/.test(g.font)) warten.push(() => { g.globalAlpha = 1; g.clearRect(0, 0, w, h); fn(g, w, h); t.needsUpdate = true; }); return t; };
   const worn = (base, dark) => canvasTex(256, 256, (g, w, h) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 260; i++) { g.globalAlpha = Math.random() * .35; g.fillStyle = dark; const s = Math.random() * 26; g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, s, s * .3, Math.random() * 3, 0, 7); g.fill(); }
@@ -724,5 +727,5 @@ const FIG = (() => {
       if (p.tail) { const ziel = -w * .35 - renn * .55 + S(o.step * PI * 2) * .13 * w - RX * .7; if (dt >= .4) { sw = ziel; sv = 0; } else { sv += ((ziel - sw) * 70 - sv * 9) * dt; sw += sv * dt; } p.tail.rotation.x = zu(.32 - sw, -.9, d); p.tail.rotation.z = S(o.step * PI) * .22 * w; }
     } };
   }
-  return { AUSSEHEN, lookListe, lookText, lookWert, werkzeug, haende, mensch, hauer, stelz, motte, pfennig, canvasTex, add, grp, mat, sph, cyl, box, cone, tor };
+  return { AUSSEHEN, lookListe, lookText, lookWert, werkzeug, haende, mensch, hauer, stelz, motte, pfennig, canvasTex, merge, add, grp, mat, sph, cyl, box, cone, tor };
 })();

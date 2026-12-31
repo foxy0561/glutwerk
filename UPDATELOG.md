@@ -1,5 +1,19 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2026-12-31 – Schwerpunkt B (Shop: Fokus bleibt nach dem Neuzeichnen)
+- `shop.js` (`render`): Der Tastaturfokus bleibt nach Vorschau, Kauf-Bestätigung, Tab-Wechsel usw. auf dem bedienten Knopf (wird über sein `data-`Attribut wiedergefunden; nach dem Kauf springt er auf „Ausrüsten“, sonst auf den aktiven Tab).
+- Getestet auf 1366 und 390 px (Supabase/Fonts gesperrt), Startseite und Karten-Tab: Vorschau, Kaufen (2 Klicks per Enter), Tab-Wechsel; keine Skriptfehler.
+- Offen: Letzter Dreh (Slot/Tod) und Foxys Welt Tabs auf dem Handy noch nicht durchgeklickt.
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Letzter Dreh: Spielphase (Drehen, Einsatz, Tod) auf dem Handy testen (A).
+2. Klarwasser oder Mondschein: `__gwMiss` im Spiel durchklicken (A).
+3. Foxys Welt: Tabs (Magie, Reiche, Völker …) auf dem Handy durchklicken (A).
+4. Neujahr: Feuerwerk-Deko (`events.js`) am 31.12./1.1. auf dem Handy prüfen (A).
+
 ## 2026-12-30 – Schwerpunkt A (Letzter Dreh auf dem Handy, Kammerwerk-Check)
 - Keine Codeänderung nötig. Letzter Dreh (390 und 1366 px, DE und EN): Titel, Menü, Einstieg „Aufwachen“ durchgeklickt, kein Seitenüberlauf, keine Skriptfehler, `__gwMiss` leer. Kammerwerk bindet `lang.js`, `uebersetzer.js` und `en.js` bereits ein (die Idee „lang.js einbinden“ war veraltet und ist erledigt).
 - Offen: Letzter Dreh nur bis zum Anfang der Geschichte gespielt, Slot-Maschine und Tod nicht durchgespielt.

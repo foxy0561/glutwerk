@@ -435,12 +435,26 @@
   function render() {
     if (!wrap) return;
     const body = wrap.querySelector(".sh-body"), sc = wrap.querySelector(".sh-c").scrollTop;
-    body.innerHTML = tab === "shop" ? shopHtml() : tab === "mine" ? meineHtml() : rewardHtml();
+    /* Fokus merken: Knopf wird nach dem Neuzeichnen über sein data-Attribut wiedergefunden */
+    let fk = null; const ae = document.activeElement;
+    if (ae && ae !== document.body && wrap.contains(ae) && ae.dataset && !ae.classList.contains("sh-x")) {
+      const k = Object.keys(ae.dataset)[0]; if (k) fk = { k, v: ae.dataset[k], t: tab };
+    }
+    body.innerHTML =tab === "shop" ? shopHtml() : tab === "mine" ? meineHtml() : rewardHtml();
     wrap.querySelector(".sh-gl").textContent = "🔥 " + zahl(glutGet());
     const o = offen();
     wrap.querySelectorAll(".sh-tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); });
     const rb = wrap.querySelector('[data-t="rw"]'); rb.innerHTML = esc(L("Level-Belohnungen", "Level rewards")) + (o ? `<i>${o}</i>` : "");
     wrap.querySelector(".sh-c").scrollTop = sc;
+    if (fk) {
+      try {
+        const bs = [...wrap.querySelectorAll("button")].filter(b => !b.disabled);
+        const ziel = bs.find(b => b.dataset[fk.k] === fk.v)
+          || bs.find(b => !b.classList.contains("sh-x") && Object.values(b.dataset).includes(fk.v))
+          || wrap.querySelector('.sh-tabs button[data-t="' + tab + '"]');
+        if (ziel) ziel.focus({ preventScroll: true });
+      } catch (e) {}
+    }
   }
   function open(welcher) {
     if (wrap) return;

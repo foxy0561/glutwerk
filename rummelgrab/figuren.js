@@ -208,18 +208,31 @@ const FIG = (() => {
     for (let i = 0; i < 6; i++) { const n = grp(par, 0, i ? .21 : .06, 0); add(n, cyl(.055 - i * .004, .065 - i * .004, .2, 16), i % 2 ? steel : petrol, 0, .1, 0); add(n, ball, dark, 0, 0, 0, 0, 0, 0, 1.04 - i * .06); p.neck.push(n); par = n; }
     // Schal: Wulst und zwei Tuchteile, die über den Rücken fallen
     add(p.neck[2], merge([[tor(.08, .036), 0, .1, 0, PI / 2], [tor(.074, .032), 0, .15, 0, PI / 2 + .2], [sph(.05, 10, 8), .04, .1, -.08]]), red);
-    p.scarf = grp(p.neck[2], .04, .1, -.09); add(p.scarf, box(.1, .24, .02), red, 0, -.12, 0); p.scarf2 = grp(p.scarf, 0, -.235, 0); add(p.scarf2, merge([[box(.105, .3, .02), 0, -.15], ...[-1, 0, 1].map(i => [box(.02, .06, .012), i * .036, -.33])]), red);
+    // Schalenden: gewölbter Stoff statt flacher Bretter, unten Fransen. Sie hängen immer nach unten (anim rechnet die Halsneigung heraus)
+    const redC = new T.MeshStandardMaterial({ color: 0x9c2b27, roughness: .92, side: 2 }), strip = (w, h, c) => { const g = new T.PlaneGeometry(w, h, 4, 6).translate(0, -h / 2, 0), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i) / w * 2, y = -P.getY(i) / h; P.setZ(i, -c * x * x + S(y * 7 + x) * .006); P.setX(i, P.getX(i) * (1 + y * .12)); } g.computeVertexNormals(); return g; };
+    p.scarf = grp(p.neck[2], .04, .1, -.1); add(p.scarf, strip(.1, .25, .022), redC); p.scarf2 = grp(p.scarf, 0, -.24, .004); add(p.scarf2, merge([[strip(.11, .28, .026)], ...[-2, -1, 0, 1, 2].map(i => [cyl(.006, .004, .05, 5), i * .026, -.305 + Math.abs(i) * .004, -.026 * (i * i / 4)])]), redC);
     p.head = grp(par, 0, .22, 0);
     add(p.head, sph(.15), petrol, 0, .04, .02, 0, 0, 0, .85, .85, 1.3); add(p.head, cyl(.055, .098, .13, 16), steel, 0, .02, .18, PI / 2); add(p.head, sph(.056, 14, 8), dark, 0, .02, .24, 0, 0, 0, 1, 1, .3);
+    // Schnabel: Grat aus Stahl, Nasenschlitze, Gelenkbolzen am Unterschnabel. Ein Nietband läuft über den Schädel
     p.beakT = grp(p.head, 0, .03, .16); add(p.beakT, cone(.06, .8, 8), bone, 0, .015, .42, PI / 2, 0, 0, 1, 1, .7);
+    add(p.beakT, merge([[box(.014, .01, .74), 0, .041, .4, .053], [cyl(.012, .012, .016, 8), 0, .062, .045, 0, 0, 0]]), steel); add(p.beakT, merge([-1, 1].map(q => [box(.005, .008, .07), q * .041, .022, .19, 0, q * .06])), dark);
+    add(p.head, merge([[tor(.126, .008, 18, PI), 0, .04, -.03], ...[.35, .8, 1.25, 1.9, 2.35, 2.8].map(a => [sph(.011, 6, 5), C(a) * .13, .04 + S(a) * .13, -.03]), ...[-1, 1].flatMap(q => [[cyl(.024, .024, .02, 12), q * .088, 0, .15, 0, 0, PI / 2], [cyl(.01, .01, .03, 6), q * .092, 0, .15, 0, 0, PI / 2]])]), steel);
     p.beakB = grp(p.head, 0, 0, .15); add(p.beakB, cone(.05, .72, 8), bone, 0, -.02, .38, PI / 2, 0, 0, 1, 1, .5);
     add(p.beakB, merge([...Array(18)].map((_, j) => { const i = j >> 1, q = j % 2 ? 1 : -1; return [cone(.009, .045, 5), q * (.036 - i * .003), .004 - i * .001, .14 + i * .06]; })), steel);
     // Eine große Linse mit Lid und Blende, daneben eine leere Fassung mit losen Drähten
     p.lens = grp(p.head, .105, .07, .1); p.lens.rotation.y = .95; add(p.lens, merge([[cyl(.09, .075, .1, 20), 0, 0, 0, PI / 2], [tor(.088, .013, 24), 0, 0, .052]]), steel); add(p.lens, sph(.076), eye, 0, 0, .04, 0, 0, 0, 1, 1, .5);
     p.iris = add(p.lens, merge([[tor(.034, .006, 18), 0, 0, .068], [sph(.017, 10, 8), 0, 0, .072]]), dark); p.lid = add(p.lens, new T.SphereGeometry(.086, 20, 8, 0, PI * 2, 0, PI / 2), petrol, 0, 0, .035);
+    // Blende aus sechs Lamellen: zieht sich bei Gefahr zusammen, im Schreckmoment bis auf ein Nadelloch
+    const bG = new T.RingGeometry(.05, .074, 30, 1), bP = bG.attributes.position; p.blende = add(p.lens, bG, new T.MeshStandardMaterial({ color: 0x9aa0a6, roughness: .45, metalness: .35, map: canvasTex(128, 128, g => { g.fillStyle = '#4a4f55'; g.fillRect(0, 0, 128, 128); g.lineWidth = 2.5; for (let i = 0; i < 6; i++) { const a = i * PI / 3; g.strokeStyle = '#15171a'; g.beginPath(); g.moveTo(64 + C(a) * 30, 64 + S(a) * 30); g.quadraticCurveTo(64 + C(a + .5) * 52, 64 + S(a + .5) * 52, 64 + C(a + 1.1) * 66, 64 + S(a + 1.1) * 66); g.stroke(); g.strokeStyle = '#8a9096'; g.globalAlpha = .5; g.beginPath(); g.moveTo(64 + C(a + .06) * 31, 64 + S(a + .06) * 31); g.quadraticCurveTo(64 + C(a + .56) * 53, 64 + S(a + .56) * 53, 64 + C(a + 1.16) * 66, 64 + S(a + 1.16) * 66); g.stroke(); g.globalAlpha = 1; } }) }), 0, 0, .079);
+    const blende = (r, w) => { for (let i = 0; i <= 30; i++) { const f = i / 30 * PI * 2, q = ((f - w) % (PI / 3) + PI / 3) % (PI / 3) - PI / 6, h = r * .866 / C(q); bP.setXY(i, C(f) * h, S(f) * h); } bP.needsUpdate = true; };
     const soc = grp(p.head, -.1, .07, .1); soc.rotation.y = -.95; add(soc, tor(.056, .014, 18), steel, 0, 0, .03); add(soc, sph(.054), dark, 0, 0, .005); add(soc, sph(.014, 8, 6), eye, 0, 0, .055); add(soc, merge([[cyl(.004, .004, .11, 5), .02, -.06, .05, .5, 0, .2], [cyl(.004, .004, .08, 5), -.02, -.05, .05, .7, 0, -.3]]), red);
     // Schopf: sitzt im Kopf und stellt sich auf
+    // Schmuckfedern an der Brust: Stoffstreifen, die nur mit dem Schritt schwingen (steht er, hängen sie still)
+    const leaf = (w, h) => { const g = new T.PlaneGeometry(w * 2, h, 2, 8).translate(0, -h / 2, 0), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const u = -P.getY(i) / h; P.setX(i, P.getX(i) * (1 - u * .5 + S(u * PI) * .25)); P.setZ(i, -.16 * h * u * u + (u > .97 ? Math.abs(P.getX(i)) * -.8 : 0)); } g.computeVertexNormals(); return g; };
+    p.plume = grp(p.body, 0, .235, .48); const pl = [[], []]; [-3, -2, -1, 0, 1, 2, 3].forEach(i => pl[i % 2 ? 1 : 0].push([leaf(.024, .3 + (3 - Math.abs(i)) * .045), i * .028, 0, -Math.abs(i) * .006, 0, i * .2, i * .1]));
+    add(p.plume, merge(pl[0]), new T.MeshStandardMaterial({ color: 0xcdbd96, roughness: .95, side: 2 })); add(p.plume, merge(pl[1]), new T.MeshStandardMaterial({ color: 0x3f7480, roughness: .95, side: 2 }));
     const cf = cone(.02, .52, 6).translate(0, .26, 0); p.crest = [0, 1, 2, 3].map(i => add(p.head, cf, i % 2 ? red : dark, (i - 1.5) * .03, .125, -.06 - i * .012, 0, 0, 0, 1, 1 - Math.abs(i - 1.5) * .18, 1));
+    const PLX = -.62;
     return { root, p, h: 3.2, face: 2.75, anim(t, o) {
       const k = o.scare || 0, st = o.step, al = o.alert, bob = S(st * PI * 2);
       // Die Beinhaltung hängt nur am Schrittzähler: Schaut jemand hin, erstarrt er mitten im Schritt.
@@ -233,7 +246,9 @@ const FIG = (() => {
       p.neck.forEach((n, i) => { n.rotation.x = (i < 2 ? -.32 : i < 4 ? .3 : .22) + strike * (i < 3 ? .42 : -.05) + bob * [.07, .04, 0, -.06, -.05, 0][i] * (1 - k); n.rotation.z = Math.sign(S(st * 2.3 + i)) * .05; sum += n.rotation.x; if (i < 3) s3 += n.rotation.x; });
       p.head.rotation.x = k ? .12 - sum - p.body.rotation.x : .1 - strike * .75; p.head.rotation.z = Math.round(S(st * .9) * 2) * .22 * (1 - k * .5) + k * S(t * 38) * .05;
       p.beakB.rotation.x = .04 + al * .16 + k * (.5 + S(t * 31) * .14); p.beakT.rotation.x = -k * .25;
-      p.scarf.rotation.x = -s3 + .12 + S(t * 1.3) * .05; p.scarf2.rotation.x = .75 + S(t * 1.3 - .8) * .09 + k * .5; p.scarf2.rotation.z = S(t * .9) * .08;
+      p.scarf.rotation.x = -s3 - p.body.rotation.x - .05 + S(t * 1.3) * .04 - k * .25; p.scarf2.rotation.x = -.35 + S(t * 1.3 - .8) * .07 - k * .3; p.scarf2.rotation.z = S(t * .9) * .08;
+      p.plume.rotation.x = PLX - bob * .05 * (1 - k) - al * .12 - k * (.55 + S(t * 29) * .06); p.plume.rotation.z = S(st * PI) * .06;
+      const bl = .052 - al * .016 - k * .017; if (Math.abs(bl - (p.blende.userData.r || 0)) > .0005) { p.blende.userData.r = bl; blende(bl, bl * 14); }
       p.lid.rotation.x = -.35 - al * .3 - k * .8; p.iris.scale.setScalar(1.25 - al * .35 - k * .3); p.iris.scale.z = 1; p.crest.forEach((c, i) => { c.rotation.x = -1.85 + al * .45 + k * .6 + i * .05; c.rotation.z = (1.5 - i) * (.05 + al * .1 + k * .22); });
       // Flügel: angelegt, bei Gefahr leicht offen, im Schreckmoment als Schirm aufgespannt
       p.wings.forEach(v => { v.w.rotation.y = -v.s * 1.3 * k; v.w.rotation.z = v.s * (.09 + al * .16 * (1 - k)); v.ribs.forEach((r, i) => r.rotation.x = .5 + i * (.115 + al * .05) + k * (.35 + i * .2) + bob * .008 * i); v.covs.forEach((r, i) => r.rotation.x = .55 + i * (.2 + al * .06) + k * (.4 + i * .36)); });

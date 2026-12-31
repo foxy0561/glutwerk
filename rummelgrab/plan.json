@@ -175,6 +175,23 @@
    "offen": [
     "Mitspieler sehen die Tür noch nicht auf- und zugehen"
    ]
+  },
+  {
+   "datum": "2026-12-31",
+   "figur": "Stelz",
+   "aenderung": [
+    "Behoben: Schalenden waren steife Bretter und standen bei Gefahr und im Schreckmoment waagerecht vom Hals ab. Jetzt gewölbter Stoff mit Fransen, der immer nach unten hängt (anim rechnet Hals- und Körperneigung heraus)",
+    "Neu: Linse mit Blende aus sechs Lamellen (Ring mit Sechseckloch, p.blende, Geometrie wird nur bei Änderung neu gesetzt): offen in Ruhe, enger bei Gefahr, im Schreckmoment ein Nadelloch",
+    "Neu: Schnabel mit Stahlgrat, Nasenschlitzen und Gelenkbolzen am Unterschnabel, Nietband über dem Schädel",
+    "Neu: Schmuckfedern an der Brust (p.plume, sieben gebogene Stoffstreifen); sie schwingen nur mit dem Schrittzähler, beim Erstarren hängen sie still; im Schreckmoment spreizen sie sich nach vorn",
+    "Figuren-Ansicht: Knopf 'Haltung' (Laufen, Stehen, Wachsam), figPose in spiel.js, Englisch in en.js"
+   ],
+   "test": "Stelz von vorn, seitlich, hinten, schräg in Ruhe, Laufen, Wachsam, Schreck; Kopf nah; alle 4 Schichten je 60 s, alle 4 Schreckmomente, Menü und Figuren-Ansicht auf PC (Deutsch) und Handy 390x780 (Englisch), zwei Browser online über lokalen PeerJS-Server: keine Fehler",
+   "offen": [
+    "Rund 7 Zeichenaufrufe mehr für Stelz, auf echten Handys nicht gemessen",
+    "Leere Augenfassung links ist noch schlicht",
+    "Als Nächstes dran: Motte, dann Pfennig"
+   ]
   }
  ],
  "ideen": [
@@ -243,8 +260,14 @@
   "Ein Kamerablitz verbiegt Hauer eine Rückenpfeife: Die Orgel klingt danach schief und verrät ihn leichter",
   "Motte fliegt zu lange ins Lampenlicht: Die Flügelränder glimmen, sie trudelt kurz zu Boden",
   "Pfennig wird mit jedem geklauten Strom dicker und klimpert lauter, nach dem Generator-Neustart wieder schlank",
-  "Figuren-Ansicht: Knöpfe für Ruhe, Laufen, Gefahr und eine Nahansicht von Kopf und Händen",
-  "Entwickelte Fotos hängen im Büro an einer Pinnwand und zeigen, wo die Maschinen gerade gestanden haben"
+  "Figuren-Ansicht: Nahansicht von Kopf und Händen (Haltungen gibt es seit 31.12.)",
+  "Entwickelte Fotos hängen im Büro an einer Pinnwand und zeigen, wo die Maschinen gerade gestanden haben",
+  "Stelz' Blende surrt leise, wenn sie sich zusammenzieht: Wer es hört, weiß, dass er gerade fixiert wird",
+  "Mit der Lampe direkt in Stelz' Linse leuchten: Die Blende schließt sich ganz, er ist zwei Sekunden blind und stakst ziellos",
+  "Toter Winkel: Auf der Seite der leeren Augenfassung sieht Stelz schlechter, wer dort entlangschleicht, wird später bemerkt",
+  "Stelz steht im Leerlauf auf einem Bein und zieht das andere hoch wie ein echter Reiher, aber nur, solange keiner hinsieht",
+  "Zugluft durch offene Tore lässt Stelz' Schal und Schmuckfedern flattern und verrät im Dunkeln, wo es zieht",
+  "Stelz spießt mit dem Schnabel Papierfetzen und Tresorzettel vom Boden auf, man muss sie ihm abjagen"
  ],
  "karte": "Lager (Spalten 0-30), Gasthaus Zur schiefen Gondel (Gastraum, Küche), Flur, Büro und Keller, 3,4 m tiefer. Einrichtung in gasthaus.js, Bereiche über zone(), Bodenhöhe immer über gy(x, z). Büro-Rolltore: Zellen 1 und 2, DOORS und shut[] in welt.js, W.dr (zu) und W.dp (Druck) beim Host, Bots hämmern in go(). Strom: W.pw, W.gs; zurück über N Generator, dann O Hauptsicherung im Keller. Zufälliger Ausfall ab Schicht 2 über hs.out.",
  "ort": "Seit 25.12.2026 ist glutwerk/rummelgrab/ die Hauptversion. Online läuft über netz.js (PeerJS). Englisch über en.js, Erfolge rg-... in erfolge.js lesen localStorage rummelgrab (night, best, st)."

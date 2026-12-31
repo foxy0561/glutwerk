@@ -64,9 +64,14 @@
    ]
   },
   "rummelgrab/": {
-   "last": "2026-12-30T21:16:30+01:00",
-   "n14": 14,
+   "last": "2026-12-31T07:45:12+01:00",
+   "n14": 15,
    "items": [
+    {
+     "d": "2026-12-31",
+     "t": "Das Winterlager sieht viel schöner aus: Wellblechwände, Betonboden, neue Kisten, echte Autoscooter und Schneewehen. Behoben: Das Spiel wird nach vielen Runden nicht mehr schwerfällig, Esc in den Optionen führt zurück zur Pause, und der Plan verdeckt keinen Schreckmoment mehr",
+     "en": "Rummelgrab: The winter storage looks much better: corrugated walls, concrete floor, new crates, real bumper cars and snow drifts. Fixed: the game no longer gets sluggish after many rounds, Esc in the options returns to pause, and the map no longer covers a jump scare"
+    },
     {
      "d": "2026-12-30",
      "t": "Im Spind steckst du jetzt wirklich drin, die Tür geht zu und du siehst nur noch durch die Schlitze hinaus",
@@ -121,11 +126,6 @@
      "d": "2026-12-30",
      "t": "Hitboxen passen jetzt genau zu den Möbeln, Stelz bleibt wirklich stehen, wenn du ihn siehst, und du kommst schon unterm halb offenen Tor durch; jede Rolle hat ein eigenes Werkzeug zum Halten und Aufkurbeln, die Lampe ziehst du mit F, dazu echte Schrecksounds und die Karte auf Tab",
      "en": "Hitboxes now match the furniture exactly, Stilts really freezes when you see him, and you can slip under the half-open gate; every role has its own tool to hold and wind up, you draw the lamp with F, plus real jump scare sounds and the map on Tab"
-    },
-    {
-     "d": "2026-12-30",
-     "t": "Neuer Charakter-Editor im Hauptmenü und in der Lobby – Mützen, Frisuren, Bart, Brille und Farben selbst wählen; im Mehrspieler melden sich jetzt alle bereit, dann startet der Gastgeber einen Countdown",
-     "en": "New character editor in the main menu and lobby – choose hats, hairstyles, beard, glasses and colours; in multiplayer everyone now readies up, then the host starts a countdown"
     }
    ]
   },
@@ -524,5 +524,5 @@
    ]
   }
  },
- "stand": "2026-12-31T05:43+00:00"
+ "stand": "2026-12-31T06:45+00:00"
 }

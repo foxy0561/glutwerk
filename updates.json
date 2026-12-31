@@ -130,9 +130,14 @@
    ]
   },
   "funkenflug/": {
-   "last": "2026-12-31T17:23:08+01:00",
-   "n14": 7,
+   "last": "2026-12-31T17:33:18+01:00",
+   "n14": 8,
    "items": [
+    {
+     "d": "2026-12-31",
+     "t": "Dein Drache hat einen neuen Kopf mit runder Schnauze, Zähnen und beweglichem Maul, das beim Feueratem weit aufgeht, und er blinzelt",
+     "en": "Funkenflug: Your dragon has a new head with a rounded snout, teeth and a moving mouth that opens wide for its fire breath, and it blinks"
+    },
     {
      "d": "2026-12-31",
      "t": "Jede Welt hat jetzt eine eigene Melodie und Bosse eine schnelle Kampfmusik, dazu Schritte, bessere Treffer- und Sammelklänge, Lautstärke im Pausemenü und ein aufgeräumtes Pausemenü am Handy",
@@ -529,5 +534,5 @@
    ]
   }
  },
- "stand": "2026-12-31T16:23+00:00"
+ "stand": "2026-12-31T16:34+00:00"
 }

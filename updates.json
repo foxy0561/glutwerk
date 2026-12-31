@@ -130,9 +130,14 @@
    ]
   },
   "funkenflug/": {
-   "last": "2026-12-31T17:33:18+01:00",
-   "n14": 8,
+   "last": "2026-12-31T18:08:02+01:00",
+   "n14": 9,
    "items": [
+    {
+     "d": "2026-12-31",
+     "t": "Tausche Kristalle bei Ahnin Brasa gegen mehr Herzen, stärkeren Atem und stärkere Krallen",
+     "en": "Funkenflug: Trade crystals with Elder Brasa for more hearts, stronger breath and stronger claws"
+    },
     {
      "d": "2026-12-31",
      "t": "Dein Drache hat einen neuen Kopf mit runder Schnauze, Zähnen und beweglichem Maul, das beim Feueratem weit aufgeht, und er blinzelt",
@@ -534,5 +539,5 @@
    ]
   }
  },
- "stand": "2026-12-31T16:34+00:00"
+ "stand": "2026-12-31T17:08+00:00"
 }

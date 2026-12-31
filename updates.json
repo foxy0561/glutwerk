@@ -64,9 +64,14 @@
    ]
   },
   "rummelgrab/": {
-   "last": "2026-12-31T07:45:12+01:00",
-   "n14": 15,
+   "last": "2026-12-31T20:21:23+01:00",
+   "n14": 16,
    "items": [
+    {
+     "d": "2026-12-31",
+     "t": "Stelz hat jetzt ein Kameraauge mit Blende, die sich zusammenzieht, wenn er dich fixiert, Schmuckfedern an der Brust und einen Schal aus echtem Stoff. In der Figuren-Ansicht kannst du die Haltung wechseln",
+     "en": "Rummelgrab: Stilts now has a camera eye with an iris that narrows when he locks onto you, plume feathers on his chest and a scarf made of real cloth. In the character view you can switch poses"
+    },
     {
      "d": "2026-12-31",
      "t": "Das Winterlager sieht viel schöner aus: Wellblechwände, Betonboden, neue Kisten, echte Autoscooter und Schneewehen. Behoben: Das Spiel wird nach vielen Runden nicht mehr schwerfällig, Esc in den Optionen führt zurück zur Pause, und der Plan verdeckt keinen Schreckmoment mehr",
@@ -121,11 +126,6 @@
      "d": "2026-12-30",
      "t": "Mehr Auswahl im Charakter-Editor – Bauhelm, Tierohren, lange Haare, Locken, Irokese, Rucksack und drei eigene Speicherplätze; Verletzte halten sich jetzt den Bauch",
      "en": "More choices in the character editor – hard hat, animal ears, long hair, curls, mohawk, backpack and three save slots of your own; injured players now hold their belly"
-    },
-    {
-     "d": "2026-12-30",
-     "t": "Hitboxen passen jetzt genau zu den Möbeln, Stelz bleibt wirklich stehen, wenn du ihn siehst, und du kommst schon unterm halb offenen Tor durch; jede Rolle hat ein eigenes Werkzeug zum Halten und Aufkurbeln, die Lampe ziehst du mit F, dazu echte Schrecksounds und die Karte auf Tab",
-     "en": "Hitboxes now match the furniture exactly, Stilts really freezes when you see him, and you can slip under the half-open gate; every role has its own tool to hold and wind up, you draw the lamp with F, plus real jump scare sounds and the map on Tab"
     }
    ]
   },
@@ -539,5 +539,5 @@
    ]
   }
  },
- "stand": "2026-12-31T17:08+00:00"
+ "stand": "2026-12-31T19:21+00:00"
 }

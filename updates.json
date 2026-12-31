@@ -319,9 +319,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-30T13:58:58+01:00",
-   "n14": 56,
+   "last": "2026-12-31T10:40:39+01:00",
+   "n14": 57,
    "items": [
+    {
+     "d": "2026-12-31",
+     "t": "Teichlicht im Theaterfenster der Morgen-Szene, Neujahrs-Konfetti und besser lesbarer Handy-Hinweis",
+     "en": "Moonlight Theater: pond light in the theater window of the morning scene, New Year confetti and a more readable phone hint"
+    },
     {
      "d": "2026-12-30",
      "t": "Neues Laden-Ereignis „Schulklasse“ – eine Lehrerin kommt mit sechs Kindern und zahlt am Ende alles auf einmal; Laden-Menüs auf dem Handy besser lesbar",
@@ -376,11 +381,6 @@
      "d": "2026-12-28",
      "t": "Nach dem Ende sitzt im Intro-Bus eine kleine Lichtmotte am Fenster, und vor dem Theater hört der Regen auf",
      "en": "Moonlight Theater: After the ending, a little light moth rides along in the intro bus, and the rain stops outside the theater"
-    },
-    {
-     "d": "2026-12-27",
-     "t": "Jede Kamera klingt jetzt anders – summende Röhren, die beim Flackern verstummen, knarrende Dielen, Blasen im Teich – und Schritte kommen von links oder rechts",
-     "en": "Moonlight Theater: Every camera now sounds different – humming tubes that cut out when they flicker, creaking floorboards, bubbles in the pond – and footsteps come from the left or right"
     }
    ]
   },
@@ -524,5 +524,5 @@
    ]
   }
  },
- "stand": "2026-12-31T06:45+00:00"
+ "stand": "2026-12-31T09:40+00:00"
 }

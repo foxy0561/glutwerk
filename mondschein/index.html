@@ -3656,15 +3656,36 @@ function morgenStrasse(t,k){X=ctx;
   ctx.fillStyle='#1a1212';ctx.fillRect(910,318,320,46);ctx.fillStyle='#3c2c24';for(let i=0;i<18;i++)ctx.fillRect(922+i*17,330,11,22);
   ctx.fillStyle='#0f0a0a';ctx.beginPath();ctx.moveTo(1030,550);ctx.lineTo(1030,450);ctx.arc(1070,450,40,Math.PI,0);ctx.lineTo(1110,550);ctx.fill();
   for(const wx of[940,1200]){ctx.fillStyle='#120d0d';ctx.fillRect(wx-24,410,48,62);}
+  morgenTeichFenster(t);
   // Gehweg + Bordstein + Straße
   ctx.fillStyle='#2a2a30';ctx.fillRect(-100,548,W+200,40);ctx.fillStyle='#45434a';ctx.fillRect(-100,584,W+200,8);
   const rd=ctx.createLinearGradient(0,592,0,H);rd.addColorStop(0,'#1c1c24');rd.addColorStop(1,'#101016');ctx.fillStyle=rd;ctx.fillRect(-100,592,W+200,H);
   ctx.save();ctx.globalAlpha=0.22;ctx.fillStyle='#f0b888';ctx.fillRect(-100,600,W+200,5);ctx.restore();
   for(const[px,pw]of[[180,160],[700,220],[1080,140]]){ctx.save();ctx.translate(px,676);ctx.scale(1,0.16);const g=ctx.createRadialGradient(0,0,4,0,0,pw);g.addColorStop(0,'rgba(240,180,140,.35)');g.addColorStop(1,'rgba(240,180,140,0)');ctx.fillStyle=g;ctx.fillRect(-pw,-pw,pw*2,pw*2);ctx.restore();}
   for(let i=0;i<4;i++){ctx.fillStyle='rgba(230,220,200,.25)';ctx.fillRect(-60+i*360,650,150,5);}
+  if(mwF()==='feuer')neujahrKonfetti();
   // Haltestelle (wie im Intro)
   ctx.fillStyle='#555';ctx.fillRect(427,340,6,248);X=ctx;SHADE=true;ctx.fillStyle='#e8c33a';ell(430,330,30,30);SHADE=false;txt('H',430,330,26,'#2a6a2a','center');
   ctx.fillStyle='#e8e2c8';ctx.fillRect(370,372,120,26);txt('Mondscheinallee',430,385,11,'#222','center');}
+// Schritt 27: Rundfenster über der Theatertür – drinnen treibt Kasimirs Teichlicht, bis der Bus abfährt
+function morgenTeichFenster(t){const cx=1070,cy=388,r=15;
+  ctx.fillStyle='#3c2c24';ctx.beginPath();ctx.arc(cx,cy,r+4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#0c0808';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+  const a=1-clamp((t-8.6)/1.4,0,1);
+  if(a>0){const fk=0.8+0.12*Math.sin(T*3.1)+0.08*Math.sin(T*8.3),lx=cx+Math.sin(t*0.45)*7,ly=cy+3+Math.sin(t*1.3)*1.2;
+    ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();
+    const g=ctx.createRadialGradient(lx,ly,0,lx,ly,r*1.3);g.addColorStop(0,`rgba(255,210,140,${0.95*a*fk})`);g.addColorStop(0.4,`rgba(255,170,90,${0.45*a*fk})`);g.addColorStop(1,'rgba(255,150,80,0)');
+    ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,r*2,r*2);ctx.fillStyle=`rgba(255,240,200,${0.8*a*fk})`;ell(lx,ly,3,1.6);ctx.restore();
+    glowAt(cx,cy,40,0.4*a*fk,'255,180,110');}
+  ctx.strokeStyle='#2a1c18';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);ctx.moveTo(cx,cy-r);ctx.lineTo(cx,cy+r);ctx.stroke();}
+// Neujahrsmorgen (31.12./1.1., Event-Deko): Konfetti und Luftschlangen auf Gehweg und Straße
+function neujahrKonfetti(){const C=['#e85a5a','#f0c040','#5ab0e8','#9a78e0','#70d080','#f09ac0'];
+  ctx.save();ctx.globalAlpha=0.75;
+  for(let i=0;i<90;i++){const x=-40+hash(i*3.7+900)*(W+80),y=552+hash(i*5.1+901)*150;ctx.fillStyle=C[Math.floor(hash(i*2.9+902)*6)];
+    ctx.save();ctx.translate(x,y);ctx.rotate(hash(i+903)*3);ctx.fillRect(-2.5,-1,5,2);ctx.restore();}
+  ctx.lineWidth=2;for(let i=0;i<7;i++){const x=40+hash(i*7.3+910)*(W-80),y=560+hash(i*4.4+911)*120,w=60+hash(i+912)*50;ctx.strokeStyle=C[i%6];
+    ctx.beginPath();ctx.moveTo(x,y);for(let k=1;k<=6;k++)ctx.quadraticCurveTo(x+(k-0.5)*w/6,y+(k%2?-9:9),x+k*w/6,y+(hash(i*k+913)-0.5)*6);ctx.stroke();}
+  ctx.restore();}
 // der erste Bus des Tages (fährt nach rechts, Tür vorn). door 0–1, fahrgast = Silhouette am Fenster
 function morgenBus(x,door,fahrgast,t){X=ctx;ctx.save();ctx.translate(x,0);
   ctx.fillStyle='rgba(0,0,0,.35)';ell(300,640,320,14);
@@ -5348,7 +5369,9 @@ function drawMenu(){
   menuItems.forEach((m,i)=>{const y=menuY(i);const h=menuHover===i;txt((h?'>> ':'')+m.t,80,y,menuFs(),h?'#fff':'#999');
     if(m.t==='Erinnerungen'&&memNew()){const x=80+X.measureText((h?'>> ':'')+m.t).width+14;X.fillStyle='#c23a2a';rr(x,y-11,46,22,5);txt('NEU',x+23,y+1,13,'#fff','center');}});
   const touch=pointerType==='touch'||pointerType==='pen'||(pointerType==='mouse'&&IS_TOUCH);
-  txt(touch?'Wischen: umschauen · Knöpfe antippen · Leiste unten: Kamera · Nach unten wischen: umdrehen':'A/D Türen · Q/E Licht · W Lüftung · F Lampe · Leertaste Kamera · 1–8 Kameras · S Umdrehen · X Schock · Esc Pause',640,698,touch?17:15,'#666','center');
+  // Handy: Steuerhinweis in zwei größeren Zeilen (eine Zeile war auf kleinen Bildschirmen kaum lesbar)
+  if(touch){txt('Wischen: umschauen · Knöpfe antippen',640,680,22,'#7a7a7a','center');txt('Leiste unten: Kamera · Nach unten wischen: umdrehen',640,706,22,'#7a7a7a','center');}
+  else txt('A/D Türen · Q/E Licht · W Lüftung · F Lampe · Leertaste Kamera · 1–8 Kameras · S Umdrehen · X Schock · Esc Pause',640,698,15,'#666','center');
   if(menuLock>0){ctx.globalAlpha=Math.min(1,menuLock*2);X.fillStyle='rgba(0,0,0,.8)';rr(60,628,560,38,8);txt('Überlebe zuerst alle 5 Nächte, dann gehört dir ein eigener Laden.',340,647,14,'#e3b341','center');ctx.globalAlpha=1;}
 }
 function drawIntro(){

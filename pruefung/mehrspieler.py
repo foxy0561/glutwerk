@@ -39,13 +39,13 @@ def raum(gast_oder_chef, p, code=""):
 liste = lambda p: p.evaluate("document.querySelector('#plist').innerText.replace(/\\n/g,' | ')")
 edge = pw.chromium.launch(channel="msedge", headless=False)
 def browser():
-    c = edge.new_context(); c.add_init_script("try{localStorage['glutwerk-name']='Test';localStorage['glutwerk-lang']='de'}catch(e){}"); p = c.new_page(); p.goto(LIVE); p.wait_for_selector("#mpb", timeout=60000); p.wait_for_timeout(4000); return p
+    c = edge.new_context(); c.add_init_script("window.RG_STOP=1;try{localStorage['glutwerk-name']='Test';localStorage['glutwerk-lang']='de'}catch(e){}"); p = c.new_page(); p.goto(LIVE, wait_until="commit", timeout=90000); p.wait_for_function("window.RG&&!document.querySelector('#load')", timeout=120000); p.wait_for_timeout(1500); return p
 def launcher():
     H = seite("/_launcher/index.html"); H.wait_for_selector(".held h1", timeout=60000); H.wait_for_timeout(2000)
     S = seite("/rummelgrab/", s=1)
     if not S:
         H.evaluate("const k=document.querySelector(`.kachel[data-id='rummelgrab']`);if(!k.classList.contains('an'))k.click()"); H.wait_for_timeout(600); H.evaluate("document.querySelector('.held [data-tu=haupt]').click()"); S = seite("/rummelgrab/", s=40)
-    S.reload(); S.wait_for_timeout(9000); return S
+    S.wait_for_function("window.RG&&!document.querySelector('#load')", timeout=120000); S.evaluate("window.RG_STOP=1"); S.wait_for_timeout(1500); return S
 schlecht = []
 try:
     for name, chef, gast in [("Browser/Browser", browser, browser), ("Launcher ist Gastgeber", launcher, browser), ("Browser ist Gastgeber", browser, launcher)]:
@@ -56,6 +56,7 @@ try:
         print("   Weg Gastgeber:", a.evaluate(WEG)); print("   Weg Gast:", b.evaluate(WEG), flush=True)
         for p in (a, b):
             if "github.io" in p.url: p.context.close()
+            else: p.evaluate("document.querySelector('#mpx').click()")
 finally:
     app.kill(); edge.close()
 print("Mehrspieler fehlgeschlagen:", schlecht); sys.exit(1 if schlecht else 0)

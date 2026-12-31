@@ -53,7 +53,7 @@ jobs:
           python pruefung/windows.py
       - name: Zu zweit spielen, Launcher und Browser (nur zur Anzeige)
         continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: python pruefung/mehrspieler.py
       - uses: actions/upload-artifact@v4
         if: always()

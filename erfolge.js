@@ -313,7 +313,7 @@
     /* Shop-Kosmetik (shop.js) für Spiele: Rahmen in Bestenlisten und Mehrspieler */
     if (cs && cs.src && !window.GlutwerkShop && !window.__gwShopLoading) {
       window.__gwShopLoading = 1;
-      ["shop.js"].forEach(f => { const sc = document.createElement("script"); sc.src = cs.src.replace(/erfolge\.js(\?.*)?$/, f + "$1"); sc.async = true; (document.head || document.documentElement).appendChild(sc); });
+      ["shop.js", "fassung.js"].forEach(f => { const sc = document.createElement("script"); sc.src = cs.src.replace(/erfolge\.js(\?.*)?$/, f + "$1"); sc.async = true; (document.head || document.documentElement).appendChild(sc); });
     }
   } catch (x) {}
   window.ERFOLGE = E;

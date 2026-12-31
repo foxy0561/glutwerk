@@ -170,6 +170,7 @@
     { id: "mt-tod-fidel", spiel: "mondschein", stufe: "leicht", geheim: true, name: "Tadaa!", desc: "Werde von Fidel erwischt.", name_en: "Ta-da!", desc_en: "Get caught by Fidel." },
     { id: "mt-fidel-trick", spiel: "mondschein", stufe: "mittel", geheim: true, name: "Zaubertrick durchschaut", desc: "Triff Fidel mit dem Schock, kurz nachdem er aus dem Nichts wieder aufgetaucht ist.", name_en: "Trick Seen Through", desc_en: "Hit Fidel with the shock right after he reappears out of thin air." },
     { id: "mt-tod-otto", spiel: "mondschein", stufe: "leicht", geheim: true, name: "Zur Bühne begleitet", desc: "Werde von Otto erwischt.", name_en: "Escorted to the Stage", desc_en: "Get caught by Otto." },
+    { id: "mt-stolper", spiel: "mondschein", stufe: "mittel", geheim: true, name: "Stolperfalle", desc: "Sieh zu, wie Otto über deinen Bürostuhl stolpert.", name_en: "Tripwire", desc_en: "Watch Otto trip over your office chair." },
     { id: "mt-tod-eula", spiel: "mondschein", stufe: "leicht", geheim: true, name: "Publikum", desc: "Werde von Eula erwischt.", name_en: "Audience", desc_en: "Get caught by Eula." },
     { id: "mt-tod-kasi", spiel: "mondschein", stufe: "mittel", geheim: true, name: "Audienz beim König", desc: "Werde von Kasimir aus der Lüftung erwischt.", name_en: "Audience with the King", desc_en: "Get caught by Kasimir from the vent." },
     { id: "mt-tod-motte", spiel: "mondschein", stufe: "mittel", geheim: true, name: "Zum Licht", desc: "Werde von der Motte erwischt.", name_en: "Into the Light", desc_en: "Get caught by the Moth." },

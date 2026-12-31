@@ -585,6 +585,7 @@ function tryMove(a){
 function attack(id){const g=G;g.attacker=id;g.attackTimer=3;g.lightL=g.lightR=false;}
 function brumm(m){if(RUHIG||!navigator.vibrate)return;try{navigator.vibrate(m);}catch(e){}}   // B2: Handy vibriert beim Jumpscare (nicht bei „weniger Wackeln“)
 function jumpscare(who){G.scPre=(SC_STILL_W.includes(who)&&(G.night>=2)&&Math.random()<SC_STILL_P)?SC_STILL:0;   // H17: manchmal erst stilles Starren
+  G.scVar=(who==='otto'&&!G.scPre&&G.night>=SC_STOL_N&&Math.random()<SC_STOL_P)?'stolper':'';   // H19: Otto stolpert ab Nacht 5 manchmal über den Stuhl
   if(!FTEST){const st=stat(),k=G.powerOut?'strom':who;st.tode[k]=(st.tode[k]||0)+1;persist();}scene='scare';if(!G.scPre)brumm([70,40,260]);sceneT=0;scareWho=who;(window.glutwerkErfolg||function(){})(G.powerOut?'mt-tod-strom':'mt-tod-'+who);stopAmb();stopMusicBox();podHumStop();if(who==='fidel'){G.foxScreamed=G.foxShut=false;G.foxTadaa=false;noise(0.45,{freq:500,q:0.4,gain:0.4});tone(70,0.8,{type:'sawtooth',gain:0.12,slide:40});}else G.scf={};   // H8: Töne je Figur in scareTick
   overTip=TIPS[who==='eula'&&G.powerOut?'power':who]||TIPS[who]||'';}
 function powerOut(){const g=G;g.powerOut=true;g.usage=0;g.doorL=g.doorR=g.lightL=g.lightR=g.vent=false;g.camUp=false;g.attacker=null;g.motte.active=false;
@@ -2445,7 +2446,7 @@ tapeMute=()=>tapeBack()?TAPE_MUTE_BACK:tapeCam()?TAPE_MUTE_CAM:TAPE_MUTE;
 function drawHUD(){
   const g=G;X=ctx;
   const h=Math.floor(g.t/HOUR);txt((h===0?'12':String(h))+' AM',W-40,50,42,'#fff','right');
-  txt('Nacht '+(g.night===7?'Custom':g.night),W-40,92,20,'#ccc','right');
+  txt(g.night===7?'Custom Night':'Nacht '+g.night,W-40,92,20,'#ccc','right');
   txt('Strom: '+Math.ceil(g.power)+'%',40,630,24,'#fff');
   txt('Verbrauch:',40,668,20,'#fff');
   for(let i=0;i<g.usage;i++){X.fillStyle=i<2?'#3c3':(i<4?'#dc3':'#e33');X.fillRect(180+i*26,656,20,26);}
@@ -5549,7 +5550,11 @@ const SCARE_DUR={otto:1.75,eula:1.75,kasi:1.6,motte:1.95};
 // H17: Mit SC_STILL_P (10 %, ab Nacht 2) kommt der Schreck nicht sofort: die Figur steht SC_STILL s still im Dunkeln und starrt dich an
 // (Kopf legt sich langsam schief, ein Servo surrt, einmal Blinzeln), dann kurz schwarz und der gewohnte Ablauf. Kasimir nicht (er starrt schon aus dem Schacht).
 const SC_STILL=1.2,SC_STILL_P=0.1,SC_STILL_W=['otto','eula','motte'];
-const scPre=()=>(G&&G.scPre)||0,scDur=w=>(SCARE_DUR[w]||1.4)+scPre();
+// H19: Ab Nacht SC_STOL_N kommt Otto mit SC_STOL_P nicht glatt durch die Tür: er rennt in den Bürostuhl, stürzt (Rums, das Bild kippt),
+// liegt kurz still – nur die Augen – und springt dann vom Boden aus hoch. Der Ablauf wird um SC_STOL−0,42 s länger, der Sprung selbst bleibt gleich.
+const SC_STOL=0.62,SC_STOL_P=0.4,SC_STOL_N=5;
+const scStol=w=>w==='otto'&&G&&G.scVar==='stolper';
+const scPre=()=>(G&&G.scPre)||0,scDur=w=>(SCARE_DUR[w]||1.4)+scPre()+(scStol(w)?SC_STOL-0.42:0);
 function drawStare(t,pre){const who=scareWho,hy=headY(who),po=G&&G.powerOut,u=t/pre;
   scareBgDraw(1.02+u*0.03,0,0,po?0.9:0.8);
   const s=1.32+u*0.1,cx=640,cy=360+hy*s+20,tl=scEase((t-0.15)/0.7),tw=t>0.78&&t<0.86?Math.sin((t-0.78)*80)*0.025:0;   // Kopf legt sich schief, kurzes Zucken
@@ -5569,7 +5574,12 @@ const scEase=k=>1-Math.pow(1-clamp(k,0,1),3);
 function scShake(a){a*=RUHIG?0.35:1;return[rnd(-a,a),rnd(-a,a)];}
 function scFlash(a){ctx.fillStyle=`rgba(255,255,255,${a*(RUHIG?0.5:1)})`;ctx.fillRect(0,0,W,H);}
 function scareTick(){if(sceneT<scPre()){stareTick(sceneT);return;}const t=sceneT-scPre(),f=G.scf||(G.scf={}),who=scareWho,at=(k,tt,fn)=>{if(t>=tt&&!f[k]){f[k]=1;fn();}};
-  if(who==='otto'){for(let i=0;i<3;i++)at('st'+i,i*0.14,()=>{noise(0.22,{freq:110,type:'lowpass',gain:0.8+i*0.15});tone(58-i*4,0.2,{type:'sine',gain:0.25});});
+  if(who==='otto'&&scStol(who)){for(let i=0;i<2;i++)at('st'+i,i*0.14,()=>{noise(0.2,{freq:110,type:'lowpass',gain:0.8+i*0.15});tone(58-i*4,0.18,{type:'sine',gain:0.25});});
+    at('tr',0.29,()=>{noise(0.12,{freq:2600,q:2,gain:0.35});tone(330,0.22,{type:'triangle',gain:0.08,slide:210});for(let i=0;i<4;i++)noise(0.05,{freq:rnd(900,1700),q:4,gain:0.18,when:0.05+i*0.06});});   // Stuhl: Blech, Rollen
+    at('rm',0.44,()=>{noise(0.5,{freq:90,type:'lowpass',gain:1});tone(42,0.5,{type:'sine',gain:0.32,slide:30});noise(0.18,{freq:600,q:0.8,gain:0.2});brumm([140]);(window.glutwerkErfolg||function(){})('mt-stolper');});   // Rums
+    at('kn',0.53,()=>tone(190,0.12,{type:'square',gain:0.02,slide:260}));   // Servo: Kopf hebt sich
+    at('sc',SC_STOL,()=>{SFX.scream();noise(0.4,{freq:180,type:'lowpass',gain:0.9});});}
+  else if(who==='otto'){for(let i=0;i<3;i++)at('st'+i,i*0.14,()=>{noise(0.22,{freq:110,type:'lowpass',gain:0.8+i*0.15});tone(58-i*4,0.2,{type:'sine',gain:0.25});});
     at('sc',0.42,()=>{SFX.scream();noise(0.4,{freq:180,type:'lowpass',gain:0.9});});}
   else if(who==='eula'){at('sc',0,()=>SFX.scream());at('w1',0.12,()=>noise(0.45,{freq:650,q:0.5,gain:0.4}));at('w2',0.95,()=>{noise(0.6,{freq:420,q:0.5,gain:0.35});tone(90,0.6,{type:'sine',gain:0.18,slide:55});});}
   else if(who==='kasi'){at('cl',0,()=>{for(let i=0;i<5;i++)noise(0.06,{freq:rnd(1800,3200),q:3,gain:0.3,when:i*0.03});});
@@ -5585,17 +5595,44 @@ function scFeathers(k,side,t){   // Eulas Flügel: Fächer aus dunklen Federn, s
     ctx.strokeStyle='rgba(150,138,165,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(L*0.6,-wd*0.62);ctx.quadraticCurveTo(L*0.85,-wd*0.45,L,0);ctx.stroke();   // Lichtkante
     ctx.strokeStyle='rgba(20,16,24,.6)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(L*0.95,0);ctx.stroke();ctx.restore();}
   ctx.restore();}
+// H19: Bürostuhl im Vordergrund (Silhouette mit Lichtkante von der linken Tür); Fuß bei (0,0), lokale Einheiten ≈ px bei s=1
+function scStuhl(x,y,s,rot){const c=ctx;c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s);
+  c.fillStyle='#1c1816';for(const a of[-1,-0.45,0.2,0.7,1.1]){c.save();c.rotate(a*0.9);c.fillRect(-4,-6,6+Math.abs(a)*70,10);c.restore();}   // Sternfuß
+  for(const dx of[-78,-34,22,64,92]){c.beginPath();c.ellipse(dx,6,11,9,0,0,7);c.fill();}   // Rollen
+  c.fillRect(-7,-104,14,100);c.fillStyle='#2e2824';c.fillRect(-11,-70,22,30);   // Gasfeder
+  c.fillStyle='#262120';c.beginPath();c.ellipse(0,-112,92,22,0,0,7);c.fill();c.fillRect(-92,-112,184,14);c.beginPath();c.ellipse(0,-98,92,18,0,0,7);c.fill();   // Sitz
+  c.fillRect(54,-150,10,44);c.fillRect(30,-156,46,10);   // Armlehne
+  c.save();c.translate(-6,-124);c.rotate(-0.12);c.beginPath();c.moveTo(-70,0);c.quadraticCurveTo(-82,-120,-62,-196);c.quadraticCurveTo(0,-222,62,-196);c.quadraticCurveTo(82,-120,70,0);c.closePath();c.fill();   // Lehne
+  c.fillStyle='rgba(0,0,0,.35)';c.fill();c.strokeStyle='rgba(225,190,140,.6)';c.lineWidth=4;c.beginPath();c.moveTo(-70,-6);c.quadraticCurveTo(-82,-120,-62,-196);c.quadraticCurveTo(0,-222,62,-196);c.stroke();   // Lichtkante
+  c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=2;for(let i=1;i<4;i++){c.beginPath();c.moveTo(-60,-i*48);c.quadraticCurveTo(0,-i*48-8,60,-i*48);c.stroke();}c.restore();   // Nähte
+  c.strokeStyle='rgba(225,190,140,.45)';c.lineWidth=3;c.beginPath();c.moveTo(-92,-114);c.quadraticCurveTo(-40,-136,30,-133);c.stroke();c.restore();}
+// H19: Otto rennt in den Stuhl (bis 0,3 s), kippt nach vorn und schlägt auf (0,44 s, Bild kippt mit), liegt still mit glühenden Augen (bis SC_STOL)
+function scOttoStolper(t,hy,po){const run=clamp(t/0.3,0,1),f=scEase((t-0.3)/0.17),hit=t>0.44?1-clamp((t-0.44)/0.18,0,1):0;
+  const[sx,sy]=t>0.44?scShake(hit*26):[0,0],kipp=(RUHIG?0.35:1)*(t<0.3?0:t<0.44?0.075*scEase((t-0.3)/0.14):0.075*Math.cos((t-0.44)/0.18*Math.PI*0.5)-0.02*Math.sin(clamp((t-0.44)/0.18,0,1)*Math.PI));
+  ctx.save();ctx.translate(640+sx,360+sy);ctx.rotate(kipp);ctx.scale(1+Math.abs(kipp)*1.9,1+Math.abs(kipp)*1.9);ctx.translate(-640,-360);
+  const bob=t<0.3?Math.abs(Math.sin(run*Math.PI*2))*14:0;scareBgDraw(1+run*0.05+f*0.02,(1-run)*30,bob*0.6,po?0.84:0.5+f*0.18);
+  const s=0.95+run*0.4+f*0.25,cx=300+run*170+f*60,cy=360+hy*s+40-bob+f*f*200-(t>0.5?scEase((t-0.5)/0.12)*24:0);
+  const o={jaw:t<0.44?0.15:0.25,hollow:true,arms:t<0.3?0.35+run*0.25:0.6+f*0.4,act:1,scare:0.3+f*0.4,tilt:(t<0.3?Math.sin(run*Math.PI*2)*0.06:0)+f*0.55-(t>0.5?scEase((t-0.5)/0.12)*0.25:0)};
+  renderAnim(ctx,'otto',cx,cy,s,o);
+  ctx.fillStyle=`rgba(0,0,0,${t<0.3?0.42*(1-run):t>0.46?0.45:0})`;ctx.fillRect(0,0,W,H);   // nach dem Sturz wird es dunkel …
+  o.eyeK=t>0.5?1.25:1;renderEyes(ctx,'otto',cx,cy,s,o);   // … nur die Augen bleiben hell
+  const q=scEase((t-0.29)/0.3);scStuhl(585+q*360,770+q*q*230,1.15+q*0.35,q*1.7+(t<0.29?Math.sin(t*9)*0.01:0));   // Stuhl kippt nach rechts aus dem Bild
+  if(t>0.44&&t<0.52){for(let i=0;i<14;i++){const u=(t-0.44)/0.08,a=-Math.PI*hash(i+90),r=40+u*(80+hash(i+91)*180);ctx.fillStyle=`rgba(150,130,105,${0.45*(1-u)})`;ell(560+Math.cos(a)*r*1.6,700+Math.sin(a)*r*0.5,5+hash(i)*9,4+hash(i+1)*6);}}   // Staub beim Aufprall
+  ctx.restore();}
 function drawScare(){
   if(scareWho==='fidel'){drawFoxScare();return;}
   const pre=scPre();if(sceneT<pre){X=ctx;SHADE=false;scareBgPrep(scareWho);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);drawStare(sceneT,pre);return;}
   const t=sceneT-pre,who=scareWho,hy=headY(who),dur=SCARE_DUR[who]||1.4;X=ctx;SHADE=false;scareBgPrep(who);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-  const po=G&&G.powerOut,fade=clamp((t-(dur-0.3))/0.3,0,1);
-  if(who==='otto'){   // rennt durch die linke Tür auf dich zu, drei schwere Schritte, dann der Sprung
+  const po=G&&G.powerOut,fade=clamp((t-(dur+(scStol(who)?SC_STOL-0.42:0)-0.3))/0.3,0,1);
+  const st=who==='otto'&&scStol(who),tj=st?t-SC_STOL+0.42:t,dn=st?1-scEase((tj-0.42)/0.13):0;   // H19: tj = Zeit im gewohnten Ablauf, dn = liegt noch am Boden
+  if(st&&t<SC_STOL)scOttoStolper(t,hy,po);
+  else if(who==='otto'){   // rennt durch die linke Tür auf dich zu, drei schwere Schritte, dann der Sprung
+    const t=tj;
     const run=clamp(t/0.42,0,1),jump=scEase((t-0.42)/0.13),bob=t<0.42?Math.abs(Math.sin(run*Math.PI*3))*14:0;
     const[ox,oy]=t<0.42?[0,bob*0.6]:scShake((1-clamp((t-0.42)/1.1,0,1))*30);
     scareBgDraw(1+run*0.06+jump*0.06,ox+(1-run)*30,oy,po?0.82:0.48);
-    const s=t<0.42?0.95+run*0.75:1.7+jump*1.55,cx=(t<0.42?300+run*300:600+jump*40)+ox*1.6,cy=360+hy*s+oy*1.6+(t<0.42?40-bob:(1-jump)*40);
-    const o={jaw:t<0.42?0.15:0.5+0.5*Math.abs(Math.sin(t*18)),hollow:true,arms:t<0.42?0.35+run*0.3:1,act:1,scare:t<0.42?0.3:1,tilt:t<0.42?Math.sin(run*Math.PI*3)*0.06:Math.sin(t*30)*0.04*(1-clamp(t-0.42,0,1))};
+    const s=t<0.42?0.95+run*0.75:1.7+jump*1.55,cx=(t<0.42?300+run*300:600+jump*40)+ox*1.6-dn*70,cy=360+hy*s+oy*1.6+(t<0.42?40-bob:(1-jump)*40)+dn*176;
+    const o={jaw:t<0.42?0.15:0.5+0.5*Math.abs(Math.sin(t*18)),hollow:true,arms:t<0.42?0.35+run*0.3:1,act:1,scare:t<0.42?0.3:1,tilt:(t<0.42?Math.sin(run*Math.PI*3)*0.06:Math.sin(t*30)*0.04*(1-clamp(t-0.42,0,1)))+dn*0.3};
     renderAnim(ctx,who,cx,cy,s,o);if(t<0.42){ctx.fillStyle=`rgba(0,0,0,${0.45*(1-run)})`;ctx.fillRect(0,0,W,H);}renderEyes(ctx,who,cx,cy,s,o);
     if(t>0.42&&t<0.5)scFlash(0.8);}
   else if(who==='eula'){   // springt heran, breitet die Flügel übers ganze Bild – am Ende nur noch ihre Augen
@@ -5639,7 +5676,7 @@ function drawScare(){
       const b=t>=0.88?clamp((t-0.88)/0.8,0,1):0,a=hash(i+80)*7,r=60+hash(i+81)*300+b*500,y=360+Math.sin(a)*r*0.6+Math.sin(t*2+i)*12-(t*30%60);
       const al=(t<0.62?0.5*lk:t>=0.88?0.6*(1-b):0);if(al>0){ctx.fillStyle=`rgba(255,240,190,${al})`;ell(640+Math.cos(a)*r,y,2+hash(i)*2,2+hash(i)*2);}}ctx.restore();
     if(t>0.88&&t<0.95)scFlash(0.85);}
-  if(t>0.42||who!=='otto'){ctx.fillStyle=`rgba(150,0,0,${0.08+Math.random()*0.1})`;ctx.fillRect(0,0,W,H);}
+  if(tj>0.42||who!=='otto'){ctx.fillStyle=`rgba(150,0,0,${0.08+Math.random()*0.1})`;ctx.fillRect(0,0,W,H);}
   if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade*0.85})`;ctx.fillRect(0,0,W,H);}
   drawNoise(0.08+Math.random()*0.14);ctx.drawImage(vig,0,0);
 }

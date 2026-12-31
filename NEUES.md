@@ -2,6 +2,10 @@
 
 Für Spieler geschrieben, neueste Version oben. Der Abschnitt der aktuellen Version wird der Text beim Download.
 
+## 0.1.6
+
+- Vor jedem Spielstart schaut der Launcher nach der neuesten Version des Spiels und holt sie gleich. So habt ihr beim Zusammenspielen immer dieselbe, egal ob Launcher oder Webseite.
+
 ## 0.1.5
 
 - Bilder groß ansehen: Klick auf der Detailseite auf ein Bild und blättere mit Maus, Pfeiltasten oder Controller.

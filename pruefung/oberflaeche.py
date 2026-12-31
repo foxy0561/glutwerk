@@ -90,4 +90,8 @@ with sync_playwright() as pw:
     p.focus("[data-tu=bild]"); druck(0); druck(15); x = p.inner_text(".schaukopf span[aria-live]"); druck(5); ok("Controller: Bilder blättern", [x, p.inner_text(".schaukopf span[aria-live]")] == ["2 / 3", "3 / 3"], x)
     druck(1); ok("Controller: B schließt nur die Bilder", p.locator(".schau").count() == 0 and p.locator("#inhalt.v-spiel").count() == 1)
     druck(1); ok("Controller: B geht zurück", p.locator("#inhalt.v-start").count() == 1); ok("Controller: keine Seitenfehler", not [f for f in p.fehler if "serviceWorker" not in f], p.fehler[:3])
+    # Neue Spiel-Version kommt heraus, während der Launcher offen ist: beim Klick auf "Spielen" zuerst holen, dann starten
+    p = neu(); p.wait_for_selector(".held h1"); p.wait_for_timeout(1500); p.click(".kachel[data-id=rummelgrab]") if p.locator(".kachel[data-id=rummelgrab].an").count() == 0 else None
+    p.evaluate("""()=>{const o=__TAURI__.core.invoke;let alt=true;window.__folge=[];__TAURI__.core.invoke=async(b,d)=>{if(b=='installieren'&&d.id=='rummelgrab'){__folge.push('holen');alt=false;return null}if(b=='spielen')__folge.push('spielen');const r=await o(b,d);if(b=='stand')r.spiele.filter(x=>x.id=='rummelgrab').forEach(x=>{x.update=alt;x.laden=alt?9000:0});return r}}""")
+    p.click(".held [data-tu=haupt]"); p.wait_for_timeout(2500); ok("neueste Spiel-Version vor dem Start", p.evaluate("__folge") == ["holen", "spielen"], p.evaluate("__folge"))
 print("Fehlgeschlagen:", schlecht); sys.exit(1 if schlecht else 0)

@@ -34,3 +34,4 @@ Gedächtnis der täglichen Aufgabe. Zuerst lesen, am Ende kurz ergänzen. Nichts
 - 2026-12-30, 0.1.3: erste öffentliche Version, Melden-Knopf, Hinweis auf neue Launcher-Versionen, Esc schließt nur noch das oberste Fenster.
 - 2026-12-30, 0.1.4: Spielzeit auf der Detailseite; behoben: abgeschnittene Beschreibung im kleinen Fenster, springende Schreibmarke in der Suche, verschwindende Nachfrage beim Deinstallieren.
 - 2026-12-31, 0.1.5: große Bildansicht; behoben: Bibliothek vergisst die Stelle, Erfolge-Liste springt nach oben, Controller ändert keine Auswahlfelder und blättert hinter offenen Fenstern.
+- 2027-01-01, 0.1.6: neueste Spiel-Version vor dem Start (`neuesteFassung`), Prüfung zu zweit auf Windows (`pruefung/mehrspieler.py`). Die Versionszahl im Hauptmenü der Spiele kommt von der Webseite (`fassung.js`).

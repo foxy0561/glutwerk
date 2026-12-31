@@ -114,7 +114,7 @@ async function starten(id: string, raum?: string): Promise<void> {
   if (auftrag(id) || startet) return;
   try {
     const r = liste.regeln;
-    if (!istExe(id)) { startet = id; zeichne(); await konto.vorSpielstart(); }
+    if (!istExe(id)) { startet = id; zeichne(); await Promise.all([konto.vorSpielstart(), neuesteFassung(id)]); }
     await ruf("spielen", { id, titel: s.titel, raum: raum || null, glut: { proMinute: s.art === "karten" ? 0 : r.perMinute, amTag: r.minuteCap } });
     if (istExe(id) && prog[id]?.installiert?.installer) { melde(L("Die Einrichtung wurde gestartet.", "Setup has been started.")); return; }
     laeuft = { id, titel: s.titel, seit: Date.now() / 1000 };
@@ -122,6 +122,18 @@ async function starten(id: string, raum?: string): Promise<void> {
   } catch (e) { melde(String(e), true); } finally { startet = ""; zeichne(); }
 }
 let startet = "";
+/** Vor dem Start nachsehen, ob es eine neuere Version des Spiels gibt, und sie gleich holen: Webseite und Launcher sollen immer dieselbe haben.
+    Ohne Internet, bei angehaltenem Update (alte Version behalten) oder abgeschalteten Updates startet, was da ist. */
+async function neuesteFassung(id: string): Promise<void> {
+  if (!info.einstellungen.auto_update || stand[id]?.angehalten) return;
+  const kurz = <T,>(p: Promise<T>, ms: number): Promise<T | null> => Promise.race([p.catch(() => null), new Promise<null>(r => setTimeout(() => r(null), ms))]);
+  const u = await kurz(ruf<Uebersicht>("stand", { ids: [BASIS, id], sofort: true }), 5000);
+  if (!u || !u.online) return;
+  for (const n of u.spiele) if (n.installiert) stand[n.id] = n;
+  const neu = [BASIS, id].filter(i => stand[i]?.update && !stand[i]?.angehalten); if (!neu.length) return;
+  neu.forEach(i => einreihen(i, "update"));
+  const ende = Date.now() + 90000; while (neu.some(i => auftrag(i)) && Date.now() < ende) await new Promise(r => setTimeout(r, 150));
+}
 function haupt(id: string): void {
   if (auftrag(id)) { gehe("laden"); return; }
   if (laeuft?.id === id) { void ruf("spiel_beenden"); return; }

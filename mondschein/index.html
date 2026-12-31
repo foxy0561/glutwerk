@@ -3972,7 +3972,7 @@ function lKarte(){const l=save.laden,k=SPEISEN.filter(x=>l.karte.includes(x.id)&
 // Braucht mindestens zwei Gerichte auf der Karte; im laufenden Tag bleibt es fest (L.gericht).
 function lGericht(){if(L&&L.mode!=='bau'&&L.gericht!==undefined)return L.gericht;const k=lKarte();if(k.length<2)return null;
   const t=save.laden.tag||1,w=x=>hash(t*7.31+SPEISEN.indexOf(x)*53.7);return k.slice().sort((a,b)=>w(b)-w(a))[0].id;}
-function lWahl(kind){const k=lKarte(),ge=lGericht(),gw=x=>(kind&&x.wk?x.wk:x.w)*(x.id===ge?2:1);let sum=0;for(const x of k)sum+=gw(x);let r=Math.random()*sum;
+function lWahl(kind){const k0=lKarte(),k1=k0.filter(x=>!lAus(x.id)),k=k1.length?k1:k0,ge=lGericht(),gw=x=>(kind&&x.wk?x.wk:x.w)*(x.id===ge?2:1);let sum=0;for(const x of k)sum+=gw(x);let r=Math.random()*sum;
   for(const x of k){r-=gw(x);if(r<=0)return x.id;}return k[0].id;}
 const spE=id=>(SP[id]||SP.pizza).e;
 // Bühnen-Figuren (A5): stehen auf der ersten Bühne, bringen Spaß/Stil und spielen ab und zu eine Show
@@ -4128,7 +4128,7 @@ const LADMIN=[{t:'+1000 €',f:()=>{save.laden.geld+=1000;}},{t:'Ruf +1',f:()=>{
   {t:'🌙 Nacht',f:()=>{if(!lFigAktiv().length){lMsg('Keine Figur auf der Bühne.');return;}save.laden.nachtOffen={e:L.einnahmen||0};L.mode='nstart';L.nT=1;}},
   {t:'⏩ 6 Uhr',f:()=>{if(L.mode==='nacht')L.nt=NACHT_DAUER-0.5;}},
   {t:'🎲 Ereignis',f:()=>{if(L.mode!=='tag'||L.t>=TAG_DAUER-8){lMsg('Erst den Laden öffnen.');return;}const i=(LEREIG.findIndex(e=>L.ev&&e.id===L.ev.id)+1)%LEREIG.length;
-    L.dunkel=0;L.party=null;L.krit=null;L.klasse=null;L.ev={id:LEREIG[i].id,at:0,los:false};}},
+    L.dunkel=0;L.party=null;L.krit=null;L.klasse=null;L.liefer=null;L.ev={id:LEREIG[i].id,at:0,los:false};}},
   {t:'🏆 Ziel',f:()=>{const o=lWoche(),i=(LWOCHE.findIndex(c=>c.id===o.id)+1)%LWOCHE.length;save.laden.woche=lWocheNeu(o.w,LWOCHE[i]);lMsg('🏆 '+LWOCHE[i].n);}}];
 const lAdminRect=i=>({x:40+i*84,y:672,w:80,h:34});
 function drawLadenAdmin(){if(!LTEST)return;X=ctx;
@@ -4292,7 +4292,7 @@ function lStartTag(){const st=lStats();
   if(!st.theke){lMsg('Du brauchst zuerst eine Theke.');return;}
   if(!st.plaetze){lMsg('Stell mindestens einen Tisch auf.');return;}
   if(!lErreichbar().length){lMsg('Kein Tisch ist vom Eingang aus erreichbar.');SFX.dead();return;}
-  const ge=lGericht();Object.assign(L,{gericht:ge,gN:0,gTip:0,wocheHeute:false,wocheT:0,wocheB:null,undo:[],mode:'tag',t:0,guests:[],koch:[],fertig:[],carry:null,spawn:1.5,einnahmen:0,served:0,lost:0,muenzT:0,sel:-1,showT:SHOW_ABSTAND*0.6,show:0,shows:0,lohn:0,kel:null,ev:lEvWahl(),evBan:0,dunkel:0,dSelbst:false,party:null,krit:null,klasse:null,trink:0,trinkS:0,tFlug:[],moodS:0,renner:{},zettelNeu:false,glasT:0});
+  const ge=lGericht();Object.assign(L,{gericht:ge,gN:0,gTip:0,wocheHeute:false,wocheT:0,wocheB:null,undo:[],mode:'tag',t:0,guests:[],koch:[],fertig:[],carry:null,spawn:1.5,einnahmen:0,served:0,lost:0,muenzT:0,sel:-1,showT:SHOW_ABSTAND*0.6,show:0,shows:0,lohn:0,kel:null,ev:lEvWahl(),evBan:0,dunkel:0,dSelbst:false,party:null,krit:null,klasse:null,liefer:null,trink:0,trinkS:0,tFlug:[],moodS:0,renner:{},zettelNeu:false,glasT:0});
   if(lHat('kellner')){const h=lKelHeim();L.kel={x:h.x,y:h.y,path:[],pi:0,job:null,tray:[],t:0,pause:0,served:0};}
   SFX.chime&&tone(880,0.4,{gain:0.08});}
 // ---- Kellner (A7) ----
@@ -4329,7 +4329,7 @@ function lKelUpdate(k,dt){k.t+=dt;if(k.pause>0){k.pause-=dt;return;}
   if(!lFollow(k,dt*KELLNER_TEMPO/130))return;
   const g=k.job.g,typ=k.job.typ;k.job=null;if(g)g.kelZiel=false;
   if(typ==='theke'){while(k.tray.length<2&&L.fertig.length)k.tray.push(L.fertig.shift());if(k.tray.length){k.pause=0.3;tone(880,0.06,{gain:0.04});}}
-  else if(typ==='auf'&&g.state==='ruft'){g.state='wartet';const kz=(SP[g.essen]||SP.pizza).koch*lKochF();L.koch.push({g,t:kz,max:kz});k.pause=0.5;tone(700,0.06,{gain:0.04});}
+  else if(typ==='auf'&&g.state==='ruft'){g.state='wartet';lUmbestell(g);const kz=(SP[g.essen]||SP.pizza).koch*lKochF();L.koch.push({g,t:kz,max:kz});k.pause=0.5;tone(700,0.06,{gain:0.04});}
   else if(typ==='bring'&&k.tray.includes(g)&&g.state==='wartet'){k.tray.splice(k.tray.indexOf(g),1);g.state='isst';g.pat=4;k.pause=0.3;k.served++;tone(990,0.06,{gain:0.04});
     if(k.served===15)(window.glutwerkErfolg||function(){})('mt-laden-team');}}
 // Tisch gedreht (r ungerade): Stühle hinten und vorn statt links und rechts; bx = Sprechblase zur Seite, damit sich nichts verdeckt
@@ -4376,17 +4376,43 @@ function lSpawnGuest(opt){const taken=new Set(L.guests.map(g=>g.seat.key)),grid=
 // 🧐 Kritiker: ungeduldiger Gast mit Zylinder. Zufrieden bedient = ★★★★★ (Ruf +0,5), sonst ★★★, verärgert = ★ (Ruf −0,3).
 // 🎒 Schulklasse (A17): eine Lehrerin und 6 Kinder kommen nacheinander. Die Kinder zahlen nicht einzeln – die Lehrerin zahlt
 // alles gesammelt, wenn die ganze Klasse fertig ist (große Münzwolke). Ohne Verärgerte gibt es +25 % obendrauf. Braucht 6 Plätze.
-const LEREIG=[{id:'party',e:'🎂',n:'Geburtstag!'},{id:'strom',e:'⚡',n:'Stromausfall!'},{id:'kritik',e:'🧐',n:'Ein Kritiker!'},{id:'klasse',e:'🎒',n:'Schulklasse!'}];
+const LEREIG=[{id:'party',e:'🎂',n:'Geburtstag!'},{id:'strom',e:'⚡',n:'Stromausfall!'},{id:'kritik',e:'🧐',n:'Ein Kritiker!'},{id:'klasse',e:'🎒',n:'Schulklasse!'},{id:'liefer',e:'🚚',n:'Lieferung zu spät!'}];
 const KLASSE_N=6,KLASSE_BONUS=0.25;
+// 🚚 Lieferung zu spät (A18): ein Gericht ist LIEFER_DAUER s ausverkauft (in der Leiste durchgestrichen). Wer es bestellen
+// wollte, bestellt um (😕, etwas weniger Geduld). Dann steht ein Paket am Eingang: antippen = sofort wieder da + LIEFER_BONUS €
+// vom Lieferanten, sonst packt er es nach LIEFER_AUTO s selbst aus. Braucht mindestens zwei Gerichte auf der Karte.
+const LIEFER_DAUER=20,LIEFER_AUTO=8,LIEFER_BONUS=15;
+// ist dieses Gericht gerade ausverkauft?
+function lAus(id){const f=L&&L.mode==='tag'&&L.liefer;return!!(f&&!f.fertig&&f.id===id);}
+// Bestellung aufnehmen: Ausverkauftes wird umbestellt
+function lUmbestell(g){if(!lAus(g.essen))return;g.essen=lWahl(g.kind);g.um=1.8;g.umAlt=L.liefer.id;g.pat=Math.max(2,g.pat-2);L.liefer.um++;tone(330,0.12,{gain:0.04});tone(262,0.16,{gain:0.04,when:0.1});}
+function lLieferPos(){return{x:lPx(lTx())+LG.s*1.05,y:lPy(LG.r)-LG.s*0.45};}
+function lLieferAuspacken(selbst){const f=L.liefer;if(!f||f.fertig)return;f.fertig=true;f.selbst=selbst;
+  if(selbst){L.einnahmen+=LIEFER_BONUS;save.laden.geld+=LIEFER_BONUS;f.bonusT=1.6;(window.glutwerkErfolg||function(){})('mt-laden-liefer');}
+  SFX.click();[660,880,1175].forEach((q,i)=>tone(q,0.1,{type:'square',gain:0.045,when:i*0.08}));}
+// Paket am Eingang (Welt-Koordinaten): fällt herein, wippt, Ring zeigt, wie lange es noch wartet
+function lDrawLiefer(){const f=L.liefer;if(!f||!f.box)return;X=ctx;const p=lLieferPos(),bt=f.box.t;
+  if(f.fertig){if(f.bonusT>0){ctx.globalAlpha=Math.min(1,f.bonusT*1.5);txt('🚚 +'+LIEFER_BONUS+' €',p.x,p.y-46-(1.6-f.bonusT)*18,20,'#7f7','center');ctx.globalAlpha=1;}return;}
+  const fall=Math.min(1,bt/0.35),y=p.y-(1-fall)*(1-fall)*120,w=RUHIG?0:Math.sin(T*6)*0.06*Math.min(1,bt);
+  ctx.save();ctx.translate(p.x,y);ctx.rotate(w);
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,15,24,6,0,0,7);ctx.fill();
+  ctx.fillStyle='#b98547';ctx.fillRect(-20,-16,40,30);ctx.fillStyle='#d4a15e';ctx.beginPath();ctx.moveTo(-20,-16);ctx.lineTo(-12,-24);ctx.lineTo(28,-24);ctx.lineTo(20,-16);ctx.fill();
+  ctx.fillStyle='#8f6232';ctx.beginPath();ctx.moveTo(20,-16);ctx.lineTo(28,-24);ctx.lineTo(28,6);ctx.lineTo(20,14);ctx.fill();
+  ctx.fillStyle='#e8d8a8';ctx.fillRect(-4,-16,8,30);ctx.beginPath();ctx.moveTo(-4,-16);ctx.lineTo(4,-24);ctx.lineTo(12,-24);ctx.lineTo(4,-16);ctx.fill();
+  txt(spE(f.id),-12,0,14,'#000','center');ctx.restore();
+  const r=Math.max(0,1-bt/LIEFER_AUTO),pu=0.5+0.5*Math.sin(T*7);ctx.strokeStyle=`rgba(255,220,80,${0.5+0.5*pu})`;ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(p.x+4,p.y-4,34+4*pu,-Math.PI/2,-Math.PI/2+r*Math.PI*2);ctx.stroke();}
 const LEV=Object.fromEntries(LEREIG.map(e=>[e.id,e]));
 const LKRIT_RUF={5:0.5,3:0,1:-0.3};
 function lEvWahl(){const l=save.laden;if((l.tag||1)<3||Math.random()>0.5)return null;
-  const ids=LEREIG.map(e=>e.id).filter(id=>id!==l.evLetzt&&(id!=='klasse'||lSeats().length>=KLASSE_N)),id=ids[Math.floor(Math.random()*ids.length)];
+  const ids=LEREIG.map(e=>e.id).filter(id=>id!==l.evLetzt&&(id!=='klasse'||lSeats().length>=KLASSE_N)&&(id!=='liefer'||lKarte().length>=2)),id=ids[Math.floor(Math.random()*ids.length)];
   return{id,at:rnd(TAG_DAUER*0.2,TAG_DAUER*0.55),los:false};}
 function lEvStart(){const e=L.ev;e.los=true;L.evBan=2.6;
   if(e.id==='party'){L.party={q:4,n:0,ok:0,weg:0,t:0};[784,988,1175,1568].forEach((f,i)=>tone(f,0.16,{gain:0.06,when:i*0.12}));}
   if(e.id==='strom'){L.dunkel=10;L.dSelbst=false;SFX.powerdown();}
   if(e.id==='kritik'){L.krit={q:1,sterne:0};tone(392,0.25,{gain:0.06});tone(330,0.35,{gain:0.06,when:0.2});}
+  if(e.id==='liefer'){const k=lKarte(),ge=lGericht(),pool=k.length>2?k.filter(x=>x.id!==ge):k;L.liefer={id:pool[Math.floor(Math.random()*pool.length)].id,t:LIEFER_DAUER,box:null,fertig:false,um:0};
+    tone(196,0.3,{type:'square',gain:0.04});tone(147,0.4,{type:'square',gain:0.04,when:0.25});}
   if(e.id==='klasse'){L.klasse={q:KLASSE_N+1,n:0,ok:0,weg:0,t:0,kasse:0};for(let i=0;i<6;i++)tone(i%2?880:1175,0.09,{type:'square',gain:0.04,when:i*0.09});}}
 // Schulklasse: Lehrerin zahlt alles auf einmal (spaet = Ladenschluss, dann ohne Bonus)
 function lKlasseZahlen(spaet){const k=L.klasse;if(!k||k.bezahlt||!k.n)return;k.bezahlt=true;
@@ -4414,6 +4440,10 @@ function lEvUpdate(dt){const e=L.ev;if(!e)return;L.evBan=Math.max(0,(L.evBan||0)
   if(kl){if(kl.wolke)kl.wolke.t+=dt;
     if(kl.q>0){kl.t-=dt;if(kl.t<=0){if(L.t>=TAG_DAUER)kl.q=0;else{const erst=!kl.n,g=lSpawnGuest(erst?{klasse:true,lehrer:true,kind:false,col:'#5a6e8a'}:{klasse:true,kind:true});kl.t=g?(erst?1.1:0.6):1;if(g){kl.q--;kl.n++;}}}}
     if(!kl.bezahlt&&kl.q===0&&kl.n&&kl.ok+kl.weg>=kl.n)lKlasseZahlen(false);}
+  const lf=L.liefer;
+  if(lf){if(lf.bonusT>0)lf.bonusT-=dt;
+    if(!lf.fertig){if(!lf.box){lf.t-=dt;if(lf.t<=0){lf.box={t:0};tone(523,0.12,{gain:0.06});tone(392,0.18,{gain:0.06,when:0.14});SFX.door();}}
+      else{lf.box.t+=dt;if(lf.box.t>=LIEFER_AUTO)lLieferAuspacken(false);}}}
   const k=L.krit;
   if(k&&k.q>0){k.t=(k.t||0)-dt;if(k.t<=0){if(L.t>=TAG_DAUER)k.q=0;else if(lSpawnGuest({krit:true,kind:false}))k.q=0;else k.t=1;}}
   if(L.dunkel>0){L.dunkel-=dt;if(L.dunkel<=0){L.dunkel=0.001;lStromAn(false);}}}
@@ -4453,7 +4483,7 @@ function updateLaden(dt){
   for(const k of L.koch){if(!dunkel)k.t-=dt;if(k.t<=0&&!k.done){k.done=true;L.fertig.push(k.g);tone(1046,0.15,{gain:0.07});tone(1318,0.2,{gain:0.07,when:0.12});}}
   L.koch=L.koch.filter(k=>!k.done);
   const geduld=16+st.stil*0.4;
-  for(const g of L.guests){g.t+=dt;if(g.payT>0)g.payT-=dt;
+  for(const g of L.guests){g.t+=dt;if(g.payT>0)g.payT-=dt;if(g.um>0)g.um-=dt;
     const gd=g.krit?geduld*0.75:geduld;   // der Kritiker wartet nicht so gern
     if(g.state==='kommt'){if(lFollow(g,dt)){g.state='ruft';g.pat=gd;}}
     else if(g.state==='ruft'||g.state==='wartet'){g.pat-=dt;g.mood=clamp(g.pat/gd,0,1);if(g.pat<=0)lLeave(g,true);}
@@ -4521,6 +4551,7 @@ function ladenClick(x,y){
   // Tag-Modus: Gast anklicken / Theke anklicken (Welt-Koordinaten; Trefferkreis bleibt auf dem Bildschirm gleich groß)
   [x,y]=lW(x,y);
   if(L.dunkel>0){const sb=lSich();if(Math.hypot(sb.x-x,sb.y-y)<46/LG.k){lStromAn(true);return;}}
+  if(L.liefer&&L.liefer.box&&!L.liefer.fertig){const p=lLieferPos();if(Math.hypot(p.x+4-x,p.y-4-y)<(IS_TOUCH?54:44)/LG.k){lLieferAuspacken(true);return;}}
   // nächster Gast zählt, auch seine Sprechblase (das „!“) ist antippbar; Finger bekommen mehr Spielraum
   let g=null,gd=(pointerType==='mouse'&&!IS_TOUCH?26:42)/LG.k;
   for(const q of L.guests){if(q.state==='geht')continue;const bl=q.state==='ruft'||q.state==='wartet'||L.carry===q,sb=q.seat.bx||0,d=Math.min(Math.hypot(q.x-x,y-clamp(y,q.y-(bl&&!sb?64:26),q.y+4)),bl?Math.hypot(q.x+sb-x,q.y-56-y):1e9);if(d<gd){gd=d;g=q;}}
@@ -4528,7 +4559,7 @@ function ladenClick(x,y){
   // liegt die Sprechblase eines Gastes, der gerade nichts braucht, über der Theke, zählt die Theke
   if(g&&!dran&&th&&lItemAt(...lCell(x,y))===th)g=null;
   if(g){
-    if(g.state==='ruft'){g.state='wartet';const kz=(SP[g.essen]||SP.pizza).koch*lKochF();L.koch.push({g,t:kz,max:kz});SFX.click();return;}
+    if(g.state==='ruft'){g.state='wartet';lUmbestell(g);const kz=(SP[g.essen]||SP.pizza).koch*lKochF();L.koch.push({g,t:kz,max:kz});SFX.click();return;}
     if(L.carry===g){L.carry=null;g.state='isst';g.pat=4;SFX.click();return;}
     if(L.carry){lMsg('Das ist nicht die Bestellung von diesem Gast.');return;}}
   const it=lItemAt(...lCell(x,y)),rand=IS_TOUCH?20/LG.k:0;
@@ -4878,6 +4909,8 @@ function lDrawGuestInfo(g){X=ctx;
     const bx=g.x+(g.state==='geht'?0:g.seat.bx||0),by=g.y-56;ctx.fillStyle=L.carry===g?'#e3b341':'#f2ede0';rr(bx-18,by-16,36,30,8);poly([[bx-5,by+13],[bx+5,by+13],[bx-(g.seat.bx||0)*0.3,by+20]]);
     if(g.state==='ruft')txt('!',bx,by,20,'#c22','center');else{txt(spE(g.essen),bx,by,16,'#000','center');
       if(g.essen===L.gericht){X.fillStyle='#e3b341';ell(bx+17,by-15,8,8);txt('★',bx+17,by-14.5,12,'#1a1208','center');}}
+    if(g.um>0){const a=Math.min(1,g.um*2);ctx.globalAlpha=a;txt('😕',bx-26,by-12,16,'#fff','center');txt(spE(g.umAlt),bx-26,by-32,12,'#000','center');
+      ctx.strokeStyle='#e33';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx-34,by-40);ctx.lineTo(bx-18,by-24);ctx.stroke();ctx.globalAlpha=1;}
     ctx.fillStyle='#222';ctx.fillRect(bx-18,by+22,36,4);ctx.fillStyle=g.mood>0.5?'#5c5':g.mood>0.25?'#dc3':'#e33';ctx.fillRect(bx-18,by+22,36*g.mood,4);}
 }
 // Personal zeichnen: Kellner (schwarze Weste, Fliege, Tablett) und Koch (weiße Mütze) – b = Hüpfen beim Laufen
@@ -4909,7 +4942,8 @@ function lFigurenListe(z){const ps=lFigPos();if(!ps.length)return;const show=L.m
 // Kreidetafel an der sichtbaren Seite der Theke: Gericht des Tages
 function lDrawTafel(t){const ge=lGericht();if(!ge)return;const r=(t.r||0)%4,x=lPx(t.x)+[29,27,108,39][r],y=lPy(t.y)+[45,111,44,111][r];
   X=ctx;X.fillStyle='#8a5e36';rr(x-17,y-16,34,31,4);X.fillStyle='#1c2a24';rr(x-14,y-13,28,25,2);txt(spE(ge),x,y+1,19,'#fff','center');
-  X.fillStyle='#e3b341';ell(x+15,y-14,8,8);txt('★',x+15,y-13.5,12,'#1a1208','center');}
+  X.fillStyle='#e3b341';ell(x+15,y-14,8,8);txt('★',x+15,y-13.5,12,'#1a1208','center');
+  if(lAus(ge)){ctx.strokeStyle='#e33';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-12,y-11);ctx.lineTo(x+12,y+10);ctx.stroke();}}
 // Theke: Kochbalken und fertige Teller
 function lDrawTheke(st){const t=st.theke,tx=lPx(t.x),ty=lPy(t.y),[tw,th]=lDim(t),pro=tw>=th?8:4;
   L.koch.forEach((k,i)=>{const kx=tx+6+(i%pro)*14,ky=ty-12-Math.floor(i/pro)*9;ctx.fillStyle='#111';ctx.fillRect(kx-1,ky-1,14,8);ctx.fillStyle='#e85a30';ctx.fillRect(kx,ky,12*(1-k.t/(k.max||3.5)),6);});
@@ -4976,6 +5010,10 @@ function lDrawEvLeiste(){if(!L.ev||!L.ev.los)return;const e=L.ev,r={x:880,y:548,
   if(e.id==='party'&&L.party){const p=L.party;t='🎂 '+p.ok+' / '+(p.n+p.q)+(p.weg?'  😠 '+p.weg:'');c=p.weg?'#f99':'#ffe0a0';hi=!p.fertig;}
   else if(e.id==='strom'){if(L.dunkel>0){t=IS_TOUCH?'⚡ Sicherung antippen!':'⚡ Sicherung anklicken!';c=Math.sin(T*8)>0?'#ffd040':'#fff';hi=true;}else t='⚡ ✔';}
   else if(e.id==='klasse'&&L.klasse){const k=L.klasse;t=k.bezahlt?'🎒 ✔ +'+k.sum+' €':'🎒 '+k.ok+' / '+(k.n+k.q)+(k.weg?'  😠 '+k.weg:'')+'   💰 '+k.kasse+' €';c=k.weg?'#f99':'#ffe0a0';hi=!k.bezahlt;}
+  else if(e.id==='liefer'&&L.liefer){const f=L.liefer;if(f.fertig)t='🚚 '+spE(f.id)+' ✔'+(f.selbst?'  +'+LIEFER_BONUS+' €':'');
+    else if(f.box){t=(IS_TOUCH?'📦 antippen!':'📦 anklicken!');c=Math.sin(T*8)>0?'#ffd040':'#fff';hi=true;}
+    else{X.fillStyle='#3a2a14';rr(r.x,r.y,r.w,r.h,8);const mx0=r.x+r.w/2;txt('🚚',mx0-70,r.y+r.h/2,20,'#000','center');txt(spE(f.id),mx0-20,r.y+r.h/2,20,'#000','center');
+      ctx.strokeStyle='#e33';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(mx0-34,r.y+8);ctx.lineTo(mx0-6,r.y+r.h-8);ctx.stroke();txt('⏳ '+Math.ceil(f.t)+' s',mx0+50,r.y+r.h/2,IS_TOUCH?19:18,'#ffe0a0','center');return;}}
   else if(e.id==='kritik'&&L.krit){const s=L.krit.sterne;t=s?'🧐 '+'★'.repeat(s)+'☆'.repeat(5-s):'🧐 …';c=s>=5?'#ffe0a0':s===1?'#f99':'#bba';hi=!s;}
   if(!t)return;X.fillStyle=hi?'#3a2a14':'#1c1612';rr(r.x,r.y,r.w,r.h,8);txt(t,r.x+r.w/2,r.y+r.h/2,IS_TOUCH?19:18,c,'center');}
 // ---- Wochenziel (A12) ----
@@ -5024,6 +5062,7 @@ function lEvBericht(){const e=L.ev;if(!e||!e.los)return'';
   if(e.id==='party'&&L.party)return'🎂 '+L.party.ok+' / '+L.party.n+(L.party.weg?'':' 🎉');
   if(e.id==='strom')return L.dSelbst?'⚡ ✔':'⚡';
   if(e.id==='klasse'&&L.klasse)return'🎒 '+L.klasse.ok+' / '+L.klasse.n+' +'+(L.klasse.sum||0)+' €'+(L.klasse.bonus?' 🎉':'');
+  if(e.id==='liefer'&&L.liefer)return'🚚 '+spE(L.liefer.id)+(L.liefer.fertig?' ✔':'')+(L.liefer.selbst?' +'+LIEFER_BONUS+' €':'');
   if(e.id==='kritik'&&L.krit&&L.krit.sterne)return'🧐 '+'★'.repeat(L.krit.sterne)+'☆'.repeat(5-L.krit.sterne);return'';}
 // ---- Spielautomat selbst spielen (A13) ----
 // Am geöffneten Tag: Automat antippen = Mini-Spiel „Mondfang“ (der Tag pausiert). Ein Mond schwingt hin und her,
@@ -5100,7 +5139,7 @@ function drawLaden(){
   if(L.mode==='bau'&&!FOTO&&L.held){const it=L.held,[w,h]=lDim(it);ctx.save();ctx.setLineDash([8,6]);ctx.strokeStyle='#e3b341';ctx.lineWidth=2;ctx.strokeRect(lPx(it.x)+3,lPy(it.y)+3,w*LG.s-6,h*LG.s-6);ctx.restore();}
   if(lNachtModus())drawNacht();
   for(const g of [...L.guests].sort((a,b)=>a.y-b.y))lDrawGuestInfo(g);
-  if(L.mode==='tag'){lDrawTrinkFlug();lDrawKlasseWolke();lDrawDunkel();}
+  if(L.mode==='tag'){lDrawTrinkFlug();lDrawKlasseWolke();lDrawLiefer();lDrawDunkel();}
   lDrawAutoMarken();
   ctx.restore();if(FOTO)return;
   if(L.mode==='tag'&&L.evBan>0&&L.ev){const e=LEV[L.ev.id],a=Math.min(1,L.evBan*2,(2.6-L.evBan)*5),sc=0.8+0.2*Math.min(1,(2.6-L.evBan)*4);
@@ -5157,7 +5196,10 @@ function drawLaden(){
       // Wirkung kurz rechts, unten Name und Preis; ohne Theke blinkt die Theke
       const wk=k.plaetze?[k.plaetze+' 🪑']:k.id==='theke'?['🍕']:[k.spass?'Spaß +'+k.spass:'',k.stil?'Stil +'+k.stil:'',k.id==='automat'?'+ 🪙':''].filter(Boolean);
       wk.forEach((t,j)=>txt(t,r.x+r.w-9,r.y+36+(j-(wk.length-1)/2)*20,IS_TOUCH?16:14,'#bba','right'));
-      txt(k.n,r.x+9,r.y+76,k.n.length>10?13:IS_TOUCH?17:15,can?'#fff':'#777');txt(k.p+' €',r.x+r.w-9,r.y+76,15,can?'#e3b341':'#a55','right');
+      // Name so groß wie möglich, ohne in den Preis zu laufen (misst den übersetzten Text)
+      {X.font='bold 15px "Courier New",monospace';const pw=X.measureText(k.p+' €').width,f0=IS_TOUCH?17:15;X.font=`bold ${f0}px "Courier New",monospace`;
+       const nw=X.measureText(k.n).width,fs=Math.max(11,Math.min(f0,Math.floor(f0*(r.w-24-pw)/Math.max(1,nw))));
+       txt(k.n,r.x+9,r.y+76,fs,can?'#fff':'#777');}txt(k.p+' €',r.x+r.w-9,r.y+76,15,can?'#e3b341':'#a55','right');
       if(k.id==='theke'&&!st.theke&&Math.sin(T*5)>0){ctx.strokeStyle='#e3b341';ctx.lineWidth=3;ctx.strokeRect(r.x+2,r.y+2,r.w-4,r.h-4);}});
     [['move','✥ Versetzen','#9cf'],['dreh','⟳ Drehen','#9cf'],['weg','✖ Abreißen','#e99']].forEach(([t,n,c],j)=>{const r=lToolRect(j),on=L.sel===t||(t==='dreh'&&(L.sel>=0||L.held)&&inR(mx,my,r));
       X.fillStyle=on?(t==='weg'?'#5a1a1a':'#1a3a5a'):(inR(mx,my,r)?'#24242e':'#16161c');rr(r.x,r.y,r.w,r.h,6);txt(n,r.x+r.w/2,r.y+r.h/2,15,c,'center');});
@@ -5169,7 +5211,7 @@ function drawLaden(){
   else if(L.mode==='tag'){txt('GEÖFFNET',880,118,20,'#7c7');
     ctx.fillStyle='#222';ctx.fillRect(880,140,360,10);ctx.fillStyle='#e3b341';ctx.fillRect(880,140,360*Math.min(1,L.t/TAG_DAUER),10);
     txt(L.t<TAG_DAUER?'Bis Ladenschluss: '+Math.ceil(TAG_DAUER-L.t)+' s':'Letzte Gäste …',880,170,15,'#aaa');
-    txt('Einnahmen: '+L.einnahmen+' €',880,215,18,'#e3b341');txt('Bedient: '+L.served,880,245,18,'#cfc');txt('Verärgert: '+L.lost,880,275,18,'#f99');lKarte().forEach((k,i)=>txt(k.e,892+i*34,305,22,'#000','center'));if(L.gericht){X.fillStyle='#3a2a14';rr(1130,288,110,34,8);txt('★ '+spE(L.gericht)+' ×2',1185,306,18,'#ffd040','center');}
+    txt('Einnahmen: '+L.einnahmen+' €',880,215,18,'#e3b341');txt('Bedient: '+L.served,880,245,18,'#cfc');txt('Verärgert: '+L.lost,880,275,18,'#f99');lKarte().forEach((k,i)=>{txt(k.e,892+i*34,305,22,'#000','center');if(lAus(k.id)){ctx.strokeStyle='#e33';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(878+i*34,293);ctx.lineTo(906+i*34,317);ctx.stroke();}});if(L.gericht){X.fillStyle='#3a2a14';rr(1130,288,110,34,8);txt('★ '+spE(L.gericht)+' ×2',1185,306,18,'#ffd040','center');}
     const tips=IS_TOUCH?['1. Gast mit ! antippen = Bestellung','2. Fertiges an der Theke abholen','3. Zum Gast bringen, antippen']:['1. Gast mit ! anklicken = Bestellung','2. Fertiges an der Theke abholen','3. Zum Gast bringen und anklicken'];tips.forEach((t,i)=>txt(t,880,340+i*30,IS_TOUCH?17:15,'#bba'));
     if(L.carry){const k=SP[L.carry.essen]||SP.pizza;txt('Du trägst: '+k.e+' '+k.n,880,450,IS_TOUCH?23:18,'#e3b341');}
     if(lFigAktiv().length&&L.t<TAG_DAUER){const sh=L.show>0;X.fillStyle=sh?'#4a2a10':'#1c1612';rr(880,490,360,40,8);

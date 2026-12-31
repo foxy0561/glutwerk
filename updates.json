@@ -130,9 +130,14 @@
    ]
   },
   "funkenflug/": {
-   "last": "2026-12-30T18:10:01+01:00",
-   "n14": 6,
+   "last": "2026-12-31T17:23:08+01:00",
+   "n14": 7,
    "items": [
+    {
+     "d": "2026-12-31",
+     "t": "Jede Welt hat jetzt eine eigene Melodie und Bosse eine schnelle Kampfmusik, dazu Schritte, bessere Treffer- und Sammelklänge, Lautstärke im Pausemenü und ein aufgeräumtes Pausemenü am Handy",
+     "en": "Funkenflug: Every world now has its own melody and bosses get fast battle music, plus footsteps, better hit and pickup sounds, volume in the pause menu and a tidier pause menu on phones"
+    },
     {
      "d": "2026-12-30",
      "t": "Freie Sicht! Die Kamera schaut nicht mehr in Berge und Inseln hinein, und Bäume, Felsen und Säulen vor deinem Drachen werden durchsichtig",
@@ -320,7 +325,7 @@
   },
   "mondschein/": {
    "last": "2026-12-31T13:58:46+01:00",
-   "n14": 57,
+   "n14": 56,
    "items": [
     {
      "d": "2026-12-31",
@@ -524,5 +529,5 @@
    ]
   }
  },
- "stand": "2026-12-31T12:58+00:00"
+ "stand": "2026-12-31T16:23+00:00"
 }

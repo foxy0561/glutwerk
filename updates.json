@@ -64,9 +64,14 @@
    ]
   },
   "rummelgrab/": {
-   "last": "2026-12-31T20:21:23+01:00",
-   "n14": 16,
+   "last": "2027-01-01T00:36:55+01:00",
+   "n14": 17,
    "items": [
+    {
+     "d": "2027-01-01",
+     "t": "Zusammen spielen hängt nicht mehr, wenn ein Fenster verdeckt oder im Hintergrund ist, und der Raum warnt bei verschiedenen Versionen",
+     "en": "Rummelgrab: Playing together no longer freezes when a window is covered or in the background, and the room warns about different versions"
+    },
     {
      "d": "2026-12-31",
      "t": "Stelz hat jetzt ein Kameraauge mit Blende, die sich zusammenzieht, wenn er dich fixiert, Schmuckfedern an der Brust und einen Schal aus echtem Stoff. In der Figuren-Ansicht kannst du die Haltung wechseln",
@@ -121,11 +126,6 @@
      "d": "2026-12-30",
      "t": "Setz dich im Büro an den Schreibtisch, sieh durch acht Kameras und schließ die Tore vom Stuhl aus. Und wer am Boden liegt, wird jetzt von etwas geholt: Es schleppt dich in den Keller und näht dich in ein Kostüm ein, wenn dich keiner mit Licht rettet (Blut abschaltbar)",
      "en": "Sit down at the office desk, watch eight cameras and close the doors from your chair. And if you are down, something now comes for you: it drags you to the cellar and sews you into a costume unless someone saves you with light (blood can be turned off)"
-    },
-    {
-     "d": "2026-12-30",
-     "t": "Mehr Auswahl im Charakter-Editor – Bauhelm, Tierohren, lange Haare, Locken, Irokese, Rucksack und drei eigene Speicherplätze; Verletzte halten sich jetzt den Bauch",
-     "en": "More choices in the character editor – hard hat, animal ears, long hair, curls, mohawk, backpack and three save slots of your own; injured players now hold their belly"
     }
    ]
   },
@@ -422,9 +422,14 @@
    ]
   },
   "glutwerk/": {
-   "last": "2026-12-30T12:07:05+01:00",
-   "n14": 27,
+   "last": "2027-01-01T00:36:55+01:00",
+   "n14": 28,
    "items": [
+    {
+     "d": "2027-01-01",
+     "t": "Jedes Spiel zeigt im Hauptmenü klein seine Version und holt sich auf der Webseite von selbst die neueste",
+     "en": "Every game now shows its version in the main menu and fetches the newest one on the website by itself"
+    },
     {
      "d": "2026-12-30",
      "t": "Den Launcher für Windows gibt es jetzt zum Herunterladen, und mit Name und Passwort spielst du auf jedem Gerät weiter",
@@ -476,10 +481,6 @@
     {
      "d": "2026-12-18",
      "t": "Neuigkeiten auf der Startseite auch auf Englisch"
-    },
-    {
-     "d": "2026-12-18",
-     "t": "Shop-Vorschau für animierte Profilbilder, Update-Texte auf Englisch"
     }
    ]
   },
@@ -539,5 +540,5 @@
    ]
   }
  },
- "stand": "2026-12-31T19:21+00:00"
+ "stand": "2026-12-31T23:37+00:00"
 }

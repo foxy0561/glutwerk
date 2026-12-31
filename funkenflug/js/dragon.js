@@ -71,14 +71,84 @@ const STATIONS = [[0.88, 1.5, 0.15, 0.15], [0.77, 1.33, 0.165, 0.18], [0.66, 1.1
   [0.05, 0.85, 0.375, 0.365], [-0.2, 0.86, 0.33, 0.315], [-0.42, 0.86, 0.315, 0.3], [-0.64, 0.83, 0.225, 0.235], [-0.88, TAIL_Y, 0.17, 0.18]];
 const RADIAL = 18;
 
-// Knochen: 0 Rumpf, 1 Hals unten, 2 Hals oben, 3.. Schwanzglieder. Die Geometrie teilen sich alle Drachen.
-function bodyGeometry(segs, crest) {
+// ---------- Kopf: Schädel mit Schnauze und Unterkiefer, gehört zur selben Haut ----------
+// Was die Grafikkarte wie färbt (aBody.w)
+const SKIN = 0, ACCENT = 1, FACE = 2, MOUTH = 3, TONGUE = 4, TOOTH = 5, DARK = 6, WHITE = 7, IRIS = 8, GLOW = 9, SHINE = 10;
+const JAW = [0, -0.13, 0], EYE = [0.205, 0.105, 0.185], EYE_YAW = 0.72, EYE_R = 0.095;
+// Querschnitte von hinten nach vorn: [z, oben, unten, halbe Breite, breiteste Höhe, Rundung oben, Rundung unten] (1 = rund, kleiner = kantiger)
+const SKULL = [[-0.35, 0.001, -0.001, 0.001, 0, 1, 1], [-0.31, 0.15, -0.13, 0.16, 0, 1, 1], [-0.2, 0.255, -0.21, 0.265, 0, 1, 1], [-0.05, 0.3, -0.245, 0.31, 0, 1, 1],
+  [0.08, 0.29, -0.205, 0.305, 0, 1, 0.85], [0.19, 0.23, -0.125, 0.255, 0, 1, 0.55], [0.29, 0.15, -0.1, 0.2, 0, 0.9, 0.45], [0.39, 0.108, -0.096, 0.172, 0, 0.8, 0.45],
+  [0.48, 0.095, -0.1, 0.155, -0.005, 0.8, 0.5], [0.535, 0.05, -0.085, 0.115, -0.01, 0.9, 0.7], [0.557, -0.024, -0.026, 0.001, -0.025, 1, 1]];
+const LOWER = [[-0.06, -0.13, -0.16, 0.02, -0.145, 1, 1], [-0.02, -0.11, -0.2, 0.17, -0.15, 0.5, 0.9], [0.1, -0.106, -0.235, 0.2, -0.15, 0.4, 0.9], [0.22, -0.108, -0.215, 0.185, -0.145, 0.4, 0.9],
+  [0.34, -0.106, -0.195, 0.158, -0.14, 0.4, 0.9], [0.44, -0.108, -0.18, 0.135, -0.14, 0.4, 0.9], [0.495, -0.114, -0.16, 0.085, -0.135, 0.6, 1], [0.512, -0.135, -0.137, 0.001, -0.136, 1, 1]];
+const LICK = [[0.06, -0.11, -0.12, 0.01, -0.115, 1, 1], [0.1, -0.09, -0.12, 0.07, -0.11, 0.8, 1], [0.24, -0.082, -0.12, 0.08, -0.105, 0.8, 1], [0.38, -0.088, -0.12, 0.062, -0.108, 0.8, 1], [0.425, -0.105, -0.115, 0.01, -0.11, 1, 1]];
+// Wölbungen: Brauen, Nüstern, Wangen [x, y, z, Höhe, Größe]
+const BUMPS = [[0.185, 0.2, 0.13, 0.042, 0.085], [0.085, 0.09, 0.46, 0.03, 0.042], [0.29, -0.1, 0.02, 0.025, 0.08]];
+const catmull = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3);
+
+// put(x, y, z, a, s, r, Farbe, Gewichte) kommt vom Körper; Knochen ab `b0`: Kopf, Kiefer, Lid links, Lid rechts
+function addHead(eyes, b0, pos, idx, seams, put) {
+  const bone = (i) => [b0 + i, b0 + i, 1, 0], P = (x, y, z, a, s, r, c, w) => put(HEAD[0] + x, HEAD[1] + y, HEAD[2] + z, a, s, r, c, w);
+  const surf = (st, k, a, bumps) => { // Punkt auf der Oberfläche: k = Stelle auf der Länge, a = -1..1 rundherum, 0 = unten
+    const i = Math.min(st.length - 2, Math.floor(k)), g = (q, f) => st[Math.max(0, Math.min(st.length - 1, q))][f];
+    const [z, top, bot, hw, mid, et, eb] = [0, 1, 2, 3, 4, 5, 6].map((f) => catmull(g(i - 1, f), g(i, f), g(i + 1, f), g(i + 2, f), k - i));
+    const sn = Math.sin(a * Math.PI), cs = -Math.cos(a * Math.PI), e = cs > 0 ? et : eb;
+    let x = Math.sign(sn) * Math.abs(sn) ** e * hw, y = mid + (cs > 0 ? (top - mid) * cs ** e : (bot - mid) * (-cs) ** e);
+    if (bumps) for (const b of BUMPS) {
+      const h = b[3] * Math.exp(-((Math.abs(x) - b[0]) ** 2 + (y - b[1]) ** 2 + (z - b[2]) ** 2) / (2 * b[4] ** 2)), l = Math.hypot(x, y) || 1;
+      x += (x / l) * h; y += (y / l) * h;
+    }
+    return [x, y, z, hw];
+  };
+  const loft = (st, N, R, code, w, bumps) => {
+    const base = pos.length / 3, row = R + 1;
+    for (let i = 0; i <= N; i++) {
+      for (let j = 0; j <= R; j++) { const a = (j / R) * 2 - 1, [x, y, z, r] = surf(st, (i / N) * (st.length - 1), a, bumps); P(x, y, z, Math.max(bumps && (z > 0.12 || z < -0.2) ? 0.36 : 0, Math.abs(a)), z, r, code, w); }
+      seams.push([base + i * row, base + i * row + R]);
+    }
+    for (let i = 0; i < N; i++) for (let j = 0; j < R; j++) { const a = base + i * row + j, b = a + row; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  };
+  // Innenseite des Mauls: liegt hauchdünn auf Gaumen (dir -1) und Kiefer (dir 1)
+  const lining = (st, k0, k1, a0, a1, dir, w) => {
+    const base = pos.length / 3, N = 9, R = 6;
+    for (let i = 0; i <= N; i++) for (let j = 0; j <= R; j++) { const [x, y, z] = surf(st, k0 + (k1 - k0) * (i / N), a0 + (a1 - a0) * (j / R)); P(x, y + 0.004 * dir, z + (dir < 0 ? 0.003 : 0), 0.5, 0, 0.1, MOUTH, w); }
+    for (let i = 0; i < N; i++) for (let j = 0; j < R; j++) { const a = base + i * (R + 1) + j, b = a + R + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  };
+  const v = new THREE.Vector3(), mx = new THREE.Matrix4(), my = new THREE.Matrix4();
+  const add = (geo, m, code, w) => {
+    const base = pos.length / 3, q = geo.attributes.position;
+    for (let i = 0; i < q.count; i++) { v.fromBufferAttribute(q, i).applyMatrix4(m); P(v.x, v.y, v.z, 0.4, 0.5, 0.1, code, w); }
+    for (const i of geo.index.array) idx.push(base + i);
+  };
+  loft(SKULL, 24, 22, FACE, bone(0), true);
+  loft(LOWER, 11, 14, FACE, bone(1));
+  loft(LICK, 6, 8, TONGUE, bone(1));
+  lining(SKULL, 3.6, 8.5, -0.36, 0.36, -1, bone(0));
+  lining(LOWER, 1, 6, 0.68, 1.32, 1, bone(1));
+  // Zähne: oben hängen sie über die Lippe, unten stehen sie innen
+  const tooth = new THREE.ConeGeometry(1, 1, 5).translate(0, 0.5, 0); // Wurzel bei 0, Spitze oben
+  for (const sx of [1, -1]) {
+    for (const [x, z, h] of [[0.105, 0.485, 0.062], [0.15, 0.4, 0.04], [0.166, 0.33, 0.034]]) add(tooth, mx.makeRotationX(Math.PI).scale(v.set(h * 0.32, h, h * 0.32)).setPosition(x * sx, -0.082, z), TOOTH, bone(0));
+    for (const [x, z, h] of [[0.075, 0.455, 0.045], [0.118, 0.37, 0.036]]) add(tooth, mx.makeScale(h * 0.32, h, h * 0.32).setPosition(x * sx, -0.112, z), TOOTH, bone(1));
+    add(new THREE.SphereGeometry(1, 6, 5), mx.makeRotationY(0.55 * sx).scale(v.set(0.026, 0.017, 0.014)).setPosition(0.096 * sx, 0.083, 0.507), DARK, bone(0));
+    // Auge: Kugel mit aufgelegter Iris, Pupille und Glanzpunkt, dazu ein Lid zum Blinzeln
+    const at = mx.makeRotationY(EYE_YAW * sx).setPosition(EYE[0] * sx, EYE[1], EYE[2]).clone();
+    const cap = (r, th, code, kx = 1, dx = 0, dy = 0) => add(new THREE.SphereGeometry(r, 12, 3, 0, Math.PI * 2, 0, th).rotateX(Math.PI / 2), my.copy(at).multiply(mx.makeRotationY(dx)).multiply(mx.makeRotationX(-dy)).scale(v.set(kx, 1, 1)), code, bone(0));
+    add(new THREE.SphereGeometry(EYE_R, 12, 8), at, eyes === 'glow' ? GLOW : eyes === 'slit' ? IRIS : WHITE, bone(0));
+    if (eyes === 'slit') cap(EYE_R + 0.002, 0.72, DARK, 0.3);
+    else if (eyes !== 'glow') { cap(EYE_R + 0.0015, 0.66, IRIS); cap(EYE_R + 0.003, 0.36, DARK); }
+    if (eyes !== 'glow') cap(EYE_R + 0.0045, 0.13, SHINE, 1, 0.22, 0.3);
+    add(new THREE.SphereGeometry(EYE_R + 0.011, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2), at, FACE, bone(sx > 0 ? 2 : 3));
+  }
+}
+
+// Knochen: 0 Rumpf, 1 Hals unten, 2 Hals oben, 3.. Schwanzglieder, danach Kopf, Kiefer, Lider. Die Geometrie teilen sich alle Drachen.
+function bodyGeometry(segs, crest, eyes) {
   const end = TAIL_Z - segs * SEG, st = STATIONS.slice(), rest = 6;
   for (let i = 1; i <= rest; i++) { const k = i / rest, r = 0.165 * (1 - k) ** 0.9 + 0.045; st.push([-0.88 + (end + 0.88) * k, TAIL_Y, r, r * 1.05]); }
   const path = new THREE.CatmullRomCurve3(st.map((q) => new THREE.Vector3(0, q[1], q[0])), false, 'centripetal');
-  const cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3);
-  const at = (k, f) => { const i = Math.min(st.length - 2, Math.floor(k)), g = (q) => st[Math.max(0, Math.min(st.length - 1, q))][f]; return cr(g(i - 1), g(i), g(i + 1), g(i + 2), k - i); };
-  const pos = [], info = [], si = [], sw = [], idx = [];
+  const at = (k, f) => { const i = Math.min(st.length - 2, Math.floor(k)), g = (q) => st[Math.max(0, Math.min(st.length - 1, q))][f]; return catmull(g(i - 1), g(i), g(i + 1), g(i + 2), k - i); };
+  const pos = [], info = [], si = [], sw = [], idx = [], seams = [];
   const rings = [], N = segs > 5 ? 52 : 44;
   let len = 0, prev = null;
   for (let i = 0; i <= N; i++) {
@@ -101,14 +171,16 @@ function bodyGeometry(segs, crest) {
     const w = weights(r);
     for (let j = 0; j <= RADIAL; j++) { // Naht oben auf dem Rücken, 0 = Bauchmitte
       const a = (j / RADIAL) * 2 - 1, x = Math.sin(a * Math.PI) * r.rx, h = -Math.cos(a * Math.PI) * r.ry;
-      put(x, r.p.y + h * r.d.z * -1, r.p.z + h * r.d.y, a, r.s, r.rx, 0, w);
+      put(x, r.p.y + h * r.d.z * -1, r.p.z + h * r.d.y, a, r.s, r.rx, SKIN, w);
     }
   }
   const row = RADIAL + 1;
   for (let i = 0; i < N; i++) for (let j = 0; j < RADIAL; j++) { const a = i * row + j, b = a + row; idx.push(a, b, a + 1, b, b + 1, a + 1); }
   const last = rings[N], tipI = pos.length / 3;
-  put(0, last.p.y, last.p.z - 0.04, 1, last.s, last.rx, 0, weights(last));
+  put(0, last.p.y, last.p.z - 0.04, 1, last.s, last.rx, SKIN, weights(last));
   for (let j = 0; j < RADIAL; j++) idx.push(N * row + j, tipI, N * row + j + 1);
+  for (let i = 0; i <= N; i++) seams.push([i * row, i * row + RADIAL]);
+  addHead(eyes, 3 + segs, pos, idx, seams, put);
   if (crest) { // Zacken vom Nacken bis zum Schwanz, nach hinten geneigt
     let gap = 0, old = null;
     for (const r of rings) {
@@ -120,7 +192,7 @@ function bodyGeometry(segs, crest) {
       const up = [-r.d.z, r.d.y], bk = [r.d.y, r.d.z], base = r.ry - 0.035;
       const V = (x, b, o) => [x, r.p.y + up[0] * o + bk[0] * b, r.p.z + up[1] * o + bk[1] * b];
       const A = V(0, -l, base), B = V(wd, 0, base - 0.01), C = V(0, l, base), D = V(-wd, 0, base - 0.01), T = V(0, l * 0.75, base + h);
-      for (const f of [[A, T, B], [B, T, C], [C, T, D], [D, T, A]]) for (const v of f) { idx.push(pos.length / 3); put(...v, 1, r.s, r.rx, 1, w); }
+      for (const f of [[A, T, B], [B, T, C], [C, T, D], [D, T, A]]) for (const v of f) { idx.push(pos.length / 3); put(...v, 1, r.s, r.rx, ACCENT, w); }
       gap = l * 2.05;
     }
   }
@@ -131,23 +203,22 @@ function bodyGeometry(segs, crest) {
   g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
   g.setIndex(idx); g.computeVertexNormals();
   const nr = g.attributes.normal, v = new THREE.Vector3(), v2 = new THREE.Vector3();
-  for (let i = 0; i <= N; i++) { // Naht glätten
-    const a = i * row, b = a + RADIAL;
+  for (const [a, b] of seams) { // Naht glätten
     v.fromBufferAttribute(nr, a).add(v2.fromBufferAttribute(nr, b)).normalize(); nr.setXYZ(a, v.x, v.y, v.z); nr.setXYZ(b, v.x, v.y, v.z);
   }
   return g;
 }
 
-// Bauchplatten, Streifen und Flecken rechnet die Grafikkarte direkt auf die Haut: nichts steht ab, keine Extra-Teile.
+// Bauchplatten, Streifen, Flecken, Maul und Augen rechnet die Grafikkarte direkt auf die Haut: nichts steht ab, keine Extra-Teile.
 const PATTERN_ID = { none: 0, stripes: 1, spots: 2, belly: 3, crest: 0 };
-function skinMaterial(body, acc, light, pattern) {
-  const m = body.clone(), u = { uAcc: { value: acc.color }, uLight: { value: light.color }, uPat: { value: PATTERN_ID[pattern] } };
+function skinMaterial(body, acc, light, pattern, eye) {
+  const m = body.clone(), u = { uAcc: { value: acc.color }, uLight: { value: light.color }, uPat: { value: PATTERN_ID[pattern] }, uEye: { value: new THREE.Color(eye) } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aBody; varying vec4 vBody;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBody = aBody;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec4 vBody; uniform vec3 uAcc, uLight; uniform int uPat;
+varying vec4 vBody; uniform vec3 uAcc, uLight, uEye; uniform int uPat;
 float ffHash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 float ffSpot(float row, float side, float s, float a, float r, float lo, float hi, float size, float px) {
   float h = ffHash(row * 3.1 + side * 7.7), rad = size * (0.75 + 0.5 * ffHash(row + side * 5.3)) * min(1.0, 0.35 + r * 2.2);
@@ -156,7 +227,25 @@ float ffSpot(float row, float side, float s, float a, float r, float lo, float h
 }`).replace('#include <color_fragment>', `#include <color_fragment>
 {
   float a = abs(vBody.x), s = vBody.y, e = fwidth(a) + 0.001, px = fwidth(s);
-  if (vBody.w > 0.5) diffuseColor.rgb = uAcc;
+  int part = int(vBody.w + 0.5);
+  if (part == 1) diffuseColor.rgb = uAcc;
+  else if (part == 2) { // Gesicht: Muster vom Nacken bis zur Stirn, Kinn und Lippe hell
+    float back = (1.0 - smoothstep(-0.02, 0.16, s)) * step(-0.3, s);
+    if (uPat == 1) {
+      float q = abs(fract((s + 0.285) / 0.17) - 0.5) * 0.17, hw = 0.042 * clamp((a - 0.5) / 0.35, 0.0, 1.0) * back;
+      diffuseColor.rgb = mix(diffuseColor.rgb, uAcc, (1.0 - smoothstep(hw - px, hw + px, q)) * step(0.5, a) * step(0.015, hw));
+    } else if (uPat == 2) {
+      float r1 = floor(s / 0.15);
+      diffuseColor.rgb = mix(diffuseColor.rgb, uAcc, ffSpot(r1 + 9.0, 0.0, s - (r1 + 0.5) * 0.15, a, vBody.z, 0.62, 0.92, 0.055, px) * step(0.001, back));
+    }
+    diffuseColor.rgb = mix(diffuseColor.rgb, uPat == 3 ? uAcc : uLight, 1.0 - smoothstep(0.27 - e, 0.27 + e, a));
+  } else if (part == 3) diffuseColor.rgb = vec3(0.16, 0.015, 0.025);
+  else if (part == 4) diffuseColor.rgb = vec3(0.72, 0.13, 0.17);
+  else if (part == 5) diffuseColor.rgb = vec3(0.9, 0.82, 0.64);
+  else if (part == 6) diffuseColor.rgb = vec3(0.012, 0.008, 0.012);
+  else if (part == 8) diffuseColor.rgb = uEye;
+  else if (part == 9) diffuseColor.rgb = vec3(0.0);
+  else if (part > 6) diffuseColor.rgb = vec3(1.0);
   else {
     if (uPat == 1) {
       float q = abs(fract(s / 0.27) - 0.5) * 0.27, hw = 0.062 * clamp((a - 0.42) / 0.4, 0.0, 1.0), w = px;
@@ -172,16 +261,18 @@ float ffSpot(float row, float side, float s, float a, float r, float lo, float h
     vec3 plate = (uPat == 3 ? uAcc : uLight) * (1.0 - 0.38 * line);
     diffuseColor.rgb = mix(diffuseColor.rgb, plate, b);
   }
-}`);
+}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+if (vBody.w > 8.5) totalEmissiveRadiance += vBody.w > 9.5 ? vec3(0.8) : uEye;`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (vBody.w > 6.5) roughnessFactor = 0.25;');
   };
-  m.customProgramCacheKey = () => 'ff-drachenhaut';
+  m.customProgramCacheKey = () => 'ff-drachenhaut-2';
   return m;
 }
 
 export function buildDragon(cfgIn) {
   const cfg = sanitizeDragon(cfgIn);
   const mat = (c, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.65, flatShading: true, ...extra });
-  const body = mat(cfg.body, { flatShading: false }), acc = mat(cfg.accent), dark = mat('#1d161d'), white = mat('#ffffff');
+  const body = mat(cfg.body, { flatShading: false }), acc = mat(cfg.accent);
   const light = mat(new THREE.Color(cfg.body).lerp(new THREE.Color('#fff6d8'), 0.4));
   const wingM = mat(cfg.wing, { side: THREE.DoubleSide });
   const M = (geo, m, x = 0, y = 0, z = 0, parent) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; if (parent) parent.add(o); return o; };
@@ -198,38 +289,19 @@ export function buildDragon(cfgIn) {
   const tailSegs = [], segN = cfg.tail === 'whip' ? 8 : 5;
   for (let i = 0; i < segN; i++) tailSegs.push(i ? bone(tailSegs[i - 1], 0, 0, -SEG) : bone(spine, 0, TAIL_Y, TAIL_Z));
 
-  // Haut: Hals, Rumpf und Schwanz in einem Stück
+  // Kopf: Unterkiefer und Augenlider sind eigene Knochen
+  const head = bone(neck2, 0, HEAD[1] - NECK2[1], HEAD[2] - NECK2[2]), jaw = bone(head, ...JAW);
+  const lids = [1, -1].map((sx) => { const l = bone(head, EYE[0] * sx, EYE[1], EYE[2]); l.rotation.set(0, EYE_YAW * sx, 0, 'YXZ'); return l; });
+
+  // Haut: Kopf, Hals, Rumpf und Schwanz in einem Stück
   const crest = cfg.pattern === 'crest';
-  const skin = new THREE.SkinnedMesh(G('body' + segN + crest, () => bodyGeometry(segN, crest)), skinMaterial(body, acc, light, cfg.pattern));
+  const skin = new THREE.SkinnedMesh(G('body' + segN + crest + cfg.eyes, () => bodyGeometry(segN, crest, cfg.eyes)), skinMaterial(body, acc, light, cfg.pattern, cfg.eye));
   skin.castShadow = true; rig.add(skin);
   root.updateMatrixWorld(true);
-  const skeleton = new THREE.Skeleton([spine, neck1, neck2, ...tailSegs]);
+  const skeleton = new THREE.Skeleton([spine, neck1, neck2, ...tailSegs, head, jaw, ...lids]);
   skin.bind(skeleton, skin.matrixWorld);
   skin.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, -0.6), segN > 5 ? 3 : 2.3); // fest, gilt für jede Pose
 
-  // Kopf
-  const head = new THREE.Group(); head.position.set(0, HEAD[1] - NECK2[1], HEAD[2] - NECK2[2]); neck2.add(head);
-  M(SPH(0.3), body, 0, 0, 0, head).scale.set(1.1, 1, 1.15);
-  M(G('snout', () => new THREE.BoxGeometry(0.36, 0.24, 0.42)), body, 0, -0.07, 0.3, head);
-  M(G('jaw', () => new THREE.BoxGeometry(0.3, 0.08, 0.36)), light, 0, -0.2, 0.26, head);
-  M(SPH(0.03, 6, 4), dark, 0.08, 0.02, 0.51, head); M(SPH(0.03, 6, 4), dark, -0.08, 0.02, 0.51, head);
-  for (const sx of [1, -1]) {
-    const eg = new THREE.Group(); eg.position.set(0.17 * sx, 0.08, 0.17); eg.rotation.y = 0.5 * sx; head.add(eg);
-    if (cfg.eyes === 'glow') {
-      M(SPH(0.1), new THREE.MeshBasicMaterial({ color: cfg.eye }), 0, 0, 0, eg);
-    } else if (cfg.eyes === 'slit') {
-      M(SPH(0.088), mat(cfg.eye), 0, 0, 0, eg);
-      M(G('slit', () => new THREE.BoxGeometry(0.02, 0.12, 0.03)), dark, 0, 0, 0.075, eg);
-    } else {
-      M(SPH(0.088), white, 0, 0, 0, eg);
-      M(SPH(0.05), mat(cfg.eye), 0, 0.005, 0.055, eg);
-      M(SPH(0.025, 6, 4), dark, 0, 0.005, 0.095, eg);
-      if (cfg.eyes === 'sleepy') {
-        const lid = M(G('lid', () => new THREE.SphereGeometry(0.096, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2)), body, 0, 0, 0, eg);
-        lid.rotation.x = 0.55;
-      }
-    }
-  }
   // Hörner
   const hornM = mat(new THREE.Color(cfg.accent).lerp(new THREE.Color('#fff1d0'), 0.5));
   for (const sx of [1, -1]) {
@@ -304,6 +376,8 @@ export function buildDragon(cfgIn) {
 
   let time = Math.random() * 10;
   const lerp = THREE.MathUtils.lerp;
+  const lidOpen = cfg.eyes === 'sleepy' ? 0.18 : -0.62, lidTilt = cfg.eyes === 'sleepy' ? -0.12 : 0.2;
+  let blink = 1 + Math.random() * 3;
   const wingState = { z: 1, y: 0.9, s: 0.7 };
   function update(dt, st = {}) {
     time += dt;
@@ -364,6 +438,14 @@ export function buildDragon(cfgIn) {
     neck1.rotation.x = lerp(neck1.rotation.x, nx, kn); neck2.rotation.x = lerp(neck2.rotation.x, nx, kn);
     neck1.rotation.y = lerp(neck1.rotation.y, ny, kn); neck2.rotation.y = neck1.rotation.y;
     head.rotation.x = hx - neck1.rotation.x - neck2.rotation.x;
+    // Maul: weit auf beim Atem, fauchend beim Zuschlagen, sonst fast zu und ruhig atmend
+    const gape = st.breathing ? 0.5 + Math.sin(time * 30) * 0.03 : an === 'hurt' ? 0.4 * (1 - Math.min(1, at)) : an === 'pound' || an === 'spin' ? 0.3 : an ? 0.42 * sp : mode === 'ram' ? 0.12 : move > 0.5 && onGround ? 0.07 + Math.sin(time * 11) * 0.03 : 0.012 + Math.sin(time * 1.5) * 0.012;
+    jaw.rotation.x = lerp(jaw.rotation.x, gape, Math.min(1, dt * 18));
+    // Blinzeln alle paar Sekunden, manchmal doppelt; bei einem Treffer kneift er die Augen zu
+    blink -= dt;
+    if (blink < -0.16) blink = Math.random() < 0.2 ? 0.12 : 2 + Math.random() * 3.5;
+    const shut = an === 'hurt' ? 0.8 : blink < 0 ? Math.sin((-blink / 0.16) * Math.PI) : 0, squint = st.breathing || mode === 'ram' || an ? 0.3 : 0;
+    for (let i = 0; i < 2; i++) lids[i].rotation.set( Math.max(lidOpen + squint, lerp(lidOpen, 1.35, shut)), lids[i].rotation.y, (i ? -1 : 1) * (lidTilt + squint * 0.5) * (1 - shut));
   }
   function dispose() { skeleton.dispose(); skin.material.dispose(); }
   return { group: root, update, dispose, mouth, head, cfg };

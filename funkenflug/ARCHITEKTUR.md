@@ -132,8 +132,8 @@ Ordner `funkenflug/` unverändert ins Glutwerk-Repo kopieren und auf der Launche
 
 ## Update 4: Drachenkörper aus einem Guss
 
-- **Haut** (dragon.js): Hals, Rumpf und Schwanz sind ein `SkinnedMesh`. `bodyGeometry()` baut es aus Querschnitten (`STATIONS`); die Geometrie teilen sich alle Drachen (je Schwanzlänge, mit/ohne Zacken). Knochen: Rumpf, Hals unten, Hals oben, Schwanzglieder. Der Kopf hängt am oberen Halsknochen.
-- **Muster**: Bauchplatten, Streifen und Flecken rechnet der Shader (`skinMaterial`) aus dem Attribut `aBody` (Winkel um den Körper, Länge ab Kopf, Radius, Zacken ja/nein).
+- **Haut** (dragon.js): Hals, Rumpf und Schwanz sind ein `SkinnedMesh`. `bodyGeometry()` baut es aus Querschnitten (`STATIONS`); die Geometrie teilen sich alle Drachen (je Schwanzlänge, mit/ohne Zacken). Knochen: Rumpf, Hals unten, Hals oben, Schwanzglieder, Kopf, Unterkiefer, zwei Augenlider. `addHead()` hängt Schädel, Kiefer, Zunge, Zähne und Augen an dieselbe Geometrie (je Augenart eine). Hörner bleiben eigene Teile am Kopfknochen.
+- **Muster**: Bauchplatten, Streifen und Flecken rechnet der Shader (`skinMaterial`) aus dem Attribut `aBody` (Winkel um den Körper, Länge ab Kopf, Radius, Teil: Haut, Zacken, Gesicht, Maul, Zahn, Auge …).
 - Wird ein Drache ersetzt, `dragon.dispose()` aufrufen (gibt Material und Knochen-Textur frei).
 
 ## Update 5: Freie Sicht

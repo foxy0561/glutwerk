@@ -35,14 +35,16 @@ Je Lauf eine Verbesserung, getestet, dann erst hochgeladen.
 
 Eigene Aufgabe nur für Aussehen und Animation des Drachen. Oben = als Nächstes.
 
-1. Kopf formen: weiche Schnauze statt Kasten, richtiger Kiefer, der beim Atem und Brüllen aufgeht, Brauen und Nüstern
-2. Flügel mit Fingerknochen und gewölbter Haut, die sich am Boden richtig zusammenfalten und beim Schlagen nachschwingen
-3. Laufbewegung mit Gewicht: Schultern und Hüfte federn, Pfoten rollen ab, eigener Galopp im Hornsturm
-4. Feine Schuppen und Farbverlauf auf Rücken, Beinen und Kopf, passend zu den Mustern auf dem Körper
-5. Leben im Stand: Blinzeln, Ohren zucken, sich umsehen, nach einer Weile hinsetzen oder gähnen
+1. Flügel mit Fingerknochen und gewölbter Haut, die sich am Boden richtig zusammenfalten und beim Schlagen nachschwingen
+2. Laufbewegung mit Gewicht: Schultern und Hüfte federn, Pfoten rollen ab, eigener Galopp im Hornsturm
+3. Hörner mit weichem Schwung, dicker Wurzel, feiner Spitze und Rillen, die sauber aus dem Schädel wachsen
+4. Beine mit Fesselgelenk und breiteren Pfoten mit einzelnen Zehen
+5. Leben im Stand: Ohren zucken, sich umsehen (auch mit den Augen), nach einer Weile hinsetzen oder gähnen
 6. Landung: Beine federn ein, Flügel bremsen, kleine Staubwolke
-7. Beine mit Fesselgelenk und breiteren Pfoten mit einzelnen Zehen
+7. Feine Schuppen und Farbverlauf auf Rücken, Beinen und Kopf, passend zu den Mustern auf dem Körper
 8. Neue Teile im Editor: Ohren (Flossen, Fell, keine) und Rückenkamm als Segel
+9. Glut im Maul: Rachen leuchtet in der Atemfarbe auf, bevor und während der Atem kommt
+10. Schwanzspitzen runder formen: Stachel, Keule und Flosse gehen weich in den Schwanz über
 
 ## Gefundene Fehler (zuerst beheben)
 
@@ -58,6 +60,8 @@ Eigene Aufgabe nur für Aussehen und Animation des Drachen. Oben = als Nächstes
 ### 2026-12-31
 - Musik und Klang: Jede Welt hat eine eigene ruhige Melodie, im Bosskampf wird daraus eine schnelle Fassung (auch für Gäste). Neu sind Schritte je nach Boden, Landung und satte Treffer, die mit der Kombo höher werden. Kristallspuren klingen wie eine Tonleiter. Lautstärke für Musik und Klänge im Pausemenü (laut, leise, aus). Am Handy startet der Ton nach einer Unterbrechung wieder.
 - Pausemenü am Handy: Spielknöpfe liegen nicht mehr über dem Menü. Im Querformat zwei Spalten, vorher war "Weiter" abgeschnitten.
+- Drache: Neuer Kopf statt Kugel mit Kasten. Runde Schnauze mit Nüstern, Brauen und Wangen, beweglicher Unterkiefer mit Zunge und Zähnen. Das Maul geht beim Atem weit auf, beim Zuschlagen faucht er, bei Treffern kneift er die Augen zu. Er blinzelt. Streifen und Flecken laufen bis auf die Stirn, Augen haben Iris, Pupille und Glanzpunkt. Gilt auch für Mitspieler, Ahnin Brasa und Vorrak. 4 Drachen mit Schatten: 294 statt 374 Zeichenaufrufe, 59.700 statt 46.900 Dreiecke, Rechenzeit nicht höher.
+- Bilder auf der Spielkarte zeigen den neuen Drachen.
 
 ### 2026-12-30
 - Freie Sicht: Vor Bergen und schwebenden Inseln rückt die Kamera an den Drachen heran, statt hineinzusehen, und gleitet danach sanft zurück. Bäume, Felsen, Säulen, Eiszapfen und Leuchtpilze zwischen Kamera und Drache werden durchsichtig. Die Kamera taucht nicht mehr unter Wasser. Stichproben in fünf Welten: vorher war der Blick bei etwa jeder zwanzigsten versperrt, jetzt fast nie.

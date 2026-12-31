@@ -42,6 +42,7 @@
   };
   var t = function (s) { return X[s] != null ? X[s] : s; };
   window.GW_EN = { exact: X, pat: [
+    [/^Verschiedene Versionen! Bitte das Spiel schließen und neu öffnen: (.*)$/, "Different versions! Please close and reopen the game: $1"],
     [/^(.+) hat die Verbindung verloren$/, "$1 lost connection"], [/^(.+) ist wieder da$/, "$1 is back"], [/^(.+) ist kurz weg$/, "$1 is away"],
     [/^Halten: (.+ reparieren)( \d+ %)?$/, function (m, a, b) { return "Hold: " + t(a) + (b || ""); }], [/^(.+ reparieren) (\d+) %$/, function (m, a, b) { return t(a) + " " + b + " %"; }],
     [/^(.+) · Rang (\d+)$/, function (m, a, b) { return t(a) + " · Rank " + b; }], [/^Rang (\d+)$/, "Rank $1"], [/^Rang (\d+) erreicht$/, "Reached rank $1"], [/^(\d+) Lose$/, "$1 tickets"], [/^(\d+) Lose, dir fehlen (\d+)$/, "$1 tickets, you need $2 more"], [/^Nochmal tippen: (\d+) Lose$/, "Tap again: $1 tickets"], [/^Kaufen: (\d+) Lose \(du hast (\d+)\)$/, "Buy: $1 tickets (you have $2)"], [/^Kostet (\d+) Lose, du hast (\d+)$/, "Costs $1 tickets, you have $2"], [/^Ausgerüstet: (\d) von (\d)$/, "Equipped: $1 of $2"],

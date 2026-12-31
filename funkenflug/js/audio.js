@@ -1,11 +1,23 @@
 // Winzige Synth-Soundeffekte per WebAudio (keine Dateien).
 let ctx = null, master = null;
+export const audio = { ctx: null, music: null, musicLevel: 2 };
 export function unlockAudio() {
-  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; }
   try {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
-    master = ctx.createGain(); master.gain.value = 0.25; master.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = 0.25;
+    const lim = ctx.createDynamicsCompressor(); master.connect(lim); lim.connect(ctx.destination); // gegen Übersteuern
+    audio.ctx = ctx; audio.music = ctx.createGain(); audio.music.gain.value = 0; audio.music.connect(lim);
   } catch (e) { ctx = null; }
+}
+
+// Lautstärke 0 bis 2 für Klänge und Musik; im Pausemenü (quiet) wird die Musik leiser
+let volKey = '';
+export function setVolumes(sound, music, quiet) {
+  audio.musicLevel = music;
+  const key = sound + '|' + music + '|' + quiet; if (!ctx || key === volKey) return; volKey = key;
+  master.gain.setTargetAtTime([0, 0.1, 0.25][sound], ctx.currentTime, 0.05);
+  audio.music.gain.setTargetAtTime([0, 0.12, 0.3][music] * (quiet ? 0.4 : 1), ctx.currentTime, 0.2);
 }
 
 function tone(freq, dur, type = 'sine', vol = 1, slide = 0) {
@@ -25,14 +37,25 @@ function noise(dur, vol = 1, freq = 800) {
   s.connect(f); f.connect(g); g.connect(master); s.start();
 }
 
-const last = {};
-export function sfx(name) {
+// Schritte je Welt: [Dauer, Lautstärke, Helligkeit] – Gras, Fels, Schnee, Wolke
+const STEP = { lava: [0.05, 0.4, 1500], ice: [0.09, 0.3, 3200], cloud: [0.1, 0.4, 350] }, GRASS = [0.07, 0.4, 700];
+const PENTA = [0, 2, 4, 7, 9];
+const last = {}; let gemN = 0, gemAt = 0, foot = 0;
+// v: Zusatzwert je Klang (Kombo bei hit, Stärke bei land, Welt bei step)
+export function sfx(name, v = 0) {
   if (!ctx) return;
   const now = performance.now();
   if (last[name] && now - last[name] < 60) return;
   last[name] = now;
   switch (name) {
-    case 'gem': tone(880, 0.12, 'triangle', 0.6); setTimeout(() => tone(1320, 0.15, 'triangle', 0.5), 60); break;
+    case 'gem': { // Kristallspur: jeder weitere klingt einen Ton höher
+      gemN = now - gemAt < 1500 ? Math.min(10, gemN + 1) : 0; gemAt = now;
+      const f = 660 * Math.pow(2, PENTA[gemN % 5] / 12 + Math.floor(gemN / 5));
+      tone(f, 0.12, 'triangle', 0.6); setTimeout(() => tone(f * 1.5, 0.18, 'triangle', 0.4), 60); break;
+    }
+    case 'step': { const [d, vol, f] = STEP[v] || GRASS; foot ^= 1; noise(d, vol, f * (foot ? 1 : 0.8)); break; }
+    case 'land': noise(0.14, 0.6 * v, 420); tone(95, 0.12, 'sine', 0.5 * v, 0.6); break;
+    case 'elem': tone(740, 0.08, 'sine', 0.35); setTimeout(() => tone(988, 0.12, 'sine', 0.3), 50); break;
     case 'jump': tone(300, 0.15, 'square', 0.2, 2); break;
     case 'flap': noise(0.12, 0.25, 400); break;
     case 'fire': noise(0.18, 0.25, 1200); break;
@@ -40,7 +63,7 @@ export function sfx(name) {
     case 'lightning': noise(0.1, 0.5, 4000); tone(90, 0.15, 'sawtooth', 0.2); break;
     case 'earth': tone(110, 0.2, 'square', 0.3, 0.5); break;
     case 'ram': noise(0.25, 0.6, 300); tone(160, 0.2, 'sawtooth', 0.3, 0.5); break;
-    case 'hit': tone(220, 0.1, 'square', 0.3, 0.6); break;
+    case 'hit': noise(0.07, 0.5, 1600); tone(200 * (1 + Math.min(12, v) * 0.06), 0.1, 'square', 0.3, 0.6); tone(90, 0.12, 'sine', 0.5, 0.5); break;
     case 'hurt': tone(180, 0.3, 'sawtooth', 0.4, 0.4); break;
     case 'kill': tone(520, 0.1, 'square', 0.3); setTimeout(() => tone(260, 0.2, 'square', 0.3, 0.5), 80); break;
     case 'chest': [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.2, 'triangle', 0.5), i * 90)); break;

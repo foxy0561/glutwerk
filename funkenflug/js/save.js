@@ -17,7 +17,7 @@ function defaults() {
     crystals: 0, collected: {}, chests: {}, runes: {}, sigils: [], elements: ['fire'],
     achievements: {}, stats: { kills: 0, rams: 0, chests: 0, flight: 0, bosses: 0, coop: 0, puzzles: 0 },
     broken: {}, seenIntro: false, tutorialDone: false, canFly: false, started: false, playTime: 0, savedAt: 0,
-    world: 'hub', settings: { sens: 1, invertY: false, quality: null },
+    world: 'hub', settings: { sens: 1, invertY: false, quality: null, sound: 2, music: 2 },
   };
 }
 function fix(raw) {

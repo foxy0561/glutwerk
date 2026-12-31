@@ -25,7 +25,7 @@ export class Player {
     this.yaw = 0; this.mode = 'ground'; this.hp = 5; this.maxHp = 5; this.energy = 100;
     this.invuln = 0; this.charging = false; this.chargeT = 0; this.needRelease = false; this.breathT = 0; this.breathing = false;
     this.safe = new THREE.Vector3(); this.safeT = 0; this.bank = 0; this.pitch = 0;
-    this.atk = null; this.atkT = 0; this.atkHit = false; this.buffered = false; this.airCombo = 0; this.hurtT = 0; this.landed = false;
+    this.atk = null; this.atkT = 0; this.atkHit = false; this.buffered = false; this.airCombo = 0; this.hurtT = 0; this.landed = false; this.stride = 0;
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.9, 16), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.25, depthWrite: false }));
     this.shadow.rotation.x = -Math.PI / 2; scene.add(this.shadow);
     this.setDragon(cfg);
@@ -180,7 +180,7 @@ export class Player {
     } else if (this.pos.y <= gNow) {
       this.pos.y = gNow;
       if (this.atk === 'pound') { this.landed = true; this.mode = 'ground'; this.vel.set(0, 0, 0); }
-      else if (this.vel.y <= 0 || this.mode === 'fly') { if (this.mode !== 'fly' || this.vel.y < -1 || input.descend) { this.mode = 'ground'; this.vel.y = 0; } else this.vel.y = Math.max(0, this.vel.y); }
+      else if (this.vel.y <= 0 || this.mode === 'fly') { if (this.mode !== 'fly' || this.vel.y < -1 || input.descend) { if (this.vel.y < -2) sfx('land', Math.max(0.35, Math.min(1, -this.vel.y / 20))); this.mode = 'ground'; this.vel.y = 0; this.stride = 0; } else this.vel.y = Math.max(0, this.vel.y); }
     }
     if (this.mode === 'ground') this.airCombo = 0;
     this.safeT -= dt;
@@ -191,6 +191,7 @@ export class Player {
 
     // ---- Blickrichtung ----
     const hs = Math.hypot(this.vel.x, this.vel.z);
+    if (this.mode === 'ground' && hs > 2 && (this.stride += hs * dt) > 2.5) { this.stride = 0; sfx('step', world.id); }
     let targetYaw = this.yaw;
     if (this.breathing) targetYaw = cam.yaw;
     else if (hs > 1 && !this.atk) targetYaw = Math.atan2(this.vel.x, this.vel.z);

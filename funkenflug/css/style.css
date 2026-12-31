@@ -82,9 +82,16 @@ input[type=color] { width: 34px; height: 34px; border: none; background: none; p
 .flash.on { opacity: 1; transition: none; }
 
 /* Pause */
-#pause { background: #0b0816d0; align-items: center; justify-content: center; flex-direction: column; gap: 12px; }
+#pause { background: #0b0816d0; align-items: center; justify-content: center; flex-direction: column; justify-content: safe center; gap: 12px; padding: 10px; overflow-y: auto; touch-action: pan-y; }
+#pause.show ~ #touch { display: none; } /* Spielknöpfe nicht über dem Menü */
 #pause h2 { margin: 0 0 8px; color: #ffd27a; font-size: 36px; }
 #pause .col { display: flex; flex-direction: column; gap: 10px; min-width: 260px; }
+#pause .vols { display: flex; gap: 10px; }
+#pause .vols button { flex: 1; white-space: nowrap; }
+.vol { display: inline-flex; gap: 4px; align-items: flex-end; }
+.vol i { width: 6px; height: 9px; border-radius: 2px; background: currentColor; opacity: .25; }
+.vol i + i { height: 15px; }
+.vol i.on { opacity: 1; }
 #pause .ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; width: min(820px, 92vw); max-height: 60vh; overflow-y: auto; }
 #pause .ach div { background: #ffffff12; border-radius: 12px; padding: 10px; font-size: 14px; display: flex; gap: 10px; align-items: center; }
 #pause .ach div.lock { opacity: .4; filter: grayscale(1); }
@@ -183,4 +190,10 @@ input[type=color] { width: 34px; height: 34px; border: none; background: none; p
   .touch #hud .hint, .touch #hud .boss:not(.hidden) ~ .hint { top: 62px; left: 280px; right: 96px; width: fit-content; margin: 0 auto; transform: none; font-size: 15px; padding: 6px 12px; }
   .touch #tut { top: 8px; left: 245px; right: 135px; width: fit-content; margin: 0 auto; transform: none; animation: none; gap: 8px; }
   .touch #tut b { font-size: 16px; }
+}
+/* Niedriger Bildschirm: Pausemenü in zwei Spalten, damit alles ohne Scrollen passt */
+@media (max-height: 560px) and (min-width: 560px) {
+  #pause h2 { margin: 0; font-size: 24px; }
+  #pause .col { display: grid; grid-template-columns: 1fr 1fr; width: min(560px, 90vw); }
+  #pause .col > div:last-child { grid-column: 1 / -1; justify-self: center; }
 }

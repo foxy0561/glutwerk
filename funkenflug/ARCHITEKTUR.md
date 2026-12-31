@@ -33,7 +33,8 @@ js/worlds.js        Welt-Daten (Stimmung, Gelände, Gegner, Boss) und Welt-Aufba
 js/enemies.js       Gegnertypen, Bosse, KI
 js/net.js           Mehrspieler-Transport (PeerJS online, BroadcastChannel lokal zum Testen)
 js/achievements.js  Erfolge
-js/audio.js         Sound-Effekte
+js/audio.js         Sound-Effekte, Lautstärke (save.settings.sound / music, je 0 bis 2)
+js/music.js         Melodie je Welt (SONGS) und Boss-Fassung, taktweise aus der Spielschleife geplant
 js/sight.js         Freie Sicht der Kamera
 ```
 

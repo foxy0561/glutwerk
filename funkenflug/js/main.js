@@ -12,7 +12,8 @@ import { Enemies } from './enemies.js';
 import { buildDragon, sanitizeDragon } from './dragon.js';
 import { createTransport, randomCode, cleanCode, MAX_PLAYERS } from './net.js';
 import { ACH, checkAchievements } from './achievements.js';
-import { sfx, unlockAudio } from './audio.js';
+import { sfx, unlockAudio, setVolumes } from './audio.js';
+import { updateMusic, musicState } from './music.js';
 import { createGfx, Ambient } from './gfx.js';
 import { Hazards } from './hazards.js';
 import { INTRO, OUTRO, BOSS_TEXT, PHASE_TEXT, mentorLine, buildMentor, Cutscene } from './story.js';
@@ -494,6 +495,7 @@ function setHud(key, val, html = false) {
   if (hud.cache[key] === val) return; hud.cache[key] = val;
   if (html) hud[key].innerHTML = val; else hud[key].textContent = val;
 }
+function bossFight() { const b = enemies.boss; return !!(b && b.active && b.alive && player && b.pos.distanceTo(player.pos) < 80); }
 function updateHud(hint) {
   if (!hud.hearts) return;
   setHud('hearts', '❤️'.repeat(Math.max(0, player.hp)) + '🖤'.repeat(Math.max(0, player.maxHp - player.hp)));
@@ -501,7 +503,7 @@ function updateHud(hint) {
   setHud('elem', ELEMENT_ICON[save.elements[elIdx]]);
   hud.energy.style.width = player.energy + '%';
   const b = enemies.boss;
-  const showBoss = b && b.active && b.alive && b.pos.distanceTo(player.pos) < 80;
+  const showBoss = bossFight();
   hud.boss.classList.toggle('hidden', !showBoss);
   if (showBoss) {
     setHud('bn', (b.weak ? ELEMENT_ICON[b.weak] + ' ' : '') + t('b_' + world.id));
@@ -515,6 +517,9 @@ function updateHud(hint) {
 }
 
 // ---------- Pause ----------
+const vol = (k) => { const v = save.settings[k]; return v === 0 || v === 1 ? v : 2; };
+const volBtn = (id, k, icon) => `<button class="ghost" id="${id}" title="${t(k)}" aria-label="${t(k)} ${vol(k)}/2">${icon} <span class="vol">${[1, 2].map((i) => `<i class="${i <= vol(k) ? 'on' : ''}"></i>`).join('')}</span></button>`;
+function cycleVol(k) { unlockAudio(); save.settings[k] = (vol(k) + 2) % 3; persist(true); setVolumes(vol('sound'), vol('music'), true); if (k === 'sound') sfx('elem'); renderPause('main'); }
 function openPause(view = 'main') {
   paused = sess.role === 'solo'; document.exitPointerLock?.();
   showScreen('pause'); renderPause(view);
@@ -541,6 +546,7 @@ function renderPause(view) {
     ${world && world.id !== 'hub' && sess.role !== 'guest' ? `<button class="ghost" id="pHub">${world.id === 'nest' ? t('skipTut') : t('toHub')}</button>` : ''}
     ${sess.role !== 'guest' ? `<button class="ghost" id="pTitle">${t('toTitle')}</button>` : ''}
     ${sess.role !== 'solo' ? `<button class="ghost" id="pLeave">${t('leaveRoom')}</button>` : ''}
+    <div class="row vols">${volBtn('pMusic', 'music', '🎵')}${volBtn('pSound', 'sound', '🔊')}</div>
     <button class="ghost" id="pLang">${t('lang')}</button>
     <button class="ghost" id="pGfx">🎨 ${gfx.quality === 'high' ? '✨✨' : '✨'}</button>
     <div style="opacity:.6;font-size:13px;text-align:center;max-width:320px">${isTouch ? '' : t('help')}</div></div>`;
@@ -551,6 +557,7 @@ function renderPause(view) {
   if ($('pHub')) $('pHub').onclick = () => { closePause(); requestAction({ a: 'travel', to: 'hub', sig: save.sigils.length }); };
   if ($('pLeave')) $('pLeave').onclick = () => { leaveRoom(); closePause(); };
   if ($('pTitle')) $('pTitle').onclick = () => { closePause(); toTitle(); };
+  $('pMusic').onclick = () => cycleVol('music'); $('pSound').onclick = () => cycleVol('sound');
   $('pLang').onclick = () => { toggleLang(); renderPause('main'); buildHud(); };
   $('pGfx').onclick = () => { save.settings.quality = gfx.quality === 'high' ? 'low' : 'high'; gfx.setQuality(save.settings.quality); persist(); if (world) { world.sun.castShadow = save.settings.quality === 'high'; } renderPause('main'); };
 }
@@ -603,7 +610,7 @@ const hooks = {
     }
     for (const b of world.breakables.values()) if (!b.heavy && !pending.has(b.id) && b.pos.distanceTo(c) < A.range + 0.9) { pending.add(b.id); requestAction({ a: 'break', id: b.id }); }
     if (name === 'pound') { fx.wave(new THREE.Vector3(pos.x, pos.y + 0.2, pos.z), save.dragon.breath); fx.burst(c, '#d8c0a0', 20, 8, 0.25, 0.5); sfx('pound'); shake = Math.max(shake, 0.35); }
-    if (hits) { sfx('hit'); hitStop = name === 'spin' || name === 'pound' ? 0.09 : 0.05; shake = Math.max(shake, name === 'spin' ? 0.25 : 0.12); combo += hits; comboT = 1.6; }
+    if (hits) { sfx('hit', combo); hitStop = name === 'spin' || name === 'pound' ? 0.09 : 0.05; shake = Math.max(shake, name === 'spin' ? 0.25 : 0.12); combo += hits; comboT = 1.6; }
   },
   // Nur die Hörner vorne treffen: Punkt 1,3 m vor dem Kopf, kleiner Radius
   onRam(pos, yaw) {
@@ -670,7 +677,7 @@ function gameUpdate(dt) {
   const sens = 0.0028 * (save.settings.sens || 1);
   cam.yaw -= input.cx * sens; cam.pitch = THREE.MathUtils.clamp(cam.pitch + input.cy * sens, -0.9, 1.2);
   if (input.cx || input.cy) cam.idle = 0; else cam.idle += dt;
-  if (input.elemP) { elIdx = (elIdx + 1) % save.elements.length; sfx('hit'); }
+  if (input.elemP) { elIdx = (elIdx + 1) % save.elements.length; sfx('elem'); }
   elIdx = Math.min(elIdx, save.elements.length - 1);
   const el = save.elements[elIdx];
 
@@ -901,6 +908,8 @@ function frame(now) {
 }
 function tick(dt) {
   pollInput(dt);
+  setVolumes(vol('sound'), vol('music'), $('pause').classList.contains('show'));
+  if (world) updateMusic(world.id, screen === 'game' && !trav && bossFight());
   if (screen !== 'game' || trav) sightDist.value = 0;
   if (hitStop > 0) { hitStop -= dt; dt *= 0.08; }
   if (sess.role !== 'solo' && player && world && (screen === 'editor' || screen === 'cutscene')) idleUpdate(dt);
@@ -926,8 +935,8 @@ function onResize() {
   editor.resize(w, h); gfx.resize(w, h);
 }
 addEventListener('resize', onResize);
-canvas.addEventListener('click', unlockAudio);
-addEventListener('keydown', unlockAudio, { once: true });
+// Browser erlauben Ton erst nach einer Eingabe; am Handy muss er nach einer Unterbrechung neu starten
+for (const e of ['pointerup', 'touchend', 'keydown']) addEventListener(e, unlockAudio, true);
 
 // ---------- Start ----------
 if (isTouch) setupTouch();
@@ -938,4 +947,4 @@ const roomParam = cleanCode(params.get('room') || params.get('join'));
 if (roomParam) { renderTitle('friends', { code: roomParam }); withDragon(() => { markStarted(); startJoin(roomParam); }); }
 requestAnimationFrame(frame);
 // Für Tests im Browser
-window.__ff = { tut, get trav() { return trav; }, toTitle, tick, get screen() { return screen; }, get hitStop() { return hitStop; }, hazards, gfx, get mentor() { return mentor; }, travel: (w) => emitEvent({ e: 'travel', world: w, state: worldState(w) }), save, get world() { return world; }, get player() { return player; }, enemies, sess, remotes, cam, camera, input };
+window.__ff = { musicState, tut, get trav() { return trav; }, toTitle, tick, get screen() { return screen; }, get hitStop() { return hitStop; }, hazards, gfx, get mentor() { return mentor; }, travel: (w) => emitEvent({ e: 'travel', world: w, state: worldState(w) }), save, get world() { return world; }, get player() { return player; }, enemies, sess, remotes, cam, camera, input };

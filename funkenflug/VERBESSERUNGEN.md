@@ -6,26 +6,30 @@ Je Lauf eine Verbesserung, getestet, dann erst hochgeladen.
 ## Ideen (oben = als Nächstes)
 
 1. (Drache: eigene Aufgabe, siehe Abschnitt "Drache")
-2. Klänge für Schritte, Treffer, Sammeln und jede Welt eine eigene ruhige Melodie
-3. Aufwertungen im Nebelhorst: Kristalle gegen mehr Herzen, stärkeren Atem, längere Kombos
-4. Tageszeit und Wetter je Welt (Regen im Wald, Ascheregen auf der Glutinsel)
-5. Neue kleine Gegner mit eigenem Verhalten je Welt
-6. Ringflug-Rennen mit Bestzeit, auch gegen Freunde
-7. Einstellungen: Lautstärke, Kamera-Tempo, Grafikstufe, weniger Wackeln
-8. Zielhilfe am Handy und größere, verschiebbare Knöpfe
-9. Mehrspieler: gefallene Freunde wiederbeleben statt allein am Start neu beginnen
-10. Mehrspieler: kurze Zeichen über dem Kopf (Hallo, Hilfe, Hierher) ohne Chat
-11. Namensschilder im Mehrspieler schrumpfen aus der Nähe und zeigen Freunde am Bildschirmrand
-12. Knöpfe am Handy vibrieren leicht bei Treffern und zeigen, wenn eine Attacke gerade nicht geht
-13. Linkshänder-Modus am Handy: Joystick rechts, Knöpfe links
-14. Wegweiser: kleiner Leuchtfunke zeigt den Weg zum nächsten Ziel (Portal, Boss, Rätsel)
-15. Perfektes Ausweichen: Wer im letzten Moment wegspringt, bekommt kurz Zeitlupe und einen starken Gegenschlag
-16. Anführer im Lager: ein größerer Gegner mit Krone, der die anderen anfeuert und eine Kiste bewacht
-17. Gegner laufen um Bäume und Felsen herum, statt hindurch
-18. Lager gesäubert: kleiner Jubel und Bonus-Kristalle, wenn alle Gegner eines Lagers besiegt sind
-19. Bosse zielen im Mehrspieler abwechselnd auf alle Spieler, mit Zeichen über dem Ziel
-20. Große Gegner direkt vor der Kamera werden durchsichtig, damit man im Getümmel den eigenen Drachen sieht
-21. Boss-Kamera: rückt im Bosskampf etwas weiter weg und hält Boss und Drache zusammen im Bild
+2. Aufwertungen im Nebelhorst: Kristalle gegen mehr Herzen, stärkeren Atem, längere Kombos
+3. Tageszeit und Wetter je Welt (Regen im Wald, Ascheregen auf der Glutinsel)
+4. Neue kleine Gegner mit eigenem Verhalten je Welt
+5. Ringflug-Rennen mit Bestzeit, auch gegen Freunde
+6. Einstellungen: Kamera-Tempo, Kamera umkehren, weniger Wackeln (Lautstärke und Grafikstufe gibt es schon)
+7. Zielhilfe am Handy und größere, verschiebbare Knöpfe
+8. Mehrspieler: gefallene Freunde wiederbeleben statt allein am Start neu beginnen
+9. Mehrspieler: kurze Zeichen über dem Kopf (Hallo, Hilfe, Hierher) ohne Chat
+10. Namensschilder im Mehrspieler schrumpfen aus der Nähe und zeigen Freunde am Bildschirmrand
+11. Knöpfe am Handy vibrieren leicht bei Treffern und zeigen, wenn eine Attacke gerade nicht geht
+12. Linkshänder-Modus am Handy: Joystick rechts, Knöpfe links
+13. Wegweiser: kleiner Leuchtfunke zeigt den Weg zum nächsten Ziel (Portal, Boss, Rätsel)
+14. Perfektes Ausweichen: Wer im letzten Moment wegspringt, bekommt kurz Zeitlupe und einen starken Gegenschlag
+15. Anführer im Lager: ein größerer Gegner mit Krone, der die anderen anfeuert und eine Kiste bewacht
+16. Gegner laufen um Bäume und Felsen herum, statt hindurch
+17. Lager gesäubert: kleiner Jubel und Bonus-Kristalle, wenn alle Gegner eines Lagers besiegt sind
+18. Bosse zielen im Mehrspieler abwechselnd auf alle Spieler, mit Zeichen über dem Ziel
+19. Große Gegner direkt vor der Kamera werden durchsichtig, damit man im Getümmel den eigenen Drachen sieht
+20. Boss-Kamera: rückt im Bosskampf etwas weiter weg und hält Boss und Drache zusammen im Bild
+21. Umgebungsklänge je Welt: Vögel im Wald, blubbernde Lava, Wind in der Frostkluft
+22. Gegner hört man aus ihrer Richtung (links/rechts, nah/fern), mit eigenem Laut vor dem Angriff
+23. Klang-Rätsel: Leuchtpilze oder Eiskristalle in der gehörten Reihenfolge antippen, dann öffnet sich eine Truhe
+24. Boss-Musik wird in jeder Phase dichter, nach dem Sieg spielt eine kurze Siegesmelodie der Welt
+25. Kurzes Zwischenbild nach jedem Siegel: Ahnin Brasa erzählt ein Stück der Geschichte
 
 ## Drache
 
@@ -50,6 +54,10 @@ Eigene Aufgabe nur für Aussehen und Animation des Drachen. Oben = als Nächstes
 - Mehrspieler mit 4 Spielern, Eiszahnwurm, Sturmgreif und Vorrak zu zweit
 
 ## Erledigt
+
+### 2026-12-31
+- Musik und Klang: Jede Welt hat eine eigene ruhige Melodie, im Bosskampf wird daraus eine schnelle Fassung (auch für Gäste). Neu sind Schritte je nach Boden, Landung und satte Treffer, die mit der Kombo höher werden. Kristallspuren klingen wie eine Tonleiter. Lautstärke für Musik und Klänge im Pausemenü (laut, leise, aus). Am Handy startet der Ton nach einer Unterbrechung wieder.
+- Pausemenü am Handy: Spielknöpfe liegen nicht mehr über dem Menü. Im Querformat zwei Spalten, vorher war "Weiter" abgeschnitten.
 
 ### 2026-12-30
 - Freie Sicht: Vor Bergen und schwebenden Inseln rückt die Kamera an den Drachen heran, statt hineinzusehen, und gleitet danach sanft zurück. Bäume, Felsen, Säulen, Eiszapfen und Leuchtpilze zwischen Kamera und Drache werden durchsichtig. Die Kamera taucht nicht mehr unter Wasser. Stichproben in fünf Welten: vorher war der Blick bei etwa jeder zwanzigsten versperrt, jetzt fast nie.

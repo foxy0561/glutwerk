@@ -76,7 +76,12 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 @media(max-height:480px){#kamp{width:min(400px,54vw);bottom:6px;right:6px}#kaml{grid-template-columns:repeat(4,1fr)!important}#kamp .b{min-height:36px;font-size:14px;padding:3px 6px}}
 #probe{position:absolute;left:50%;top:50%;width:min(230px,44vh);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:auto;touch-action:none}
 #tkopf{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-size:22px}#trang{color:var(--brass)}#tlose{font-weight:700}.dr{display:block;height:9px;background:#0008;border-radius:3px;overflow:hidden}#tbalk{display:block;height:100%;background:var(--brass)}
-#tliste .b{display:grid;grid-template-rows:auto 1fr auto;align-content:start}#tliste .b span{font-size:16px;font-weight:700;margin-top:8px;color:var(--brass)}#tliste .b.on span{color:#1a130a}#tliste .b.zu{background:#14262799}#tliste .b.arm{outline:3px solid var(--brass)}
+#tliste .b,#fliste .b,#wliste .b{display:grid;grid-template-rows:auto 1fr auto;align-content:start}#tliste .b span,#fliste .b span,#wliste .b span{font-size:16px;font-weight:700;margin-top:8px;color:var(--brass)}#tliste .b.on span,#fliste .b.on span{color:#1a130a}#tliste .b.zu,#fliste .b.zu{background:#14262799}#tliste .b.arm,#fliste .b.arm{outline:3px solid var(--brass)}
+#kliste .b canvas{display:block;width:100%;height:auto;border-radius:4px;margin-bottom:8px;background:#241410}#kliste{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}#kliste .b b{display:block}
+#marks i.f{border-color:#c08bff;width:34px;height:34px;margin:-17px}#marks i.au{border-color:#ffd24a;background:#ffd24a55;border-radius:4px}
+#faeh{position:absolute;left:14px;bottom:14px;display:flex;gap:8px}#faeh button{position:relative;overflow:hidden;min-width:118px;height:42px;padding:0 14px;border:0;border-radius:6px;background:#0b1517d9;color:#f3e4c2;font-weight:700;font-size:18px;text-align:left;white-space:pre;opacity:.75}#faeh button span{position:relative}#faeh button i{position:absolute;left:0;top:0;bottom:0;background:#2b5152}#faeh button.da{opacity:1}#faeh button.da i{background:#7a5a22}.planauf #faeh,#hud.busy #faeh{visibility:hidden}
+#verb{position:absolute;left:50%;top:54%;transform:translateX(-50%);width:200px;height:14px;background:#000b;border:2px solid #f3e4c2aa;border-radius:5px;overflow:hidden}#verb i{display:block;height:100%;background:#7fcf9a}
+.ut{font-size:22px;color:var(--brass);margin-top:6px}#wahl{justify-content:center}#wliste .b{min-height:150px}#wliste .b b{font-size:25px}#wliste .b small{font-size:18px}#wliste .rar{outline:2px solid var(--brass)}#wliste .pakt{background:#4a1d1a}
 #epkt{font-weight:600}#epkt div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #ffffff22}#epkt div.g{border:0;font-size:24px;color:var(--brass);font-weight:700}#ekauf{display:flex;flex-direction:column;gap:6px}.farben .zu{opacity:.75}.farben .zu::after{content:"";display:block;width:12px;height:12px;margin:auto;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #000a}
 #marks{position:absolute;inset:0}#marks i{position:absolute;width:22px;height:22px;margin:-11px;border:3px solid #ffd86b;border-radius:50%}#marks i.g{border-color:#8fe0d2;border-radius:3px}#marks i.k{border-color:#ff3b22;width:38px;height:38px;margin:-19px;border-width:5px}#marks i.n{border-color:#ff8f6b;border-radius:3px;transform:rotate(45deg)}
 #team{position:absolute;right:14px;top:66px;text-align:right;font-weight:600;font-size:16px;text-shadow:0 1px 4px #000}
@@ -104,12 +109,12 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 <div id="hud" hidden>
   <div id="vig"></div><div id="slit" hidden></div><div id="red"></div><div id="marks"></div>
   <div id="tasks"></div><div id="bars"><span id="leb" role="img"></span><div><i id="bat"></i></div><div><i id="sta"></i></div><span id="laut"><b></b><b></b><b></b></span></div>
-  <div id="team"></div><div id="dot"></div><div id="ask" hidden></div><div id="sucher" hidden><i></i><i></i><i></i><i></i></div><div id="msg"></div><canvas id="probe" width="220" height="220" hidden></canvas><canvas id="plan" width="930" height="690" hidden></canvas>
+  <div id="team"></div><div id="dot"></div><div id="ask" hidden></div><div id="sucher" hidden><i></i><i></i><i></i><i></i></div><div id="msg"></div><div id="verb" hidden><i></i></div><canvas id="probe" width="220" height="220" hidden></canvas><canvas id="plan" width="930" height="690" hidden></canvas>
 </div>
 <div id="touch" hidden><div id="stick" hidden><i></i></div>
   <button id="tE" style="right:22px;bottom:104px;width:88px;height:88px">Aktion</button><button id="tQ" style="right:122px;bottom:98px">Kraft</button>
   <button id="tF" style="right:118px;bottom:18px">Licht</button><button id="tC" style="right:28px;bottom:18px">Ducken</button>
-  <button id="tR" style="right:18px;bottom:206px">Kurbel</button><button id="tM" style="right:102px;bottom:186px">Plan</button></div>
+  <button id="tA" style="right:200px;bottom:22px" hidden></button><button id="tB" style="right:204px;bottom:104px" hidden></button><button id="tR" style="right:18px;bottom:206px">Kurbel</button><button id="tM" style="right:102px;bottom:186px">Plan</button></div>
 <button id="topb" class="b q" hidden>Pause</button>
 <div id="mini" hidden><div><p id="mh"></p><button class="b q" id="mx">Zurück</button></div><canvas id="mc" width="720" height="800"></canvas></div>
 <canvas id="blut" width="640" height="400"></canvas><div id="maske"><i></i><i></i></div>
@@ -118,7 +123,7 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 
 <section class="scr" id="menu"><h1>Rummelgrab</h1><p>Nachtschicht im Winterlager der Kirmes und im Gasthaus nebenan. Mach deine Arbeit, öffne das Tor, bleib am Leben.</p>
   <span class="push"></span><button class="b" id="play">Schicht 1 beginnen</button><div class="row" id="nights"></div>
-  <div class="row"><button class="b" id="mpb">Mit Freunden spielen</button></div><div class="row"><button class="b q" id="talb">Talente</button><button class="b q" id="edb">Charakter anpassen</button></div><div class="row"><button class="b q" id="figb">Figuren</button><button class="b q" id="helpb">Steuerung</button><button class="b q" id="optb">Optionen</button><button class="b q" id="quitb">Beenden</button></div></section>
+  <div class="row"><button class="b" id="mpb">Mit Freunden spielen</button><button class="b q" id="karn"></button></div><div class="row"><button class="b q" id="talb">Talente und Fähigkeiten</button><button class="b q" id="edb">Charakter anpassen</button></div><div class="row"><button class="b q" id="figb">Figuren</button><button class="b q" id="helpb">Steuerung</button><button class="b q" id="optb">Optionen</button><button class="b q" id="quitb">Beenden</button></div></section>
 
 <section class="scr" id="figs" hidden><h2 id="fn"></h2><p id="fd"></p><span class="push"></span><div class="row"><button class="b q" id="fp">Vorige</button><button class="b q" id="fx">Nächste</button><button class="b q" id="fh">Haltung: Laufen</button><button class="b q" id="fs">Erschrecken</button></div><button class="b" data-menu>Zurück</button></section>
 
@@ -127,8 +132,10 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
   <div class="row" id="reiter"></div><div id="eform"></div>
     <div class="row"><button class="b q" id="ezuf">Zufall</button><button class="b q" id="eweg">Zurücksetzen</button></div><div id="efuss"><div id="ekauf"></div><button class="b" id="eok">Fertig</button></div></section>
 
-<section class="scr full wide" id="tal" hidden><h2>Talente</h2><div id="tkopf"><b id="trang"></b><span class="dr"><i id="tbalk"></i></span><span id="tlose"></span></div>
-  <div class="row" id="tseite"></div><p id="tplatz"></p><div class="pick" id="tliste"></div><button class="b" id="tzur">Zurück</button></section>
+<section class="scr full wide" id="tal" hidden><h2>Talente und Fähigkeiten</h2><div id="tkopf"><b id="trang"></b><span class="dr"><i id="tbalk"></i></span><span id="tlose"></span></div>
+  <div class="row" id="tseite"></div><b class="ut">Fähigkeiten: du löst sie selbst aus</b><p id="fplatz"></p><div class="pick" id="fliste"></div><b class="ut">Talente: wirken von allein</b><p id="tplatz"></p><div class="pick" id="tliste"></div><button class="b" id="tzur">Zurück</button></section>
+
+<section class="scr full wide" id="kar" hidden><h2>Karten</h2><p>Beim Wechseln lädt das Spiel kurz neu. Mit Freunden wählt der Gastgeber die Karte, alle anderen kommen von selbst mit.</p><div class="pick" id="kliste"></div><button class="b" id="kzur">Zurück</button></section>
 
 <section class="scr full" id="help" hidden><h2>Steuerung</h2>
   <p><b>PC:</b> WASD laufen, Umschalt rennen, C hocken, Maus schauen, E Aktion, F Lampe ziehen oder weglegen, Tab oder M Plan, Esc Pause. Als Maschine: Klick greift an, Q Kraft.</p>
@@ -141,6 +148,9 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
   <p><b>Verstecke:</b> In Spinde und hohle Kostüme steigst du mit E. Reißt eine Maschine an der Tür, halte E und hämmere darauf (Handy: Aktion), bis sie aufgibt. Als Maschine klickst du, so schnell du kannst. Die Leertaste rammt die Tür auf (Handy: Rammen), und alles direkt davor taumelt. Das kostet Ausdauer und geht nur alle 40 Sekunden.</p>
   <p><b>Kostüme:</b> In manchen steckt schon etwas. Es packt dich, wirft dich zu Boden und kostet ein Leben. Glimmen die Augen kurz auf, lass die Finger davon.</p>
   <p><b>Leben:</b> Du hast drei Herzen. Jeder Treffer kostet eins, Hauer schlägt im Mehrspieler doppelt. Salbe gibt eins zurück.</p>
+  <p><b>Karten:</b> Im Menü wählst du zwischen Winterlager, Verschneitem Festplatz und Altem Varieté. Jede Karte hat Büro, Keller, Tor und alle Aufgaben, aber an anderen Stellen. Schau auf den Plan.</p>
+  <p><b>Fähigkeiten:</b> Zwei Fähigkeiten nimmst du mit und löst sie mit 1 und 2 aus (Handy: eigene Knöpfe). Neue holst du dir unter „Talente“ mit Losen, für Überlebende und Maschinen getrennt.</p>
+  <p><b>Endlosnacht:</b> Erledige alle Aufgaben einer Welle, dann wählst du eine von drei Karten, die dich für diese Nacht stärker macht. Jede Welle hat eine Besonderheit, jede fünfte ist die Wilde Jagd. Schnell hintereinander erledigte Aufgaben und goldene Geschenke bringen extra Punkte.</p>
   <p><b>Büro und Strom:</b> Das Büro hat zwei Rolltore mit Hebel innen. Geschlossene Tore verlieren Druck, bei Stromausfall gehen sie auf. Strom holst du im Keller zurück: erst Generator, dann Hauptsicherung.</p>
   <p><b>Schreibtisch:</b> Setz dich mit E. 1 bis 8 oder A und D wechseln die Kamera, Leertaste schaltet sie aus, Q und R schließen die Tore, E steht auf. Stelz bleibt auch stehen, wenn du ihn durch eine Kamera ansiehst.</p>
   <p><b>Reparieren:</b> E halten (Handy: Aktion antippen). Kommt der Kreis, drück die Leertaste oder klick, wenn der Zeiger im Feld steht (Handy: Aktion). Daneben knallt es, und alle Maschinen hören es. Zu zweit geht es schneller.</p>
@@ -153,16 +163,17 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 
 <section class="scr full wide" id="mp" hidden><h2>Mit Freunden spielen</h2>
   <div id="mpin" class="row" style="flex-direction:column"><label>Dein Name<input type="text" id="nm" maxlength="14" autocomplete="off"></label><button class="b" id="mk">Raum erstellen</button><label>Raum-Code<input type="text" id="cd" maxlength="4" autocomplete="off" autocapitalize="characters"></label><button class="b" id="jn">Beitreten</button><p id="mpm"></p></div>
-  <div id="lob" hidden><p style="font-size:24px">Raum-Code: <b id="code" style="color:var(--brass);font-size:34px"></b></p><div class="row"><button class="b q" id="inv">Freunde einladen</button><button class="b q" id="tall">Talente wählen</button><button class="b q" id="edl">Charakter anpassen</button></div><div id="plist"></div>
+  <div id="lob" hidden><p style="font-size:24px">Raum-Code: <b id="code" style="color:var(--brass);font-size:34px"></b></p><p id="lkar" style="margin:0 0 8px;font-weight:700"></p><div class="row"><button class="b q" id="inv">Freunde einladen</button><button class="b q" id="kall">Karte wechseln</button><button class="b q" id="tall">Talente wählen</button><button class="b q" id="edl">Charakter anpassen</button></div><div id="plist"></div>
    <div class="row" style="margin-top:14px"><button class="b q" id="bots"></button><button class="b" id="rdy">Bereit</button><button class="b" id="go">Runde starten</button></div><p id="lm" style="margin-top:8px"></p><p id="lver" hidden style="margin-top:8px;color:#e08a72;font-weight:700"></p>
    <p style="margin:12px 0 6px">Überlebende</p><div class="pick" id="ps"></div><p style="margin:12px 0 6px">Maschinen</p><div class="pick" id="pm"></div></div>
   <button class="b q" id="mpx">Zurück ins Menü</button></section>
 
+<section class="scr full wide" id="wahl" hidden><h2 id="wh"></h2><p id="wp"></p><div class="pick" id="wliste"></div></section>
 <section class="scr" id="pause" hidden><h2>Pause</h2><button class="b" id="pc">Weiter</button><button class="b q" id="po">Optionen</button><button class="b q" id="pq">Aufgeben</button></section>
 <section class="scr full" id="end" hidden><h2 id="eh"></h2><p id="ep"></p><div id="epkt"></div><button class="b" id="e1"></button><button class="b q" id="e3">Talente</button><button class="b q" id="e2">Hauptmenü</button></section>
 
 <script src="lib/three.min.js"></script><script src="lib/peerjs.min.js"></script><script src="netz.js"></script>
-<script src="figuren.js"></script><script src="map.js"></script><script src="klang.js"></script><script src="aufgaben.js"></script><script src="gasthaus.js"></script><script src="licht.js"></script><script src="welt.js"></script><script src="reparatur.js"></script><script src="wesen.js"></script><script src="versteck.js"></script><script src="spiel.js"></script>
+<script src="figuren.js"></script><script src="map.js"></script><script src="klang.js"></script><script src="aufgaben.js"></script><script src="gasthaus.js"></script><script src="kulisse.js"></script><script src="licht.js"></script><script src="welt.js"></script><script src="reparatur.js"></script><script src="wesen.js"></script><script src="versteck.js"></script><script src="endlos.js"></script><script src="faehig.js"></script><script src="spiel.js"></script>
 <script src="../erfolge.js"></script>
 </body>
 </html>

@@ -22,6 +22,9 @@ Zuletzt geprüft, älteste zuerst dran.
 - Lager Ost und Tor: 2027-01-01
 
 ## Hinweise
+- Seit 2027-01-01 gibt es drei Karten (`map.js`, `KARTEN`). Zum Testen `localStorage.rummelgrab = {"karte":"lager|platz|variete"}` vor dem Laden setzen. Feste Orte nie als Zahl schreiben: `BX`/`BZ` (Büro-Keller-Block), `TX`/`TZ` (Torgang), `START`, `GATE`, `SPOTS`
+- Neue feste Dinge in der Szene bei `SICHT.add(objekt, x, z)` anmelden oder über `zusammen()` bauen, sonst werden sie immer gezeichnet. Nichts darf `.visible` angemeldeter Dinge selbst setzen
+- Neue Bereiche für den Grafik-Rundgang: Schneehof/Festplatz, Zirkuszelt, Spiegelkabinett, Geisterbahn, Garderobe, Varieté (Saal, Bühne, Eingangshalle)
 - `welt.js`: `R` ist der Zufall für Bilder, `RL` stellt Kisten und Autoscooter auf. Neue Bilder nur mit `R` malen, dann bleibt der Aufbau gleich
 - Entfernte Figuren immer über `wegDamit()` (spiel.js) freigeben. Test: `ren.info.memory` muss nach mehreren Runden gleich bleiben
 - Schilder über `FIG.canvasTex` malen, dann werden sie nach dem Laden der Schrift von selbst neu gezeichnet

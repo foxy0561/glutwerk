@@ -206,6 +206,20 @@
     "Balance des Türkampfs zwischen echten Spielern",
     "Bildrate auf echten Handys"
    ]
+  },
+  {
+   "datum": "2027-01-01",
+   "figur": "Karten, Endlosnacht, Fähigkeiten",
+   "aenderung": [
+    "map.js: drei Karten (KARTEN), KARTE gewählt beim Laden; welt.js: SICHT zeichnet nur sichtbare Felder, zusammen() fasst feste Teile zusammen",
+    "kulisse.js: Schneehof, Zelt, Spiegel, Geisterbahn, Garderobe, Varieté",
+    "endlos.js: Wellen mit Karten, Besonderheiten, Wilder Jagd; faehig.js: je sechs aktive Fähigkeiten"
+   ],
+   "test": "siehe Commit",
+   "offen": [
+    "Balance der Wellen und Fähigkeiten",
+    "Ladezeit und Bildrate auf echten Handys"
+   ]
   }
  ],
  "ideen": [

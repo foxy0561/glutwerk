@@ -38,7 +38,7 @@ const VERSTECK = (() => {
     const b = new T3.BufferGeometry(); b.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); b.setAttribute('normal', new T3.Float32BufferAttribute(N, 3)); b.setAttribute('color', new T3.Float32BufferAttribute(F, 3)); g.add(new T3.Mesh(b, FM));
   }
   const kost = {}; for (const i of list) {
-    const l = LOCKERS[i], g = grp(WORLD.scene, l.x - l.a * .42, gy(l.x, l.z), l.z - l.b * .42); g.rotation.y = l.ry + ((i * 37) % 7 - 3) * .03; const kg = grp(g), [k, ax, ay, az] = BAU[l.kost](kg), glut = new T3.MeshBasicMaterial({ color: 0xff5a1c, transparent: true, opacity: 0, depthWrite: false }); glut.fog = false;
+    const l = LOCKERS[i], g = SICHT.add(grp(WORLD.scene, l.x - l.a * .42, gy(l.x, l.z), l.z - l.b * .42), l.x, l.z); g.rotation.y = l.ry + ((i * 37) % 7 - 3) * .03; const kg = grp(g), [k, ax, ay, az] = BAU[l.kost](kg), glut = new T3.MeshBasicMaterial({ color: 0xff5a1c, transparent: true, opacity: 0, depthWrite: false }); glut.fog = false;
     for (const s of [-1, 1]) { add(k, sph(1, 20, 14), naht, s * ax, ay, az, 0, s * .3, 0, .062, .072, .03); add(k, sph(1, 20, 14), dunkel, s * ax, ay, az + .012, 0, s * .3, 0, .05, .06, .03); add(k, sph(.016, 10, 8), glut, s * ax, ay, az + .04); }
     packen(kg, [k]); packen(k, []); kg.traverse(o => { if (o.isMesh && o.material !== glut) o.castShadow = o.receiveShadow = true; }); add(g, cyl(.46, .5, .05, 30), holz, 0, .025, 0); add(g, cyl(.02, .02, 1.3, 8), M0(), 0, .65, -.2); FORM.an(g, 'rund', 0, 0, .44, 0, 2.1); kost[i] = { g, kg, k, glut, z: 0 };
   }

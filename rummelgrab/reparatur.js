@@ -49,7 +49,7 @@ const REPBAU = (() => {
   };
   // Funken, solange jemand an einer Maschine schraubt
   const N = 26, fp = new Float32Array(N * 3), fv = [...Array(N)].map(() => ({ t: 0, x: 0, y: 0, z: 0 })), fg = new T3.BufferGeometry(); fp.fill(-50); fg.setAttribute('position', new T3.BufferAttribute(fp, 3)); const funken = new T3.Points(fg, new T3.PointsMaterial({ color: 0xffc164, size: .035, transparent: true, depthWrite: false, blending: T3.AdditiveBlending })); funken.frustumCulled = false; WORLD.scene.add(funken);
-  for (const k of REPS) { const s = SPOTS[k], zur = k === 'R' ? .25 : k === 'S' ? 0 : .35, g = grp(WORLD.scene, s.x - s.a * zur, gy(s.x, s.z), s.z - s.b * zur); g.rotation.y = s.ry; const dreh = BAU[k](g); const l = WORLD.lampMat[k] = new T3.MeshStandardMaterial({ color: 0x221510, emissive: 0xffb43c, emissiveIntensity: 0 }), y = { P: 2.6, Q: 2.5, R: 2.75, S: 2.4 }[k], z = { P: -.68, Q: -.68, R: -.5, S: -.68 }[k]; add(g, sph(.1), l, .92, y, z); out[k] = { g, dreh, a: 0, v: 0, z: 0, y: g.position.y, s }; dreh(0, 0); }
+  for (const k of REPS) { const s = SPOTS[k], zur = k === 'R' ? .25 : k === 'S' ? 0 : .35, g = SICHT.add(grp(WORLD.scene, s.x - s.a * zur, gy(s.x, s.z), s.z - s.b * zur), s.x, s.z); g.rotation.y = s.ry; const dreh = BAU[k](g); const l = WORLD.lampMat[k] = new T3.MeshStandardMaterial({ color: 0x221510, emissive: 0xffb43c, emissiveIntensity: 0 }), y = { P: 2.6, Q: 2.5, R: 2.75, S: 2.4 }[k], z = { P: -.68, Q: -.68, R: -.5, S: -.68 }[k]; add(g, sph(.1), l, .92, y, z); out[k] = { g, dreh, a: 0, v: 0, z: 0, y: g.position.y, s }; dreh(0, 0); }
   return {
     st: out,
     // z = Fortschritt, an = Zahl der Leute daran, fertig = läuft wieder

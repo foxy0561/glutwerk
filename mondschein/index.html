@@ -2451,14 +2451,14 @@ function drawHUD(){
   txt('Verbrauch:',40,668,20,'#fff');
   for(let i=0;i<g.usage;i++){X.fillStyle=i<2?'#3c3':(i<4?'#dc3':'#e33');X.fillRect(180+i*26,656,20,26);}
   if(g.tape&&g.tapeT>2){const i=Math.floor((g.tapeT-2)/4.6);if(i<g.tape.length){
-    const tc=tapeCam(),tb=tapeBack(),bx=tb?330:tc?40:200,by=tb?(IS_TOUCH?642:650):(IS_TOUCH?546:560),bw=tb?585:tc?840:880,bh=tb?(IS_TOUCH?60:50):(IS_TOUCH?74:60);X.fillStyle=tb?'rgba(0,0,0,.5)':'rgba(0,0,0,.65)';rr(bx,by,bw,bh,8);const ln2='📞 '+(window.GWtr?GWtr(g.tape[i]):g.tape[i]);X.font='bold 18px "Courier New",monospace';const fs=Math.min(18,18*(bw-36)/X.measureText(ln2).width);
+    const tc=tapeCam(),tb=tapeBack(),bx=tb?330:tc?40:200,by=tb?(IS_TOUCH?642:650):(IS_TOUCH?546:560),bw=tb?585:tc?840:880,bh=tb?(IS_TOUCH?60:50):(IS_TOUCH?74:60);X.fillStyle=tb?'rgba(0,0,0,.5)':'rgba(0,0,0,.65)';rr(bx,by,bw,bh,8);const ln2='📞 '+(window.GWtr?GWtr(g.tape[i]):g.tape[i]);X.font='bold 18px "Courier New",monospace';const fsR=18*(bw-36)/X.measureText(ln2).width,fs=Math.min(18,fsR);
       // Handy: lange Anrufzeilen in zwei Zeilen statt winziger Schrift
       const fT=tb?22:26;   // Handy: größere Schrift (Bild ist dort stark verkleinert)
-      if(IS_TOUCH&&fs*fT/18<fT-0.5&&ln2.length>20){let m=ln2.length>>1,cut=-1;for(let d=0;d<m&&cut<0;d++){if(ln2[m+d]===' ')cut=m+d;else if(ln2[m-d]===' ')cut=m-d;}
+      if(IS_TOUCH&&fsR<fT-0.5&&ln2.length>20){let m=ln2.length>>1,cut=-1;for(let d=0;d<m&&cut<0;d++){if(ln2[m+d]===' ')cut=m+d;else if(ln2[m-d]===' ')cut=m-d;}
         if(cut>0){const z1=ln2.slice(0,cut),z2=ln2.slice(cut+1),fs2=Math.min(fT,18*(bw-30)/Math.max(X.measureText(z1).width,X.measureText(z2).width));
           txt(z1,bx+bw/2,by+bh/2-fs2*0.55,fs2,'#e8e0c8','center');txt(z2,bx+bw/2,by+bh/2+fs2*0.55,fs2,'#e8e0c8','center');}
         else txt(ln2,bx+bw/2,by+bh/2,fs,'#e8e0c8','center');}
-      else txt(ln2,bx+bw/2,by+bh/2,IS_TOUCH?Math.min(fT,fs*fT/18):fs,'#e8e0c8','center');
+      else txt(ln2,bx+bw/2,by+bh/2,IS_TOUCH?Math.min(fT,fsR):fs,'#e8e0c8','center');
     const m=tapeMute(),hm=inR(mx,my,m);X.fillStyle=hm?'rgba(90,60,40,.85)':'rgba(0,0,0,.65)';rr(m.x,m.y,m.w,m.h,6);txt(pointerType==='mouse'&&!IS_TOUCH?'[M] stumm':'✕ stumm',m.x+m.w/2,m.y+m.h/2+1,13,hm?'#fff':'#bbb','center');}}
   else if(g.tape&&g.tapeT<2){const tb=tapeBack(),ay=tb?653:568;X.fillStyle='rgba(0,0,0,.6)';rr(tb?513:530,ay,220,44,8);txt('📞 Anruf …',tb?623:640,ay+22,22,'#e8e0c8','center');}
 }
@@ -3777,7 +3777,9 @@ function abCard(i,p,t,warm=0,hov=0){const c=AB_CARDS[i];X=ctx;ctx.save();ctx.tra
     ctx.fillStyle=`rgba(60,20,10,${0.6+0.3*fl})`;ell(-30,-63,7,7);ctx.fillStyle=`rgba(255,${150+60*fl|0},90,1)`;ell(-27,-65,6,6);ctx.fillStyle=`rgba(60,20,10,${0.6+0.3*fl})`;for(let j=0;j<4;j++)ctx.fillRect(-14+j*16,-66,10,6);   // Schild: Mond + Lichter
     for(const wx of[-70,70]){ctx.fillStyle='rgba(255,200,120,.22)';ctx.fillRect(wx-12,-36,24,30);}
     ctx.fillStyle='rgba(255,200,130,.55)';ctx.fillRect(-30,-22,60,62);glowAt(0,20,110,0.45);ctx.fillStyle='#141016';ctx.fillRect(-126,40,252,90);ctx.fillStyle='rgba(255,190,120,.18)';poly([[-30,40],[30,40],[70,130],[-70,130]]);
-    person(0,250,0.82,{col:'#050408',rim:'rgba(255,200,130,.55)'});}
+    person(0,250,0.82,{col:'#050408',rim:'rgba(255,200,130,.55)'});
+    // Schritt 28: wer Fragment 7 kennt, sieht in deiner Hand eine winzige Mottenlaterne (wie Lina sie trug)
+    if(save.fragmente&&save.fragmente.includes(7))abDuLaterne(t,rk);}
   ctx.restore();
   // warmes Licht auf dem Kärtchen (die Motte sitzt darauf)
   if(warm>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=warm;ctx.fillStyle='rgba(255,190,110,.16)';ctx.fillRect(-144,-182,288,364);ctx.restore();}
@@ -3785,8 +3787,15 @@ function abCard(i,p,t,warm=0,hov=0){const c=AB_CARDS[i];X=ctx;ctx.save();ctx.tra
   // Wäscheklammer, sobald es hängt
   if(p.hang>=0||p.s<0.99){const a=p.hang>=0?1:clamp((1-p.s)/0.58*3-2,0,1);if(a>0){ctx.globalAlpha=a;ctx.fillStyle='#8a6a40';ctx.fillRect(-10,-200,20,40);ctx.fillStyle='#6a5030';ctx.fillRect(-2,-200,4,40);ctx.globalAlpha=1;}}
   ctx.restore();}
-// Flugbahn der Lichtmotte: vom Laternen-Kärtchen (oben) zu deinem Kärtchen
-function abMoth(t){const u=t-AB_DRUM_END-0.5;if(u<0)return null;const S=abSlot(4),Z={x:700,y:300},k=clamp(u/3.2,0,1),e=k*k*(3-2*k),f=Math.sin(k*Math.PI);
+// Arm der Silhouette (Kärtchen-Koordinaten) und die kleine Laterne, die leicht pendelt
+function abDuLaterne(t,rk){const hx=56,hy=80,sw=Math.sin(t*1.7)*0.12+Math.sin(abRu(6,t)*9)*0.2*rk;
+  ctx.strokeStyle='#050408';ctx.lineCap='round';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(34,52);ctx.quadraticCurveTo(50,62,hx,hy);ctx.stroke();ctx.lineCap='butt';
+  ctx.fillStyle='#050408';ell(hx,hy,7,7);
+  ctx.strokeStyle='rgba(255,200,130,.4)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(41,50);ctx.quadraticCurveTo(57,60,63,hy-2);ctx.stroke();   // Lichtkante vom Laternenschein
+  const lit=Math.min(1,0.55+0.12*Math.sin(t*2.6)+0.4*rk);glowAt(hx,hy+16,46+20*rk,0.35*lit);
+  ctx.save();ctx.translate(hx,hy);ctx.rotate(sw);mothLantern(0,14,0.2,{p:1,lit});ctx.restore();}
+// Flugbahn der Lichtmotte: vom Laternen-Kärtchen (oben) zu deinem Kärtchen (wer Fragment 7 kennt: auf die kleine Laterne in deiner Hand)
+function abMoth(t){const u=t-AB_DRUM_END-0.5;if(u<0)return null;const S=abSlot(4),Z=save.fragmente&&save.fragmente.includes(7)?{x:812,y:490}:{x:700,y:300},k=clamp(u/3.2,0,1),e=k*k*(3-2*k),f=Math.sin(k*Math.PI);
   return{x:S.x+(Z.x-S.x)*e+Math.sin(u*5.3)*30*f,y:S.y+10+(Z.y-S.y-10)*e+Math.sin(e*Math.PI)*-40+Math.cos(u*4.1)*14*f,a:Math.min(1,u/0.6),sitzt:k>=1,u};}
 const ABSPANN=[
  { dur:AB_DUR,

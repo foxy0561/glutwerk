@@ -63,9 +63,14 @@
    ]
   },
   "rummelgrab/": {
-   "last": "2027-01-01T01:40:17+01:00",
-   "n14": 18,
+   "last": "2027-01-01T07:40:17+01:00",
+   "n14": 19,
    "items": [
+    {
+     "d": "2027-01-01",
+     "t": "Wirst du im Spind oder Kostüm erwischt, siehst du jetzt wieder, wer dich holt. Minispiele schließen sich, wenn ein Freund schneller war. Neues Rolltor mit Schneelandschaft dahinter und schönere Regale",
+     "en": "Rummelgrab: Caught in a locker or costume, you now see who got you again. Minigames close when a friend was faster. New roller gate with a snowy landscape behind it and nicer shelves"
+    },
     {
      "d": "2027-01-01",
      "t": "Türen zuhalten und auframmen, hohle Kostüme zum Verstecken, drei Leben, Haare mit Physik, Lampen leuchten schon von Weitem",
@@ -120,11 +125,6 @@
      "d": "2026-12-30",
      "t": "Beim Laufen springt die Blickrichtung nicht mehr plötzlich woandershin, die Maus wird jetzt direkt abgefragt",
      "en": "Your view no longer suddenly jumps while walking, the mouse is now read directly"
-    },
-    {
-     "d": "2026-12-30",
-     "t": "Die Blickrichtung springt nicht mehr von selbst, nach einem Schreckmoment schaust du wieder dorthin wie vorher, und es ruckelt weniger, wenn eine Figur auftaucht",
-     "en": "Your view no longer jumps on its own, after a jump scare you look where you were looking before, and there is less stutter when a character appears"
     }
    ]
   },
@@ -423,7 +423,7 @@
   },
   "glutwerk/": {
    "last": "2027-01-01T00:36:55+01:00",
-   "n14": 28,
+   "n14": 26,
    "items": [
     {
      "d": "2027-01-01",
@@ -540,5 +540,5 @@
    ]
   }
  },
- "stand": "2027-01-01T05:43+00:00"
+ "stand": "2027-01-01T06:40+00:00"
 }

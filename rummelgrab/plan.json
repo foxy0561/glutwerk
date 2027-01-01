@@ -220,6 +220,23 @@
     "Balance der Wellen und Fähigkeiten",
     "Ladezeit und Bildrate auf echten Handys"
    ]
+  },
+  {
+   "datum": "2027-01-01",
+   "figur": "Motte",
+   "aenderung": [
+    "Schreckmoment in Stufen (se = Zeit seit Beginn, setzt sich nach einer Pause von selbst zurück): kurzes Aufbäumen mit aufleuchtenden Augen und weit offenen Lidern, dann schließen sich die Flügel wie ein Zelt um das Opfer, die Spitzen biegen sich nach vorn",
+    "Rüssel rollt sich im Schreckmoment ganz aus und zielt nach vorn aufs Gesicht, statt schlaff nach unten zu hängen",
+    "Flügelstaub stäubt im Schreckmoment als Wolke nach vorn (vorher unsichtbar)",
+    "Leerlauf: alle 11 s gleitet sie kurz mit ausgebreiteten Flügeln und sinkt leicht",
+    "Angriff einer gesteuerten Motte (scare .7): Flügel schließen sich nur angedeutet, damit der Spieler sieht"
+   ],
+   "test": "Vorher/Nachher von vorn, seitlich, hinten, schräg, unten, Kopf nah; Ruhe, Laufen, wachsam, Gleiten, Schreckmoment voll und sanft; Schreckmoment im Spiel zu 4 Zeitpunkten. 4 Schichten + Endlosnacht je 60 s, alle 4 Schreckmomente, Figuren-Ansicht, PC Deutsch und Handy Englisch: keine Fehler. Keine neuen Geometrien, Lichter oder Zeichenaufrufe",
+   "offen": [
+    "Flügelschlag-Ton läuft beim Gleiten weiter",
+    "Hinterleib von unten wirkt wie gestapelte Scheiben",
+    "Als Nächstes dran: Pfennig, dann Überlebende, Hauer"
+   ]
   }
  ],
  "ideen": [
@@ -295,7 +312,14 @@
   "Toter Winkel: Auf der Seite der leeren Augenfassung sieht Stelz schlechter, wer dort entlangschleicht, wird später bemerkt",
   "Stelz steht im Leerlauf auf einem Bein und zieht das andere hoch wie ein echter Reiher, aber nur, solange keiner hinsieht",
   "Zugluft durch offene Tore lässt Stelz' Schal und Schmuckfedern flattern und verrät im Dunkeln, wo es zieht",
-  "Stelz spießt mit dem Schnabel Papierfetzen und Tresorzettel vom Boden auf, man muss sie ihm abjagen"
+  "Stelz spießt mit dem Schnabel Papierfetzen und Tresorzettel vom Boden auf, man muss sie ihm abjagen",
+  "Motte: Rüssel rollt sich im Leerlauf manchmal aus und tastet an Lampen und Glühbirnen der Lichterketten",
+  "Motte: Flügel-Augenflecken 'blinzeln' (Stoffklappe fällt kurz darüber), wenn man sie anleuchtet",
+  "Motte: beim Gleiten verstummt das Flattern, ein leises Stoffrauschen verrät sie trotzdem",
+  "Motte: Hinterleib mit weichen Übergängen zwischen den Gliedern statt gestapelter Scheiben",
+  "Motte: nach einem Treffer bleiben Staubflocken an der Kamera/Taschenlampe kleben und trüben kurz das Licht",
+  "Pfennig: Münzen klimpern in seinem Bauch hörbar bei jedem Sprung, je mehr Strom er geklaut hat, desto lauter",
+  "Figuren-Ansicht: Knopf 'Nah' fährt die Kamera an den Kopf, um Gesichter genauer anzusehen"
  ],
  "karte": "Lager (Spalten 0-30), Gasthaus Zur schiefen Gondel (Gastraum, Küche), Flur, Büro und Keller, 3,4 m tiefer. Einrichtung in gasthaus.js, Bereiche über zone(), Bodenhöhe immer über gy(x, z). Büro-Rolltore: Zellen 1 und 2, DOORS und shut[] in welt.js, W.dr (zu) und W.dp (Druck) beim Host, Bots hämmern in go(). Strom: W.pw, W.gs; zurück über N Generator, dann O Hauptsicherung im Keller. Zufälliger Ausfall ab Schicht 2 über hs.out.",
  "ort": "Seit 25.12.2026 ist glutwerk/rummelgrab/ die Hauptversion. Online läuft über netz.js (PeerJS). Englisch über en.js, Erfolge rg-... in erfolge.js lesen localStorage rummelgrab (night, best, st)."

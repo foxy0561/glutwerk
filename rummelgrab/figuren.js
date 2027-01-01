@@ -359,24 +359,32 @@ const FIG = (() => {
     p.eyes.forEach(e => e.l.castShadow = false); p.tongue.forEach(n => n.children[0].castShadow = false);
     //            Oberschenkel x, z   Schiene  Haken      vorn, mitte, hinten
     const REST = [[-.75, .3, -1.45, 1.75], [-.75, .7, -.35, .7], [.1, .4, .55, -.5]], GRAB = [[-1.25, .45, -.75, .75], [-1.15, .85, -.4, .8], [-.45, .75, -.3, .5]], SCARE = [[-1.0, 1.15, -1.15, .75], [-.7, 1.35, -.8, .9], [-.3, 1.0, -.4, .6]];
+    let ks0 = -1, tl = -9; const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
     return { root, p, h: 3, face: 2.72, anim(t, o) {
-      const k = o.scare || 0, al = o.alert * (1 - k), mv = o.move * (1 - k), ph = t * 12.5 + S(t * 2.3) * .5 * (1 - k), f = S(ph), am = .62 + mv * .1 + al * .1, tw = S(t * 47) * .07 * k;
+      const k = o.scare || 0, al = o.alert * (1 - k), mv = o.move * (1 - k), tw = S(t * 47) * .07 * k;
+      // Schreckmoment in Stufen: se = Sekunden seit Beginn, wr = wie weit sich die Flügel schon um das Opfer schließen
+      if (k > .3 && t - tl < .5) { if (ks0 < 0 || t < ks0) ks0 = t; } else ks0 = k > .3 ? t : -1; tl = t; const se = ks0 < 0 ? 0 : t - ks0, wr = sm((se - .12) / .55) * k * (Math.abs(k - .7) < .01 ? .3 : 1) /* beim Angriff einer gesteuerten Motte (scare .7) nur angedeutet, sonst sieht der Spieler nichts */, hol = sm(se / .18) * (1 - sm((se - .22) / .2)) * k;
+      // Leerlauf: Alle elf Sekunden gleitet sie ein Stück mit ausgebreiteten Flügeln und sinkt dabei leicht
+      const gw = t % 11 - 5, gl = gw > 0 && gw < 1.8 ? Math.min(1, S(gw / 1.8 * PI) * 1.7) * (1 - o.alert) * (1 - k) * (1 - o.move * .6) : 0;
+      const ph = t * 12.5 + S(t * 2.3) * .5 * (1 - k), f = S(ph) * (1 - gl * .88), am = .62 + mv * .1 + al * .1;
       // Flügelschlag: Die Spitzen biegen sich gegen die Bewegung, die Hinterflügel folgen und bleiben immer dahinter
-      const wa = (.18 + f * am) * (1 - k) + (-.12 + tw) * k, wl = (1 - S(ph - .6)) * .11 * (1 - k); p.wings.forEach(w => { w.a.rotation.set(-.05, wa, C(ph) * .1 * (1 - k) + .1 * k + tw * .5); w.b.rotation.set(-.05, wa + .07 + wl, -C(ph) * .06 * (1 - k) + .12 * k); });
-      const lag = C(ph) * -(1 - k); WU.bend(lag * .3 - .1 + k * .28 + tw, .05 - lag * .06); WL.bend(lag * .2 - .1 + k * .12 + tw, .04 - lag * .05);
-      p.body.position.set(S(t * .9) * .05 * (1 - k), 2.3 + S(t * 2.1) * .1 * (1 - k) - f * .035 * (1 - k), 0); p.body.rotation.set(.06 + mv * .3 + al * .1 - k * .12, S(t * .7) * .05 * (1 - k), S(t * 1.1) * .09 * (1 - k));
+      const wa = (.18 - gl * .2 + f * am) * (1 - k) + (-.12 + hol * .3 - wr * .5 + tw) * k, wl = (1 - S(ph - .6)) * .11 * (1 - k) * (1 - gl * .8); p.wings.forEach(w => { w.a.rotation.set(-.05 - wr * .12, wa, C(ph) * .1 * (1 - k) * (1 - gl) + .1 * k + tw * .5 - wr * .1); w.b.rotation.set(-.05 + wr * .1, wa + .07 + wl + wr * .18, -C(ph) * .06 * (1 - k) * (1 - gl) + .12 * k); });
+      const lag = C(ph) * -(1 - k) * (1 - gl * .8); WU.bend(lag * .3 - .1 + gl * .06 + k * (.28 + wr * .3) + tw, .05 - lag * .06 + wr * .05); WL.bend(lag * .2 - .1 + k * (.12 + wr * .2) + tw, .04 - lag * .05);
+      p.body.position.set(S(t * .9) * .05 * (1 - k), 2.3 + S(t * 2.1) * .1 * (1 - k) - f * .035 * (1 - k) - gl * .07 + hol * .12, -hol * .1); p.body.rotation.set(.06 + mv * .3 + al * .1 - k * .12, S(t * .7) * .05 * (1 - k), S(t * 1.1) * .09 * (1 - k));
       p.abd.forEach((g, i) => { g.rotation.set((i ? .045 : .3) + mv * .03 - al * .05 + S(t * 2.1 - i * .5) * .035 - k * (.1 + S(t * 15 - i) * .03), 0, S(t * 1.6 - i * .55) * .045); });
       // Leerlauf: Alle paar Sekunden zieht sie einen Fühler durch die Vorderklaue
       const n = Math.floor(t / 9), c = (t % 9) / 2.6, cl = c < 1 ? S(c * PI) * (1 - o.alert) * (1 - k) : 0, cs = n % 2 ? 1 : -1, rub = S(t * 11) * cl;
       p.limbs.forEach(l => { const A = REST[l.i], G = GRAB[l.i], X = SCARE[l.i], v = j => (A[j] + (G[j] - A[j]) * al) * (1 - k) + X[j] * k, j = S(t * 3.1 + l.i * 1.9 + l.s) * .06 + S(t * 31 + l.i * 2 + l.s) * .05 * k, u = l.i === 0 && l.s === cs ? cl : 0; l.a.rotation.set(v(0) + j + mv * .25 - u * .95, 0, l.s * (v(1) - u * .1)); l.b.rotation.x = v(2) + S(t * 2.7 + l.i + l.s) * .07 - u * .15 + rub * .06 * (u ? 1 : 0); l.c.rotation.x = v(3) + S(t * 2.2 + l.i * 2) * .1 + al * S(t * 9 + l.i) * .15 - u * .5; });
       const look = S(t * .8) * .3 * (1 - o.alert) * (1 - cl); H.rotation.set(-p.body.rotation.x * .8 + S(t * 1.9) * .06 * (1 - k) + k * .05 + cl * .15, look + cl * cs * .12, S(t * .67) * .13 * (1 - k) + cl * cs * .22 + k * S(t * 37) * .06);
       p.ant.forEach(a => { const u = a.s === cs ? cl : 0; a.f.rotation.set(.12 + S(t * 1.7 + a.s) * .08 + al * (.25 + S(t * 26 + a.s) * .05) - k * .35 + u * .75 + mv * -.2, 0, a.s * (.05 - al * .12 - k * .3) + S(t * 1.3 + a.s * 2) * .05); });
-      const bl = t % 5.1 < .16 ? 1 : 0; p.eyes.forEach(e => { e.l.rotation.x = bl && !k ? 1.15 : -.08 - o.alert * .28 + cl * .16 - k * .04; e.e.rotation.z = -e.s * (-.14 + o.alert * .34 + k * .16); e.b.rotation.set(S(t * .53) * .1, -e.s * .24 + S(t * .8) * .28 * (1 - o.alert), 0); });
+      const bl = t % 5.1 < .16 ? 1 : 0; p.eyes.forEach(e => { e.l.rotation.x = bl && !k ? 1.15 : -.08 - o.alert * .28 + cl * .16 - k * .04 - hol * .3; e.e.rotation.z = -e.s * (-.14 + o.alert * .34 + k * .16); e.b.rotation.set(S(t * .53) * .1, -e.s * .24 + S(t * .8) * .28 * (1 - o.alert), 0); });
       p.jaws.forEach(j => { const w = .5 + .5 * S(t * (5 + al * 6) + j.k * 2); j.m.rotation.set(-.1 - k * .35, 0, j.s * (.04 + w * (.05 + al * .22) + k * (j.k ? .65 : .82) + k * S(t * 29 + j.k * 2) * .12)); }); p.palp.forEach(m => m.m.rotation.set(-.25 - k * .3 + S(t * 4 + m.s) * .08, 0, m.s * (.12 + al * .15 + k * .7)));
       // Rüssel: eingerollt; bei Gefahr tastet er, im Schreckmoment schnellt er vor
-      const uc = Math.max(k, al * .45); p.tongue.forEach((g, i) => { g.rotation.x = i ? (.62 + i * .075) * (1 - uc) + S(t * (5 + k * 14) - i * .75) * .16 * uc : -1.05 - uc * .1; g.rotation.z = i ? S(t * 3.3 - i * .6) * .09 * uc : 0; });
-      const a = dg.attributes.position.array; ds.forEach((d, i) => { const u = (t * (.16 + d[3] * .12) + d[2]) % 1, x = (d[0] - .5) * 2.4; a[i * 3] = x + S(t * 1.4 + i) * .07; a[i * 3 + 1] = 2.75 - d[1] * .7 - u * u * 1.7; a[i * 3 + 2] = -.15 - Math.abs(x) * wa * .3 + C(t + i) * .06; }); dg.attributes.position.needsUpdate = true; p.dust.visible = k < .1;
-      eye.emissiveIntensity = .75 + o.alert * .35 + k * .3 + S(t * 3) * .06;
+      // Im Schreckmoment rollt er sich ganz aus und zielt nach vorn aufs Gesicht des Opfers
+      const uc = Math.max(k, al * .45), ex = sm((se - .05) / .35) * k; p.tongue.forEach((g, i) => { g.rotation.x = i ? (.62 + i * .075) * (1 - uc) + S(t * (5 + k * 14) - i * .75) * .16 * uc * (1 - ex * .55) - ex * (.012 + i * .006) : -1.05 - uc * .1 - ex * .22; g.rotation.z = i ? S(t * 3.3 - i * .6) * .09 * uc : 0; });
+      // Flügelstaub: rieselt sonst herab, im Schreckmoment stäubt er in einer Wolke nach vorn ins Gesicht
+      const a = dg.attributes.position.array, sk = k > .3 ? 1 : 0; ds.forEach((d, i) => { const x = (d[0] - .5) * 2.4; if (sk) { const u = Math.min(1, se * (.8 + d[3] * .9)), r = 1 - u * .8; a[i * 3] = x * r + S(t * 6 + i) * .04; a[i * 3 + 1] = 2.45 + (d[1] - .5) * 1.1 * r + u * .25; a[i * 3 + 2] = .05 + u * (.9 + d[2] * .6); return; } const u = (t * (.16 + d[3] * .12) + d[2]) % 1; a[i * 3] = x + S(t * 1.4 + i) * .07; a[i * 3 + 1] = 2.75 - d[1] * .7 - u * u * 1.7; a[i * 3 + 2] = -.15 - Math.abs(x) * wa * .3 + C(t + i) * .06; }); dg.attributes.position.needsUpdate = true; p.dust.visible = k < .1 || (sk && se < 1.6); p.dust.material.size = sk ? .03 : .024; p.dust.material.opacity = sk ? .7 * (1 - sm((se - .9) / .7)) : .55;
+      eye.emissiveIntensity = .75 + o.alert * .35 + k * .3 + hol * .9 + S(t * 3) * .06;
     } };
   }
 

@@ -5,13 +5,11 @@ Gehört der täglichen Fehler- und Grafik-Aufgabe. Die Figuren macht eine andere
 ## Offen
 Nach Schwere sortiert.
 - Bildrate, Klänge und Kurbeln mit zwei Fingern sind auf echten Handys ungeprüft
-- Ein offenes Minispiel bleibt online offen, wenn ein Mitspieler dieselbe Aufgabe inzwischen erledigt hat (zählt dann nicht doppelt, gibt aber Lose). Nur im Code gesehen, nicht nachgestellt
-- Plan: Punkte liegen manchmal auf den Raumnamen
-- Orgelstation (F): Tastenbrett schwebt als glatte Platte vor dem Kasten, wirkt unfertig
+- Figuren-Ansicht im Handy-Querformat: Knöpfe liegen halb über der Figur
+- Stationen Kasse (C) und Kabel (E) sind glatte Kästen ohne Details (beim Rundgang „Stationen“ mitmachen)
 
 ## Grafik-Rundgang
 Zuletzt geprüft, älteste zuerst dran.
-- Lager Ost und Tor: noch nie (Wände, Boden, Dach, Kisten sind am 31.12. mit neu geworden, Regale und Tor nicht geprüft)
 - Karussell: noch nie
 - Gastraum: noch nie
 - Küche: noch nie
@@ -21,6 +19,7 @@ Zuletzt geprüft, älteste zuerst dran.
 - Hände, Werkzeuge, Spuren: noch nie
 - Menüs und HUD: noch nie (am 31.12. nur kurz durchgesehen)
 - Lager West: 2026-12-31
+- Lager Ost und Tor: 2027-01-01
 
 ## Hinweise
 - `welt.js`: `R` ist der Zufall für Bilder, `RL` stellt Kisten und Autoscooter auf. Neue Bilder nur mit `R` malen, dann bleibt der Aufbau gleich
@@ -29,6 +28,13 @@ Zuletzt geprüft, älteste zuerst dran.
 - Beim Testen `requestPointerLock` abschalten, sonst pausiert das Spiel zwischen zwei Testschritten
 
 ## Log
+### 2027-01-01
+- Behoben: Wer im Spind oder Kostüm das letzte Leben verlor, sah statt des Schreckmoments nur die Tür oder den Kostümkopf von innen. `scare()` zieht einen jetzt vor das Versteck
+- Behoben: Offenes Minispiel schließt sich, wenn jemand anderes die Aufgabe, den Generator oder die Sicherung schon erledigt hat (`watchMe`)
+- Behoben: Regalkisten steckten ineinander; Plan: Raumnamen waren im Hochformat abgeschnitten oder lagen unter Punkten; Hinweis im Spind klebte zusammen
+- Grafik: Rolltor mit Lamellen, Schienen, Rollenkasten und Schwelle; draußen Schneelandschaft mit Riesenrad und Schneefall (`aus`, nur bei offenem Tor sichtbar); Schwerlastregale; Kabel an den Lichterketten; Orgel mit richtiger Tastatur
+- Geprüft: 4 Schichten auf PC, Handy hoch (Englisch) und quer, 4 Schreckmomente, alle 24 Verstecke, Mehrspieler mit zwei Browsern
+- Zeit pro Bild (reine Software-Grafik): meist 1 bis 7 % mehr, direkt vor dem Tor rund 10 %
 ### 2026-12-31
 - Behoben: Speicher wuchs mit jeder Runde (rund 200 Formen und 13 Bilder pro Runde blieben liegen)
 - Behoben: Esc in den Optionen (aus der Pause heraus) ließ das Spiel hinter dem Menü weiterlaufen

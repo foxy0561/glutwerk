@@ -334,9 +334,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2026-12-31T13:58:46+01:00",
-   "n14": 56,
+   "last": "2027-01-01T10:42:39+01:00",
+   "n14": 57,
    "items": [
+    {
+     "d": "2027-01-01",
+     "t": "Kleine Laterne im Abspann, Anruf-Untertitel auf dem Handy repariert",
+     "en": "Moonlight Theater: tiny lantern in the credits, call subtitles on phones fixed"
+    },
     {
      "d": "2026-12-31",
      "t": "Neues Laden-Ereignis „Lieferung zu spät“ – ein Gericht ist kurz ausverkauft, Gäste bestellen um, und wer das Paket am Eingang antippt, bekommt etwas vom Lieferanten; Namen im Bau-Katalog auf dem Handy besser lesbar",
@@ -391,11 +396,6 @@
      "d": "2026-12-28",
      "t": "Otto und Eula werfen im Speisesaal und auf der Bühne jetzt Schatten auf den Boden, die mit Lampe und Scheinwerfer mitwandern",
      "en": "Moonlight Theater: Otto and Eula now cast shadows on the floor in the dining hall and on stage that move with the lamp and spotlights"
-    },
-    {
-     "d": "2026-12-28",
-     "t": "Im eigenen Laden gibt es jetzt einen Foto-Knopf (Reiter Stil) – ein Polaroid deines Ladens zum Teilen oder Speichern, mit neuem Erfolg; Hauptmenü auf dem Handy leichter antippbar",
-     "en": "Moonlight Theater: Your own place now has a photo button (Style tab) – a polaroid of your place to share or save, with a new achievement; main menu easier to tap on phones"
     }
    ]
   },
@@ -540,5 +540,5 @@
    ]
   }
  },
- "stand": "2027-01-01T06:40+00:00"
+ "stand": "2027-01-01T09:42+00:00"
 }

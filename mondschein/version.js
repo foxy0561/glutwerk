@@ -1,1 +1,1 @@
-window.GW_VERSION = {"nr": 97, "datum": "2026-12-31"};
+window.GW_VERSION = {"nr": 98, "datum": "2027-01-01"};

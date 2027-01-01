@@ -12,8 +12,24 @@ const pressedQueue = new Set();
 let mouseDX = 0, mouseDY = 0, mouseR = false, wheel = 0;
 const canvas = document.getElementById('c');
 
+// ---------- Maus fangen ----------
+// Beim Fangen verschluckt der Browser (auch im PC-Launcher) das erste Esc und gibt nur die Maus frei.
+// Verliert das Spiel die Maus, ohne sie selbst loszulassen, zählt das deshalb wie ein Druck auf Esc.
+let want = false, self = false, lostAt = -1e9, escAt = -1e9, wantAt = 0;
+export function lockMouse() {
+  if (input.touch || input.locked) return;
+  if (!want) wantAt = performance.now();
+  want = true;
+  try { const p = canvas.requestPointerLock && canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* braucht erst Klick oder Taste */ }
+}
+export function freeMouse() { want = false; if (document.pointerLockElement) { self = true; document.exitPointerLock(); } }
+// Maus gewünscht, aber noch frei: kurzer Hinweis
+export const mouseWaiting = () => want && !input.locked && !input.touch && performance.now() - wantAt > 400 && performance.now() - wantAt < 6000;
+
 addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Escape') { const now = performance.now(); if (now - lostAt < 400) return; escAt = now; }
+  else if (want && !input.locked) lockMouse();
   if (!keys.has(e.code)) pressedQueue.add(e.code);
   keys.add(e.code);
   if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.code)) e.preventDefault();
@@ -23,13 +39,19 @@ addEventListener('blur', () => { keys.clear(); mouseR = false; });
 
 canvas.addEventListener('mousedown', (e) => {
   if (input.touch) return;
-  if (!input.locked && input.enabled) { canvas.requestPointerLock?.(); return; }
+  if (!input.locked && input.enabled) { lockMouse(); return; }
   if (e.button === 0) pressedQueue.add('Mouse0');
   if (e.button === 2) mouseR = true;
 });
 addEventListener('mouseup', (e) => { if (e.button === 2) mouseR = false; });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-document.addEventListener('pointerlockchange', () => { input.locked = document.pointerLockElement === canvas; if (!input.locked) mouseR = false; });
+document.addEventListener('pointerlockchange', () => {
+  const was = input.locked; input.locked = document.pointerLockElement === canvas;
+  if (input.locked) { self = false; if (!want) freeMouse(); return; }
+  mouseR = false;
+  if (was && !self) { want = false; lostAt = performance.now(); if (lostAt - escAt > 400) pressedQueue.add('Escape'); }
+  self = false;
+});
 addEventListener('mousemove', (e) => { if (input.locked) { mouseDX += e.movementX; mouseDY += e.movementY; } });
 addEventListener('wheel', (e) => { if (input.locked) wheel += Math.sign(e.deltaY); }, { passive: true });
 

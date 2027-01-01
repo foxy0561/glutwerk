@@ -41,6 +41,10 @@ export function mentorLine(save, n) {
     { de: 'Tipp: Springen halten + Angriff = Aufwärtshieb. Dann in der Luft weiterschlagen!', en: 'Tip: hold jump + attack = uppercut. Keep hitting in the air!' },
     { de: 'Tipp: In der Luft Ducken + Angriff = Stampfer.', en: 'Tip: in the air, crouch + attack = ground pound.' },
     { de: 'Tipp: Rote Flächen am Boden? Schnell raus da!', en: 'Tip: red marks on the ground? Get out fast!' },
+    { de: 'Tipp: 💨 kurz antippen = ausweichen. Im letzten Moment trifft dein nächster Hieb doppelt!', en: 'Tip: tap 💨 (Shift) to dodge. At the last moment, your next hit deals double damage!' },
+    { de: 'Tipp: Schild oben? Von hinten angreifen oder mit dem Schwanzwirbel brechen!', en: 'Tip: shield up? Attack from behind or break it with the tail spin!' },
+    { de: 'Tipp: Locke Stachler gegen Bäume und Felsen, dann sind sie benommen!', en: 'Tip: lure spikers into trees and rocks to daze them!' },
+    { de: 'Tipp: Triff fest genug, dann fällt der angekündigte Schlag aus!', en: 'Tip: hit hard enough and the announced attack is cancelled!' },
     { de: 'Tipp: Bosse taumeln nach großen Sprüngen. Jetzt zuschlagen!', en: 'Tip: bosses stagger after big leaps. Strike then!' },
   ];
   return L(n % 2 === 0 ? prog : tips[(n >> 1) % tips.length]);

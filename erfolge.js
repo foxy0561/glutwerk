@@ -79,6 +79,7 @@
     // ---------- Funkenflug ----------
     { id: "ff-nest", spiel: "funkenflug", stufe: "leicht", name: "Geschlüpft", desc: "Schließ die Übung im Glutnest ab.", name_en: "Hatched", desc_en: "Finish the training in the Ember Nest.", check: () => ff(s => s.tutorialDone && s.crystals > 0) },
     { id: "ff-boss", spiel: "funkenflug", stufe: "mittel", name: "Flügge", desc: "Besiege deinen ersten Boss und lerne fliegen.", name_en: "Fledged", desc_en: "Defeat your first boss and learn to fly.", check: () => ff(s => s.stats.bosses >= 1) },
+    { id: "ff-konter", spiel: "funkenflug", stufe: "leicht", name: "Im letzten Moment", desc: "Weich einem Angriff haarscharf aus.", name_en: "At the Last Moment", desc_en: "Dodge an attack by a hair's breadth.", check: () => ff(s => s.sawPerfect) },
     { id: "ff-hort", spiel: "funkenflug", stufe: "mittel", name: "Kristallhort", desc: "Sammle 400 Kristalle.", name_en: "Crystal Hoard", desc_en: "Collect 400 crystals.", check: () => ff(s => s.crystals >= 400) },
     { id: "ff-siegel", spiel: "funkenflug", stufe: "schwer", name: "Vier Siegel", desc: "Hol alle vier Elementar-Siegel zurück.", name_en: "Four Seals", desc_en: "Recover all four elemental seals.", check: () => ff(s => s.sigils.length >= 4) },
     { id: "ff-vorrak", spiel: "funkenflug", stufe: "legendaer", name: "Nebelhorst ist frei", desc: "Besiege den Aschenkönig Vorrak.", name_en: "Mistperch Is Free", desc_en: "Defeat the Ash King Vorrak.", check: () => ff(s => s.victory) },

@@ -38,9 +38,9 @@ export class FX {
     if (e.stretch) { m.scale.set(e.size, e.size, e.size * e.stretch); m.lookAt(tmp.copy(origin).add(d)); }
     this.active.push({ m, vel: d.multiplyScalar(e.speed), life: e.life, max: e.life, el, owner, kind: 'breath', size: e.size, hit: new Set() });
   }
-  enemyShot(origin, dir, big = false, color = '#ff4bd0') {
+  enemyShot(origin, dir, big = false, color = '#ff4bd0', stone = false) {
     const m = this._get(); if (!m) return;
-    m.material.color.set(color); m.material.blending = THREE.AdditiveBlending; m.material.opacity = 1;
+    m.material.color.set(color); m.material.blending = stone ? THREE.NormalBlending : THREE.AdditiveBlending; m.material.opacity = 1;
     m.position.copy(origin); m.scale.setScalar(big ? 0.9 : 0.5); m.visible = true;
     this.active.push({ m, vel: dir.clone().normalize().multiplyScalar(big ? 14 : 12), life: 4, max: 4, owner: 'enemy', kind: 'shot', size: big ? 0.9 : 0.5 });
   }

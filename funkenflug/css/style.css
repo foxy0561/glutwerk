@@ -69,7 +69,9 @@ input[type=color] { width: 34px; height: 34px; border: none; background: none; p
 #hud .bar { width: 200px; height: 12px; border-radius: 6px; background: #0007; overflow: hidden; border: 2px solid #ffffff40; }
 #hud .bar i { display: block; height: 100%; background: linear-gradient(90deg, #7fe3ff, #d0f7ff); }
 #hud .elem { width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px;
-  background: #0007; border: 3px solid #ffd27a; }
+  background: radial-gradient(#1b1430d0 58%, transparent 60%), conic-gradient(#ffb347 var(--g, 100%), #0009 0); border: 2px solid #ffd27a; } /* Ring = Atem-Vorrat */
+#hud .elem.leer { background: radial-gradient(#1b1430d0 58%, transparent 60%), conic-gradient(#8a8a98 var(--g, 100%), #0009 0); border-color: #8a8a98; filter: grayscale(.8); }
+#hud .cross.konter { border-color: #ffb040; box-shadow: 0 0 10px 3px #ff9d3b; transform: scale(1.8); }
 #hud .elems { display: flex; gap: 4px; font-size: 15px; opacity: .85; }
 #hud .elems .off { filter: grayscale(1); opacity: .3; }
 #hud .boss { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: min(420px, 60vw); text-align: center; font-weight: 700; text-shadow: 0 2px 3px #000; }

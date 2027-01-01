@@ -4,7 +4,7 @@ import { t, toggleLang } from './i18n.js';
 import { save, persist, randomNick, slot, SLOTS, slotInfo, useSlot, newGame, deleteSlot, freeSlot } from './save.js';
 import { TUT_STEPS, stepText } from './tutorial.js';
 import { createEditor } from './editor.js';
-import { input, pollInput, setupTouch } from './input.js';
+import { input, pollInput, setupTouch, lockMouse, freeMouse, mouseWaiting } from './input.js';
 import { buildWorld, WORLDS, WORLD_ORDER, ELEMENTS, ELEMENT_ICON, WORLD_ICON } from './worlds.js';
 import { Player, MODES, P_ANIMS } from './player.js';
 import { FX, ELEM } from './breath.js';
@@ -12,7 +12,7 @@ import { Enemies } from './enemies.js';
 import { buildDragon, sanitizeDragon } from './dragon.js';
 import { createTransport, randomCode, cleanCode, MAX_PLAYERS } from './net.js';
 import { ACH, checkAchievements } from './achievements.js';
-import { sfx, unlockAudio, setVolumes } from './audio.js';
+import { sfx, unlockAudio, setVolumes, setListener, updateAmbience, audio } from './audio.js';
 import { updateMusic, musicState } from './music.js';
 import { createGfx, Ambient } from './gfx.js';
 import { Hazards } from './hazards.js';
@@ -40,7 +40,7 @@ const gfx = createGfx(renderer, scene, camera, save.settings.quality);
 const ambient = new Ambient(scene);
 const hazards = new Hazards(scene, fx);
 const cutscene = new Cutscene($('story'));
-let hitStop = 0, shake = 0, combo = 0, comboT = 0, mentor = null, mentorN = 0, mentorNear = false;
+let hitStop = 0, slowmo = 0, pauseWish = false, shake = 0, combo = 0, comboT = 0, mentor = null, mentorN = 0, mentorNear = false;
 const enemies = new Enemies(scene, fx);
 const editor = createEditor(onEditorDone);
 
@@ -138,7 +138,7 @@ let pendingAfterEditor = null;
 
 // ---------- Editor ----------
 function openEditor(ret) {
-  editorReturn = ret; screen = 'editor'; document.exitPointerLock?.();
+  editorReturn = ret; screen = 'editor'; freeMouse();
   showScreen('editor'); $('hud').classList.add('hidden'); $('touch').classList.add('hidden');
   editor.open(save.dragon); onResize();
 }
@@ -153,7 +153,7 @@ function onEditorDone(cfg) {
 
 // ---------- Spiel starten ----------
 function enterGame() {
-  screen = 'game'; paused = false; showScreen(null);
+  screen = 'game'; paused = false; pauseWish = false; showScreen(null); lockMouse();
   $('hud').classList.remove('hidden');
   if (isTouch) $('touch').classList.remove('hidden');
   if (!player) { player = new Player(save.dragon, scene); applyUpgrades(); player.hp = player.maxHp; }
@@ -173,7 +173,7 @@ function startSolo() {
 // Zurück zum Titel (Spielstand bleibt gespeichert)
 function toTitle() {
   if (sess.role !== 'solo') leaveRoom();
-  persist(true); trav = null; $('fade').style.opacity = 0;
+  persist(true); trav = null; $('fade').style.opacity = 0; freeMouse();
   if (player) { scene.remove(player.dragon.group); player.dragon.dispose(); scene.remove(player.shadow); player = null; }
   screen = 'title'; $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); showTut();
   loadWorld('hub'); showScreen('title'); renderTitle();
@@ -365,7 +365,7 @@ function hostAction(a, from) {
     case 'hit': {
       const el = ELEMENTS.includes(a.el) ? a.el : null;
       const cl = (v, m) => Math.max(-m, Math.min(m, Number(v) || 0));
-      const res = enemies.damage(a.id, { dmg: Math.min(4.5, Math.max(0, Number(a.dmg) || 0)), el, ram: !!a.ram, breaker: !!a.br, kx: cl(a.kx, 20), kz: cl(a.kz, 20), ky: Math.max(0, cl(a.ky, 15)), from });
+      const res = enemies.damage(a.id, { dmg: Math.min(6.5, Math.max(0, Number(a.dmg) || 0)), el, ram: !!a.ram, breaker: !!a.br, kx: cl(a.kx, 20), kz: cl(a.kz, 20), ky: Math.max(0, cl(a.ky, 15)), from });
       if (res === 'kill') {
         const boss = enemies.list.get(a.id).def.boss;
         emitEvent({ e: 'kill', id: a.id });
@@ -406,10 +406,12 @@ function applyEvent(ev) {
       }
       break;
     }
-    case 'kill': { const e = enemies.kill(ev.id); if (e) { sfx('kill'); save.stats.kills++; if (!e.def.boss) save.crystals += 2; achCheck(); } break; }
+    case 'kill': { const e = enemies.kill(ev.id); if (e) { sfx('foeDie', e.type, e.pos.clone()); hazards.cancel(ev.id); dropHeart(e); save.stats.kills++; if (!e.def.boss) save.crystals += 2; achCheck(); } break; }
     case 'boss': reward(ev.world); break;
-    case 'bossOn': sfx('roar'); setTimeout(() => sfx('boss'), 300); bossCard(t('b_' + world.id), BOSS_TEXT[world.id][getLang()] || BOSS_TEXT[world.id].de); shake = 0.6; break;
-    case 'bossPhase': sfx('roar'); shake = 0.5; bossCard('⚡', PHASE_TEXT[getLang()] || PHASE_TEXT.de); break;
+    case 'ruf': { const e = enemies.list.get(ev.id); if (e) { e.bangT = 0.9; sfx('alarm', e.type, e.pos); } break; }
+    case 'hzx': hazards.cancel(ev.id); break;
+    case 'bossOn': sfx('roar', WORLDS[world.id].boss); setTimeout(() => sfx('boss'), 300); bossCard(t('b_' + world.id), BOSS_TEXT[world.id][getLang()] || BOSS_TEXT[world.id].de); shake = 0.6; break;
+    case 'bossPhase': sfx('roar', WORLDS[world.id].boss); shake = 0.5; bossCard('⚡', PHASE_TEXT[getLang()] || PHASE_TEXT.de); break;
     case 'hz': if (ev.p && ['circle', 'arc', 'line'].includes(ev.k)) hazards.add(ev); break;
     case 'break': {
       const b = world.breakObj(ev.id);
@@ -417,8 +419,8 @@ function applyEvent(ev) {
       break;
     }
     case 'travel': if (WORLD_ORDER.includes(ev.world)) startTravel(ev.world, ev.state); break;
-    case 'shot': fx.enemyShot(vec(ev.p), vec(ev.d), !!ev.big); break;
-    case 'wave': fx.wave(vec(ev.p)); break;
+    case 'shot': { const p = vec(ev.p); fx.enemyShot(p, vec(ev.d), !!ev.big, ev.c ? '#8a7a68' : undefined, !!ev.c); sfx(ev.c ? 'foeDodge' : 'shot', 0, p); break; }
+    case 'wave': fx.wave(vec(ev.p)); sfx('impact', 'slam', vec(ev.p)); break;
     case 'spawn': if (!enemies.list.has(ev.id)) enemies.spawn(ev.id, ev.type, vec(ev.p), world.id); break;
   }
 }
@@ -443,7 +445,7 @@ function reward(wid) {
 // ---------- Welt laden ----------
 function loadWorld(id, state) {
   if (world) scene.remove(world.group);
-  fx.clear(); enemies.clear(); pending.clear(); hazards.clear();
+  fx.clear(); enemies.clear(); pending.clear(); hazards.clear(); clearHearts();
   const st = state || worldState(id);
   world = buildWorld(id, st, gfx.quality);
   ambient.set(world.def.ambient);
@@ -481,7 +483,7 @@ function buildHud() {
     <div class="boss hidden"><div class="bn"></div><div class="bar"><i></i></div><div class="phase"><span></span><span></span><span></span></div></div><div class="combo"></div>
     <div class="bl"><div><div class="bar"><i></i></div></div><div class="elem"></div><div class="elems"></div></div>
     <div class="hint hidden"></div><div class="cross"></div><div class="flash"></div>`;
-  for (const k of ['hearts', 'gems', 'worldname', 'room', 'players', 'boss', 'bn', 'elem', 'elems', 'hint', 'flash', 'combo', 'phase']) hud[k] = el.querySelector('.' + k);
+  for (const k of ['hearts', 'gems', 'worldname', 'room', 'players', 'boss', 'bn', 'elem', 'elems', 'hint', 'flash', 'combo', 'phase', 'cross']) hud[k] = el.querySelector('.' + k);
   hud.energy = el.querySelector('.bl .bar i'); hud.bossbar = el.querySelector('.boss .bar i');
   hud.cache = {};
   hud.worldname.textContent = world ? WORLD_ICON[world.id] + ' ' + t('w_' + world.id) + '  🔱' + save.sigils.length : '';
@@ -517,6 +519,8 @@ function updateHud(hint) {
   hud.hint.classList.toggle('hidden', !hint);
   if (hint) setHud('hint', hint, true);
   hud.flash.classList.toggle('on', hurtFlash > 0);
+  const gl = Math.round(player.glut / 4) * 4; if (hud.cache.glut !== gl + '' + player.glutLeer) { hud.cache.glut = gl + '' + player.glutLeer; hud.elem.style.setProperty('--g', gl + '%'); hud.elem.classList.toggle('leer', player.glutLeer); }
+  hud.cross.classList.toggle('konter', player.perfect > 0);
 }
 
 // ---------- Pause ----------
@@ -524,11 +528,11 @@ const vol = (k) => { const v = save.settings[k]; return v === 0 || v === 1 ? v :
 const volBtn = (id, k, icon) => `<button class="ghost" id="${id}" title="${t(k)}" aria-label="${t(k)} ${vol(k)}/2">${icon} <span class="vol">${[1, 2].map((i) => `<i class="${i <= vol(k) ? 'on' : ''}"></i>`).join('')}</span></button>`;
 function cycleVol(k) { unlockAudio(); save.settings[k] = (vol(k) + 2) % 3; persist(true); setVolumes(vol('sound'), vol('music'), true); if (k === 'sound') sfx('elem'); renderPause('main'); }
 function openPause(view = 'main') {
-  paused = sess.role === 'solo'; document.exitPointerLock?.();
+  paused = sess.role === 'solo'; freeMouse();
   if (view === 'shop') $('toasts').innerHTML = ''; // Preise nicht verdecken
   showScreen('pause'); renderPause(view);
 }
-function closePause() { showScreen(null); paused = false; }
+function closePause() { showScreen(null); paused = false; if (screen === 'game') lockMouse(); }
 function buyUpgrade(id) {
   if (!buy(save, id)) return;
   applyUpgrades(); if (id === 'hearts') player.hp = player.maxHp;
@@ -613,7 +617,7 @@ const hooks = {
   },
   melee(name, A, pos, yaw) {
     const c = new THREE.Vector3(pos.x, pos.y + 0.8, pos.z);
-    let hits = 0;
+    let hits = 0; const konter = player.perfect > 0, breaker = A.breaker || konter;
     for (const e of enemies.list.values()) {
       if (!e.alive) continue;
       const ec = enemyCenter(e, new THREE.Vector3());
@@ -624,12 +628,13 @@ const hooks = {
       if (Math.abs(a) > A.arc / 2 && dist > e.def.radius + 0.8) continue;
       const nx = dist > 0.01 ? dx / dist : Math.sin(yaw), nz = dist > 0.01 ? dz / dist : Math.cos(yaw);
       e.flashT = 0.15; hits++;
-      fx.burst(ec.clone().lerp(c, 0.4), e.armor && !A.breaker ? '#cfe6ff' : '#fff2b0', 8, 7, 0.16, 0.3);
-      if (e.armor && !A.breaker) sfx('clink');
-      requestAction({ a: 'hit', id: e.id, dmg: A.dmg * clawPower(save), kx: nx * A.knock, kz: nz * A.knock, ky: A.launch || A.juggle || 0, br: A.breaker ? 1 : 0 });
+      fx.burst(ec.clone().lerp(c, 0.4), (e.armor || e.anim === 'guard') && !breaker ? '#cfe6ff' : konter ? '#ffb040' : '#fff2b0', konter ? 18 : 8, konter ? 10 : 7, 0.16, 0.3);
+      if (e.armor && !breaker) sfx('clink'); else if (e.anim === 'guard' && !breaker) sfx('block', 0, e.pos);
+      requestAction({ a: 'hit', id: e.id, dmg: A.dmg * clawPower(save) * (konter ? 2 : 1), kx: nx * A.knock, kz: nz * A.knock, ky: A.launch || A.juggle || 0, br: breaker ? 1 : 0 });
     }
     for (const b of world.breakables.values()) if (!b.heavy && !pending.has(b.id) && b.pos.distanceTo(c) < A.range + 0.9) { pending.add(b.id); requestAction({ a: 'break', id: b.id }); }
     if (name === 'pound') { fx.wave(new THREE.Vector3(pos.x, pos.y + 0.2, pos.z), save.dragon.breath); fx.burst(c, '#d8c0a0', 20, 8, 0.25, 0.5); sfx('pound'); shake = Math.max(shake, 0.35); }
+    if (hits && konter) { player.perfect = 0; sfx('heavy'); }
     if (hits) { sfx('hit', combo); hitStop = name === 'spin' || name === 'pound' ? 0.09 : 0.05; shake = Math.max(shake, name === 'spin' ? 0.25 : 0.12); combo += hits; comboT = 1.6; }
   },
   // Nur die Hörner vorne treffen: Punkt 1,3 m vor dem Kopf, kleiner Radius
@@ -648,7 +653,8 @@ const hooks = {
       if (!ramCounted) { ramCounted = true; save.stats.rams++; }
       requestAction({ a: 'hit', id: e.id, ram: 1, kx: hx * 12, kz: hz * 12, ky: 5 });
       shake = Math.max(shake, 0.15); hitStop = 0.04;
-      if (e.def.boss || (e.armor && e.type === 'panzer')) player.bonk();
+      // Nur durch ganz kleine Gegner rennt man hindurch, an allen anderen prallt man ab
+      if (e.def.boss || e.armor || e.anim === 'guard' || e.type !== 'krabbler') { player.bonk(); if (e.anim === 'guard') sfx('block', 0, e.pos); break; }
     }
     for (const b of world.breakables.values()) if (!pending.has(b.id) && b.pos.distanceTo(horn) < 1.4) { pending.add(b.id); requestAction({ a: 'break', id: b.id }); }
   },
@@ -685,7 +691,7 @@ const fxCallbacks = {
 
 // ---------- Spiel-Update ----------
 function gameUpdate(dt) {
-  if (input.pauseP && !trav) { openPause(); return; }
+  if (input.pauseP || pauseWish) { pauseWish = !!trav; if (!trav) { openPause(); return; } } // im Portalflug gedrückt: Menü kommt danach
   if (trav) {
     travelUpdate(dt);
     if (isHost()) enemies.hostUpdate(dt, hostPlayers(), world, emitEvent);
@@ -706,7 +712,8 @@ function gameUpdate(dt) {
 
   const evs = player.update(dt, input, cam, world, el, hooks);
   for (const e of evs) {
-    if (e === 'lava' || e === 'fall') { if (player.hurt(1)) hurtFlash = 0.25; }
+    if (e === 'dodge') fx.burst(player.pos.clone().add(new THREE.Vector3(0, 0.4, 0)), '#d8c8b0', 7, 4, 0.16, 0.35);
+    else if (e === 'lava' || e === 'fall') { if (player.hurt(1)) hurtFlash = 0.25; }
     else if (e.chest && !pending.has(e.chest)) { pending.add(e.chest); requestAction({ a: 'chest', id: e.chest }); }
   }
   if (player.mode === 'fly' || player.mode === 'glide') save.stats.flight += dt;
@@ -733,26 +740,30 @@ function gameUpdate(dt) {
   }
   enemies.visualUpdate(dt, isHost());
   for (const e of enemies.list.values()) {
-    if (!e.alive || player.ramT > 0) continue;
-    // Berührung tut nur bei stacheligen/angreifenden Gegnern weh; wer selbst zuschlägt, ist vor Kleinkram sicher
+    if (!e.alive) continue;
+    // Berührung tut nur bei Stachlern und bei Gegnern weh, die gerade heranstürmen (charge)
     const danger = e.def.boss ? e.anim === 'attack' && (e.atk === 'dive' || e.atk === 'leap')
-      : e.type === 'stachler' ? e.anim !== 'hurt' && e.anim !== 'air'
-      : e.def.contact && !player.atk && e.anim !== 'hurt' && e.anim !== 'air';
+      : e.type === 'stachler' && e.anim !== 'charge' ? !player.atk && player.ramT <= 0 && ['idle', 'walk', 'windup'].includes(e.anim)
+      : e.anim === 'charge';
     if (!danger) continue;
     const dx = e.pos.x - player.pos.x, dz = e.pos.z - player.pos.z, dy = (e.pos.y + e.def.center) - (player.pos.y + 0.8);
     if (Math.hypot(dx, dz) < e.def.radius + 0.6 && Math.abs(dy) < e.def.radius + 1.2) { if (player.hurt(1)) { hurtFlash = 0.25; player.vel.x = -dx * 3; player.vel.z = -dz * 3; } }
   }
   fx.update(dt, world.groundAt, fxCallbacks);
   hazards.update(dt, (h) => {
-    if (player.ramT > 0) return;
     const g = world.groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5);
     if (Hazards.contains(h, player.pos, g) && player.hurt(Math.min(2, h.dmg || 1))) {
       hurtFlash = 0.25; const dx = player.pos.x - h.p[0], dz = player.pos.z - h.p[2], d = Math.hypot(dx, dz) || 1;
-      player.vel.x = (dx / d) * 9; player.vel.z = (dz / d) * 9; player.vel.y = 7; player.mode = 'air'; shake = Math.max(shake, 0.3);
+      player.vel.x = (dx / d) * 9; player.vel.z = (dz / d) * 9; player.vel.y = 7; player.mode = 'air'; player.charging = false; player.needRelease = true; shake = Math.max(shake, 0.3);
     }
     if (h.fx === 'slam' || h.fx === 'meteor') shake = Math.max(shake, 0.15);
   });
   comboT -= dt; if (comboT <= 0) combo = 0;
+  if (player.justPerfect) { // Perfekt ausgewichen: kurz Zeitlupe, der nächste Krallenhieb trifft doppelt
+    player.justPerfect = false; if (sess.role === 'solo') slowmo = 0.45; sfx('perfect'); fx.burst(tmpV.set(player.pos.x, player.pos.y + 1, player.pos.z).clone(), '#ffd27a', 20, 9, 0.18, 0.5);
+    if (!save.sawPerfect) { save.sawPerfect = true; toast('✨ ' + t('perfect'), 3500); }
+  }
+  updateHearts(dt);
   // Mentorin
   if (mentor) {
     mentor.update(dt, { mode: 'ground', move: 0 });
@@ -774,7 +785,7 @@ function gameUpdate(dt) {
 
   saveT -= dt; if (saveT <= 0) { saveT = 5; persist(); achCheck(); }
   updateCamera(dt);
-  updateHud(hint);
+  updateHud(hint || (mouseWaiting() ? '🖱️ ' + t('clickMouse') : ''));
 }
 
 // Netzwerk: eigener Zustand 15/s, Gegner 10/s (nur Host)
@@ -837,7 +848,7 @@ function tutUpdate() {
 // ---------- Flug zur Welt (kleine Zwischensequenz) ----------
 function startTravel(to, state) {
   if (screen !== 'game' || !player || !world) { loadWorld(to, state); return; }
-  sfx('portal'); document.exitPointerLock?.();
+  sfx('portal'); // Maus bleibt gefangen
   if ($('pause').classList.contains('show')) closePause(); // die Gruppe reist: Menü zu, sonst bleibt man zurück
   trav = { phase: 'out', t: 0, to, state, from: player.pos.clone(), yaw: player.yaw, camFrom: camera.position.clone() };
   $('hud').classList.add('hidden'); $('touch').classList.add('hidden');
@@ -888,15 +899,38 @@ function travelUpdate(dt) {
     if (mentor && UPGRADES.some((u) => canBuy(save, u))) toast(t('canUp'), 4000);
   }
 }
-function hostPlayers() { const pl = [{ pos: player.pos, slot: sess.slot }]; for (const r of remotes.values()) if (r.seen) pl.push({ pos: r.pos, slot: r.slot }); return pl; }
+// Was die Gegner über die Spieler wissen dürfen: Ort, Blick, Hornsturm, Krallen, Atem
+function hostPlayers() {
+  const pl = [{ pos: player.pos, slot: sess.slot, yaw: player.yaw, ram: player.charging, atk: !!player.atk, breath: player.breathing }];
+  for (const r of remotes.values()) if (r.seen) pl.push({ pos: r.pos, slot: r.slot, yaw: r.yaw, ram: r.mode === 'ram', atk: r.anim > 0 && P_ANIMS[r.anim] !== 'hurt', breath: r.el >= 0 });
+  return pl;
+}
+// ---------- Herzen: besiegte Gegner lassen manchmal eins fallen, wenn man es braucht (jeder sieht nur seine) ----------
+const hearts = []; let heartGeo = null;
+function dropHeart(e) {
+  if (!player || e.def.dummy || player.hp >= player.maxHp || Math.random() > (e.def.boss ? 1 : player.hp <= 2 ? 0.55 : 0.25)) return;
+  if (!heartGeo) { const s = new THREE.Shape(); s.moveTo(0, -0.5); s.bezierCurveTo(-0.9, 0.1, -0.5, 0.75, 0, 0.35); s.bezierCurveTo(0.5, 0.75, 0.9, 0.1, 0, -0.5); heartGeo = new THREE.ExtrudeGeometry(s, { depth: 0.2, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 2 }); heartGeo.center(); }
+  const m = new THREE.Mesh(heartGeo, new THREE.MeshStandardMaterial({ color: '#ff3a4a', emissive: '#ff1a3a', emissiveIntensity: 0.7, roughness: 0.4 }));
+  m.position.copy(e.pos); const g = world.groundAt(e.pos.x, e.pos.z, e.pos.y + 2); if (g > -500) m.position.y = g; m.position.y += 0.9; scene.add(m); hearts.push({ m, t: 0, y: m.position.y });
+}
+function clearHearts() { for (const h of hearts) scene.remove(h.m); hearts.length = 0; }
+function updateHearts(dt) {
+  for (let i = hearts.length - 1; i >= 0; i--) {
+    const h = hearts[i]; h.t += dt; h.m.rotation.y += dt * 2.5; h.m.visible = h.t < 11 || Math.floor(h.t * 8) % 2 === 0;
+    const d = h.m.position.distanceTo(tmpV.set(player.pos.x, player.pos.y + 0.8, player.pos.z)), need = player.hp < player.maxHp;
+    if (need && d < 5) h.m.position.lerp(tmpV, Math.min(1, dt * 5)); else h.m.position.y = h.y + Math.sin(h.t * 3) * 0.15;
+    if (need && d < 1.5) { player.hp++; sfx('heart'); fx.burst(h.m.position, '#ff6a7a', 10, 5); h.t = 99; }
+    if (h.t > 14) { scene.remove(h.m); hearts.splice(i, 1); }
+  }
+}
 function bossCard(name, line) {
   const d = document.createElement('div'); d.className = 'bosscard'; d.innerHTML = '<b>' + esc(name) + '</b><i>' + esc(line) + '</i>';
   $('ui').appendChild(d); setTimeout(() => d.remove(), 3300);
 }
 function playCutscene(lines, then) {
-  const prev = screen; screen = 'cutscene'; document.exitPointerLock?.();
+  const prev = screen; screen = 'cutscene'; freeMouse();
   $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); showScreen(null);
-  cutscene.play(lines, () => { screen = prev === 'cutscene' ? 'game' : prev; if (then) then(); else if (screen === 'game') { $('hud').classList.remove('hidden'); if (isTouch) $('touch').classList.remove('hidden'); } });
+  cutscene.play(lines, () => { screen = prev === 'cutscene' ? 'game' : prev; if (then) { then(); if (screen === 'game') lockMouse(); } else if (screen === 'game') { lockMouse(); $('hud').classList.remove('hidden'); if (isTouch) $('touch').classList.remove('hidden'); } });
 }
 function updateCamera(dt) {
   // Bei Gamepad/Touch folgt die Kamera sanft hinter dem Drachen
@@ -933,9 +967,13 @@ function frame(now) {
 function tick(dt) {
   pollInput(dt);
   setVolumes(vol('sound'), vol('music'), $('pause').classList.contains('show'));
-  if (world) updateMusic(world.id, screen === 'game' && !trav && bossFight());
+  if (world) {
+    const on = screen === 'game' && !trav && player;
+    updateMusic(world.id, on && bossFight() ? 1 + enemies.boss.phase : 0, on && enemies.fighting(player.pos));
+    updateAmbience(world.id); camera.getWorldDirection(tmpV); setListener(camera.position, Math.atan2(tmpV.x, tmpV.z));
+  }
   if (screen !== 'game' || trav) sightDist.value = 0;
-  if (hitStop > 0) { hitStop -= dt; dt *= 0.08; }
+  if (hitStop > 0) { hitStop -= dt; dt *= 0.08; } else if (slowmo > 0) { slowmo -= dt; dt *= 0.3; }
   if (sess.role !== 'solo' && player && world && (screen === 'editor' || screen === 'cutscene')) idleUpdate(dt);
   if (screen === 'editor') { editor.update(dt); renderer.render(editor.scene, editor.camera); return; }
   if (screen === 'cutscene' && world) {
@@ -971,4 +1009,4 @@ const roomParam = cleanCode(params.get('room') || params.get('join'));
 if (roomParam) { renderTitle('friends', { code: roomParam }); withDragon(() => { markStarted(); startJoin(roomParam); }); }
 requestAnimationFrame(frame);
 // Für Tests im Browser
-window.__ff = { musicState, tut, get trav() { return trav; }, toTitle, tick, get screen() { return screen; }, get hitStop() { return hitStop; }, hazards, gfx, get mentor() { return mentor; }, travel: (w) => emitEvent({ e: 'travel', world: w, state: worldState(w) }), save, get world() { return world; }, get player() { return player; }, enemies, sess, remotes, cam, camera, input };
+window.__ff = { musicState, audio, hearts,  tut, get trav() { return trav; }, toTitle, tick, get screen() { return screen; }, get hitStop() { return hitStop; }, hazards, gfx, get mentor() { return mentor; }, travel: (w) => emitEvent({ e: 'travel', world: w, state: worldState(w) }), save, get world() { return world; }, get player() { return player; }, enemies, sess, remotes, cam, camera, input };

@@ -4,7 +4,9 @@ import { buildDragon } from './dragon.js';
 import { ELEM } from './breath.js';
 import { sfx } from './audio.js';
 
-const GRAV = 32, WALK = 9, JUMP = 12.5, GLIDE_FALL = -2.6, GLIDE_SPEED = 14, FLY = 17, CHARGE = 19;
+const GRAV = 32, WALK = 9, JUMP = 12.5, GLIDE_FALL = -2.6, GLIDE_SPEED = 14, FLY = 17, CHARGE = 19, DODGE = 20;
+// Atem-Vorrat: Verbrauch je Sekunde, lädt nach kurzer Pause wieder auf
+const GLUT = { fire: 34, ice: 30, lightning: 28, earth: 28 };
 export const MODES = ['ground', 'air', 'glide', 'fly', 'ram'];
 export const P_ANIMS = ['', 'claw1', 'claw2', 'spin', 'upper', 'airclaw', 'pound', 'hurt'];
 
@@ -26,6 +28,8 @@ export class Player {
     this.invuln = 0; this.charging = false; this.chargeT = 0; this.needRelease = false; this.breathT = 0; this.breathing = false;
     this.safe = new THREE.Vector3(); this.safeT = 0; this.bank = 0; this.pitch = 0;
     this.atk = null; this.atkT = 0; this.atkHit = false; this.buffered = false; this.airCombo = 0; this.hurtT = 0; this.landed = false; this.stride = 0;
+    this.dodgeT = 0; this.dodgeCd = 0; this.airDodge = false; this.dodgeDir = new THREE.Vector3(); this.side = 0; this.perfected = false; this.perfect = 0; this.justPerfect = false; // Ausweichen und Konter
+    this.glut = 100; this.glutWait = 0; this.glutLeer = false;
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.9, 16), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.25, depthWrite: false }));
     this.shadow.rotation.x = -Math.PI / 2; scene.add(this.shadow);
     this.setDragon(cfg);
@@ -34,7 +38,7 @@ export class Player {
     if (this.dragon) { this.scene.remove(this.dragon.group); this.dragon.dispose(); }
     this.dragon = buildDragon(cfg); this.scene.add(this.dragon.group);
   }
-  place(v) { this.pos.copy(v); this.vel.set(0, 0, 0); this.mode = 'ground'; this.safe.copy(v); this.atk = null; this.charging = false; }
+  place(v) { this.pos.copy(v); this.vel.set(0, 0, 0); this.mode = 'ground'; this.safe.copy(v); this.atk = null; this.charging = false; this.dodgeT = 0; this.perfect = 0; this.glut = 100; this.glutLeer = false; }
   get ramT() { return this.charging ? 1 : 0; }
   // Hornsturm prallt ab (Wand, Boss)
   bonk() {
@@ -59,7 +63,7 @@ export class Player {
   // cam: {yaw, pitch}; hooks: emitBreath, aim, onRam, onRamStart, lockTarget, melee
   update(dt, input, cam, world, el, hooks) {
     const ev = [];
-    this.invuln -= dt; this.hurtT -= dt;
+    this.invuln -= dt; this.hurtT -= dt; this.dodgeT -= dt; this.dodgeCd -= dt; this.perfect -= dt;
     const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw);
     const wish = new THREE.Vector3(fx * input.my - fz * input.mx, 0, fz * input.my + fx * input.mx);
     const wl = Math.min(1, wish.length());
@@ -99,9 +103,16 @@ export class Player {
       if (this.mode === 'fly') this.mode = 'glide';
       else if (this.energy > 12) { this.mode = 'fly'; this.vel.y = Math.max(this.vel.y, 6); sfx('flap'); }
     }
+    // ---- Ausweichen: Taste antippen = schneller Satz in Laufrichtung, kurz unverwundbar. Halten geht in den Hornsturm über ----
+    if (input.ramP && this.dodgeCd <= 0 && this.mode !== 'fly' && !this.airDodge && this.atk !== 'pound' && this.atk !== 'poundEnd' && (!this.atk || this.atkHit)) {
+      this.atk = null; this.dodgeT = 0.27; this.dodgeCd = 0.75; this.perfected = false; this.charging = false; if (inAir) { this.airDodge = true; this.vel.y = Math.max(this.vel.y, 2); }
+      if (wl > 0.1) this.dodgeDir.copy(wish).normalize(); else this.dodgeDir.set(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+      const ny = Math.atan2(this.dodgeDir.x, this.dodgeDir.z); this.side = Math.sin(ny - this.yaw); this.yaw = ny;
+      sfx('dodge'); ev.push('dodge');
+    }
     // ---- Hornsturm: Taste halten = mit gesenkten Hörnern losrennen, lenken mit dem Stick ----
     if (!input.ram) this.needRelease = false;
-    const wantCharge = input.ram && !this.needRelease && !this.atk && (this.mode === 'ground' || this.mode === 'fly' || this.charging);
+    const wantCharge = input.ram && !this.needRelease && !this.atk && this.dodgeT <= 0 && (this.mode === 'ground' || this.mode === 'fly' || this.charging);
     if (wantCharge && !this.charging) {
       this.charging = true; this.chargeT = 0;
       if (wl > 0.1) this.yaw = Math.atan2(wish.x, wish.z);
@@ -110,7 +121,10 @@ export class Player {
     if (this.mode === 'fly' && this.energy <= 0) this.charging = false;
 
     const meleeSlow = this.atk && this.atk !== 'airclaw' && this.atk !== 'pound';
-    if (this.charging) {
+    if (this.dodgeT > 0) {
+      this.vel.x = this.dodgeDir.x * DODGE; this.vel.z = this.dodgeDir.z * DODGE;
+      if (this.mode === 'ground') this.vel.y = 0; else this.vel.y -= GRAV * 0.5 * dt;
+    } else if (this.charging) {
       this.chargeT += dt;
       if (wl > 0.1) { let d = Math.atan2(wish.x, wish.z) - this.yaw; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; this.yaw += Math.max(-1, Math.min(1, d)) * dt * 3.2; }
       const hx = Math.sin(this.yaw), hz = Math.cos(this.yaw);
@@ -180,9 +194,9 @@ export class Player {
     } else if (this.pos.y <= gNow) {
       this.pos.y = gNow;
       if (this.atk === 'pound') { this.landed = true; this.mode = 'ground'; this.vel.set(0, 0, 0); }
-      else if (this.vel.y <= 0 || this.mode === 'fly') { if (this.mode !== 'fly' || this.vel.y < -1 || input.descend) { if (this.vel.y < -2) sfx('land', Math.max(0.35, Math.min(1, -this.vel.y / 20))); this.mode = 'ground'; this.vel.y = 0; this.stride = 0; } else this.vel.y = Math.max(0, this.vel.y); }
+      else if (this.vel.y <= 0 || this.mode === 'fly') { if (this.mode !== 'fly' || this.vel.y < -1 || input.descend) { if (this.vel.y < -2) sfx('land', Math.max(0.35, Math.min(1, -this.vel.y / 20)), world.id); this.mode = 'ground'; this.vel.y = 0; this.stride = 0; } else this.vel.y = Math.max(0, this.vel.y); }
     }
-    if (this.mode === 'ground') this.airCombo = 0;
+    if (this.mode === 'ground') { this.airCombo = 0; this.airDodge = false; }
     this.safeT -= dt;
     if (this.mode === 'ground' && this.safeT <= 0 && (world.lavaY === null || gNow > world.lavaY + 0.8) && (world.waterY === null || gNow > world.waterY + 0.3)) { this.safe.copy(this.pos); this.safeT = 0.5; }
     if (world.lavaY !== null && this.pos.y < world.lavaY + 0.2) { this.vel.y = 17; this.mode = 'air'; this.atk = null; this.pos.y = world.lavaY + 0.2; ev.push('lava'); }
@@ -201,7 +215,11 @@ export class Player {
     this.pitch = this.mode === 'fly' ? THREE.MathUtils.clamp(-this.vel.y / 25, -0.6, 0.6) : 0;
 
     // ---- Atem (nicht während Nahkampf) ----
-    this.breathing = input.breath && !this.atk;
+    if (this.glutLeer && (!input.breath || this.glut > 45) && this.glut > 25) this.glutLeer = false;
+    const wasBreath = this.breathing;
+    this.breathing = input.breath && !this.atk && !this.glutLeer && this.dodgeT <= 0;
+    if (this.breathing) { this.glut -= dt * (GLUT[el] || 30); this.glutWait = 0.45; if (this.glut <= 0) { this.glut = 0; this.glutLeer = true; this.breathing = false; if (wasBreath) sfx('empty'); } }
+    else if ((this.glutWait -= dt) <= 0) this.glut = Math.min(100, this.glut + dt * 42);
     this.breathT -= dt;
     if (this.breathing && this.breathT <= 0) {
       const e = ELEM[el]; this.breathT = e.rate;
@@ -213,10 +231,10 @@ export class Player {
     }
 
     // ---- Darstellung ----
-    const shown = this.charging && this.mode !== 'fly' ? 'ram' : this.mode;
+    const shown = this.dodgeT > 0 ? 'air' : this.charging && this.mode !== 'fly' ? 'ram' : this.mode;
     this.dragon.group.position.copy(this.pos);
     this.dragon.group.rotation.y = this.yaw;
-    this.dragon.update(dt, { mode: shown, move: Math.min(1, hs / WALK), breathing: this.breathing, bank: this.bank, pitch: this.pitch, ...this.animState() });
+    this.dragon.update(dt, { mode: shown, move: Math.min(1, hs / WALK), breathing: this.breathing, bank: this.dodgeT > 0 ? -this.side * 0.9 : this.bank, pitch: this.pitch, ...this.animState() });
     this.dragon.group.visible = this.invuln <= 0 || Math.floor(this.invuln * 12) % 2 === 0;
     this.shadow.position.set(this.pos.x, gNow + 0.05, this.pos.z);
     const hgt = this.pos.y - gNow; this.shadow.material.opacity = Math.max(0, 0.3 - hgt * 0.02); this.shadow.scale.setScalar(1 + hgt * 0.03);
@@ -232,6 +250,7 @@ export class Player {
 
   hurt(n = 1) {
     if (this.invuln > 0) return false;
+    if (this.dodgeT > -0.05) { if (!this.perfected) { this.perfected = this.justPerfect = true; this.perfect = 2.2; } return false; } // im letzten Moment ausgewichen: Konter bereit
     this.hp -= n; this.invuln = 1.2; this.hurtT = 0.5; this.atk = null; sfx('hurt');
     return true;
   }

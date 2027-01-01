@@ -1,6 +1,7 @@
 // Warnzeichen am Boden (Kreis, Fächer, Linie). Sie füllen sich, dann schlägt der Angriff ein.
 // Jeder Spieler prüft nur sich selbst -> fair und netzwerkfreundlich.
 import * as THREE from 'three';
+import { sfx } from './audio.js';
 
 const RED = '#ff3a1a';
 const outlineMat = new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
@@ -38,6 +39,11 @@ export class Hazards {
       item.fallFrom = h.from ? new THREE.Vector3(...h.from) : item.center.clone().add(new THREE.Vector3(6, 26, 4));
     }
     this.list.push(item);
+  }
+
+  // Angreifer aus dem Tritt oder besiegt: sein angekündigter Schlag fällt aus (owner = Gegner-ID)
+  cancel(owner) {
+    for (let i = this.list.length - 1; i >= 0; i--) { const h = this.list[i]; if (h.o !== owner || h.fired) continue; this.scene.remove(h.g); if (h.faller) this.scene.remove(h.faller); this.list.splice(i, 1); }
   }
 
   static contains(h, pos, groundY) {
@@ -83,6 +89,7 @@ export class Hazards {
   }
 
   effect(h) {
+    sfx('impact', h.fx, h.center);
     const c = h.center, col = FX_COL[h.fx] || '#ffffff';
     const pts = [];
     if (h.k === 'circle') { pts.push(c.clone()); for (let i = 0; i < 6; i++) { const a = i * 1.05; pts.push(c.clone().add(new THREE.Vector3(Math.cos(a) * h.r * 0.6, 0, Math.sin(a) * h.r * 0.6))); } }

@@ -13,7 +13,7 @@ Alle Namen, Figuren und Welten sind neu erfunden.
 | Grafik | Prozedural: Drachen, Gegner, Gelände, Bäume aus Grundformen. Keine Bild- oder Modelldateien nötig. |
 | Speichern | `localStorage` (Schlüssel `funkenflug.slot.1` bis `.3`): Drache, Kristalle, Siegel, Elemente, Erfolge, Einstellungen. Nur ein zufälliger Spitzname wie „Glutpfote-37“, keine echten Namen. |
 | Sprache | `js/i18n.js`, Deutsch/Englisch, wenig Text, viele Symbole. |
-| Ton | Kleine Synth-Effekte per WebAudio, keine Audiodateien. |
+| Ton | Echte CC0-Aufnahmen in `klang/` (Quellen in `klang/QUELLEN.md`), Musik selbst komponiert und mit Orchester-Aufnahmen gespielt. |
 
 ### Module
 
@@ -33,7 +33,8 @@ js/worlds.js        Welt-Daten (Stimmung, Gelände, Gegner, Boss) und Welt-Aufba
 js/enemies.js       Gegnertypen, Bosse, KI
 js/net.js           Mehrspieler-Transport (PeerJS online, BroadcastChannel lokal zum Testen)
 js/achievements.js  Erfolge
-js/audio.js         Sound-Effekte, Lautstärke (save.settings.sound / music, je 0 bis 2)
+js/klangliste.js    Liste der Aufnahmen (Varianten, Schleifen, Orchestertöne)
+js/audio.js         Sound-Effekte mit Ort, Umgebung, Atem-Schleifen, Lautstärke (save.settings.sound / music, je 0 bis 2)
 js/music.js         Melodie je Welt (SONGS) und Boss-Fassung, taktweise aus der Spielschleife geplant
 js/sight.js         Freie Sicht der Kamera
 js/upgrades.js      Aufwertungen bei Ahnin Brasa: Preise, Kauf, Wirkung
@@ -63,7 +64,7 @@ Panzer bricht nur durch Rammen oder Erd-Atem.
 | Springen / Gleiten (halten) / Steigen | Leertaste | A | ⤒ |
 | Fliegen an/aus | F | RB | 🪽 |
 | Sinken (im Flug) | C / Strg | LT | – |
-| Rammen | Umschalt / rechte Maustaste | B | 💥 |
+| Ausweichen (antippen) / Hornsturm (halten) | Umschalt | B | 💨 |
 | Atem | E / linke Maustaste | X / RT | 🔥 |
 | Element wechseln | Q / Mausrad | Y | ↻ |
 | Pause | Esc / P | Start | ⏸ |
@@ -147,3 +148,15 @@ Ordner `funkenflug/` unverändert ins Glutwerk-Repo kopieren und auf der Launche
 - **upgrades.js**: Stufen in `save.up` (`hearts`, `breath`, `claws`, je 0 bis 3). `save.crystals` zählt alles je Gesammelte (Erfolge lesen es) und wird nie kleiner; ausgegeben wird über `save.spent`, angezeigt wird `wallet(save)`.
 - Menü: `renderPause('shop')`, geöffnet durch Angriff neben Brasa oder im Pausemenü (nur im Nebelhorst).
 - Mehrspieler: Jeder kauft für sich. Der stärkere Schaden steckt in der Aktion `hit`, der Host begrenzt ihn auf 4,5 je Treffer.
+
+## Update 7: Schlaue Gegner, Ausweichen, echte Klänge, Maus
+
+- **Maus** (input.js): `lockMouse()` / `freeMouse()` statt direkter Aufrufe. Der Browser verschluckt beim Fangen das erste Esc (auch im PC-Launcher). Geht die Maus verloren, ohne dass das Spiel sie losgelassen hat, zählt das als Esc. Im Portalflug bleibt sie gefangen; Esc dort öffnet das Menü nach der Landung (`pauseWish`).
+- **Host-KI** (enemies.js): `watch()` merkt sich Tempo und Flugzeit der Spieler, `lead()` hält vor, `plan()` verteilt das Rudel rund um den Spieler (schwerster hält die Stellung), `alarm()` ruft das Lager. Ablauf je Gegner über `data.mode` (windup, lunge, charge, leap, attack, recover, dodge, guard, flee, throw). `TIER`/`WITZ` = Zähigkeit und Klugheit je Welt, `REACT` = Reaktion auf Hornsturm, Atem, Krallen. `hostPlayers()` liefert dafür yaw, ram, atk, breath.
+- **Standfestigkeit**: `poise` in `TYPES`. Erst wenn sie weg ist, taumelt ein Gegner; dann fällt sein angekündigter Schlag aus (Event `hzx`, `hazards.cancel`, Feld `o` am Event `hz`). Nach mehreren Treffern am Stück fängt er sich (`steady`).
+- **Hornsturm** schadet weniger, man prallt an allem außer Krabblern ab und ist dabei nicht mehr unverwundbar.
+- **Ausweichen** (player.js): `dodgeT` mit kurzer Unverwundbarkeit. Im letzten Moment (`justPerfect`): Zeitlupe (nur allein) und doppelter, deckungbrechender Hieb (`perfect`).
+- **Atem-Vorrat** `glut` (Ring ums Element-Zeichen), lädt nach kurzer Pause auf.
+- **Herzen** (`dropHeart`, main.js): jeder Spieler sieht und sammelt nur seine.
+- **Bosse** halten vor, beschießen Flieger, wehren sich gegen Dauer-Nahkampf, hängen ab Phase 2 Angriffe aneinander und erholen sich bis zum Phasenanfang, wenn alle weg sind.
+- Neue Events `ruf` (Alarm), `hzx`; neue Animationen `dodge`, `guard` hinten an `ANIMS` angehängt.

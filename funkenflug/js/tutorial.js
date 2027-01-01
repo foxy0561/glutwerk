@@ -15,7 +15,7 @@ export const TUT_STEPS = [
   { id: 'jump',   icon: '⤒', de: ['Auf die Kante springen', 'Leertaste / Ⓐ'], en: ['Jump onto the ledge', 'Space / Ⓐ'], touch: { de: '⤒ drücken', en: 'Press ⤒' } },
   { id: 'glide',  icon: '🪂', de: ['Über die Schlucht gleiten', 'Springen und in der Luft halten'], en: ['Glide across the gap', 'Jump, then hold in the air'], touch: { de: '⤒ in der Luft halten', en: 'Hold ⤒ in the air' } },
   { id: 'attack', icon: '⚔️', de: ['Strohpuppen besiegen', 'Linksklick / J / Ⓧ – 3× = Schwanzwirbel'], en: ['Defeat the straw dummies', 'Left click / J / Ⓧ – 3× = tail spin'], touch: { de: '⚔️ drücken, 3× = Wirbel', en: 'Press ⚔️, 3× = spin' } },
-  { id: 'charge', icon: '🐏', de: ['Kistenwand durchbrechen', 'Umschalt / Ⓑ halten = Hornsturm'], en: ['Break the crate wall', 'Hold Shift / Ⓑ = horn charge'], touch: { de: '💨 halten', en: 'Hold 💨' } },
+  { id: 'charge', icon: '🐏', de: ['Kistenwand durchbrechen', 'Umschalt / Ⓑ halten = Hornsturm, antippen = ausweichen'], en: ['Break the crate wall', 'Hold Shift / Ⓑ = horn charge, tap = dodge'], touch: { de: '💨 halten, antippen = ausweichen', en: 'Hold 💨, tap = dodge' } },
   { id: 'breath', icon: '🔥', de: ['Feuerschale entzünden', 'Rechtsklick / E / RT = Feueratem'], en: ['Light the fire bowl', 'Right click / E / RT = fire breath'], touch: { de: '🔥 halten', en: 'Hold 🔥' } },
   { id: 'portal', icon: '🌀', de: ['Ab ins Portal!', ''], en: ['Into the portal!', ''], touch: { de: '', en: '' } },
 ];

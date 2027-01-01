@@ -21,9 +21,10 @@ const STR = {
     joined: '{n} ist da!', left: '{n} ist weg', full: 'Raum ist voll (4/4)', noRoom: 'Raum nicht gefunden', netErr: 'Verbindung fehlgeschlagen',
     hostLeft: 'Gastgeber hat den Raum verlassen', victory: 'Vorrak ist besiegt! Nebelhorst ist frei!', puzzle: 'Rätsel gelöst!',
     el_fire: 'Feuer', el_earth: 'Erde', el_ice: 'Eis', el_lightning: 'Blitz',
+    clickMouse: 'Klick oder Taste fängt die Maus', perfect: 'Perfekt ausgewichen! Dein nächster Krallenhieb trifft doppelt.',
     shop: 'Aufwertungen', up_hearts: 'Mehr Herzen', up_breath: 'Stärkerer Atem', up_claws: 'Stärkere Krallen', ud_hearts: '+1 Herz', ud_breath: '+20 % Schaden', ud_claws: '+15 % Schaden, +1 Luft-Kralle', upFull: 'Voll', canUp: '⬆️ Brasa kann dich stärker machen!',
     enter: 'Betreten', ach_unlocked: '🏆 {n}',
-    help: 'WASD laufen · Leertaste springen/gleiten · F fliegen · Linksklick/J Krallen (3× = Schwanzwirbel) · Springen+Angriff = Aufwärtshieb · in der Luft C+Angriff = Stampfer · Rechtsklick/E Atem · Q Element · Umschalt Hornsturm',
+    help: 'WASD laufen · Leertaste springen/gleiten · F fliegen · Linksklick/J Krallen (3× = Schwanzwirbel) · Springen+Angriff = Aufwärtshieb · in der Luft C+Angriff = Stampfer · Rechtsklick/E Atem · Q Element · Umschalt antippen = ausweichen, halten = Hornsturm',
   },
   en: {
     sub: 'A young dragon. Four stolen seals. A sky full of friends.',
@@ -46,9 +47,10 @@ const STR = {
     joined: '{n} joined!', left: '{n} left', full: 'Room is full (4/4)', noRoom: 'Room not found', netErr: 'Connection failed',
     hostLeft: 'The host left the room', victory: 'Vorrak is defeated! Mistperch is free!', puzzle: 'Puzzle solved!',
     el_fire: 'Fire', el_earth: 'Earth', el_ice: 'Ice', el_lightning: 'Lightning',
+    clickMouse: 'Click or press a key to grab the mouse', perfect: 'Perfect dodge! Your next claw hit deals double damage.',
     shop: 'Upgrades', up_hearts: 'More hearts', up_breath: 'Stronger breath', up_claws: 'Stronger claws', ud_hearts: '+1 heart', ud_breath: '+20% damage', ud_claws: '+15% damage, +1 air claw', upFull: 'Max', canUp: '⬆️ Brasa can make you stronger!',
     enter: 'Enter', ach_unlocked: '🏆 {n}',
-    help: 'WASD move · Space jump/glide · F fly · Left click/J claws (3× = tail spin) · jump+attack = uppercut · in air C+attack = ground pound · Right click/E breath · Q element · Shift horn dash',
+    help: 'WASD move · Space jump/glide · F fly · Left click/J claws (3× = tail spin) · jump+attack = uppercut · in air C+attack = ground pound · Right click/E breath · Q element · tap Shift = dodge, hold = horn charge',
   },
 };
 

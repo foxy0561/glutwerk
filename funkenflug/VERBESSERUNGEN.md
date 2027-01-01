@@ -17,23 +17,17 @@ Je Lauf eine Verbesserung, getestet, dann erst hochgeladen.
 10. Knöpfe am Handy vibrieren leicht bei Treffern und zeigen, wenn eine Attacke gerade nicht geht
 11. Linkshänder-Modus am Handy: Joystick rechts, Knöpfe links
 12. Wegweiser: kleiner Leuchtfunke zeigt den Weg zum nächsten Ziel (Portal, Boss, Rätsel)
-13. Perfektes Ausweichen: Wer im letzten Moment wegspringt, bekommt kurz Zeitlupe und einen starken Gegenschlag
-14. Anführer im Lager: ein größerer Gegner mit Krone, der die anderen anfeuert und eine Kiste bewacht
-15. Gegner laufen um Bäume und Felsen herum, statt hindurch
-16. Lager gesäubert: kleiner Jubel und Bonus-Kristalle, wenn alle Gegner eines Lagers besiegt sind
-17. Bosse zielen im Mehrspieler abwechselnd auf alle Spieler, mit Zeichen über dem Ziel
-18. Große Gegner direkt vor der Kamera werden durchsichtig, damit man im Getümmel den eigenen Drachen sieht
-19. Boss-Kamera: rückt im Bosskampf etwas weiter weg und hält Boss und Drache zusammen im Bild
-20. Umgebungsklänge je Welt: Vögel im Wald, blubbernde Lava, Wind in der Frostkluft
-21. Gegner hört man aus ihrer Richtung (links/rechts, nah/fern), mit eigenem Laut vor dem Angriff
-22. Klang-Rätsel: Leuchtpilze oder Eiskristalle in der gehörten Reihenfolge antippen, dann öffnet sich eine Truhe
-23. Boss-Musik wird in jeder Phase dichter, nach dem Sieg spielt eine kurze Siegesmelodie der Welt
-24. Kurzes Zwischenbild nach jedem Siegel: Ahnin Brasa erzählt ein Stück der Geschichte
-25. Flug-Aufwertung bei Ahnin Brasa: längere Flugkraft und ein kurzer Schub in der Luft
-26. Menüs und Aufwertungen ganz mit dem Gamepad bedienen
-27. Sammel-Anzeige je Welt: wie viele Kristalle, Truhen und Rätsel noch fehlen
-28. Gegner lassen manchmal ein kleines Herz fallen, wenn man wenig Leben hat
-29. Nach dem Sieg über Vorrak: Bosse noch einmal herausfordern, stärker und mit Bestzeit
+13. Anführer im Lager: ein größerer Gegner mit Krone, der die anderen anfeuert und eine Kiste bewacht
+14. Lager gesäubert: kleiner Jubel und Bonus-Kristalle, wenn alle Gegner eines Lagers besiegt sind
+15. Bosse zielen im Mehrspieler abwechselnd auf alle Spieler, mit Zeichen über dem Ziel
+16. Große Gegner direkt vor der Kamera werden durchsichtig, damit man im Getümmel den eigenen Drachen sieht
+17. Boss-Kamera: rückt im Bosskampf etwas weiter weg und hält Boss und Drache zusammen im Bild
+18. Klang-Rätsel: Leuchtpilze oder Eiskristalle in der gehörten Reihenfolge antippen, dann öffnet sich eine Truhe
+19. Kurzes Zwischenbild nach jedem Siegel: Ahnin Brasa erzählt ein Stück der Geschichte
+20. Flug-Aufwertung bei Ahnin Brasa: längere Flugkraft und ein kurzer Schub in der Luft
+21. Menüs und Aufwertungen ganz mit dem Gamepad bedienen
+22. Sammel-Anzeige je Welt: wie viele Kristalle, Truhen und Rätsel noch fehlen
+23. Nach dem Sieg über Vorrak: Bosse noch einmal herausfordern, stärker und mit Bestzeit
 
 ## Drache
 
@@ -60,6 +54,13 @@ Eigene Aufgabe nur für Aussehen und Animation des Drachen. Oben = als Nächstes
 - Mehrspieler mit 4 Spielern, Sturmgreif und Vorrak zu zweit
 
 ## Erledigt
+
+### 2027-01-01
+- Auf Foxys Wunsch: Gegner denken mit. Sie rufen ihr Lager, umzingeln den Drachen, stimmen Angriffe ab, zielen voraus, weichen Hornsturm, Atem und Krallen aus, decken sich (Grunz mit Schild), ziehen sich verletzt zurück und werfen Steine nach Fliegern. Mehr Lebenskraft, Lebensbalken, Standfestigkeit. Kein Durchrennen mehr. Bosse zäher und klüger.
+- Dafür kann der Drache ausweichen (Umschalt/💨 antippen) und im letzten Moment einen Konter vorbereiten. Atem hat einen Vorrat, besiegte Gegner lassen manchmal Herzen fallen.
+- Alle Klänge ersetzt: echte CC0-Aufnahmen mit Richtung und Entfernung, eigene Stimme je Gegner, Umgebungsklänge. Musik mit Orchester-Aufnahmen, Trommeln im Kampf, Boss-Musik wird je Phase dichter.
+- Behoben: Maus bleibt beim Portalflug gefangen; ein einziges Esc öffnet das Menü, auch im PC-Launcher.
+- Geprüft mit Test-Bots in allen Welten, alle fünf Bosse, die Übung, Lagerkampf zu zweit (lokal), Maus und Esc in Chrome. Nicht geprüft: Klang mit echten Ohren, Esc im echten PC-Launcher.
 
 ### 2026-12-31
 - Aufwertungen bei Ahnin Brasa: Im Nebelhorst neben ihr angreifen (oder Pausemenü) und Kristalle gegen mehr Herzen (bis 8), stärkeren Atem oder stärkere Krallen mit längerer Luft-Kombo tauschen, je drei Stufen. Jeder kauft für sich, auch Gäste. Alle Stufen kosten 1040 von rund 1300 Kristallen im Spiel. Erfolge zählen weiter alle gesammelten Kristalle. Neuer Erfolg "Alles aufgewertet". Acht Herzen passen auch auf kleine Handys.

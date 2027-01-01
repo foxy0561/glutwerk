@@ -129,9 +129,14 @@
    ]
   },
   "funkenflug/": {
-   "last": "2026-12-31T18:08:02+01:00",
-   "n14": 9,
+   "last": "2027-01-01T11:10:05+01:00",
+   "n14": 10,
    "items": [
+    {
+     "d": "2027-01-01",
+     "t": "Gegner denken mit, umzingeln und weichen aus, neues Ausweichen mit Konter, echte Klänge und Orchestermusik, Maus bleibt im Portal gefangen, ein Esc öffnet das Menü",
+     "en": "Funkenflug: Smarter foes that surround and dodge, new dodge with counter, real sounds and orchestral music, mouse stays locked through portals, one Esc opens the menu"
+    },
     {
      "d": "2026-12-31",
      "t": "Tausche Kristalle bei Ahnin Brasa gegen mehr Herzen, stärkeren Atem und stärkere Krallen",
@@ -540,5 +545,5 @@
    ]
   }
  },
- "stand": "2027-01-01T10:03+00:00"
+ "stand": "2027-01-01T10:10+00:00"
 }

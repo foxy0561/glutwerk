@@ -648,6 +648,7 @@ html.calm .cine::before,html.calm .eyes,html.calm .cam .led{animation:none}
 .cinetext{max-width:34ch;font-size:clamp(18px,3.6vw,26px);line-height:1.5;text-align:center;color:#cdbfc6;min-height:4.5em;text-wrap:balance;position:relative}
 .cinetext.voice{color:#ff6b5e;font-family:var(--f-display);font-weight:400;text-shadow:0 0 18px rgba(227,68,58,.5)}
 .cinetext.voice::before{content:"LAUTSPRECHER";display:block;font-family:var(--f-body);font-size:11px;letter-spacing:.3em;color:#7c5c66;margin-bottom:8px}
+html[lang="en"] .cinetext.voice::before{content:"LOUDSPEAKER"}
 .cinehint{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#5b4650;position:relative}
 .jack{position:fixed;inset:0;z-index:35;display:grid;place-items:center;background:radial-gradient(circle,rgba(242,179,61,.35),rgba(5,3,4,.85) 70%);overflow:hidden;cursor:pointer;animation:jackin .3s ease-out}
 .jack>div{display:flex;flex-direction:column;align-items:center;gap:6px;animation:jackpulse .5s ease-in-out infinite alternate;text-align:center;padding:0 16px}

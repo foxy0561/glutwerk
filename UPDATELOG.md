@@ -1,5 +1,19 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2027-01-01 – Schwerpunkt A (Neujahr-Deko, Letzter Dreh Englisch)
+- Neujahr-Feuerwerk (`events.js`, Datum per `page.clock` auf 1.1.2027): Thema `ev-feuerwerk` aktiv, kein Überlauf, keine Skriptfehler auf 390 und 1366 px, Screenshots ok.
+- `letzter-dreh/index.html`: Das Schild „LAUTSPRECHER“ über den Sprechertexten (CSS-`::before`) blieb auf Englisch deutsch, jetzt „LOUDSPEAKER“ über `html[lang="en"]`.
+- Getestet: Letzter Dreh auf 390 px (EN) bis zur Kassierer-Ansprache, keine Skriptfehler. Slot-Phase und Tod weiter nicht durchgespielt.
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Letzter Dreh: Spielphase (Drehen, Einsatz, Tod) auf dem Handy testen (A).
+2. Klarwasser oder Mondschein: `__gwMiss` im Spiel durchklicken (A).
+3. Foxys Welt: Tabs (Magie, Reiche, Völker …) auf dem Handy durchklicken (A).
+4. Weitere CSS-`content:`-Texte in anderen Spielen auf deutsche Reste prüfen (A).
+
 ## 2026-12-31 – Schwerpunkt B (Shop: Fokus bleibt nach dem Neuzeichnen)
 - `shop.js` (`render`): Der Tastaturfokus bleibt nach Vorschau, Kauf-Bestätigung, Tab-Wechsel usw. auf dem bedienten Knopf (wird über sein `data-`Attribut wiedergefunden; nach dem Kauf springt er auf „Ausrüsten“, sonst auf den aktiven Tab).
 - Getestet auf 1366 und 390 px (Supabase/Fonts gesperrt), Startseite und Karten-Tab: Vorschau, Kaufen (2 Klicks per Enter), Tab-Wechsel; keine Skriptfehler.

@@ -36,14 +36,21 @@ Raster wie in `map.js` (1 Zeichen = 2 x 2 m). Lage der Räume genau wie auf der 
 ## Sammelsachen
 - Versteckte Foxy-Karten (nur Karten mit Foxy), gut versteckt auf der Theater-Karte. Sammlung im Menü. Ob sie auch in der Glutwerk-Kartensammlung freigeschaltet werden, entscheidet Foxy später.
 
+## Geheimes Teich-Ende (von Foxy gewünscht)
+- Nur wer Teil 1 gespielt hat (im Browser liegt `mondschein_save_v1` mit mindestens einer geschafften Nacht, gleicher Ursprung foxy0561.github.io), kann im Teichraum in den Teich tauchen. Alle anderen sehen nur dunkles Wasser.
+- Unter Wasser führt Kasimirs Weg aus Teil 1 (Teich → Lüftung) in einen engen, dunklen Kanal. Die Taschenlampe flackert, Luftblasen, man verliert die Richtung, irgendwo leuchtet Linas Laterne und lockt weiter.
+- Ende: Man findet nicht mehr zurück. Kasimir packt einen von hinten und zieht einen in die Tiefe, die Laterne erlischt. Extra-Ende „Verschluckt“ mit eigenem Abspann-Bild. Hart und verstörend, aber ohne ausgeschmückte Verletzungen; ist Blut (SAVE.blut) an, färbt sich das Wasser dunkelrot, sonst schwarz.
+- Zählt als geheimes Ende (später geheimer Erfolg in erfolge.js, sobald das Spiel nicht mehr Beta ist).
+
 ## Reihenfolge
 1. [x] Geschichte und Karte festlegen (dieses Dokument), Foxy zeigen
-2. [ ] Neue Hauptkarte in `map.js` (Theater + Gelände), erst begehbar, dann schön
+2. [~] Neue Hauptkarte in `map.js` (`theater`, steht als erste Karte, Bau mit dem Plan oben): begehbar seit 02.01.2027 (alle Räume, Block Büro/Keller, Tor, 16 Stationen, Kameras CAM 1–7). Offen: schön machen (Bühne mit Vorhang, Teich im Teichraum, Lüftungs-Einstiege im Teichraum und Büro, Garten, Parkplatz mit alten Autos, Zaun, Lager-Einrichtung, Zauberbühne mit Vorhang hinter dem Büro), Zaunloch am Lager
 3. [ ] Otto, Eula, Kasimir, Fidel, Motte als 3D-Figuren nach Foxys Designs (`mondschein/img/figuren/`)
 4. [ ] Story-Modus mit Wehren, Büro-Kameras, Lager-Finale, Foxy-Karten
 5. [ ] Name „Mondschein-Theater: Ausbruch“ im Spiel und auf Glutwerk, Teil 1 als „Teil 1“ kennzeichnen, tägliche Aufgaben anpassen
 
 ## Regeln
+- Die Theater-Karte ist die Hauptkarte. Raumlage nicht verändern (muss zur Kamera-Karte aus Teil 1 passen); Einrichtung, Aussehen und kleine Wege dürfen besser werden. Neue Bereichsnamen: `werkstatt`, `teich` (welt.js `ZONES`, `LOOK`, `TINT`, spiel.js Plan-Farben).
 - Foxys Bilder und Teile nie verändern (`mondschein/img/`, `mondschein/werkzeug/rig/teile/`).
 - Keine originalen FNAF-Figuren oder -Namen.
 - Die Extra-Karten dürfen nicht kaputtgehen (alle drei weiter testen).

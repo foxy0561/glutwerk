@@ -192,6 +192,20 @@
     "Leere Augenfassung links ist noch schlicht",
     "Als Nächstes dran: Motte, dann Pfennig"
    ]
+  },
+  {
+   "datum": "2027-01-01",
+   "figur": "Licht, Haare, Verstecke",
+   "aenderung": [
+    "licht.js: alle Lampen in einer Lichtkarte, die jedes Standard-Material mitliest; die vier nächsten bleiben echte Lichter und werden abgezogen. Nebel in spiel.js (.017) statt .045",
+    "figuren.js: haarPhysik, lose Strähnen (G.str) als Ketten, als Schlauch gezeichnet; alle Frisuren außer Glatze",
+    "versteck.js: Tür zuhalten (W.rg), Rammen, acht hohle Kostüme (Karte V, LOCKERS mit kost), Falle (W.fa), Herzen; drei Leben (LEBEN)"
+   ],
+   "test": "siehe Commit",
+   "offen": [
+    "Balance des Türkampfs zwischen echten Spielern",
+    "Bildrate auf echten Handys"
+   ]
   }
  ],
  "ideen": [

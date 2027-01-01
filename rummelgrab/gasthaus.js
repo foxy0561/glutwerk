@@ -84,5 +84,5 @@ const GASTHAUS = (scene, tools) => {
     put(h, geo('cyl', .16, .16, .05, 22), Q.white, 0, .58, .02, P / 2); const needle = new T3.Group(); needle.position.set(0, .58, .06); h.add(needle); put(needle, geo('box', .02, .13, .01), M.red, 0, .05, 0);
     const warn = new T3.MeshStandardMaterial({ color: 0x2a0c08, emissive: 0xff3a1e, emissiveIntensity: 0 }); put(h, geo('sph', .08), warn, 0, .92, .04); return { slats, arm, needle, warn, y: 3.3 };
   });
-  bake(); return { wheel, doors, see(x, z, deep) { level[1].visible = deep || (x > 84 && x < 104 && z > 13 && z < 27) || (x > 59 && x < 74 && z > 30); level[0].visible = deep ? z < 36 && x > 88 && x < 100 || x < 88 : x > 20; wheel.visible = level[0].visible && !deep; } };
+  bake(); return { wheel, doors, see(x, z, deep) { level[1].visible = deep || (x > 84 && x < 104 && z > 13 && z < 27) || (x > 59 && x < 74 && z > 30); level[0].visible = deep ? z < 36 && x > 88 && x < 100 || x < 88 : x > 6; wheel.visible = level[0].visible && !deep; } };
 };

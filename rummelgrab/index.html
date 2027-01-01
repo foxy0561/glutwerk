@@ -56,6 +56,9 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 #tasks b{display:block;color:var(--brass);font-size:16px}
 #bars{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(200px,28vw)}#bars div{height:9px;background:#000a;margin-bottom:6px;border-radius:3px;overflow:hidden}#bars i{display:block;height:100%;background:var(--brass)}#sta{background:#7fb7b2!important}
 #laut{display:flex;gap:4px;justify-content:center;align-items:flex-end;height:15px}#laut b{width:7px;border-radius:2px;background:#fff3;transition:background .15s}#laut b:nth-child(1){height:6px}#laut b:nth-child(2){height:10px}#laut b:nth-child(3){height:15px}#laut.l1 b:nth-child(1),#laut.l2 b:nth-child(-n+2){background:var(--brass)}#laut.l3 b{background:#ff5a3c}#laut.hock::before{content:"";width:9px;height:9px;margin:0 5px 0 -14px;border-radius:50%;background:#8fe0d2}
+#leb{display:flex;gap:6px;justify-content:center;height:26px;margin-bottom:4px;font-size:25px;line-height:1}#leb b{color:#d8402f;text-shadow:0 1px 4px #000;font-weight:400}#leb b.x{color:#fff3}
+#zerr{position:absolute;left:50%;top:53%;transform:translateX(-50%);width:min(360px,78vw);text-align:center;font-weight:700;font-size:21px;text-shadow:0 2px 6px #000}#zerr div{height:16px;margin-top:8px;background:#000b;border:2px solid #f3e4c2aa;border-radius:5px;overflow:hidden}#zerr i{display:block;height:100%;background:var(--red)}#zerr.eng div{border-color:#ff5a3c}
+#guck{position:absolute;inset:0;opacity:var(--o,1)}#guck i{position:absolute;top:0;bottom:0;width:50.2%;background:radial-gradient(ellipse min(27vw,46vh) min(33vh,44vw) at var(--x) 47%,#0000 78%,#0b0705 100%);transition:opacity .2s}#guck i:first-child{left:0;--x:calc(100% - min(21vw,36vh))}#guck i:last-child{right:0;--x:min(21vw,36vh)}#guck.zu{background:#3a0503aa}#slit.weg{display:none}
 #netz{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:29;background:#0b1517ee;border:2px solid var(--brass);border-radius:8px;padding:12px 18px;font-weight:700;font-size:20px;text-align:center;pointer-events:none;max-width:86vw}
 #dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff9}
 #ask{position:absolute;left:50%;top:60%;transform:translateX(-50%);background:#0b1517d9;padding:6px 14px;border-radius:6px;font-weight:700;font-size:20px;text-align:center;white-space:nowrap}
@@ -100,7 +103,7 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 <div id="load">Rummelgrab</div>
 <div id="hud" hidden>
   <div id="vig"></div><div id="slit" hidden></div><div id="red"></div><div id="marks"></div>
-  <div id="tasks"></div><div id="bars"><div><i id="bat"></i></div><div><i id="sta"></i></div><span id="laut"><b></b><b></b><b></b></span></div>
+  <div id="tasks"></div><div id="bars"><span id="leb" role="img"></span><div><i id="bat"></i></div><div><i id="sta"></i></div><span id="laut"><b></b><b></b><b></b></span></div>
   <div id="team"></div><div id="dot"></div><div id="ask" hidden></div><div id="sucher" hidden><i></i><i></i><i></i><i></i></div><div id="msg"></div><canvas id="probe" width="220" height="220" hidden></canvas><canvas id="plan" width="930" height="690" hidden></canvas>
 </div>
 <div id="touch" hidden><div id="stick" hidden><i></i></div>
@@ -135,6 +138,9 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
   <p><b>Schleichen:</b> C antippen: in der Hocke bleiben. C halten: nur kurz hocken (Handy: Ducken). In der Hocke läufst du langsam, aber lautlos, hinterlässt keine Fußspuren und wirst erst aus der Nähe gesehen, ohne Lampe noch später. Umschalt rennt wieder los. Die drei Balken oben zeigen, wie laut du bist.</p>
   <p><b>Verbindung weg?</b> Bleib im Spiel oder lade die Seite neu. Dein Platz bleibt 45 Sekunden frei, so lange kann dir nichts passieren.</p>
   <p>Rennen, Kurbeln und Fehler machen Lärm. In Spinden findet dich kaum jemand, außer er sieht dich hineingehen.</p>
+  <p><b>Verstecke:</b> In Spinde und hohle Kostüme steigst du mit E. Reißt eine Maschine an der Tür, halte E und hämmere darauf (Handy: Aktion), bis sie aufgibt. Als Maschine klickst du, so schnell du kannst. Die Leertaste rammt die Tür auf (Handy: Rammen), und alles direkt davor taumelt. Das kostet Ausdauer und geht nur alle 40 Sekunden.</p>
+  <p><b>Kostüme:</b> In manchen steckt schon etwas. Es packt dich, wirft dich zu Boden und kostet ein Leben. Glimmen die Augen kurz auf, lass die Finger davon.</p>
+  <p><b>Leben:</b> Du hast drei Herzen. Jeder Treffer kostet eins, Hauer schlägt im Mehrspieler doppelt. Salbe gibt eins zurück.</p>
   <p><b>Büro und Strom:</b> Das Büro hat zwei Rolltore mit Hebel innen. Geschlossene Tore verlieren Druck, bei Stromausfall gehen sie auf. Strom holst du im Keller zurück: erst Generator, dann Hauptsicherung.</p>
   <p><b>Schreibtisch:</b> Setz dich mit E. 1 bis 8 oder A und D wechseln die Kamera, Leertaste schaltet sie aus, Q und R schließen die Tore, E steht auf. Stelz bleibt auch stehen, wenn du ihn durch eine Kamera ansiehst.</p>
   <p><b>Reparieren:</b> E halten (Handy: Aktion antippen). Kommt der Kreis, drück die Leertaste oder klick, wenn der Zeiger im Feld steht (Handy: Aktion). Daneben knallt es, und alle Maschinen hören es. Zu zweit geht es schneller.</p>
@@ -156,7 +162,7 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 <section class="scr full" id="end" hidden><h2 id="eh"></h2><p id="ep"></p><div id="epkt"></div><button class="b" id="e1"></button><button class="b q" id="e3">Talente</button><button class="b q" id="e2">Hauptmenü</button></section>
 
 <script src="lib/three.min.js"></script><script src="lib/peerjs.min.js"></script><script src="netz.js"></script>
-<script src="figuren.js"></script><script src="map.js"></script><script src="klang.js"></script><script src="aufgaben.js"></script><script src="gasthaus.js"></script><script src="welt.js"></script><script src="reparatur.js"></script><script src="wesen.js"></script><script src="spiel.js"></script>
+<script src="figuren.js"></script><script src="map.js"></script><script src="klang.js"></script><script src="aufgaben.js"></script><script src="gasthaus.js"></script><script src="licht.js"></script><script src="welt.js"></script><script src="reparatur.js"></script><script src="wesen.js"></script><script src="versteck.js"></script><script src="spiel.js"></script>
 <script src="../erfolge.js"></script>
 </body>
 </html>

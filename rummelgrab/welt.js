@@ -70,19 +70,21 @@ const DEEP = 3.4, LAGER_W = 31;
 const zone = (c, r) => c < LAGER_W ? 'lager' : (c === 46 || c === 47) && r >= 9 && r <= 12 || r >= 19 && c >= 32 && c <= 35 ? 'treppe' : c >= 46 && r >= 13 || c >= 36 && r >= 19 ? 'keller' : c <= 45 && r <= 6 || c >= 49 && r >= 9 && r <= 11 ? 'kueche' : c >= 49 && r <= 5 ? 'buero' : c >= 46 && r <= 8 ? 'flur' : 'gast';
 const ZONES = { lager: 'Winterlager', gast: 'Gastraum', kueche: 'Küche', flur: 'Flur', buero: 'Büro', keller: 'Keller' };
 const gy = (x, z) => { const c = idx(x), r = idx(z), q = zone(c, r); return q === 'keller' ? -DEEP : q !== 'treppe' ? 0 : -DEEP * (r >= 19 ? (x - 64) / 8 : (z - 18) / 8); };
-const FREE = [], SPOTS = {}, LOCKERS = [], GATE = { x: 26, z: (ROWS - 1) * 2 + 1 }; const HEBEL = { x: 28, z: 42.3 }; // Torhebel an der Ostwand vor dem Tor
+const FREE = [], SPOTS = {}, LOCKERS = [], KOSTORT = [], GATE = { x: 26, z: (ROWS - 1) * 2 + 1 }; const HEBEL = { x: 28, z: 42.3 }; // Torhebel an der Ostwand vor dem Tor
 const front = (c, r) => { for (const [a, b] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) if (ch(c + a, r + b) === '.' && ch(c - a, r - b) === '#') return [a, b]; for (const [a, b] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) if (ch(c + a, r + b) === '.') return [a, b]; return [0, 1]; };
 MAP.forEach((row, r) => [...row].forEach((k, c) => {
   if (k === '.') FREE.push([c, r]);
   if ('ABCDEFHIJMNOPQRS'.includes(k)) { const [a, b] = front(c, r); SPOTS[k] = { x: cen(c), z: cen(r), a, b, ry: Math.atan2(a, b) }; }
+  if (k === 'V') { const [a, b] = front(c, r); KOSTORT.push({ x: cen(c), z: cen(r), a, b, ry: Math.atan2(a, b), kost: [0, 1, 2, 3, 4, 2, 3, 0][KOSTORT.length % 8] }); }
   if (k === 'L') { const [a, b] = front(c, r); LOCKERS.push({ x: cen(c), z: cen(r), a, b, ry: Math.atan2(a, b) }); }
 }));
+LOCKERS.push(...KOSTORT); // die Kostüme kommen hinter die Spinde, damit deren Nummern gleich bleiben
 const START = [cen(12), cen(19)], SPAWN = { hauer: [cen(12), cen(2)], stelz: [cen(43), cen(9)], motte: [cen(50), cen(15)], pfennig: [cen(39), cen(2)] };
 const randFree = (x, z, min = 0, max = 99) => { for (let i = 0; i < 80; i++) { const [c, r] = FREE[Math.random() * FREE.length | 0], d = Math.hypot(cen(c) - x, cen(r) - z); if (d >= min && d <= max) return [cen(c), cen(r)]; } return [cen(9), cen(17)]; };
 
 const PI2W = Math.PI * 2, clamp2 = (v, a) => v <= a ? a + .001 : a + 1.999; // Eckpunkt sicher in seiner Zelle halten
 const WORLD = (() => {
-  const scene = new T3.Scene(); scene.background = new T3.Color(0x05090c); scene.fog = new T3.FogExp2(0x071014, .045);
+  const scene = new T3.Scene(); scene.background = new T3.Color(0x05090c); scene.fog = new T3.FogExp2(0x070d0f, .017);
   const { canvasTex, add, grp, mat, cyl, box, sph, tor, cone, merge } = FIG, R = zufall(7301), RL = zufall(-1064592175); // RL stellt Kisten und Wagen auf. Neue Bilder ziehen nur aus R, so bleibt der Aufbau gleich
   const grime = (g, w, h, n, c = '#000', a = .16) => { for (let i = 0; i < n; i++) { g.globalAlpha = R() * a; const x = R() * w, y = R() * h, q = 6 + R() * w * .1, d = g.createRadialGradient(x, y, 0, x, y, q); d.addColorStop(0, c); d.addColorStop(1, c + (c.length === 4 ? '0' : '00')); g.fillStyle = d; g.fillRect(x - q, y - q, q * 2, q * 2); } g.globalAlpha = 1; };
   // Kleine Malhilfen: Körnung, Kratzer, Rostfahnen
@@ -174,7 +176,7 @@ const WORLD = (() => {
   // Spinde
   { // Vier zusammengefasste Formen für alle Spinde
     const SP = [[M.locker, merge([[box(.6, 2.2, .8), 0, 1.17, -.5], [box(.6, .03, .83), 0, 2.285, -.49], [box(.56, .08, .72), 0, .04, -.5]])], [M.teal, merge([[box(.53, 2.06, .03), 0, 1.17, -.09], [box(.4, .5, .012), 0, .52, -.071]])], [M.dark, merge([...[0, 1, 2, 3, 4].map(k => [box(.36, .025, .02), 0, 1.52 + k * .08, -.07]), [box(.012, 2.06, .02), -.274, 1.17, -.093], [box(.012, 2.06, .02), .274, 1.17, -.093], [box(.1, .2, .008), .18, 1.1, -.073]])], [M.brass, merge([[box(.04, .16, .05), .18, 1.1, -.06], [box(.17, .07, .012), 0, 1.98, -.072], ...[.4, 1.2, 2].map(y => [cyl(.014, .014, .11, 8), -.262, y, -.074])])]];
-    LOCKERS.forEach(l => { const g = grp(scene, l.x, gy(l.x, l.z), l.z); g.rotation.y = l.ry; FORM.an(g, 'kasten', 0, -.5, 0, .92, .4, 0, 2.3); for (let i = -1; i < 2; i++) { const t = grp(g, i * .62, 0, 0); if (!i) l.mitte = t; SP.forEach(([m, f]) => add(t, f, m)); } });
+    LOCKERS.forEach(l => { if (l.kost !== undefined) return; const g = grp(scene, l.x, gy(l.x, l.z), l.z); g.rotation.y = l.ry; FORM.an(g, 'kasten', 0, -.5, 0, .92, .4, 0, 2.3); for (let i = -1; i < 2; i++) { const t = grp(g, i * .62, 0, 0); if (!i) l.mitte = t; SP.forEach(([m, f]) => add(t, f, m)); } });
   }
   // Ein hohler Spind mit echter Tür und Schlitzen. Er ersetzt den mittleren, sobald man selbst drinsteckt (spindFrame in spiel.js)
   const spind = (() => {
@@ -212,6 +214,8 @@ const WORLD = (() => {
   const LAMPS = [[7, 7], [14, 8], [22, 7], [3, 3], [11, 4], [20, 3], [27, 4], [2, 12], [8, 13], [19, 13], [26, 13], [7, 17], [16, 17], [25, 17], [5, 20], [12, 20], [18, 20], [26, 20], [28, 8], [2, 8], [33, 9], [42, 9], [38, 12], [33, 15], [42, 15], [32, 17], [33, 2], [38, 2], [43, 4], [50, 3], [53, 3], [46.5, 2], [46.5, 5], [52, 7], [51, 10], [46.5, 10], [48, 15], [52, 16], [52, 19], [47, 19], [42, 20], [37, 19], [33, 20]].map(a => { const q = zone(Math.floor(a[0]), a[1]); return [cen(a[0]), q === 'keller' ? -.65 : HIGH - .95, cen(a[1]), q]; });
   const TINT = { flur: 0xffcf9a, lager: 0xffb566, gast: 0xffc288, kueche: 0xe6f0d8, buero: 0xffd29a, keller: 0xffb27c, treppe: 0xffba86 }, haus = GASTHAUS(scene, { M, sign, grime, lampMat, stripes, brick });
   inst(cyl(.12, .5, .28, 16), M.teal, LAMPS.map(l => [l[0], l[1] + .1, l[2]])); inst(cyl(.015, .015, .9, 6), M.dark, LAMPS.map(l => [l[0], l[1] + .6, l[2]])); inst(sph(.13, 10, 8), M.bulb, LAMPS.map(l => [l[0], l[1] - .03, l[2]]));
+  // Lichtschein um jede Lampe, damit man sie auch am Ende eines langen Gangs sieht
+  const schein = new T3.PointsMaterial({ color: 0xffa850, size: 3, transparent: true, depthWrite: false, fog: false, blending: T3.AdditiveBlending, map: canvasTex(64, 64, (g, w, h) => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#ffffff'); q.addColorStop(.12, '#ffffffb0'); q.addColorStop(.4, '#ffffff30'); q.addColorStop(1, '#ffffff00'); g.fillStyle = q; g.fillRect(0, 0, w, h); }) }); const scheinG = [l => l[3] === 'keller' || l[3] === 'treppe', l => l[3] !== 'keller' && l[3] !== 'treppe' && l[0] / CELL >= LAGER_W - 1, l => l[0] / CELL < LAGER_W - 1].map(f => { const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(LAMPS.filter(f).flatMap(l => [l[0], l[1] - .06, l[2]]), 3)); const o = new T3.Points(g, schein); o.frustumCulled = false; scene.add(o); return o; });
   const g2 = []; [[[2, 14.6], [60, 14.6]], [[2, 34.6], [60, 34.6]]].forEach(([a, b]) => { for (let i = 0; i <= 90; i++) { const q = i / 90; g2.push([a[0] + (b[0] - a[0]) * q, HIGH - .35 - Math.abs(Math.sin(q * Math.PI * 9)) * .4, a[1]]); } }); inst(sph(.045, 6, 5), M.bulb, g2);
   // Plakate
   [['HAUER', 'spielt auf!', '#3d5b3f'], ['STELZ', 'Bitte ansehen!', '#2b5661'], ['MOTTE', 'Nur bei Licht', '#6d3853'], ['PFENNIG', 'Spar mit ihm', '#935432']].forEach((p, i) => { const t = canvasTex(256, 360, (g, w, h) => { g.fillStyle = '#d9c79d'; g.fillRect(0, 0, w, h); g.fillStyle = p[2]; g.fillRect(14, 14, w - 28, h - 28); g.fillStyle = '#ecd9a8'; for (let k = 0; k < 14; k++) { g.save(); g.translate(128, 175); g.rotate(k * Math.PI / 7); g.globalAlpha = .28; g.beginPath(); g.moveTo(0, 0); g.lineTo(-26, -260); g.lineTo(26, -260); g.fill(); g.restore(); } g.globalAlpha = 1; g.textAlign = 'center'; g.font = '54px "Sancreek",serif'; g.fillText(p[0], 128, 180, 215); g.font = '600 27px "Barlow Condensed",sans-serif'; g.fillText(p[1], 128, 300); grime(g, w, h, 60, '#1a0f08', .35); }); const s = [[17, 14.02], [35, 14.02], [9, 34.02], [47, 34.02]][i]; const o = add(scene, new T3.PlaneGeometry(1.3, 1.83), new T3.MeshStandardMaterial({ map: t, roughness: 1 }), s[0], 2, s[1]); });
@@ -235,7 +239,7 @@ const WORLD = (() => {
   })(); hebel.set(0);
   // Licht
   const hemi = new T3.HemisphereLight(0x8fb4c4, 0x3a2418, .5); scene.add(hemi);
-  const pool = [...Array(4)].map(() => { const l = new T3.PointLight(0xffb566, 0, 15, 1.6); scene.add(l); return l; });
+  LICHT.backen(LAMPS, TINT); const pool = [...Array(LICHT.N)].map(() => { const l = new T3.PointLight(0xffb566, 0, LICHT.WEIT, LICHT.ABF); scene.add(l); return l; });
   const torch = new T3.SpotLight(0xfff0d0, 0, 26, .5, .55, 1.3); torch.castShadow = true; torch.shadow.mapSize.set(1024, 1024); torch.shadow.camera.near = .3; torch.shadow.bias = -.002; scene.add(torch, torch.target);
   const spots = [0, 1].map(() => { const l = new T3.SpotLight(0xffe6bc, 0, 18, .45, .6, 1.4); scene.add(l, l.target); return l; });
   const face = new T3.PointLight(0xffe2c0, 0, 9, 1.4); scene.add(face);
@@ -250,8 +254,9 @@ const WORLD = (() => {
     items: {}, item(id, x, z) { const g = grp(scene, x, .55, z); g.userData.y = gy(x, z); add(g, TEIL[0], M.brass); add(g, TEIL[1], TEIL[2], 0, .42, 0); this.items[id] = g; }, clearItems() { for (const k in this.items) scene.remove(this.items[k]); this.items = {}; }, dropItem(id) { if (this.items[id]) { scene.remove(this.items[id]); delete this.items[id]; } },
     frame(t, dt, x, z, carSpin) {
       flick += ((Math.random() < .015 ? .25 : 1) - flick) * .25; const k = power * flick; M.bulb.emissiveIntensity = .05 + 1.5 * k; hemi.intensity += ((.22 + .5 * power) - hemi.intensity) * .05;
-      const here = zone(idx(x), idx(z)), deep = here === 'keller', y = gy(x, z); haus.wheel.rotation.y = t * .05; haus.see(x, z, y < -1.2); if (deep) hemi.intensity = Math.min(hemi.intensity, .34);
-      const near = LAMPS.map(l => [l, Math.hypot(l[0] - x, l[2] - z) + (here !== 'treppe' && l[3] !== 'treppe' && (l[3] === 'keller') !== deep ? 14 : 0) + (l[3] !== here ? 2.5 : 0)]).sort((a, b) => a[1] - b[1]); pool.forEach((l, i) => { const [p, d] = near[i]; l.position.set(p[0], p[1] - .2, p[2]); l.color.setHex(TINT[p[3]]); l.intensity = (deep ? 22 : 34) * k * Math.max(0, Math.min(1, (20 - d) / 8)); });
+      const here = zone(idx(x), idx(z)), deep = here === 'keller', y = gy(x, z); haus.wheel.rotation.y = t * .05; haus.see(x, z, y < -1.2); scheinG[0].visible = y < -1.2; scheinG[1].visible = y >= -1.2 && x > 6; scheinG[2].visible = y >= -1.2; if (deep) hemi.intensity = Math.min(hemi.intensity, .34);
+      // Die nächsten Lampen leuchten wirklich, weich übergeblendet. Alle anderen übernimmt die Lichtkarte (licht.js)
+      const near = LAMPS.map(l => [l, Math.hypot(l[0] - x, l[2] - z) + (here !== 'treppe' && l[3] !== 'treppe' && (l[3] === 'keller') !== deep ? 14 : 0) + (l[3] !== here ? 2.5 : 0)]).sort((a, b) => a[1] - b[1]), rand = near[pool.length][1]; LICHT.U.lampK.value = k; pool.forEach((l, i) => { const [p, d] = near[i], w = Math.max(0, Math.min(1, (rand - d) / 3.5)), I = LICHT.STARK(p[3]); l.position.set(p[0], p[1] - .2, p[2]); l.color.setHex(TINT[p[3]]); l.intensity = I * k * w; LICHT.U.lampP.value[i].set(p[0], p[2], p[1] - .2 - gy(p[0], p[2]), I * w); LICHT.U.lampC.value[i].copy(l.color); }); schein.opacity = .9 * k;
       car.rotation.y += dt * (carSpin ? .35 : .02); staub(x, y, z, dt); for (const i in this.items) { this.items[i].rotation.y = t * 1.6; this.items[i].position.y = this.items[i].userData.y + .6 + Math.sin(t * 2.4) * .08; }
     }
   };

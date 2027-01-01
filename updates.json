@@ -2,7 +2,7 @@
  "games": {
   "karten/": {
    "last": "2027-01-01T04:20:16+01:00",
-   "n14": 19,
+   "n14": 18,
    "items": [
     {
      "d": "2027-01-01",
@@ -279,9 +279,14 @@
    ]
   },
   "letzter-dreh/": {
-   "last": "2026-12-12T13:19:32+01:00",
-   "n14": 0,
+   "last": "2027-01-01T06:43:41+01:00",
+   "n14": 1,
    "items": [
+    {
+     "d": "2027-01-01",
+     "t": "Schild „Lautsprecher“ ist jetzt auch auf Englisch übersetzt behoben",
+     "en": "Letzter Dreh: the \"Loudspeaker\" label is now translated in English"
+    },
     {
      "d": "2026-12-12",
      "t": "Anzeigetafel springt beim Stromausfall raus – Kabel einstecken und zurückdrücken, rotes Licht dahinter"
@@ -325,10 +330,6 @@
     {
      "d": "2026-11-15",
      "t": "Auge einsetzen neu – Deckel abziehen, glitschiges Auge greifen, zur Augenhöhle führen, in drei Stufen hineindrücken"
-    },
-    {
-     "d": "2026-11-13",
-     "t": "Feinschliff – Boden-Kante, Laden als Blechtablett mit Zetteln, lesbare Anzeigen, Kette am Handy, hellere Tagebuch-Schalter"
     }
    ]
   },
@@ -539,5 +540,5 @@
    ]
   }
  },
- "stand": "2027-01-01T03:20+00:00"
+ "stand": "2027-01-01T05:43+00:00"
 }

@@ -178,6 +178,7 @@ window.WERTE = {
   "ameisenlarve":  { t: "wesen", hp: 2, pas: "wachstum", atk: [["Knabbern", 1, 1]] },
   "gw-schneemann": { t: "wesen", hp: 4, waechter: true, atk: [["Schneeball", 1, 1, "frost"]] },
   "drachenfluegel": { t: "ausr", kosten: 2, gibFlink: true, plusLeben: 1 },
+  "schutzhelm":    { t: "ausr", kosten: 1, plusLeben: 2 },
   "minenfeld":     { t: "zauber", kosten: 3, schadenAlleFeinde: 1, frostAlle: true },
   "tunnelgraeberin": { t: "wesen", hp: 4, atk: [["Graben", 1, 1], ["Einsturz", 3, 2, "kette"]] },
   "ameisenpuppe":  { t: "wesen", hp: 3, schild: true, atk: [["Zucken", 1, 1]] },

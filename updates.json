@@ -1,9 +1,13 @@
 {
  "games": {
   "karten/": {
-   "last": "2026-12-31T04:21:16+01:00",
-   "n14": 18,
+   "last": "2027-01-01T04:20:16+01:00",
+   "n14": 19,
    "items": [
+    {
+     "d": "2027-01-01",
+     "t": "Schutzhelm"
+    },
     {
      "d": "2026-12-31",
      "t": "Grafik verbessert beim Flatterling, die Fledermaus ist jetzt deutlich größer zu sehen",
@@ -55,11 +59,6 @@
      "d": "2026-12-24",
      "t": "Ameisenlarve, Level-Aufstieg",
      "en": "Cards: Ant Larva, Level Up"
-    },
-    {
-     "d": "2026-12-23",
-     "t": "Duftspur, Schildprojektor",
-     "en": "Cards: Scent Trail, Shield Projector"
     }
    ]
   },
@@ -540,5 +539,5 @@
    ]
   }
  },
- "stand": "2027-01-01T00:40+00:00"
+ "stand": "2027-01-01T03:20+00:00"
 }

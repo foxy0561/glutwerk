@@ -302,6 +302,11 @@
     if (one) el.style.setProperty("--gc", `linear-gradient(135deg,${SPIELE[one.spiel].c[0]},${SPIELE[one.spiel].c[1]})`);
     el.innerHTML = `<div class="ic">${one && one.geheim ? "🗝️" : "🏆"}</div><div><small>${one ? (EN() ? "Achievement unlocked" : "Erfolg freigeschaltet") : (EN() ? list.length + " achievements unlocked" : list.length + " Erfolge freigeschaltet")}</small>
       <b>${esc(one ? nameOf(one) : list.slice(0, 3).map(nameOf).join(" · ") + (list.length > 3 ? " …" : ""))}</b>${one ? `<span>${esc(descOf(one))}</span>` : ""}</div><em>+${sum} Glut</em>`;
+    /* Ist noch eine Meldung sichtbar, darunter einreihen statt darüber (sonst liegen zwei Toasts übereinander) */
+    let top = 18;
+    document.querySelectorAll(".gw-er.on").forEach(o => { const r = o.getBoundingClientRect(); if (r.bottom > 0) top = Math.max(top, r.bottom + 8); });
+    if (top > innerHeight - 90) top = 18;
+    el.style.top = top + "px";
     document.body.appendChild(el);
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
     try { if (window.__sfx) window.__sfx("rare"); } catch (x) {}

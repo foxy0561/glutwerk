@@ -339,9 +339,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2027-01-01T12:16:07+01:00",
-   "n14": 56,
+   "last": "2027-01-01T14:00:23+01:00",
+   "n14": 57,
    "items": [
+    {
+     "d": "2027-01-01",
+     "t": "Lobt der Kritiker deinen Laden, hängt seine Kritik jetzt gerahmt in der Zeitung an der Wand (5 Sterne = Goldrahmen und Stil +1), der Feierabend zeigt schon das Tagesgericht von morgen, und die Pause hat ein eigenes Fenster mit Uhr und Strom-Anzeige",
+     "en": "Moonlight Theater: When the critic praises your shop, the review now hangs framed on the wall (5 stars = gold frame and +1 style), closing time shows tomorrow's special, and the pause screen has its own window with clock and power"
+    },
     {
      "d": "2027-01-01",
      "t": "Jede Kamera stört jetzt auf ihre eigene Art – die Bühne rollt durch, die Küche verschiebt die Farben, der Teich wellt sich, die Lüftung zittert im Rotortakt; Erfolgs-Meldungen liegen nicht mehr übereinander",
@@ -396,11 +401,6 @@
      "d": "2026-12-29",
      "t": "Jede Figur hinterlässt jetzt auf dem Game-Over-Bildschirm eine eigene Spur – Trommelschlegel, Feder, Pfütze, Flügelstaub oder Spielkarte",
      "en": "Moonlight Theater: Each animatronic now leaves its own trace on the game over screen – drumstick, feather, puddle, wing dust or playing card"
-    },
-    {
-     "d": "2026-12-29",
-     "t": "Henriks Sturmlaterne steht jetzt im Büro, im Winter schneit es im Menü (an Silvester mit kleinem Feuerwerk)",
-     "en": "Moonlight Theater: Henrik's storm lantern now stands in the office, it snows in the menu in winter (with small fireworks on New Year's Eve)"
     }
    ]
   },
@@ -545,5 +545,5 @@
    ]
   }
  },
- "stand": "2027-01-01T11:16+00:00"
+ "stand": "2027-01-01T13:00+00:00"
 }

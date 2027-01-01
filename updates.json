@@ -339,9 +339,14 @@
    ]
   },
   "mondschein/": {
-   "last": "2027-01-01T10:42:39+01:00",
+   "last": "2027-01-01T12:16:07+01:00",
    "n14": 56,
    "items": [
+    {
+     "d": "2027-01-01",
+     "t": "Jede Kamera stört jetzt auf ihre eigene Art – die Bühne rollt durch, die Küche verschiebt die Farben, der Teich wellt sich, die Lüftung zittert im Rotortakt; Erfolgs-Meldungen liegen nicht mehr übereinander",
+     "en": "Moonlight Theater: Every camera now glitches in its own way – the stage rolls, the kitchen splits colors, the pond ripples, the vent shakes with the fan; achievement pop-ups no longer overlap"
+    },
     {
      "d": "2027-01-01",
      "t": "Kleine Laterne im Abspann, Anruf-Untertitel auf dem Handy repariert",
@@ -396,11 +401,6 @@
      "d": "2026-12-29",
      "t": "Henriks Sturmlaterne steht jetzt im Büro, im Winter schneit es im Menü (an Silvester mit kleinem Feuerwerk)",
      "en": "Moonlight Theater: Henrik's storm lantern now stands in the office, it snows in the menu in winter (with small fireworks on New Year's Eve)"
-    },
-    {
-     "d": "2026-12-28",
-     "t": "Otto und Eula werfen im Speisesaal und auf der Bühne jetzt Schatten auf den Boden, die mit Lampe und Scheinwerfer mitwandern",
-     "en": "Moonlight Theater: Otto and Eula now cast shadows on the floor in the dining hall and on stage that move with the lamp and spotlights"
     }
    ]
   },
@@ -545,5 +545,5 @@
    ]
   }
  },
- "stand": "2027-01-01T10:10+00:00"
+ "stand": "2027-01-01T11:16+00:00"
 }

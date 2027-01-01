@@ -12,7 +12,8 @@ Gedächtnis der täglichen Aufgabe. Zuerst lesen, am Ende kurz ergänzen. Nichts
 - [ ] Favoriten: Lieblingsspiele stehen vorne
 - [x] (0.1.4) Spielzeit je Spiel auf der Detailseite (Daten stehen in `glutwerk-stats`)
 - [x] (0.1.5) Bilder auf der Detailseite groß ansehen und durchblättern (`schau.ts`)
-- [ ] Erfolge-Liste auf der Detailseite mit Pfeiltasten und Controller scrollen (geht bisher nur mit der Maus)
+- [x] (0.1.7) Erfolge-Liste auf der Detailseite mit Pfeiltasten und Controller scrollen
+- [x] (0.1.7) Bibliothek sortieren (`ordnung.ts`, Schlüssel `launcher-ordnung`, nur auf diesem PC)
 - [ ] „Was ist neu“ nach einem Launcher-Update (Text aus `NEUES.md`)
 - [ ] Desktop-Verknüpfung pro Spiel
 - [ ] Zufallsspiel-Knopf
@@ -25,13 +26,15 @@ Gedächtnis der täglichen Aufgabe. Zuerst lesen, am Ende kurz ergänzen. Nichts
 - Favoriten: `glutwerk-favoriten` braucht auf main eine Regel in `ZUSAMMEN` (`anmelden.js`), sonst gewinnt bei gleichzeitiger Änderung ein Gerät.
 
 ## Ideen-Speicher
-- Bibliothek sortieren: zuletzt gespielt, Name, Spielzeit, neueste
 - „Fast geschafft“: auf der Detailseite die nächsten leichten Erfolge oben zeigen
 - Kachelgröße in der Bibliothek wählen (klein, mittel, groß)
 - „Was ist neu“ braucht auch englische Texte, `NEUES.md` ist nur Deutsch (z. B. `NEUES-en.md`)
+- Suche auch über die Beschreibung und mit kleinen Tippfehlern
+- Download-Reihenfolge ändern: „Als Nächstes laden“ in der Warteschlange
 
 ## Log
 - 2026-12-30, 0.1.3: erste öffentliche Version, Melden-Knopf, Hinweis auf neue Launcher-Versionen, Esc schließt nur noch das oberste Fenster.
 - 2026-12-30, 0.1.4: Spielzeit auf der Detailseite; behoben: abgeschnittene Beschreibung im kleinen Fenster, springende Schreibmarke in der Suche, verschwindende Nachfrage beim Deinstallieren.
 - 2026-12-31, 0.1.5: große Bildansicht; behoben: Bibliothek vergisst die Stelle, Erfolge-Liste springt nach oben, Controller ändert keine Auswahlfelder und blättert hinter offenen Fenstern.
 - 2027-01-01, 0.1.6: neueste Spiel-Version vor dem Start (`neuesteFassung`), Prüfung zu zweit auf Windows (`pruefung/mehrspieler.py`). Die Versionszahl im Hauptmenü der Spiele kommt von der Webseite (`fassung.js`).
+- 2027-01-01, 0.1.7: Bibliothek sortieren; behoben: Pfeiltasten verstellten Auswahlfelder, Erfolge-Liste nur mit Maus, rechter Stick scrollte hinter Fenstern. Die Bilder-Prüfung zählt jetzt selbst, wie viele Bilder ein Spiel hat.

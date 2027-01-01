@@ -63,12 +63,24 @@ with sync_playwright() as pw:
         ok(f"details {w}: Spielzeit", ("2 Std. 5 Min." if s == "de-DE" else "2 h 5 min") in p.inner_text("#inhalt"))
         p.click("[data-tu=weg]"); p.evaluate("dispatchEvent(new Event('glutwerk-abgeglichen'))"); p.wait_for_timeout(100)
         ok(f"{w}: Nachfrage beim Deinstallieren bleibt stehen", ("Wirklich" if s == "de-DE" else "Really") in p.inner_text("[data-tu=weg]")); p.screenshot(path=f"bilder/weg-{w}.png")
-        p.click("[data-tu=bild] >> nth=1"); p.wait_for_timeout(300); p.screenshot(path=f"bilder/schau-{w}.png"); nr = lambda: p.inner_text(".schaukopf span[aria-live]"); a = nr()
+        p.click("[data-tu=bild] >> nth=1"); p.wait_for_timeout(300); p.screenshot(path=f"bilder/schau-{w}.png"); n = p.locator("[data-tu=bild]").count(); nr = lambda: p.inner_text(".schaukopf span[aria-live]"); a = nr()
         p.keyboard.press("ArrowRight"); b = nr(); p.click(".pfeil.nach"); c_ = nr(); p.keyboard.press("ArrowLeft")
-        ok(f"{w}: Bilder groß blättern", [a, b, c_, nr()] == ["2 / 3", "3 / 3", "1 / 3", "3 / 3"], [a, b, c_, nr()])
+        ok(f"{w}: Bilder groß blättern", [a, b, c_, nr()] == [f"{(i % n) + 1} / {n}" for i in (1, 2, 3, 2)], [a, b, c_, nr()])
         p.keyboard.press("Control+Tab"); p.keyboard.press("Escape"); p.wait_for_timeout(100)
         ok(f"{w}: Esc schließt nur die Bilder", p.locator(".schau").count() == 0 and p.locator("#inhalt.v-spiel").count() == 1 and p.evaluate("document.activeElement.dataset.fokus") == "b-2")
         ok(f"{w}: Erfolge springen nicht nach oben", p.evaluate("(()=>{const q=()=>document.querySelector('.erfolge');q().scrollTop=120;dispatchEvent(new Event('glutwerk-abgeglichen'));return q().scrollTop})()") == 120)
+        # Erfolge-Liste mit den Pfeiltasten: scrollt bis zum Ende, danach geht der Fokus weiter
+        p.evaluate("document.querySelector('.erfolge').scrollTop=0"); p.focus(".erfolge"); p.keyboard.press("ArrowDown"); e1 = p.evaluate("[document.querySelector('.erfolge').scrollTop,document.activeElement.className]")
+        for _ in range(40): p.keyboard.press("ArrowDown")
+        ok(f"{w}: Erfolge mit Pfeiltasten", e1 == [96, "erfolge"] and p.evaluate("document.activeElement.className") != "erfolge" and p.evaluate("(e=>e.scrollTop+e.clientHeight>=e.scrollHeight-2)(document.querySelector('.erfolge'))"), e1)
+        # Bibliothek sortieren
+        titel = lambda: p.locator("#raster .kt").all_inner_texts(); p.click("nav [data-id=bib]"); vorher = titel(); p.select_option("#ordnung", "name"); p.wait_for_timeout(200); p.screenshot(path=f"bilder/sortiert-{w}.png"); nach = titel()
+        ok(f"{w}: nach Name sortiert", nach == sorted(vorher, key=lambda s: s.lower().translate(str.maketrans("äöü", "aou"))) and nach != vorher and len(nach) > 5, nach[:4]); p.evaluate("dispatchEvent(new Event('glutwerk-abgeglichen'))")
+        ok(f"{w}: Reihenfolge bleibt", titel() == nach and p.input_value("#ordnung") == "name" and p.evaluate("localStorage['launcher-ordnung']") == "name"); p.select_option("#ordnung", "zeit"); ok(f"{w}: meiste Spielzeit vorne", titel()[0] == "Rummelgrab"); p.select_option("#ordnung", "zuletzt"); ok(f"{w}: wieder wie vorher", titel() == vorher)
+        # Pfeiltasten gehen an Auswahlfeldern vorbei, ohne sie zu verstellen. Eingabe nimmt den nächsten Eintrag, Leertaste klappt auf
+        p.click("nav [data-id=opt]"); p.focus("[data-opt=tempo_mb]"); p.keyboard.press("ArrowDown"); ok(f"{w}: Pfeile verstellen nichts", p.evaluate("[__S.eins.tempo_mb,document.activeElement.dataset.opt]") == [0, "sprache"], p.evaluate("[__S.eins.tempo_mb,document.activeElement.dataset.opt]"))
+        p.focus("[data-opt=tempo_mb]"); p.keyboard.press("Enter"); p.wait_for_timeout(100); ok(f"{w}: Eingabe ändert Auswahl", p.evaluate("__S.eins.tempo_mb") == 1)
+        p.keyboard.press("Space"); p.wait_for_timeout(300); p.keyboard.press("ArrowDown"); p.keyboard.press("Enter"); p.wait_for_timeout(300); ok(f"{w}: aufgeklappte Auswahl geht mit Tasten", p.evaluate("[__S.eins.tempo_mb,document.activeElement.dataset.opt]") == [2, "tempo_mb"], p.evaluate("[__S.eins.tempo_mb,document.activeElement.dataset.opt]"))
         p.click("nav [data-id=bib]"); p.set_viewport_size({"width": w, "height": 420}); p.evaluate("document.querySelector('#inhalt').scrollTop=150"); oben = p.evaluate("document.querySelector('#inhalt').scrollTop")
         k = "#raster .kachel:nth-child(%d)" % (p.locator("#raster .kachel").count() - 1); p.evaluate("k=>document.querySelector(k).click()", k); p.wait_for_timeout(100); p.click(".zurueck"); p.wait_for_timeout(100)
         ok(f"{w}: Bibliothek bleibt an der Stelle", oben > 0 and p.evaluate("document.querySelector('#inhalt').scrollTop") == oben, oben); p.set_viewport_size({"width": w, "height": h})
@@ -87,8 +99,12 @@ with sync_playwright() as pw:
     def druck(i): p.evaluate("i=>{__pad.buttons[i].pressed=true}", i); p.wait_for_timeout(90); p.evaluate("i=>{__pad.buttons[i].pressed=false}", i); p.wait_for_timeout(90)
     p.click("nav [data-id=opt]"); p.focus("[data-opt=tempo_mb]"); druck(0); ok("Controller: A ändert Auswahlfelder", p.evaluate("__S.eins.tempo_mb") == 1)
     druck(5); ok("Controller: RB wechselt den Bereich", p.locator("#inhalt.v-start").count() == 1); druck(4); p.click("nav [data-id=start]"); p.click(".held [data-tu=details]")
-    p.focus("[data-tu=bild]"); druck(0); druck(15); x = p.inner_text(".schaukopf span[aria-live]"); druck(5); ok("Controller: Bilder blättern", [x, p.inner_text(".schaukopf span[aria-live]")] == ["2 / 3", "3 / 3"], x)
+    n = p.locator("[data-tu=bild]").count(); p.focus("[data-tu=bild]"); druck(0); druck(15); x = p.inner_text(".schaukopf span[aria-live]"); druck(5); ok("Controller: Bilder blättern", [x, p.inner_text(".schaukopf span[aria-live]")] == [f"2 / {n}", f"{2 % n + 1} / {n}"], x)
     druck(1); ok("Controller: B schließt nur die Bilder", p.locator(".schau").count() == 0 and p.locator("#inhalt.v-spiel").count() == 1)
+    # Rechter Stick: scrollt die Seite, bei offenem Fenster nur das Fenster
+    def stick(): p.evaluate("()=>{__pad.axes[3]=1}"); p.wait_for_timeout(250); p.evaluate("()=>{__pad.axes[3]=0}"); p.wait_for_timeout(60)
+    oben = lambda: p.evaluate("document.querySelector('#inhalt').scrollTop"); p.evaluate("document.querySelector('#inhalt').scrollTop=0"); stick(); s1 = oben(); p.evaluate("document.querySelector('#inhalt').scrollTop=0")
+    p.click("#ich"); p.wait_for_timeout(300); p.screenshot(path="bilder/konto-fenster.png"); stick(); innen = p.evaluate("Math.max(0,...[...document.querySelectorAll('.ge-wrap,.ge-wrap *')].map(e=>e.scrollTop))"); ok("Controller: Stick scrollt nur das Fenster", s1 > 0 and oben() == 0 and innen > 0, [s1, oben(), innen]); druck(1); p.wait_for_timeout(300)
     druck(1); ok("Controller: B geht zurück", p.locator("#inhalt.v-start").count() == 1); ok("Controller: keine Seitenfehler", not [f for f in p.fehler if "serviceWorker" not in f], p.fehler[:3])
     # Neue Spiel-Version kommt heraus, während der Launcher offen ist: beim Klick auf "Spielen" zuerst holen, dann starten
     p = neu(); p.wait_for_selector(".held h1"); p.wait_for_timeout(1500); p.click(".kachel[data-id=rummelgrab]") if p.locator(".kachel[data-id=rummelgrab].an").count() == 0 else None

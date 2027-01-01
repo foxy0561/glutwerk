@@ -79,6 +79,7 @@ body.tasten .kachel:focus{outline:none}body.tasten .kachel:focus .kb{box-shadow:
 .suche{display:flex;align-items:center;gap:10px;width:280px;height:44px;padding:0 14px;border-radius:12px;background:var(--asche);border:1px solid var(--linie);color:var(--rauch)}.suche:focus-within{border-color:var(--glut)}
 .suche input{flex:1;min-width:0;border:0;background:none;color:var(--licht);outline:none!important}
 .wahl{height:36px;padding:0 15px;border-radius:18px;border:1px solid var(--linie);background:none;color:var(--rauch);font-weight:600;font-size:13.5px}.wahl:hover{color:var(--licht)}.wahl.an{background:var(--licht);border-color:var(--licht);color:var(--kohle)}
+.ordnung{display:flex;align-items:center;gap:10px;margin-left:auto;color:var(--rauch);font-weight:600;font-size:13.5px}.ordnung select{height:36px;color:var(--licht);font-size:13.5px}
 
 /* Der Glutofen */
 .ofenreihe{display:flex;align-items:center;gap:44px;padding:8px 0 4px}#ofen{position:relative;width:270px;flex:none}#ofen svg{position:relative;display:block;width:100%}

@@ -6,6 +6,7 @@ import { funkenAn, glutKraft } from "./funken";
 import { steuerungAn } from "./steuerung";
 import { dauer } from "./zeiten";
 import { schau } from "./schau";
+import { ordnen, ordnungAus, Ordnung } from "./ordnung";
 
 type Ansicht = "start" | "bib" | "laden" | "opt" | "spiel";
 interface Auftrag { id: string; art: "neu" | "update" | "reparieren"; fertig: number; gesamt: number; phase: string; tempo: number; zeit: number; mark: number }
@@ -21,6 +22,9 @@ let schlange: Auftrag[] = [], arbeitet = false;
 const erledigt: { id: string; art: string; zeit: number; fehler?: string }[] = [];
 let spielen: Record<string, number> = {};
 let suche = "", nur: "alle" | "da" | "online" = "alle";
+/* Gilt nur für diesen PC. Der Name fängt absichtlich nicht mit „glutwerk“ an, sonst würde der Kontoabgleich ihn mitnehmen. */
+const ORDNUNG = "launcher-ordnung";
+let ordnung: Ordnung = ordnungAus(lies(ORDNUNG));
 
 /* ---------- Daten ---------- */
 const spiel = (id: string): Spiel | undefined => spiele.find(s => s.id === id);
@@ -30,9 +34,9 @@ const hatUpdate = (id: string): boolean => (istExe(id) ? !!prog[id]?.installiert
 const auftrag = (id: string): Auftrag | undefined => schlange.find(a => a.id === id);
 const ladeGroesse = (id: string): number => (istExe(id) ? prog[id]?.groesse || 0 : stand[id]?.laden || 0);
 const titelVon = (id: string): string => (id === BASIS ? "Glutwerk" : spiel(id)?.titel || id);
-function sortiert(): Spiel[] {
+function sortiert(wie: Ordnung = "zuletzt"): Spiel[] {
   const z = konto.zuletztGespielt();
-  return [...spiele].sort((a, b) => (z[b.id] || 0) - (z[a.id] || 0) || Number(da(b.id)) - Number(da(a.id)) || b.dazu.localeCompare(a.dazu));
+  return ordnen(spiele, wie, s => ({ titel: s.titel, dazu: s.dazu, da: da(s.id), zuletzt: z[s.id] || 0, sekunden: wie === "zeit" ? konto.spielzeit(s)?.sekunden || 0 : 0 }));
 }
 async function pruefen(sofort: boolean): Promise<void> {
   if (prueft) return; prueft = true; knopfZustand();
@@ -191,13 +195,14 @@ function start(): string {
 /* ---------- Ansicht: Bibliothek ---------- */
 function gefiltert(): Spiel[] {
   const q = suche.trim().toLowerCase();
-  return sortiert().filter(s => (!q || (s.titel + " " + s.tags.join(" ")).toLowerCase().includes(q)) && (nur === "alle" || (nur === "da" ? da(s.id) : s.online)));
+  return sortiert(ordnung).filter(s => (!q || (s.titel + " " + s.tags.join(" ")).toLowerCase().includes(q)) && (nur === "alle" || (nur === "da" ? da(s.id) : s.online)));
 }
 const raster = (): string => { const l = gefiltert(); return l.length ? `<div class="raster">${l.map((s, i) => kachel(s, false, "details", !i)).join("")}</div>` : leer(L("Nichts gefunden", "Nothing found"), L("Probier einen anderen Namen oder Filter.", "Try another name or filter.")); };
 function bib(): string {
   const f = (k: typeof nur, t: string) => `<button type="button" class="wahl${nur === k ? " an" : ""}" data-tu="filter" data-id="${k}" data-fokus="f-${k}" aria-pressed="${nur === k}">${t}</button>`;
+  const o: [Ordnung, string][] = [["zuletzt", L("Zuletzt gespielt", "Last played")], ["zeit", L("Meiste Spielzeit", "Most played")], ["name", L("Name (A bis Z)", "Name (A to Z)")], ["neu", L("Neueste Spiele", "Newest games")]];
   return `<div class="kopf"><h1>${L("Bibliothek", "Library")}</h1><label class="suche">${icon("suche")}<input id="suche" type="search" placeholder="${L("Spiel suchen", "Search games")}" value="${esc(suche)}" data-fokus="suche" autocomplete="off" spellcheck="false"></label></div>
-    <div class="reihe eng">${f("alle", L("Alle", "All"))}${f("da", L("Installiert", "Installed"))}${f("online", L("Online spielbar", "Online play"))}</div><div id="raster">${raster()}</div>`;
+    <div class="reihe eng">${f("alle", L("Alle", "All"))}${f("da", L("Installiert", "Installed"))}${f("online", L("Online spielbar", "Online play"))}<label class="ordnung"><span>${L("Sortieren", "Sort by")}</span><select id="ordnung" data-fokus="ordnung">${o.map(([k, t]) => `<option value="${k}"${k === ordnung ? " selected" : ""}>${t}</option>`).join("")}</select></label></div><div id="raster">${raster()}</div>`;
 }
 /* ---------- Ansicht: Downloads ---------- */
 function ofen(): string {
@@ -260,7 +265,7 @@ function details(): string {
     <div class="spalten"><div>
       ${s.bilder.length ? `<div class="galerie">${s.bilder.map((b, i) => `<button type="button" data-tu="bild" data-id="${i}" data-fokus="b-${i}" aria-label="${L(`Bild ${i + 1} groß ansehen`, `View picture ${i + 1} in large`)}"><img src="${esc(b)}" alt=""></button>`).join("")}</div>` : ""}
       ${s.neues.length ? `<h3>${L("Neuigkeiten", "News")}</h3><ul class="news">${s.neues.slice(0, 8).map(n => `<li><b>${tag(n.d)}</b>${esc(n.t)}</li>`).join("")}</ul>` : ""}</div>
-      <div>${deineZeit(s)}${e.length ? `<h3>${L("Erfolge", "Achievements")} <span>${hat}/${e.length}</span></h3><div class="fort" style="--p:${hat / e.length}"></div><ul class="erfolge">${[...e].sort((a, b) => Number(b.da) - Number(a.da)).map(i => `<li class="${i.da ? "da " : ""}${esc(i.stufe)}">${icon("pokal")}<div><b>${esc(i.name)}</b><small>${esc(i.text)}</small></div></li>`).join("")}</ul>` : ""}${verw}</div></div>`;
+      <div>${deineZeit(s)}${e.length ? `<h3>${L("Erfolge", "Achievements")} <span>${hat}/${e.length}</span></h3><div class="fort" style="--p:${hat / e.length}"></div><ul class="erfolge" tabindex="0" data-fokus="erfolge" aria-label="${L("Erfolge", "Achievements")}">${[...e].sort((a, b) => Number(b.da) - Number(a.da)).map(i => `<li class="${i.da ? "da " : ""}${esc(i.stufe)}">${icon("pokal")}<div><b>${esc(i.name)}</b><small>${esc(i.text)}</small></div></li>`).join("")}</ul>` : ""}${verw}</div></div>`;
 }
 const leer = (t: string, u: string): string => `<div class="leer">${FLAMME}<h2>${t}</h2><p>${u}</p></div>`;
 
@@ -361,7 +366,9 @@ document.addEventListener("focusin", e => {                  // mit Tasten durch
 document.addEventListener("input", e => { const t = e.target as HTMLInputElement; if (t.id === "suche") { suche = t.value; $("#raster").innerHTML = raster(); } });
 document.addEventListener("submit", e => { const f = e.target as HTMLElement; if (f.id !== "raum") return; e.preventDefault(); const c = $<HTMLInputElement>("#code").value.trim(); if (c) void starten(wahl, c); });
 document.addEventListener("change", e => {
-  const t = e.target as HTMLInputElement, k = t.dataset.opt; if (!k) return;
+  const t = e.target as HTMLInputElement, k = t.dataset.opt;
+  if (t.id === "ordnung") { ordnung = ordnungAus(t.value); schreib(ORDNUNG, ordnung); $("#raster").innerHTML = raster(); return; }
+  if (!k) return;
   if (k === "sprache") { schreib("glutwerk-lang", t.value); schreib("thyrv-lang", t.value); location.reload(); return; }
   if (k === "ruhe") { schreib("glutwerk-calm", t.checked ? "1" : "0"); document.documentElement.classList.toggle("gw-calm", t.checked); return; }
   const n: any = { ...info.einstellungen, [k]: t.type === "checkbox" ? t.checked : k === "tempo_mb" ? Number(t.value) : t.value };

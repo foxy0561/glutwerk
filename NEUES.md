@@ -2,6 +2,13 @@
 
 Für Spieler geschrieben, neueste Version oben. Der Abschnitt der aktuellen Version wird der Text beim Download.
 
+## 0.1.7
+
+- Bibliothek sortieren: zuletzt gespielt, meiste Spielzeit, Name oder neueste Spiele. Deine Wahl bleibt gespeichert.
+- Mit den Pfeiltasten bleibst du in den Optionen nicht mehr in Auswahlfeldern hängen und verstellst sie nicht mehr aus Versehen. Eingabe nimmt den nächsten Eintrag, die Leertaste klappt die Liste auf.
+- Die Liste der Erfolge lässt sich jetzt auch mit Pfeiltasten und Controller durchblättern.
+- Controller: Der rechte Stick scrollt jetzt in offenen Fenstern statt dahinter.
+
 ## 0.1.6
 
 - Vor jedem Spielstart schaut der Launcher nach der neuesten Version des Spiels und holt sie gleich. So habt ihr beim Zusammenspielen immer dieselbe, egal ob Launcher oder Webseite.

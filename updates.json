@@ -63,9 +63,14 @@
    ]
   },
   "rummelgrab/": {
-   "last": "2027-01-01T07:40:17+01:00",
-   "n14": 19,
+   "last": "2027-01-01T11:02:48+01:00",
+   "n14": 20,
    "items": [
+    {
+     "d": "2027-01-01",
+     "t": "Drei große Karten, neue Endlosnacht mit Wellen und Karten, je sechs Fähigkeiten für Überlebende und Maschinen",
+     "en": "Three big maps, new Endless Night with waves and cards, six abilities each for survivors and machines"
+    },
     {
      "d": "2027-01-01",
      "t": "Wirst du im Spind oder Kostüm erwischt, siehst du jetzt wieder, wer dich holt. Minispiele schließen sich, wenn ein Freund schneller war. Neues Rolltor mit Schneelandschaft dahinter und schönere Regale",
@@ -120,11 +125,6 @@
      "d": "2026-12-30",
      "t": "Kein Hängen mehr beim ersten Umschauen, alles wird jetzt schon beim Rundenstart geladen, und nach einem Lag springt die Sicht nicht mehr weiter",
      "en": "No more freezing when you look around for the first time, everything now loads at the start of the round, and your view no longer jumps ahead after a lag"
-    },
-    {
-     "d": "2026-12-30",
-     "t": "Beim Laufen springt die Blickrichtung nicht mehr plötzlich woandershin, die Maus wird jetzt direkt abgefragt",
-     "en": "Your view no longer suddenly jumps while walking, the mouse is now read directly"
     }
    ]
   },
@@ -335,7 +335,7 @@
   },
   "mondschein/": {
    "last": "2027-01-01T10:42:39+01:00",
-   "n14": 57,
+   "n14": 56,
    "items": [
     {
      "d": "2027-01-01",
@@ -540,5 +540,5 @@
    ]
   }
  },
- "stand": "2027-01-01T09:42+00:00"
+ "stand": "2027-01-01T10:03+00:00"
 }

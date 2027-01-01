@@ -64,9 +64,14 @@
    ]
   },
   "rummelgrab/": {
-   "last": "2027-01-01T00:36:55+01:00",
-   "n14": 17,
+   "last": "2027-01-01T01:40:17+01:00",
+   "n14": 18,
    "items": [
+    {
+     "d": "2027-01-01",
+     "t": "Türen zuhalten und auframmen, hohle Kostüme zum Verstecken, drei Leben, Haare mit Physik, Lampen leuchten schon von Weitem",
+     "en": "Hold doors shut or ram them open, hollow costumes to hide in, three lives, hair physics, lamps glow from afar"
+    },
     {
      "d": "2027-01-01",
      "t": "Zusammen spielen hängt nicht mehr, wenn ein Fenster verdeckt oder im Hintergrund ist, und der Raum warnt bei verschiedenen Versionen",
@@ -121,11 +126,6 @@
      "d": "2026-12-30",
      "t": "Die Blickrichtung springt nicht mehr von selbst, nach einem Schreckmoment schaust du wieder dorthin wie vorher, und es ruckelt weniger, wenn eine Figur auftaucht",
      "en": "Your view no longer jumps on its own, after a jump scare you look where you were looking before, and there is less stutter when a character appears"
-    },
-    {
-     "d": "2026-12-30",
-     "t": "Setz dich im Büro an den Schreibtisch, sieh durch acht Kameras und schließ die Tore vom Stuhl aus. Und wer am Boden liegt, wird jetzt von etwas geholt: Es schleppt dich in den Keller und näht dich in ein Kostüm ein, wenn dich keiner mit Licht rettet (Blut abschaltbar)",
-     "en": "Sit down at the office desk, watch eight cameras and close the doors from your chair. And if you are down, something now comes for you: it drags you to the cellar and sews you into a costume unless someone saves you with light (blood can be turned off)"
     }
    ]
   },
@@ -540,5 +540,5 @@
    ]
   }
  },
- "stand": "2026-12-31T23:37+00:00"
+ "stand": "2027-01-01T00:40+00:00"
 }

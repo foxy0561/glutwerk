@@ -9,7 +9,12 @@ Nach Schwere sortiert.
 - Stationen Kasse (C) und Kabel (E) sind glatte Kästen ohne Details (beim Rundgang „Stationen“ mitmachen)
 
 ## Grafik-Rundgang
-Zuletzt geprüft, älteste zuerst dran.
+Zuletzt geprüft, älteste zuerst dran. Theater-Karte (Hauptkarte seit 02.01.2027) hat Vorrang, bis jeder Bereich einmal dran war.
+- Theater: Bühne und Teichraum: noch nie
+- Theater: Speisesaal, Werkstatt, Küche: noch nie
+- Theater: West- und Ostflur, Eingang, Büro, Zauberbühne: noch nie
+- Theater: Gelände (Garten, Parkplatz, Lieferhof, Zaun, Tor): noch nie
+- Theater: Altes Lager: noch nie
 - Karussell: noch nie
 - Gastraum: noch nie
 - Küche: noch nie
@@ -22,6 +27,7 @@ Zuletzt geprüft, älteste zuerst dran.
 - Lager Ost und Tor: 2027-01-01
 
 ## Hinweise
+- Seit 2027-01-02 gibt es die Theater-Karte `theater` (erste Karte, Plan und Geschichte in `AUSBRUCH.md`). Testen mit `localStorage.rummelgrab = {"karte":"theater"}`. Die Raumlage muss zur Kamera-Karte aus Teil 1 passen und bleibt, wie sie ist.
 - Seit 2027-01-01 gibt es drei Karten (`map.js`, `KARTEN`). Zum Testen `localStorage.rummelgrab = {"karte":"lager|platz|variete"}` vor dem Laden setzen. Feste Orte nie als Zahl schreiben: `BX`/`BZ` (Büro-Keller-Block), `TX`/`TZ` (Torgang), `START`, `GATE`, `SPOTS`
 - Neue feste Dinge in der Szene bei `SICHT.add(objekt, x, z)` anmelden oder über `zusammen()` bauen, sonst werden sie immer gezeichnet. Nichts darf `.visible` angemeldeter Dinge selbst setzen
 - Neue Bereiche für den Grafik-Rundgang: Schneehof/Festplatz, Zirkuszelt, Spiegelkabinett, Geisterbahn, Garderobe, Varieté (Saal, Bühne, Eingangshalle)

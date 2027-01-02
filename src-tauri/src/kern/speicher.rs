@@ -61,6 +61,8 @@ impl Default for Einstellungen {
 pub struct Zustand {
     pub pakete: BTreeMap<String, Paket>,
     pub programme: BTreeMap<String, Programm>,
+    /// Angefangene Downloads (Kennung -> Dateiliste). Was davon schon da ist, bleibt liegen, bis es fertig oder verworfen ist.
+    pub angefangen: BTreeMap<String, BTreeMap<String, Datei>>,
     pub einstellungen: Einstellungen,
 }
 
@@ -119,23 +121,41 @@ impl Kern {
     pub fn datei_da(&self, d: &Datei) -> bool {
         std::fs::metadata(self.datei_pfad(&d.sha)).map(|m| m.len() == d.groesse).unwrap_or(false)
     }
-    pub fn datei_ablegen(&self, sha: &str, daten: &[u8]) -> Erg<()> {
-        let ziel = self.datei_pfad(sha);
+    /// Fertig geladene und geprüfte Datei an ihren Platz legen
+    pub fn teil_ablegen(&self, sha: &str) -> Erg<()> {
+        let (teil, ziel) = (self.teil_pfad(sha), self.datei_pfad(sha));
         std::fs::create_dir_all(ziel.parent().unwrap()).map_err(|e| platte(&e))?;
-        let tmp = self.tmp();
-        schreiben(&tmp, daten)?;
-        std::fs::rename(&tmp, &ziel).map_err(|e| {
-            let _ = std::fs::remove_file(&tmp);
-            platte(&e)
-        })
+        std::fs::OpenOptions::new().append(true).open(&teil).and_then(|f| f.sync_all()).map_err(|e| platte(&e))?;
+        std::fs::rename(&teil, &ziel).map_err(|e| platte(&e))
     }
-    /// Löscht Dateien, die keine Version mehr braucht. Gibt die frei gewordenen Bytes zurück.
+    /// Halb geladene Datei, daran wird später weitergeladen
+    pub fn teil_pfad(&self, name: &str) -> PathBuf {
+        self.ordner.join("teile").join(name)
+    }
+    pub fn teil_groesse(&self, d: &Datei) -> u64 {
+        std::fs::metadata(self.teil_pfad(&d.sha)).map(|m| m.len().min(d.groesse)).unwrap_or(0)
+    }
+    /// Prüfsummen aller Dateien, die zu einer installierten Version gehören
+    pub fn benutzt(&self) -> HashSet<String> {
+        let z = self.zustand.lock().unwrap();
+        z.pakete.values().flat_map(|p| std::iter::once(&p.aktuell).chain(p.vorher.iter())).flat_map(|v| v.dateien.values().map(|d| d.sha.clone())).collect()
+    }
+    /// Löscht Dateien, die keine Version und kein angefangener Download mehr braucht. Gibt die frei gewordenen Bytes zurück.
     pub fn aufraeumen(&self) -> u64 {
-        let gebraucht: HashSet<String> = {
-            let z = self.zustand.lock().unwrap();
-            z.pakete.values().flat_map(|p| std::iter::once(&p.aktuell).chain(p.vorher.iter())).flat_map(|v| v.dateien.values().map(|d| d.sha.clone())).collect()
-        };
+        let angefangen: HashSet<String> = self.zustand.lock().unwrap().angefangen.values().flat_map(|v| v.values().map(|d| d.sha.clone())).collect();
+        let mut gebraucht = self.benutzt();
+        gebraucht.extend(angefangen.iter().cloned());
         let mut frei = 0;
+        for f in std::fs::read_dir(self.ordner.join("teile")).into_iter().flatten().flatten() {
+            let n = f.file_name().to_string_lossy().to_string();
+            // Programme („exe-…“) räumt programme.rs selbst auf
+            if !n.starts_with("exe-") && !angefangen.contains(&n) {
+                let g = f.metadata().map(|m| m.len()).unwrap_or(0);
+                if std::fs::remove_file(f.path()).is_ok() {
+                    frei += g;
+                }
+            }
+        }
         for unter in std::fs::read_dir(self.ordner.join("dateien")).into_iter().flatten().flatten() {
             for f in std::fs::read_dir(unter.path()).into_iter().flatten().flatten() {
                 if !gebraucht.contains(f.file_name().to_string_lossy().as_ref()) {
@@ -161,6 +181,6 @@ impl Kern {
                 })
                 .sum()
         }
-        summe(&self.ordner.join("dateien")) + summe(&self.ordner.join("programme")) + summe(&self.ordner.join("netz"))
+        summe(&self.ordner.join("dateien")) + summe(&self.ordner.join("programme")) + summe(&self.ordner.join("netz")) + summe(&self.ordner.join("teile"))
     }
 }

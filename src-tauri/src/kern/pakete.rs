@@ -1,12 +1,12 @@
 //! Spiele als Pakete: was gehört dazu, was ist neu, herunterladen, zurück, reparieren.
-use super::speicher::{git_sha, Datei, Paket, Version};
-use super::{jetzt, netz::ABGEBROCHEN, Erg, Kern, BASIS, BESITZER, HAUPT};
+use super::speicher::{git_sha, platte, Datei, Paket, Version};
+use super::{jetzt, netz::{ist_netz, ABGEBROCHEN}, Erg, Kern, BASIS, BESITZER, HAUPT};
 use percent_encoding::{utf8_percent_encode, AsciiSet, CONTROLS};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicI64, AtomicUsize, Ordering};
 use std::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const PFAD: &AsciiSet = &CONTROLS.add(b' ').add(b'"').add(b'#').add(b'%').add(b'<').add(b'>').add(b'?').add(b'`').add(b'{').add(b'}').add(b'&').add(b'+');
 const DATEI_MAX: u64 = 200 * 1024 * 1024;
@@ -47,6 +47,10 @@ pub struct Fortschritt {
     pub datei: String,
     pub fehler: String,
 }
+
+pub const KEIN_NETZ: &str = "Keine Verbindung. Der Download macht an der gleichen Stelle weiter, sobald das Internet wieder da ist.";
+/// Kommt so lange von keiner Datei mehr etwas an, ist die Leitung weg
+const LEITUNG_WEG: Duration = Duration::from_secs(40);
 
 pub type Melder<'a> = &'a (dyn Fn(Fortschritt) + Sync);
 
@@ -195,7 +199,7 @@ impl Kern {
             id: id.into(),
             installiert: hat.is_some(),
             update,
-            laden: if hat.is_none() || update { self.fehlend(&neu).iter().map(|x| x.1.groesse).sum() } else { 0 },
+            laden: if hat.is_none() || update { self.fehlend(&neu).iter().map(|x| x.1.groesse - self.teil_groesse(&x.1)).sum() } else { 0 },
             groesse: zeige.values().map(|d| d.groesse).sum(),
             commit: hat.map(|h| h.commit.clone()).unwrap_or_default(),
             zeit: hat.map(|h| h.zeit).unwrap_or(0),
@@ -216,9 +220,11 @@ impl Kern {
         if !dateien.contains_key(&start) {
             return Err("Dieses Spiel gibt es auf Glutwerk gerade nicht.".into());
         }
+        self.merken(id, &dateien)?;
         self.holen(id, &repo, &ix.commit, &dateien, melden)?;
         {
             let mut z = self.zustand.lock().unwrap();
+            z.angefangen.remove(id);
             let p = z.pakete.entry(id.into()).or_insert_with(Paket::default);
             if !p.aktuell.dateien.is_empty() && p.aktuell.dateien != dateien {
                 let alt = std::mem::take(&mut p.aktuell);
@@ -240,69 +246,171 @@ impl Kern {
         m(Fortschritt { id: id.into(), phase: phase.into(), fertig, gesamt, datei: datei.into(), fehler: String::new() });
     }
 
-    /// Lädt alle fehlenden Dateien, 6 gleichzeitig. Jede wird mit ihrer Prüfsumme verglichen.
+    /// Merkt sich einen angefangenen Download, damit nichts davon weggeräumt wird und es nach einem Neustart weitergeht
+    fn merken(&self, id: &str, dateien: &BTreeMap<String, Datei>) -> Erg<()> {
+        let mut z = self.zustand.lock().unwrap();
+        if z.angefangen.get(id) == Some(dateien) {
+            return Ok(());
+        }
+        z.angefangen.insert(id.into(), dateien.clone());
+        z.sichern(&self.ordner)
+    }
+
+    /// Angefangenen Download wegwerfen („Abbrechen“ statt „Pause“)
+    pub fn verwerfen(&self, id: &str) -> Erg<()> {
+        let _s = self.sperre.lock().unwrap();
+        {
+            let mut z = self.zustand.lock().unwrap();
+            if z.angefangen.remove(id).is_none() {
+                return Ok(());
+            }
+            z.sichern(&self.ordner)?;
+        }
+        self.aufraeumen();
+        Ok(())
+    }
+
+    /// Lädt alle fehlenden Dateien, 6 gleichzeitig, und macht bei halben Dateien an der Stelle weiter.
+    /// Klappt eine Datei nicht, laufen die anderen weiter. Am Ende wird sie in Ruhe einzeln nachgeholt.
     fn holen(&self, id: &str, repo: &str, commit: &str, dateien: &BTreeMap<String, Datei>, melden: Melder) -> Erg<()> {
         let liste = self.fehlend(dateien);
-        let gesamt: u64 = liste.iter().map(|x| x.1.groesse).sum();
-        let (naechste, fertig, zuletzt) = (AtomicUsize::new(0), AtomicU64::new(0), AtomicU64::new(0));
-        let fehler: Mutex<Option<String>> = Mutex::new(None);
-        let stopp = AtomicBool::new(false);
-        self.melde(melden, id, "laden", 0, gesamt, "");
+        // Alles, was dieser Download laden muss oder schon geladen hat. So bleibt der Balken nach einer Pause stehen, wo er war.
+        let benutzt = self.benutzt();
+        let fehlt: std::collections::HashSet<&String> = liste.iter().map(|x| &x.1.sha).collect();
+        let mut gesehen = std::collections::HashSet::new();
+        let gesamt: u64 = dateien.values().filter(|d| gesehen.insert(&d.sha) && (fehlt.contains(&d.sha) || !benutzt.contains(&d.sha))).map(|d| d.groesse).sum();
+        let rest: u64 = liste.iter().map(|x| x.1.groesse - self.teil_groesse(&x.1)).sum();
+        let (naechste, fertig, zuletzt) = (AtomicUsize::new(0), AtomicI64::new((gesamt - rest) as i64), AtomicI64::new(0));
+        let ende: Mutex<Option<String>> = Mutex::new(None);
+        let spaeter: Mutex<Vec<&(String, Datei)>> = Mutex::default();
+        let (leben, serie) = (Mutex::new(Instant::now()), AtomicUsize::new(0));
+        let melde = |pfad: &str| self.melde(melden, id, "laden", (fertig.load(Ordering::Relaxed).max(0) as u64).min(gesamt), gesamt, pfad);
+        let bytes = |n: i64, pfad: &str| {
+            let f = fertig.fetch_add(n, Ordering::Relaxed) + n;
+            if n > 0 {
+                *leben.lock().unwrap() = Instant::now();
+                serie.store(0, Ordering::Relaxed);
+            }
+            // höchstens alle 128 KB melden
+            if f >> 17 != zuletzt.swap(f >> 17, Ordering::Relaxed) {
+                melde(pfad);
+            }
+        };
+        // Wird nach jedem vergeblichen Versuch gefragt: lange nichts angekommen, oder es scheitert sofort und immer wieder (WLAN aus)
+        let tot = || {
+            let (still, n) = (leben.lock().unwrap().elapsed(), serie.fetch_add(1, Ordering::Relaxed));
+            still > LEITUNG_WEG || n > 14 && still > Duration::from_secs(8)
+        };
+        melde("");
         std::thread::scope(|s| {
             for _ in 0..liste.len().min(6) {
                 s.spawn(|| loop {
-                    if stopp.load(Ordering::Relaxed) {
+                    if ende.lock().unwrap().is_some() {
                         return;
                     }
-                    let Some((pfad, d)) = liste.get(naechste.fetch_add(1, Ordering::Relaxed)) else { return };
-                    let r = self.eine_datei(repo, commit, pfad, d, &|n| {
-                        let f = fertig.fetch_add(n, Ordering::Relaxed) + n;
-                        // höchstens alle 128 KB melden
-                        if f / (128 << 10) != zuletzt.swap(f / (128 << 10), Ordering::Relaxed) {
-                            self.melde(melden, id, "laden", f.min(gesamt), gesamt, pfad);
+                    let Some(x) = liste.get(naechste.fetch_add(1, Ordering::Relaxed)) else { return };
+                    match self.eine_datei(repo, commit, &x.0, &x.1, 3, &|n| bytes(n, &x.0), &tot) {
+                        Ok(()) => {}
+                        Err((e, leitung)) if e == ABGEBROCHEN || !leitung && !e.contains("Fehler ") && !e.contains("Prüfsumme") || leitung && tot() => {
+                            ende.lock().unwrap().get_or_insert(if leitung { KEIN_NETZ.into() } else { e });
+                            return;
                         }
-                    }, &|n| {
-                        fertig.fetch_sub(n, Ordering::Relaxed);
-                    });
-                    if let Err(e) = r {
-                        stopp.store(true, Ordering::Relaxed);
-                        fehler.lock().unwrap().get_or_insert(e);
-                        return;
+                        Err(_) => spaeter.lock().unwrap().push(x),
                     }
                 });
             }
         });
-        match fehler.into_inner().unwrap() {
-            Some(e) => Err(e),
-            None => Ok(()),
+        if let Some(e) = ende.into_inner().unwrap() {
+            return Err(e);
         }
+        // Zweite Runde: einzeln und mit mehr Geduld
+        let mut schlimm = None;
+        *leben.lock().unwrap() = Instant::now();
+        for x in spaeter.into_inner().unwrap() {
+            match self.eine_datei(repo, commit, &x.0, &x.1, 6, &|n| bytes(n, &x.0), &tot) {
+                Ok(()) => {}
+                Err((e, _)) if e == ABGEBROCHEN => return Err(e),
+                Err((_, true)) if tot() => return Err(KEIN_NETZ.into()),
+                Err((e, leitung)) => schlimm = schlimm.or(Some(if leitung { format!("Keine Verbindung: {} fehlt noch.", &x.0[repo.len() + 1..]) } else { e })),
+            }
+        }
+        schlimm.map_or(Ok(()), Err)
     }
 
-    fn eine_datei(&self, repo: &str, commit: &str, pfad: &str, d: &Datei, plus: &dyn Fn(u64), minus: &dyn Fn(u64)) -> Erg<()> {
+    /// Lädt eine Datei, `versuche` mal ohne jeden Fortschritt ist Schluss. Fehler: (Text, liegt es an der Leitung?)
+    #[allow(clippy::too_many_arguments)]
+    fn eine_datei(&self, repo: &str, commit: &str, pfad: &str, d: &Datei, versuche: usize, bytes: &dyn Fn(i64), tot: &dyn Fn() -> bool) -> Result<(), (String, bool)> {
         let im_repo = &pfad[repo.len() + 1..];
         let e = |p: &str| utf8_percent_encode(p, PFAD).to_string();
-        // Zuerst die Webseite (schnell, ohne Limit), dann GitHub direkt mit genau diesem Stand
-        let seite = format!("{}/{}?v={}", self.adressen.seite, e(pfad), &d.sha[..10]);
-        let roh = format!("{}/{BESITZER}/{repo}/{commit}/{}", self.adressen.roh, e(im_repo));
-        let mut grund = String::new();
-        for (n, url) in [&seite, &roh, &roh, &seite].into_iter().enumerate() {
-            if n > 1 {
-                std::thread::sleep(Duration::from_millis(400 * n as u64));
+        // Abwechselnd die Webseite (schnell, ohne Limit) und GitHub direkt mit genau diesem Stand
+        let seite = format!("{}/{}", self.adressen.seite, e(pfad));
+        let urls = [format!("{seite}?v={}", &d.sha[..10]), format!("{}/{BESITZER}/{repo}/{commit}/{}", self.adressen.roh, e(im_repo)), seite];
+        let teil = self.teil_pfad(&d.sha);
+        let groesse = || std::fs::metadata(&teil).map(|m| m.len()).unwrap_or(0);
+        let (mut vergeblich, mut falsche, mut runde, mut grund, mut leitung) = (0, 0, 0, String::new(), false);
+        while vergeblich < versuche && falsche < versuche {
+            if vergeblich > 0 {
+                self.warten(Duration::from_millis([0, 400, 1200, 2500, 4000, 6000][vergeblich.min(5)])).map_err(|x| (x, false))?;
             }
-            let geladen = AtomicU64::new(0);
-            let r = self.netz.laden(url, &[], d.groesse, &self.abbruch, &|x| {
-                geladen.fetch_add(x, Ordering::Relaxed);
-                plus(x);
-            });
-            match r {
-                Ok(a) if a.status == 200 && git_sha(&a.daten) == d.sha => return self.datei_ablegen(&d.sha, &a.daten),
-                Ok(a) => grund = if a.status == 200 { "Prüfsumme stimmt nicht".into() } else { format!("Fehler {}", a.status) },
-                Err(x) if x == ABGEBROCHEN => return Err(x),
-                Err(x) => grund = x,
+            let vorher = groesse();
+            // Jeder zweite vergebliche Versuch nur über IPv4
+            let erg = self.netz.laden_in(&urls[runde % urls.len()], &teil, d.groesse, leitung && vergeblich % 2 == 1, &self.abbruch, bytes);
+            runde += 1;
+            let falsch = match erg {
+                Ok(200) => {
+                    let t = std::fs::read(&teil).map_err(|x| (platte(&x), false))?;
+                    if git_sha(&t) == d.sha {
+                        return self.teil_ablegen(&d.sha).map_err(|x| (x, false));
+                    }
+                    grund = "Prüfsumme stimmt nicht".into();
+                    true
+                }
+                Ok(s) => {
+                    grund = format!("Fehler {s}");
+                    s == 416
+                }
+                Err(x) if x == ABGEBROCHEN => return Err((x, false)),
+                Err(x) if ist_netz(&x) => {
+                    leitung = true;
+                    if groesse() > vorher {
+                        vergeblich = 0; // es ging voran: an der Stelle weiter
+                        continue;
+                    }
+                    if tot() {
+                        return Err((x, true));
+                    }
+                    vergeblich += 1;
+                    grund = x;
+                    continue;
+                }
+                Err(x) if x.starts_with("Antwort ist größer") => {
+                    grund = "Prüfsumme stimmt nicht".into();
+                    true
+                }
+                // Festplatte voll, kein Zugriff: weitere Versuche helfen nicht
+                Err(x) => return Err((x, false)),
+            };
+            leitung = false;
+            if falsch {
+                falsche += 1; // wird nie zurückgesetzt, sonst könnte es ewig so weitergehen
+                bytes(-(groesse() as i64));
+                let _ = std::fs::remove_file(&teil);
             }
-            minus(geladen.load(Ordering::Relaxed));
+            vergeblich += 1;
         }
-        Err(format!("{im_repo} konnte nicht geladen werden: {grund}"))
+        Err((format!("{im_repo} konnte nicht geladen werden: {grund}"), leitung))
+    }
+
+    /// Schläft, wacht aber bei Pause oder Abbruch sofort auf
+    pub(super) fn warten(&self, wie_lange: Duration) -> Erg<()> {
+        let t = Instant::now();
+        while t.elapsed() < wie_lange {
+            if self.abbruch.load(Ordering::Relaxed) {
+                return Err(ABGEBROCHEN.into());
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        Ok(())
     }
 
     pub fn zurueck(&self, id: &str) -> Erg<()> {
@@ -356,6 +464,7 @@ impl Kern {
         {
             let mut z = self.zustand.lock().unwrap();
             z.pakete.remove(id);
+            z.angefangen.remove(id);
             z.sichern(&self.ordner)?;
         }
         self.karte_neu();

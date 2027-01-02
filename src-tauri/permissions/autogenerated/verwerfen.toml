@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-verwerfen"
+description = "Enables the verwerfen command without any pre-configured scope."
+commands.allow = ["verwerfen"]
+
+[[permission]]
+identifier = "deny-verwerfen"
+description = "Denies the verwerfen command without any pre-configured scope."
+commands.deny = ["verwerfen"]

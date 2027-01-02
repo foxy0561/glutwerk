@@ -1,15 +1,16 @@
 //! Echte Windows-Programme aus GitHub-Releases (z. B. spätere Unity-Spiele oder der Foxy Launcher).
 //! Kennung: "exe:<Repo>". Es gehen nur Repos von foxy0561.
-use super::pakete::{Fortschritt, Melder};
+use super::netz::ist_netz;
+use super::pakete::{Fortschritt, Melder, KEIN_NETZ};
 use super::speicher::{hex, platte, Programm};
 use super::{jetzt, Erg, Kern, BESITZER};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
-use std::io::Write;
+use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicI64, Ordering};
+use std::time::Duration;
 
-const MAX: u64 = 8 << 30;
 
 #[derive(Deserialize)]
 struct Datei {
@@ -69,6 +70,9 @@ pub fn start_suchen(ordner: &Path) -> Option<String> {
     l.into_iter().next().map(|x| x.2)
 }
 
+/// So groß darf ein Programm höchstens sein
+const MAX: u64 = 8 << 30;
+
 impl Kern {
     fn release(&self, repo: &str) -> Erg<Release> {
         let r = self.netz.holen(&format!("{}/repos/{BESITZER}/{repo}/releases/latest", self.adressen.api), &[("Accept", "application/vnd.github+json")], 8 << 20)?;
@@ -105,34 +109,66 @@ impl Kern {
         let d = auswahl(&r.assets).ok_or("In der neuesten Version ist keine Windows-Datei.")?;
         let m = |phase: &str, f: u64| melden(Fortschritt { id: id.into(), phase: phase.into(), fertig: f, gesamt: d.size, datei: d.name.clone(), fehler: String::new() });
         m("laden", 0);
-        let tmp = self.tmp();
-        let geladen = (|| -> Erg<()> {
-            let mut f = std::fs::File::create(&tmp).map_err(|e| platte(&e))?;
-            let (mut h, fertig) = (Sha256::new(), AtomicU64::new(0));
-            let a = self.netz.strom(&d.browser_download_url, &[], if d.size > 0 { d.size } else { MAX }, &self.abbruch, &|n| {
+        // Gleiche Version, gleiche Datei: an der Stelle weiterladen. Andere angefangene Versionen wegwerfen.
+        let vor = format!("exe-{repo}~");
+        let name = format!("{vor}{}-{}", tag_ordner(&r.tag_name), d.size);
+        let tmp = self.teil_pfad(&name);
+        for f in std::fs::read_dir(self.ordner.join("teile")).into_iter().flatten().flatten() {
+            let n = f.file_name().to_string_lossy().to_string();
+            if n.starts_with(&vor) && n != name {
+                let _ = std::fs::remove_file(f.path());
+            }
+        }
+        let da = || std::fs::metadata(&tmp).map(|m| m.len()).unwrap_or(0);
+        let fertig = AtomicI64::new(da() as i64);
+        m("laden", da());
+        let (mut vergeblich, mut nur_v4) = (0, false);
+        loop {
+            let vorher = da();
+            let erg = self.netz.laden_in(&d.browser_download_url, &tmp, d.size, nur_v4, &self.abbruch, &|n| {
                 let v = fertig.fetch_add(n, Ordering::Relaxed);
                 if v >> 18 != (v + n) >> 18 {
-                    m("laden", v + n);
+                    m("laden", (v + n).max(0) as u64);
                 }
-            }, &mut |b| {
-                h.update(b);
-                f.write_all(b).map_err(|e| platte(&e))
-            })?;
-            if a.status != 200 {
-                return Err(format!("Download fehlgeschlagen (Fehler {})", a.status));
-            }
-            if d.size > 0 && fertig.load(Ordering::Relaxed) != d.size {
-                return Err("Der Download ist unvollständig. Bitte nochmal versuchen.".into());
-            }
-            if let Some(soll) = d.digest.as_deref().and_then(|x| x.strip_prefix("sha256:")) {
-                if hex(&h.finalize()) != soll.to_ascii_lowercase() {
-                    return Err("Die Prüfsumme stimmt nicht, die Datei wurde verworfen.".into());
+            });
+            match erg {
+                Ok(200) => break,
+                Ok(416) if vergeblich == 0 => {
+                    let _ = std::fs::remove_file(&tmp);
+                    fertig.store(0, Ordering::Relaxed);
                 }
+                Ok(s) => return Err(format!("Download fehlgeschlagen (Fehler {s})")),
+                Err(e) if ist_netz(&e) => {
+                    if da() > vorher {
+                        vergeblich = 0;
+                    }
+                    if vergeblich >= 4 {
+                        return Err(KEIN_NETZ.into());
+                    }
+                    nur_v4 = !nur_v4;
+                }
+                Err(e) => return Err(e),
             }
-            f.sync_all().map_err(|e| platte(&e))
+            vergeblich += 1;
+            self.warten(Duration::from_secs(vergeblich))?;
+        }
+        let geladen = (|| -> Erg<()> {
+            m("pruefen", d.size);
+            let Some(soll) = d.digest.as_deref().and_then(|x| x.strip_prefix("sha256:")) else { return Ok(()) };
+            let (mut h, mut f, mut b) = (Sha256::new(), std::fs::File::open(&tmp).map_err(|e| platte(&e))?, vec![0u8; 1 << 20]);
+            loop {
+                let n = f.read(&mut b).map_err(|e| platte(&e))?;
+                if n == 0 {
+                    break;
+                }
+                h.update(&b[..n]);
+            }
+            if hex(&h.finalize()) != soll.to_ascii_lowercase() {
+                return Err("Die Prüfsumme stimmt nicht, die Datei wurde verworfen.".into());
+            }
+            Ok(())
         })();
         let ergebnis = geladen.and_then(|_| {
-            m("pruefen", d.size);
             let ziel = self.programm_ordner(id, &r.tag_name)?;
             let neu = ziel.with_file_name(format!("{}.neu", tag_ordner(&r.tag_name)));
             let _ = std::fs::remove_dir_all(&neu);
@@ -160,6 +196,18 @@ impl Kern {
         let _ = std::fs::remove_file(&tmp);
         ergebnis?;
         m("fertig", d.size);
+        Ok(())
+    }
+
+    /// Angefangenen Download wegwerfen
+    pub fn programm_verwerfen(&self, id: &str) -> Erg<()> {
+        let vor = format!("exe-{}~", repo_von(id)?);
+        let _s = self.sperre.lock().unwrap();
+        for f in std::fs::read_dir(self.ordner.join("teile")).into_iter().flatten().flatten() {
+            if f.file_name().to_string_lossy().starts_with(&vor) {
+                let _ = std::fs::remove_file(f.path());
+            }
+        }
         Ok(())
     }
 

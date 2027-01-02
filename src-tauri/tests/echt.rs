@@ -28,3 +28,34 @@ fn echtes_glutwerk() {
     // Foxy Launcher: gibt es eine Windows-Datei?
     println!("Foxy Launcher: {:?}", k.programm_neu("exe:Foxy-Launcher-Releases", true));
 }
+
+/// Mitten im Download anhalten, Launcher „neu starten“, weiterladen: gegen die echte Webseite
+#[test]
+#[ignore]
+fn mondschein_pausieren_und_weiter() {
+    use std::sync::{atomic::Ordering, Mutex};
+    let o = tempfile::tempdir().unwrap();
+    let k = Kern::neu(o.path().into(), Adressen::default()).unwrap();
+    k.netz.tempo.store(1 << 20, Ordering::Relaxed);
+    let e = std::thread::scope(|s| {
+        s.spawn(|| {
+            std::thread::sleep(std::time::Duration::from_secs(4));
+            k.abbruch.store(true, Ordering::Relaxed);
+        });
+        k.installieren("mondschein", &|_| {}).unwrap_err()
+    });
+    assert_eq!(e, "abgebrochen");
+    let halbe = std::fs::read_dir(o.path().join("teile")).unwrap().count();
+    let k = Kern::neu(o.path().into(), Adressen::default()).unwrap();
+    let erster = Mutex::new(None);
+    k.installieren("mondschein", &|f| {
+        if f.gesamt > 1 {
+            erster.lock().unwrap().get_or_insert((f.fertig, f.gesamt));
+        }
+    })
+    .unwrap();
+    let (da, gesamt) = erster.into_inner().unwrap().unwrap();
+    println!("Mondschein-Theater: weiter bei {da} von {gesamt} Bytes, {halbe} halbe Dateien");
+    assert!(da > 500_000 && da < gesamt);
+    assert_eq!(k.reparieren("mondschein", &|_| {}).unwrap(), 0, "jede Datei stimmt");
+}

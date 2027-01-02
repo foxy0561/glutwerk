@@ -57,10 +57,10 @@ pub struct Kern {
 
 impl Kern {
     pub fn neu(ordner: PathBuf, adressen: Adressen) -> Erg<Self> {
-        for u in ["dateien", "tmp", "index", "netz", "programme"] {
+        for u in ["dateien", "teile", "tmp", "index", "netz", "programme"] {
             std::fs::create_dir_all(ordner.join(u)).map_err(|e| format!("Ordner lässt sich nicht anlegen: {e}"))?;
         }
-        // Reste von abgebrochenen Downloads wegräumen
+        // Zwischendateien wegräumen (angefangene Downloads liegen in „teile“ und bleiben)
         if let Ok(l) = std::fs::read_dir(ordner.join("tmp")) {
             for e in l.flatten() {
                 let _ = std::fs::remove_file(e.path());

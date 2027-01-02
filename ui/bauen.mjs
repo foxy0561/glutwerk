@@ -16,5 +16,5 @@ for (const [name, dicken] of [["rajdhani", [500, 600, 700]], ["inter", [400, 500
     css += `@font-face{font-family:${name === "inter" ? "Inter" : "Rajdhani"};font-weight:${d};font-display:block;src:url(schrift/${f}) format("woff2");unicode-range:${bereich}}\n`;
   }
 writeFileSync(join(ziel, "stil.css"), css + readFileSync(join(hier, "src/stil.css"), "utf8"));
-await build({ entryPoints: [join(hier, "src/haupt.ts")], bundle: true, format: "iife", target: "es2022", minify: true, outfile: join(ziel, "app.js"), logLevel: "warning" });
+await build({ entryPoints: [join(hier, "src/haupt.ts")], bundle: true, format: "iife", target: "es2022", minify: true, loader: { ".md": "text" }, outfile: join(ziel, "app.js"), logLevel: "warning" });
 console.log("Oberfläche gebaut");

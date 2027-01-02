@@ -7,9 +7,10 @@ import { steuerungAn } from "./steuerung";
 import { dauer } from "./zeiten";
 import { schau } from "./schau";
 import { ordnen, ordnungAus, Ordnung } from "./ordnung";
+import { Auftrag, Art, ruht, naechster, schiebe, nachVorn, warteZeit, sichern, lesen } from "./schlange";
+import { neues, nachUpdate } from "./neues";
 
 type Ansicht = "start" | "bib" | "laden" | "opt" | "spiel";
-interface Auftrag { id: string; art: "neu" | "update" | "reparieren"; fertig: number; gesamt: number; phase: string; tempo: number; zeit: number; mark: number }
 
 const BASIS = "_basis";
 let info: StartInfo, liste: Liste = { spiele: [], regeln: { newGame: 0, daily: 0, perMinute: 0, minuteCap: 0, allGames: 0 } };
@@ -18,7 +19,7 @@ let stand: Record<string, Stand> = {}, prog: Record<string, ProgrammStand> = {};
 let online = true, netzfehler = "", geprueft = 0, prueft = false;
 let laeuft: Lauf | null = null;
 let ansicht: Ansicht = "start", davor: Ansicht = "start", wahl = "";
-let schlange: Auftrag[] = [], arbeitet = false;
+let schlange: Auftrag[] = [], arbeitet = false, aktiv: Auftrag | null = null;
 const erledigt: { id: string; art: string; zeit: number; fehler?: string }[] = [];
 let spielen: Record<string, number> = {};
 let suche = "", nur: "alle" | "da" | "online" = "alle";
@@ -59,63 +60,129 @@ const launcherHinweis = (): string => { const v = neuerLauncher(); return v ? `<
 function autoUpdates(): void {
   if (stand[BASIS]?.update) einreihen(BASIS, "update");
   if (!info.einstellungen.auto_update) return;
+  for (const a of schlange) if (a.phase === "fehler" && a.art === "update") a.phase = "wartet";
   for (const s of Object.values(stand)) if (s.id !== BASIS && s.update && !s.angehalten && laeuft?.id !== s.id) einreihen(s.id, "update");
 }
 
 /* ---------- Downloads ---------- */
-function einreihen(id: string, art: Auftrag["art"]): void {
+/* Gilt nur für diesen PC (ohne „glutwerk“ am Anfang, sonst nähme der Kontoabgleich es mit) */
+const SCHLANGE = "launcher-schlange";
+/** Kommt gerade nicht voran, also darf man die installierte Version spielen */
+const steht = (a: Auftrag): boolean => ruht(a) || (ohneNetz && a.phase === "wartet");
+const merke = (): void => schreib(SCHLANGE, sichern(schlange));
+function einreihen(id: string, art: Art, pausiert = false): void {
   if (auftrag(id)) return;
-  schlange.push({ id, art, fertig: 0, gesamt: ladeGroesse(id), phase: "wartet", tempo: 0, zeit: 0, mark: 0 });
-  zeichne(); void abarbeiten();
+  const x = stand[id], schon = art === "neu" && x && x.laden < x.groesse ? x.groesse - x.laden : 0;      // vom letzten Mal schon da
+  schlange.push({ id, art, fertig: schon, gesamt: schon + ladeGroesse(id), phase: pausiert ? "pausiert" : "wartet", tempo: 0, zeit: 0, mark: 0 });
+  merke(); zeichne(); void abarbeiten();
 }
 async function abarbeiten(): Promise<void> {
-  if (arbeitet) return; arbeitet = true; glutKraft(1);
-  while (schlange.length) {
-    const a = schlange[0]; a.phase = "laden"; a.zeit = performance.now(); let fehler = "";
+  if (arbeitet) return; arbeitet = true;
+  for (let a: Auftrag | undefined; !ohneNetz && (a = naechster(schlange, laeuft?.id));) {
+    aktiv = a; a.phase = "laden"; a.zeit = performance.now(); a.mark = a.fertig; a.tempo = 0; a.fehler = undefined; a.halt = undefined; let fehler = ""; glutKraft(1);
     zeichne();
     try {
       if (a.art === "reparieren") { const n = await ruf<number>("reparieren", { id: a.id }); melde(n ? L(`${titelVon(a.id)}: ${n} kaputte Dateien ersetzt.`, `${titelVon(a.id)}: replaced ${n} broken files.`) : L(`${titelVon(a.id)}: Alles in Ordnung.`, `${titelVon(a.id)}: everything is fine.`)); }
       else await ruf("installieren", { id: a.id });
     } catch (e) { fehler = String(e); }
-    schlange.shift();
-    if (fehler !== "abgebrochen") { erledigt.unshift({ id: a.id, art: a.art, zeit: Date.now(), fehler: fehler || undefined }); erledigt.length = Math.min(erledigt.length, 20); }
-    if (fehler && fehler !== "abgebrochen") melde(`${titelVon(a.id)}: ${fehler}`, true);
-    else if (!fehler && a.art === "neu") melde(L(`${titelVon(a.id)} ist bereit.`, `${titelVon(a.id)} is ready.`));
-    if (a.id === BASIS && !fehler) await neuLesen().catch(e => console.warn(e));
-    await pruefen(false); zeichne();
+    aktiv = null;
+    const halt = a.halt as Auftrag["halt"]; a.halt = undefined;
+    if (!fehler) {
+      netzVersuche = 0; weg(a.id); gemerkt(a);
+      if (a.art === "neu") melde(L(`${titelVon(a.id)} ist bereit.`, `${titelVon(a.id)} is ready.`));
+      if (a.id === BASIS) await neuLesen().catch(e => console.warn(e));
+      await pruefen(false);
+    } else if (fehler === "abgebrochen") {
+      if (halt === "weg") { weg(a.id); if (a.art !== "reparieren") await ruf("verwerfen", { id: a.id }).catch(() => {}); await pruefen(false); }
+      else a.phase = halt || "pausiert";
+    } else {
+      /* Nichts geht verloren: der Auftrag bleibt stehen und macht später an der gleichen Stelle weiter */
+      const leitung = fehler.startsWith("Keine Verbindung") || fehler.startsWith("Verbindung abgerissen");
+      if (!leitung) { gemerkt(a, fehler); melde(`${titelVon(a.id)}: ${fehler}`, true); } else if (!netzVersuche) melde(L("Keine Verbindung. Der Download geht von selbst weiter, sobald das Internet wieder da ist.", "No connection. The download continues by itself once the internet is back."), true);
+      a.phase = leitung ? "netz" : "fehler"; a.fehler = fehler;
+      if (leitung) spaeterNochmal(!/fehlt noch/.test(fehler));
+    }
+    merke(); zeichne();
   }
   arbeitet = false; glutKraft(0.25); zeichne();
 }
+const weg = (id: string): void => { schlange = schlange.filter(a => a.id !== id); };
+function gemerkt(a: Auftrag, fehler?: string): void { const i = erledigt.findIndex(e => e.id === a.id && e.fehler); if (i >= 0) erledigt.splice(i, 1); erledigt.unshift({ id: a.id, art: a.art, zeit: Date.now(), fehler }); erledigt.length = Math.min(erledigt.length, 20); }
+
+/** Internet weg: nach einer Weile (oder sobald Windows wieder eine Verbindung meldet) von selbst weitermachen */
+let ohneNetz = false, netzVersuche = 0, netzUhr = 0;
+function spaeterNochmal(allesWeg: boolean): void {
+  if (allesWeg) ohneNetz = true;                               // die anderen in der Schlange hätten auch kein Glück
+  clearTimeout(netzUhr); netzUhr = window.setTimeout(netzWieder, warteZeit(netzVersuche++));
+}
+function netzWieder(): void {
+  clearTimeout(netzUhr); ohneNetz = false;
+  for (const a of schlange) if (a.phase === "netz") a.phase = "wartet";
+  zeichne(); void abarbeiten();
+}
+function pausieren(id: string): void {
+  const a = auftrag(id); if (!a) return;
+  if (aktiv === a) { a.halt = "pausiert"; void ruf("abbrechen"); } else a.phase = "pausiert";
+  merke(); zeichne();
+}
+function weiter(id: string): void {
+  const a = auftrag(id); if (!a) return;
+  if (aktiv === a) { if (a.halt) a.halt = "wartet"; } else a.phase = "wartet";
+  ohneNetz = false; merke(); zeichne(); void abarbeiten();
+}
+/** Sofort laden: Der laufende Download macht Platz und geht danach an seiner Stelle weiter */
+function zuerst(id: string): void {
+  const a = auftrag(id); if (!a || aktiv === a) return;
+  if (aktiv && !aktiv.halt) { aktiv.halt = "wartet"; void ruf("abbrechen"); }
+  schlange = nachVorn(schlange, id); weiter(id);
+}
 function abbrechen(id: string): void {
-  if (schlange[0]?.id === id && arbeitet) void ruf("abbrechen"); else { schlange = schlange.filter(a => a.id !== id); zeichne(); }
+  const a = auftrag(id); if (!a) return;
+  if (aktiv === a) { a.halt = "weg"; void ruf("abbrechen"); merke(); return; }
+  weg(id); merke(); zeichne();
+  if (a.art !== "reparieren") void ruf("verwerfen", { id }).then(() => pruefen(false)).catch(() => {}).then(zeichne);
+}
+const allePausieren = (): void => schlange.filter(a => a.phase !== "pausiert").forEach(a => pausieren(a.id));
+const alleWeiter = (): void => schlange.filter(ruht).forEach(a => weiter(a.id));
+/** Nach dem Start: da weitermachen, wo der Launcher beim letzten Mal war */
+function schlangeLaden(): void {
+  for (const x of lesen(lies(SCHLANGE))) if (x.id !== SELBST && (x.art === "neu" ? !da(x.id) && !!spiel(x.id) : da(x.id) && hatUpdate(x.id))) einreihen(x.id, x.art, x.p);
 }
 function fortschritt(f: Fortschritt): void {
-  const a = schlange[0]; if (!a || a.id !== f.id) { if (f.id === BASIS) torFortschritt(f); return; }
+  const a = aktiv; if (!a || a.id !== f.id) { if (f.id === BASIS) torFortschritt(f); return; }
+  if (a.halt && f.phase === "laden") void ruf("abbrechen");    // kam die Pause ganz am Anfang, ging sie vielleicht unter
   const t = performance.now(), dt = (t - a.zeit) / 1000;
-  if (f.phase === "laden" && dt > 0.7) { const n = Math.max(0, f.fertig - a.mark) / dt; a.tempo = a.tempo ? a.tempo * 0.6 + n * 0.4 : n; a.mark = f.fertig; a.zeit = t; }
-  a.phase = f.phase; a.fertig = f.fertig; a.gesamt = f.gesamt || a.gesamt;
+  if (!a.mark && f.fertig) { a.mark = f.fertig; a.zeit = t; }   // schon Geladenes ist kein Tempo
+  else if (f.phase === "laden" && dt > 0.7) { const n = Math.max(0, f.fertig - a.mark) / dt; a.tempo = a.tempo ? a.tempo * 0.6 + n * 0.4 : n; a.mark = f.fertig; a.zeit = t; }
+  a.phase = f.phase === "pruefen" ? "pruefen" : f.phase === "fertig" ? "fertig" : "laden"; a.fertig = f.fertig; a.gesamt = f.gesamt || a.gesamt;
   if (!malt) { malt = true; requestAnimationFrame(() => { malt = false; balken(); }); }
 }
 let malt = false;
 const anteil = (a: Auftrag): number => (a.phase === "fertig" ? 1 : a.gesamt ? Math.min(1, a.fertig / a.gesamt) : 0);
 /** Nur Zahlen und Balken anfassen, nicht die ganze Ansicht neu zeichnen */
 function balken(): void {
-  const a = schlange[0]; if (!a) return; const p = anteil(a), pz = Math.round(p * 100) + " %";
+  const a = aktiv; if (!a) return; const p = anteil(a), pz = Math.round(p * 100) + " %";
   document.querySelectorAll<HTMLElement>(`[data-lauf="${CSS.escape(a.id)}"]`).forEach(e => { e.style.setProperty("--p", String(p)); const z = e.querySelector(".pz"); if (z) z.textContent = pz; });
   const o = document.getElementById("ofen"); if (o) { o.style.setProperty("--p", String(p)); $("#ofenZahl").textContent = pz; $("#ofenText").textContent = phasenText(a); }
 }
+const stelle = (a: Auftrag): string => (a.gesamt ? a.fertig ? `${bytes(a.fertig)} ${L("von", "of")} ${bytes(a.gesamt)}` : bytes(a.gesamt) : "");
 function phasenText(a: Auftrag): string {
-  if (a.phase === "wartet") return L("Wartet", "Waiting");
+  const mit = (t: string) => [t, stelle(a)].filter(Boolean).join(" · ");
+  if (a.halt) return a.halt === "pausiert" ? L("Wird angehalten", "Pausing") : L("Wird beendet", "Stopping");
+  if (a.phase === "pausiert") return mit(L("Pausiert", "Paused"));
+  if (a.phase === "netz") return mit(L("Keine Verbindung, geht gleich von selbst weiter", "No connection, continues by itself"));
+  if (a.phase === "fehler") return a.fehler || L("Fehler", "Error");
+  if (a.phase === "wartet") return mit(laeuft?.id === a.id ? L("Wartet, bis du fertig gespielt hast", "Waiting until you stop playing") : L("Wartet", "Waiting"));
   if (a.phase === "pruefen") return L("Dateien werden geprüft", "Checking files");
   if (!a.gesamt) return L("Wird vorbereitet", "Preparing");
-  return `${bytes(a.fertig)} ${L("von", "of")} ${bytes(a.gesamt)}${a.tempo > 1000 ? ` · ${bytes(a.tempo)}/s` : ""}`;
+  return stelle(a) + (a.tempo > 1000 ? ` · ${bytes(a.tempo)}/s` : "");
 }
 
 /* ---------- Spielen ---------- */
 async function starten(id: string, raum?: string): Promise<void> {
   const s = spiel(id); if (!s) return;
   if (laeuft) { melde(L(`${laeuft.titel} läuft noch.`, `${laeuft.titel} is still running.`), true); return; }
-  if (auftrag(id) || startet) return;
+  const offen = auftrag(id); if (offen && !steht(offen) || startet) return;      // ein pausiertes Update hält niemanden auf
   try {
     const r = liste.regeln;
     if (!istExe(id)) { startet = id; zeichne(); await Promise.all([konto.vorSpielstart(), neuesteFassung(id)]); }
@@ -134,12 +201,12 @@ async function neuesteFassung(id: string): Promise<void> {
   const u = await kurz(ruf<Uebersicht>("stand", { ids: [BASIS, id], sofort: true }), 5000);
   if (!u || !u.online) return;
   for (const n of u.spiele) if (n.installiert) stand[n.id] = n;
-  const neu = [BASIS, id].filter(i => stand[i]?.update && !stand[i]?.angehalten); if (!neu.length) return;
-  neu.forEach(i => einreihen(i, "update"));
-  const ende = Date.now() + 90000; while (neu.some(i => auftrag(i)) && Date.now() < ende) await new Promise(r => setTimeout(r, 150));
+  const neu = [BASIS, id].filter(i => stand[i]?.update && !stand[i]?.angehalten && !auftrag(i)); if (!neu.length) return;
+  neu.forEach(i => einreihen(i, "update")); [...neu].reverse().forEach(zuerst);
+  const ende = Date.now() + 90000; while (neu.some(i => { const a = auftrag(i); return a && !steht(a); }) && !ohneNetz && Date.now() < ende) await new Promise(r => setTimeout(r, 150));
 }
 function haupt(id: string): void {
-  if (auftrag(id)) { gehe("laden"); return; }
+  const a = auftrag(id); if (a && !(steht(a) && da(id))) { if (steht(a)) weiter(id); gehe("laden"); return; }
   if (laeuft?.id === id) { void ruf("spiel_beenden"); return; }
   if (!da(id)) { if (!online) { melde(L("Zum Installieren brauchst du Internet.", "You need internet to install."), true); return; } einreihen(id, "neu"); return; }
   void starten(id);
@@ -159,7 +226,7 @@ const cover = (s: Spiel): string => (s.bilder[0] ? `<img src="${esc(s.bilder[0])
 
 function marke(s: Spiel): string {
   const a = auftrag(s.id);
-  if (a) return `<span class="marke-k lauf" data-lauf="${esc(s.id)}" style="--p:${anteil(a)}"><span class="pz">${a.phase === "wartet" ? L("Wartet", "Waiting") : Math.round(anteil(a) * 100) + " %"}</span></span>`;
+  if (a) return `<span class="marke-k lauf" data-lauf="${esc(s.id)}" style="--p:${anteil(a)}"><span class="pz">${a.phase === "pausiert" ? L("Pausiert", "Paused") : a.phase === "wartet" || ruht(a) ? L("Wartet", "Waiting") : Math.round(anteil(a) * 100) + " %"}</span></span>`;
   if (laeuft?.id === s.id) return `<span class="marke-k an">${L("Läuft", "Running")}</span>`;
   if (hatUpdate(s.id)) return `<span class="marke-k neu">Update</span>`;
   if (!da(s.id) && s.dazu && Date.now() - Date.parse(s.dazu) < 14 * 864e5) return `<span class="marke-k neu">${L("Neu", "New")}</span>`;
@@ -167,7 +234,8 @@ function marke(s: Spiel): string {
 }
 function hauptknopf(s: Spiel, gross = true): string {
   const a = auftrag(s.id), kl = `class="knopf heiss${gross ? " gross" : ""}`, d = `type="button" data-tu="haupt" data-id="${esc(s.id)}" data-fokus="haupt" data-erst`;
-  if (a) return `<button ${kl} lauf" ${d} data-lauf="${esc(s.id)}" style="--p:${anteil(a)}"><span>${a.art === "reparieren" ? L("Wird geprüft", "Checking") : a.art === "update" ? L("Update lädt", "Updating") : L("Lädt", "Downloading")} <span class="pz">${Math.round(anteil(a) * 100)} %</span></span></button>`;
+  if (a && steht(a) && !da(s.id)) return `<button ${kl}" ${d}>${icon("laden")}<span>${L("Weiter laden", "Resume")}</span><small>${Math.round(anteil(a) * 100)} %</small></button>`;
+  if (a && !(steht(a) && da(s.id))) return `<button ${kl} lauf" ${d} data-lauf="${esc(s.id)}" style="--p:${anteil(a)}"><span>${a.art === "reparieren" ? L("Wird geprüft", "Checking") : a.art === "update" ? L("Update lädt", "Updating") : L("Lädt", "Downloading")} <span class="pz">${Math.round(anteil(a) * 100)} %</span></span></button>`;
   if (laeuft?.id === s.id) return `<button ${kl} aus" ${d}>${icon("x")}<span>${L("Beenden", "Close game")}</span></button>`;
   if (!da(s.id)) return `<button ${kl}" ${d}${!online ? " aria-disabled=true" : ""}>${icon("laden")}<span>${L("Installieren", "Install")}</span>${ladeGroesse(s.id) ? `<small>${bytes(ladeGroesse(s.id))}</small>` : ""}</button>`;
   if (startet === s.id) return `<button ${kl}" ${d} aria-disabled="true">${icon("neu")}<span>${L("Startet", "Starting")}</span></button>`;
@@ -206,15 +274,23 @@ function bib(): string {
 }
 /* ---------- Ansicht: Downloads ---------- */
 function ofen(): string {
-  const a = schlange[0], p = a ? anteil(a) : 0;
+  const a = aktiv, p = a ? anteil(a) : 0, still = schlange.length > 0;
   return `<div class="ofenreihe"><div id="ofen" class="${a ? "an" : ""}" style="--p:${p}" aria-hidden="true"><div class="feuer"><i></i><i></i><i></i></div><svg viewBox="0 0 220 200"><path class="stein" fill-rule="evenodd" d="M10 200V92C10 38 52 6 110 6s100 32 100 86v108zM40 178V98c0-40 30-62 70-62s70 22 70 62v80z"/><path class="fuge" d="M10 128h30m140 0h30M14 78l30 8m132 0 30-8M46 32l20 24m88 0 20-24M110 6v30M10 178h200"/><path class="rost" d="M64 178v-26m23 26v-32m23 32v-34m23 34v-32m23 32v-26"/></svg></div>
-    <div class="ofentext">${a ? `<h2>${esc(titelVon(a.id))}</h2><div id="ofenZahl" class="riesig">${Math.round(p * 100)} %</div><p id="ofenText">${phasenText(a)}</p><button type="button" class="knopf" data-tu="abbrechen" data-id="${esc(a.id)}" data-fokus="abbr">${icon("x")}<span>${L("Abbrechen", "Cancel")}</span></button>` : `<h2>${L("Der Ofen ist aus", "The furnace is cold")}</h2><p>${online ? L("Gerade lädt nichts.", "Nothing is downloading.") : L("Keine Verbindung. Installierte Spiele laufen trotzdem.", "No connection. Installed games still work.")}</p>`}</div></div>`;
+    <div class="ofentext">${a ? `<h2>${esc(titelVon(a.id))}</h2><div id="ofenZahl" class="riesig">${Math.round(p * 100)} %</div><p id="ofenText">${phasenText(a)}</p><div class="reihe eng"><button type="button" class="knopf" data-tu="pause" data-id="${esc(a.id)}" data-fokus="pause">${icon("pause")}<span>Pause</span></button><button type="button" class="knopf" data-tu="abbrechen" data-id="${esc(a.id)}" data-fokus="abbr">${icon("x")}<span>${L("Abbrechen", "Cancel")}</span></button></div>`
+      : `<h2>${ohneNetz && still ? L("Keine Verbindung", "No connection") : still ? L("Downloads angehalten", "Downloads on hold") : L("Der Ofen ist aus", "The furnace is cold")}</h2><p>${ohneNetz && still ? L("Es geht von selbst weiter, sobald das Internet wieder da ist. Nichts geht verloren.", "It continues by itself once the internet is back. Nothing is lost.") : still ? L("Alles, was schon geladen ist, bleibt erhalten.", "Everything downloaded so far is kept.") : online ? L("Gerade lädt nichts.", "Nothing is downloading.") : L("Keine Verbindung. Installierte Spiele laufen trotzdem.", "No connection. Installed games still work.")}</p>${ohneNetz && still ? `<button type="button" class="knopf heiss" data-tu="netz" data-fokus="netz">${icon("neu")}<span>${L("Jetzt versuchen", "Try now")}</span></button>` : ""}`}</div></div>`;
+}
+/** Eine Zeile der Warteschlange mit allen Knöpfen */
+function wartend(a: Auftrag, i: number, n: number): [string, string] {
+  const id = esc(a.id), t = esc(titelVon(a.id)), k = (tu: string, ic: string, text: string, aus = false) => `<button type="button" class="knopf klein rund" data-tu="${tu}" data-id="${id}" data-fokus="q-${tu}-${id}" aria-label="${text}: ${t}" title="${text}"${aus ? ' aria-disabled="true"' : ""}>${icon(ic)}</button>`;
+  const los = ruht(a) ? k("weiter", a.phase === "fehler" ? "neu" : "spiel", a.phase === "fehler" ? L("Erneut versuchen", "Try again") : L("Weiter", "Resume")) : k("pause", "pause", "Pause");
+  return [`<span class="qk">${n > 1 ? k("hoch", "hoch", L("Nach oben", "Move up"), i === 0) + k("runter", "runter", L("Nach unten", "Move down"), i === n - 1) : ""}${k("zuerst", "zuerst", L("Jetzt laden", "Download now"))}${los}${k("abbrechen", "x", L("Entfernen", "Remove"))}</span>`,
+    `<span${a.phase === "fehler" ? ' class="rot"' : ""}>${esc(phasenText(a))}</span>${a.fertig && a.gesamt ? `<i class="fort" style="--p:${anteil(a)}"></i>` : ""}`];
 }
 function downloads(): string {
-  const offen = spiele.filter(s => hatUpdate(s.id) && !auftrag(s.id));
+  const offen = spiele.filter(s => hatUpdate(s.id) && !auftrag(s.id)), rest = schlange.filter(a => a !== aktiv);
   const zeile = (id: string, rechts: string, unten: string) => { const s = spiel(id); return `<li><span class="mini" style="${s ? flaeche(s) : "background:linear-gradient(140deg,#ff6a2b,#ffb347)"}">${s?.bilder[0] ? `<img src="${esc(s.bilder[0])}" alt="">` : ""}</span><div><b>${esc(titelVon(id))}</b><small>${unten}</small></div>${rechts}</li>`; };
   return `<div class="kopf"><h1>Downloads</h1><button type="button" class="knopf" data-tu="suchen" data-fokus="suchen" id="suchen">${icon("neu")}<span>${L("Nach Updates suchen", "Check for updates")}</span></button></div>${launcherHinweis()}${ofen()}
-    ${schlange.length > 1 ? `<h3>${L("Warteschlange", "Queue")}</h3><ul class="zeilen">${schlange.slice(1).map(a => zeile(a.id, `<button type="button" class="knopf klein" data-tu="abbrechen" data-id="${esc(a.id)}" aria-label="${L("Entfernen", "Remove")}">${icon("x")}</button>`, a.gesamt ? bytes(a.gesamt) : L("Wartet", "Waiting"))).join("")}</ul>` : ""}
+    ${rest.length ? `<div class="kopf zwei"><h3>${L("Warteschlange", "Queue")}</h3><span class="reihe eng">${schlange.some(a => a.phase !== "pausiert") ? `<button type="button" class="knopf klein" data-tu="allepause" data-fokus="allepause">${icon("pause")}<span>${L("Alle pausieren", "Pause all")}</span></button>` : ""}${schlange.some(ruht) ? `<button type="button" class="knopf klein" data-tu="alleweiter" data-fokus="alleweiter">${icon("spiel")}<span>${L("Alle fortsetzen", "Resume all")}</span></button>` : ""}</span></div><ul class="zeilen">${rest.map((a, i) => zeile(a.id, ...wartend(a, i, rest.length))).join("")}</ul>` : ""}
     ${offen.length ? `<div class="kopf zwei"><h3>${L("Updates verfügbar", "Updates available")}</h3>${offen.length > 1 ? `<button type="button" class="knopf klein" data-tu="alle" data-fokus="alle">${L("Alle aktualisieren", "Update all")}</button>` : ""}</div><ul class="zeilen">${offen.map(s => zeile(s.id, `<button type="button" class="knopf klein heiss" data-tu="update" data-id="${esc(s.id)}">Update</button>`, `${ladeGroesse(s.id) ? bytes(ladeGroesse(s.id)) : ""}${stand[s.id]?.angehalten ? ` · ${L("angehalten, weil du die alte Version nutzt", "paused because you're using the old version")}` : ""}`)).join("")}</ul>` : ""}
     ${erledigt.length ? `<h3>${L("Zuletzt", "Recent")}</h3><ul class="zeilen">${erledigt.map(e => zeile(e.id, `<span class="${e.fehler ? "rot" : "gruen"}">${e.fehler ? icon("x") : icon("haken")}</span>`, e.fehler ? esc(e.fehler) : e.art === "neu" ? L("Installiert", "Installed") : e.art === "update" ? L("Aktualisiert", "Updated") : L("Geprüft", "Checked"))).join("")}</ul>` : ""}
     <p class="leise">${geprueft ? L(`Zuletzt nach Updates gesucht: ${new Date(geprueft).toLocaleTimeString("de-DE", { timeStyle: "short" })} Uhr`, `Last checked for updates: ${new Date(geprueft).toLocaleTimeString("en-US", { timeStyle: "short" })}`) : esc(netzfehler)}</p>`;
@@ -237,6 +313,8 @@ function optionen(): string {
     <h3>${L("Speicher", "Storage")}</h3>
     <div class="opt"><span><b>${L("Belegt", "Used")}: ${bytes(info.belegt)}</b><small class="pfad">${esc(info.ordner)}</small></span><button type="button" class="knopf klein" data-tu="ordner">${L("Ordner öffnen", "Open folder")}</button></div>
     <div class="opt"><span><b>${L("Alle Spiele reparieren", "Repair all games")}</b><small>${L("Prüft jede Datei und lädt kaputte neu.", "Checks every file and downloads broken ones again.")}</small></span><button type="button" class="knopf klein" data-tu="allesrep">${L("Prüfen", "Check")}</button></div>
+    <h3>Launcher</h3>
+    <div class="opt"><span><b>${L("Neues im Launcher", "What's new in the launcher")}</b><small>${L(`Du hast Version ${esc(info.version)}. Hier steht, was sich geändert hat.`, `You have version ${esc(info.version)}. See what has changed.`)}</small></span><button type="button" class="knopf klein" data-tu="neues" data-fokus="neues">${L("Ansehen", "View")}</button></div>
     <h3>${L("Konto", "Account")}</h3>
     <div class="opt"><span><b>${esc(konto.name())}</b><small>${L("Name, Bild, Passwort, Geräte und Sicherung.", "Name, picture, password, devices and backup.")}</small></span><button type="button" class="knopf klein" data-tu="konto">${L("Konto öffnen", "Open account")}</button></div>
     <p class="leise">Glutwerk Launcher ${esc(info.version)} · <button type="button" class="link" data-tu="link" data-id="https://foxy0561.github.io/glutwerk/">${L("Webseite", "Website")}</button> · <button type="button" class="link" data-tu="link" data-id="https://foxy0561.github.io/glutwerk/datenschutz/">${L("Datenschutz", "Privacy")}</button></p></div>`;
@@ -342,6 +420,14 @@ document.addEventListener("click", e => {
     case "update": einreihen(id, "update"); break;
     case "alle": spiele.filter(s => hatUpdate(s.id)).forEach(s => einreihen(s.id, "update")); break;
     case "abbrechen": abbrechen(id); break;
+    case "pause": pausieren(id); break;
+    case "weiter": weiter(id); break;
+    case "zuerst": zuerst(id); break;
+    case "hoch": case "runter": schlange = schiebe(schlange, id, tu === "hoch" ? -1 : 1, aktiv?.id); merke(); zeichne(); break;
+    case "allepause": allePausieren(); break;
+    case "alleweiter": alleWeiter(); break;
+    case "netz": netzVersuche = 0; netzWieder(); break;
+    case "neues": neues(info.version); break;
     case "suchen": void pruefen(true).then(() => { if (!online) melde(netzfehler, true); else if (!spiele.some(s => hatUpdate(s.id)) && !stand[BASIS]?.update) melde(L("Alles ist aktuell.", "Everything is up to date.")); autoUpdates(); zeichne(); }); break;
     case "filter": nur = id as typeof nur; zeichne(); break;
     case "zurueck": zurueck(); break;
@@ -396,7 +482,8 @@ async function los(): Promise<void> {
   document.documentElement.classList.toggle("gw-calm", lies("glutwerk-calm") === "1");
   document.querySelectorAll<HTMLElement>("[data-fenster]").forEach(b => b.setAttribute("aria-label", { klein: L("Minimieren", "Minimise"), gross: L("Maximieren", "Maximise"), zu: L("Schließen", "Close") }[b.dataset.fenster!]!));
   hoer<Fortschritt>("fortschritt", fortschritt);
-  hoer<Lauf>("spiel-ende", () => { laeuft = null; konto.beendet(); autoUpdates(); zeichne(); });
+  hoer<Lauf>("spiel-ende", () => { laeuft = null; konto.beendet(); autoUpdates(); zeichne(); void abarbeiten(); });
+  addEventListener("online", () => { if (schlange.some(a => a.phase === "netz") || ohneNetz) netzWieder(); });
   steuerungAn({ zurueck, details: () => { if (ansicht === "start") gehe("spiel"); }, blaettern: n => { const i = NAV.findIndex(x => x[0] === (ansicht === "spiel" ? davor : ansicht)); gehe(NAV[(i + n + NAV.length) % NAV.length][0]); } });
   info = await ruf<StartInfo>("start"); laeuft = info.laeuft;
   if (!info.basis) {
@@ -410,7 +497,8 @@ async function los(): Promise<void> {
   tor(""); document.body.classList.remove("laden");
   await pruefen(false); wahl = sortiert()[0]?.id || ""; zeichne();
   void konto.extras().then(() => zeichne());
-  autoUpdates();
+  schlangeLaden(); autoUpdates();
+  if (nachUpdate(info.version, !spiele.some(s => da(s.id)))) neues(info.version);
   const zahlen = () => { if (!document.hidden) void konto.onlineZahlen().then(z => { if (JSON.stringify(z) !== JSON.stringify(spielen)) { spielen = z; if (ansicht === "start" || ansicht === "spiel") zeichne(); } }); };
   zahlen(); setInterval(zahlen, 60000);
   setInterval(() => { if (!laeuft) void pruefen(false).then(() => { autoUpdates(); if (!document.activeElement?.matches("input,select")) zeichne(); }); }, 30 * 60000);

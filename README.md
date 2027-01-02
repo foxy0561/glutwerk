@@ -10,7 +10,7 @@ Windows warnt beim ersten Start, weil die Datei nicht signiert ist: *Weitere Inf
 ## Neue Version herausbringen
 
 1. Versionsnummer in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` und `src-tauri/Cargo.lock` erhöhen.
-2. In `NEUES.md` oben einen Abschnitt `## x.y.z` mit kurzen Punkten für Spieler schreiben.
+2. In `NEUES.md` und `NEUES-en.md` oben einen Abschnitt `## x.y.z` mit kurzen Punkten für Spieler schreiben.
 3. In den Zweig `launcher` pushen. GitHub baut und testet unter Windows; nur wenn alles besteht, entsteht das Release `launcher-vx.y.z`.
 
 ## Selbst bauen

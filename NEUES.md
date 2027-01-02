@@ -2,6 +2,16 @@
 
 Für Spieler geschrieben, neueste Version oben. Der Abschnitt der aktuellen Version wird der Text beim Download.
 
+## 0.1.8
+
+- Downloads machen nach einem Internet-Problem an der gleichen Stelle weiter, sogar mitten in einer Datei. Auch wenn du den Launcher zwischendurch schließt.
+- Ist das Internet weg, wartet der Launcher und lädt von selbst weiter, sobald es wieder da ist.
+- Downloads pausieren und fortsetzen, einzeln oder alle auf einmal.
+- Warteschlange: Spiele nach oben oder unten schieben oder mit einem Klick sofort laden.
+- Klappt eine einzelne Datei nicht, bricht nicht mehr das ganze Spiel ab. Das hilft vor allem beim Mondschein-Theater.
+- Ein pausiertes Update hält dich nicht vom Spielen ab.
+- Neu in den Optionen: „Neues im Launcher“ zeigt, was sich in jeder Version geändert hat. Nach einem Update siehst du es einmal von selbst.
+
 ## 0.1.7
 
 - Bibliothek sortieren: zuletzt gespielt, meiste Spielzeit, Name oder neueste Spiele. Deine Wahl bleibt gespeichert.

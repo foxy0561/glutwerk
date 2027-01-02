@@ -135,6 +135,13 @@ fn abbrechen(k: State<'_, K>) {
     k.abbruch.store(true, Ordering::Relaxed);
 }
 
+/// Wirft weg, was von einem abgebrochenen Download schon da ist
+#[tauri::command]
+async fn verwerfen(k: State<'_, K>, id: String) -> Erg<()> {
+    let k = k.inner().clone();
+    arbeiten(move || if id.starts_with("exe:") { k.programm_verwerfen(&id) } else { k.verwerfen(&id) }).await
+}
+
 fn nicht_offen(l: &Laeuft, id: &str) -> Erg<()> {
     match &*l.0.lock().unwrap() {
         Some(x) if x.id == id => Err("Das Spiel läuft gerade. Bitte zuerst schließen.".into()),
@@ -439,7 +446,7 @@ pub fn los() {
         })
         .manage(Laeuft::default())
         .invoke_handler(tauri::generate_handler![
-            start, stand, installieren, abbrechen, entfernen, reparieren, zurueck, spielen, spiel_beenden, einstellungen_setzen, fenster, link_oeffnen, ordner_oeffnen, netz_leeren, spiel_vollbild
+            start, stand, installieren, abbrechen, verwerfen, entfernen, reparieren, zurueck, spielen, spiel_beenden, einstellungen_setzen, fenster, link_oeffnen, ordner_oeffnen, netz_leeren, spiel_vollbild
         ])
         .setup(|app| {
             let mut adressen = Adressen::default();

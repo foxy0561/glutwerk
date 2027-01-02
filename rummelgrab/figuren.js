@@ -724,6 +724,15 @@ const FIG = (() => {
       const l = { blitz: .034, mech: .04, lauf: .0, sani: .024 }[r]; v.set(l, r === 'sani' ? .11 : .045, 0).applyMatrix4(W.kurbel.matrix).applyMatrix4(W.root.matrix).applyMatrix4(wg.matrix); const kx = v.x + .055, ky = v.y - .016, kz = v.z + .005; v.set(halb + (r === 'sani' ? .05 : 0), -.012, .03).applyMatrix4(wg.matrix); re.g.position.set(zu(v.x + .012, kx, d), zu(v.y, ky, d), zu(v.z, kz, d)); re.g.visible = r !== 'lauf' || d > .3; re.a.rotation.set(H2 + .42, zu(.5, .75, d), -.5);
     } };
   }
+  // Rechte Hand mit beweglichen Fingern für die Arbeit am Gerät. Ursprung = Griffpunkt zwischen den Fingern, der Arm geht nach +y
+  function arbeitshand(rolle, look) {
+    const r = LEUTE[rolle] ? rolle : 'mech', l = lookListe(look), L = lookWert(r, l), G = menschBau(r, lookText(l)), M = matMensch(), root = new T.Group(), HM = mat(new T.Color(L.hand).getHex(), .8, 0), K = 1, a = grp(root, -.01, .09, .01); a.scale.setScalar(K);
+    const arm = add(a, G.unterarm, M.stoff, 0, .235, 0); add(a, G.armrefl, M.refl, 0, .235); add(a, cyl(.054, .066, 1.3, 16), HM, 0, .87, 0).material = new T.MeshStandardMaterial({ color: L.c, roughness: .9 });
+    add(a, sph(1, 18, 12), HM, 0, -.032, 0, 0, 0, 0, .021, .046, .041); const F = []; const glied = (p, l, d) => { const g = grp(p); add(g, new T.CapsuleGeometry(d, l, 4, 10), HM, 0, -l / 2 - d * .4, 0); return g; };
+    for (let i = 0; i < 4; i++) { const k = [.92, 1, .95, .78][i], w = grp(a, 0, -.066 + (i === 3 ? .008 : 0), .028 - i * .0188); w.rotation.x = (1.5 - i) * -.05; const g1 = glied(w, .03 * k, .0102), g2 = glied(g1, .022 * k, .0095), g3 = glied(g2, .014 * k, .0088); g2.position.y = -.04 * k; g3.position.y = -.031 * k; F.push([g1, g2, g3, i]); }
+    const dw = grp(a, -.004, -.03, .036), d1 = glied(dw, .026, .0115), d2 = glied(d1, .018, .0105); d2.position.y = -.034; root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; } });
+    return { root, griff(z) { F.forEach(([a, b, c, i]) => { a.rotation.z = -.12 - z * (.95 + i * .05); b.rotation.z = -.16 - z * 1.15; c.rotation.z = -.1 - z * .7; }); dw.rotation.set(-.75 + z * .35, 0, -.35 - z * .75); d2.rotation.z = -z * .6; } };
+  }
   function mensch(rolle = 'mech') { // 'rolle' oder 'rolle:aussehen'
     const [r0, look] = String(rolle).split(':'), r = LEUTE[r0] ? r0 : 'mech', G = menschBau(r, lookText(lookListe(look))), L = LEUTE[r], root = new T.Group(), p = {}, PI = Math.PI;
     const M = matMensch();
@@ -736,7 +745,7 @@ const FIG = (() => {
     const WZ = werkzeug(r); p.werk = grp(p.body); p.werk.add(WZ.root); let fl = 0, flT = 0; if (r === 'blitz') { p.blitz = new T.Sprite(new T.SpriteMaterial({ map: BLITZ(), color: 0xfff3d6, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); p.blitz.position.set(0, .057, .045); p.blitz.visible = false; WZ.root.add(p.blitz); } p.neck = grp(p.body, 0, .655, 0); p.head = p.neck; add(p.head, G.kopf, M.stoff); p.eyes = grp(p.head, 0, .118, .106); add(p.eyes, G.auge, M.glatt); p.iris = add(p.eyes, G.iris, M.glatt); p.lid = add(p.eyes, G.lid, M.stoff); if (G.brille) add(p.eyes, G.brille, M.glatt, 0, 0, .031);
     p.brow = [-1, 1].map(s => add(p.head, G.braue, M.stoff, s * .044, .152, .123)); p.mouth = add(p.head, G.mund, M.stoff, 0, .04, G.vb ? .1385 : .1295); const haar = G.str.length ? haarPhysik(p.head, G.str) : null;
     root.traverse(o => { if (o.isMesh && (o.material === M.kegel || o.parent === p.eyes || o === p.lens)) o.castShadow = false; });
-    let hu = 0, sz = 0, wh = 0, wk = 0, lt = null, d = 0, k = 0, li = 0, sch = .8, px = 0, pz = 0, ps = 0, dx = 0, dz = 1; const zu = (a, b, u) => a + (b - a) * u;
+    let hu = 0, sz = 0, ar = 0, wh = 0, wk = 0, lt = null, d = 0, k = 0, li = 0, sch = .8, px = 0, pz = 0, ps = 0, dx = 0, dz = 1; const zu = (a, b, u) => a + (b - a) * u;
     // Bein auf den Knöchelpunkt rechnen (z vor, y hoch, ab Boden), pit = Neigung der Hüfte, fw = Neigung des Fußes
     const bein = (l, hy, pit, x, y, z, fw) => {
       const ox = -.02, hY = hy + ox * C(pit), hZ = ox * S(pit), vy = y - hY, vz = z - hZ, D = Math.max(.12, Math.min(L1 + L2 - .002, Math.hypot(vy, vz, x))), al = Math.acos((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D)), kn = PI - Math.acos((L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2)), th = Math.atan2(-vz, -vy) - al;
@@ -745,7 +754,7 @@ const FIG = (() => {
     return { root, p, h: 1.8, face: 1.63, rolle: r, blitz() { fl = 1; }, anim(t, o) {
       if (p.blitz) { fl = Math.max(0, fl - Math.max(0, t - flT) * 3.2); flT = t; p.blitz.visible = fl > 0; p.blitz.material.opacity = Math.min(1, fl * 1.6); p.blitz.scale.setScalar(.25 + (1 - fl) * 1.1); }
       let dt = lt === null ? 1 : t - lt; lt = t; if (dt < 0 || dt > .4) dt = 1; const e = Math.min(1, dt * 9), w = clampT(o.move), sc = o.scare || 0, al = Math.max(o.alert || 0, sc);
-      d += ((o.down ? 1 : 0) - d) * Math.min(1, dt * 6); k += ((o.crouch && !o.down ? 1 : 0) - k) * e; li += ((o.light && !o.down ? 1 : 0) - li) * e; hu += ((o.hurt && !o.down ? 1 : 0) - hu) * e; sz += ((o.sitz && !o.down ? 1 : 0) - sz) * e;
+      d += ((o.down ? 1 : 0) - d) * Math.min(1, dt * 6); k += ((o.crouch && !o.down ? 1 : 0) - k) * e; li += ((o.light && !o.down ? 1 : 0) - li) * e; hu += ((o.hurt && !o.down ? 1 : 0) - hu) * e; sz += ((o.sitz && !o.down ? 1 : 0) - sz) * e; ar += ((o.arbeit && !o.down ? 1 : 0) - ar) * e;
       // Schrittlänge und Laufrichtung aus der echten Bewegung, damit der Standfuß nicht gleitet
       const q = root.position, mx = q.x - px, mz = q.z - pz, ds = o.step - ps, m = Math.hypot(mx, mz), ry = root.rotation.y; px = q.x; pz = q.z; ps = o.step;
       if (m > .002 && m < 1 && ds > .002) { sch += (Math.max(.5, Math.min(1.1, m / ds)) - sch) * Math.min(1, dt * 6); dx += ((mx * C(ry) - mz * S(ry)) / m - dx) * e; dz += ((mx * S(ry) + mz * C(ry)) / m - dz) * e; } else if (m < 1e-5) { dx -= dx * e; dz += (1 - dz) * e; sch += (.8 - sch) * e; }
@@ -771,6 +780,7 @@ const FIG = (() => {
       const hd = d > .5 ? 0 : o.hand; wh += ((hd === 3 ? 1 : 0) - wh) * e; wk += ((hd === 4 ? 1 : hd === 2 ? .6 : 0) - wk) * e; const wb = Math.max(wh, wk); p.torch.visible = hd === undefined || hd === 1; p.werk.visible = r === 'blitz' || wb > .15;
       p.werk.position.set(0, zu(zu(.265, .2, wk), .7, wh), zu(zu(.188, .37, wk), .36, wh)); p.werk.rotation.x = -.5 * wk * (1 - wh); if (hd === 4) WZ.kurbel.rotation.y = t * 9;
       if (wb > .02) { const vz = [a0, a1]; vz.forEach((q, i) => { const s = i ? 1 : -1, kr = i === 0 && hd === 4 ? 1 : 0; q.a.rotation.x = zu(q.a.rotation.x, zu(-.75, -1.5, wh) - RX + kr * S(t * 9) * .08, wb); q.a.rotation.z = zu(q.a.rotation.z, -s * .1 + kr * C(t * 9) * .06, wb); q.b.rotation.x = zu(q.b.rotation.x, zu(-1.0, -1.15, wh), wb); q.b.rotation.z = zu(0, -s * .55, wb); q.h.rotation.x = zu(q.h.rotation.x, .3, wb); }); } else { a0.b.rotation.z = a1.b.rotation.z = 0; }
+      if (ar > .02) for (const [q, s, f] of [[a0, -1, 0], [a1, 1, 1.9]]) { q.a.rotation.x = zu(q.a.rotation.x, -.95 - RX + S(t * 5.3 + f) * .14, ar); q.a.rotation.z = zu(q.a.rotation.z, s * .1 + C(t * 3.7 + f) * .07, ar); q.b.rotation.x = zu(q.b.rotation.x, -.75 + C(t * 5.3 + f) * .2, ar); q.b.rotation.z = zu(q.b.rotation.z, s * -.25, ar); q.h.rotation.x = zu(q.h.rotation.x, -.25 + S(t * 6.1 + f) * .3, ar); q.h.rotation.z = zu(q.h.rotation.z, 0, ar); }
       p.cone.visible = li > .6 && p.torch.visible; p.lens.material = li > .6 ? M.an : M.aus;
       // Blick: im Leerlauf umschauen, bei Gefahr hastig; Blinzeln
       const um = S(t * .53) * S(t * .31 + 1), ha = S(t * 2.7) * S(t * 1.9 + .6); p.head.rotation.y = (um * .5 * (1 - w * .6) * (1 - al) + ha * .45 * al * (1 - sc)) * (1 - .6 * d) - tw * .55; p.head.rotation.x = zu(-RX * .85 + .03 * S(t * .7), .42, d) + kopfruck - sc * .06; p.head.rotation.z = d * .12 * S(t * .8) + um * .05;
@@ -779,5 +789,5 @@ const FIG = (() => {
       if (haar) haar(dt);
     } };
   }
-  return { AUSSEHEN, lookListe, lookText, lookWert, werkzeug, haende, mensch, hauer, stelz, motte, pfennig, canvasTex, merge, add, grp, mat, sph, cyl, box, cone, tor };
+  return { AUSSEHEN, lookListe, lookText, lookWert, werkzeug, haende, arbeitshand, mensch, hauer, stelz, motte, pfennig, canvasTex, merge, add, grp, mat, sph, cyl, box, cone, tor };
 })();

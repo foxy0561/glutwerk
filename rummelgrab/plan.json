@@ -237,6 +237,21 @@
     "Hinterleib von unten wirkt wie gestapelte Scheiben",
     "Als Nächstes dran: Pfennig, dann Überlebende, Hauer"
    ]
+  },
+  {
+   "datum": "2027-01-02",
+   "figur": "Arbeiten in 3D, Türen, Halt für alles",
+   "aenderung": [
+    "arbeit.js: feste Ich-Ansicht mit eigener Hand an allen 12 Geräten, an Reparatur-Maschinen hinknien mit Kamera von außen; wer arbeitet, hält Stelz nicht mehr mit dem Blick fest",
+    "eingang.js: Türen an allen Gebäuden",
+    "welt.js/kulisse.js: Lampen an Seil oder Mast, Lichterketten an Haken und Masten, Schilder an Armen oder Pfosten, Dächer, kein Schnee und weniger Staub drinnen",
+    "Tab zeigt den Plan nur beim Halten"
+   ],
+   "test": "alle Geräte durchgespielt, drei Spieler, Hoch- und Querformat",
+   "offen": [
+    "Gefühl auf echten Handys",
+    "ob Arbeiten neben Stelz fair ist"
+   ]
   }
  ],
  "ideen": [

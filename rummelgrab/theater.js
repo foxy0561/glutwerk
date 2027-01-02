@@ -60,8 +60,8 @@ const THEATER = (() => {
     const tasse = new T3.Mesh(new T3.CylinderGeometry(.045, .04, .11, 14), new T3.MeshStandardMaterial({ color: 0x9a1c18, roughness: .4 })); tasse.position.set(104.95, .875, 55.15); fest(tasse, 104.95, 55.15);
     kasten(new T3.MeshStandardMaterial({ color: 0xe8e2d2, roughness: 1 }), .34, .012, .24, 105.4, .826, 55.2, .12);
     const gruen = new T3.MeshStandardMaterial({ color: 0x2f5a3e, roughness: .5, emissive: 0x0c2414 });
-    const lampe = new T3.Group(); lampe.position.set(106.35, .82, 55.05); sc.add(lampe); if (typeof SICHT !== 'undefined') SICHT.add(lampe, 106.35, 55.05);
-    { const f = new T3.Mesh(new T3.CylinderGeometry(.09, .1, .025, 16), dunkelM); lampe.add(f); const a = new T3.Mesh(new T3.CylinderGeometry(.012, .012, .42, 6), dunkelM); a.position.set(-.06, .2, 0); a.rotation.z = .35; lampe.add(a); const s2 = new T3.Mesh(new T3.CylinderGeometry(.07, .2, .14, 18, 1, true), gruen); s2.position.set(-.15, .42, 0); s2.rotation.z = .25; s2.material.side = T3.DoubleSide; lampe.add(s2); }
+    const lampe = new T3.Group(); lampe.position.set(105.75, .82, 55.05); sc.add(lampe); if (typeof SICHT !== 'undefined') SICHT.add(lampe, 105.75, 55.05);
+    { const f = new T3.Mesh(new T3.CylinderGeometry(.09, .1, .025, 16), dunkelM); lampe.add(f); const a = new T3.Mesh(new T3.CylinderGeometry(.012, .012, .42, 6), dunkelM); a.position.set(-.06, .2, 0); a.rotation.z = .35; lampe.add(a); const s2 = new T3.Mesh(new T3.CylinderGeometry(.07, .2, .14, 18, 1, true), gruen); s2.position.set(-.15, .42, 0); s2.rotation.z = .25; s2.material.side = T3.DoubleSide; lampe.add(s2); const fa = new T3.Mesh(new T3.SphereGeometry(.06, 12, 8), dunkelM); fa.position.set(-.135, .43, 0); lampe.add(fa); }
     // Rückwand: Plakat „Zaubernacht“, Aktenschrank mit Kassetten-Kiste, Garderobe mit Wächterjacke
     const plakat = (w, h, f) => new T3.MeshStandardMaterial({ map: tex(w, h, f), roughness: 1 });
     const zh = ZH - .05, PI = Math.PI;

@@ -49,6 +49,7 @@ const SND = (() => {
     strom: () => { tone(220, 1.5, .3, 'sawtooth', 28); noise(.3, .3, 700); },
     stroman: () => { tone(45, 1, .25, 'sawtooth', 110); tone(110, .5, .1, 'square', 112, 0, .7); },
     rollo: p => { if (spiel('rollo', .9, p)) return; for (let i = 0; i < 7; i++) setTimeout(() => { noise(.05, .35, 1500, 1.5, 'bandpass', p); tone(170, .05, .2, 'square', 120, p); }, i * 45); setTimeout(() => { tone(70, .3, .6, 'sine', 38, p); noise(.15, .4, 420, .8, 'bandpass', p); }, 330); },
+    tuer: p => { [0, .14, .31, .5].forEach((d, i) => tone(150 + i * 46 + Math.random() * 20, .2, .05, 'sawtooth', 210 + i * 60, p, d)); noise(.75, .1, 900, 6, 'bandpass', p, 1700); setTimeout(() => { tone(82, .22, .4, 'sine', 44, p); noise(.1, .22, 420, .8, 'bandpass', p); }, 760); setTimeout(() => S.klick(), 10); }, // knarrende Holztür
     bumm: p => { if (spiel('bumm', 1.3, p)) return; tone(74, .4, .9, 'sine', 34, p); noise(.3, .5, 620, .7, 'bandpass', p, 200); tone(410, .3, .12, 'triangle', 380, p); },
     herz: v => { tone(58, .13, v, 'sine', 38); tone(52, .15, v * .75, 'sine', 34, 0, .19); },
     tor: p => { if (puffer.torlauf) { for (let i = 0; i < 4; i++) spiel('torlauf', 1, p, 1, .03, i * 2.9); return; } for (let i = 0; i < 24; i++) { setTimeout(() => { noise(.2, .45, 260, 2, 'bandpass', p); tone(95, .15, .3, 'square', 60, p); }, i * 480); tone(i % 2 ? 392 : 466, .4, .17, 'square', i % 2 ? 392 : 466, p, i * .48); } },

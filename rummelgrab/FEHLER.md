@@ -29,6 +29,8 @@ Zuletzt geprüft, älteste zuerst dran. Theater-Karte (Hauptkarte seit 02.01.202
 - Theater: Bühne und Teichraum: 2027-01-02 (im Büro und an der Kellertreppe nur Fehler behoben, der Rundgang dort steht noch aus)
 
 ## Hinweise
+- Seit 2027-01-02: `arbeit.js` führt Kamera und Hand an den Geräten. `PULT` legt fest, wo die Arbeitsfläche am Gerät liegt, `aufgaben.js` enthält je Aufgabe Regeln und `bau(B)` (echte 3D-Teile, Maße in Punkten von 360 x 400). `eingang.js` stellt Türen an jede Grenze zwischen `hof` und drinnen (`W.tu`), Übergänge müssen dafür frei bleiben
+- Nichts darf in der Luft hängen: Schilder über `WORLD.halter` befestigen, Lampen im `hof` bekommen Seil oder Mast von selbst (`kulisse.js`), Lichterketten Haken oder Masten (`welt.js`). Schnee fällt nur im Bereich `hof`, Staub nur drinnen
 - Seit 2027-01-02 gibt es die Theater-Karte `theater` (erste Karte, Plan und Geschichte in `AUSBRUCH.md`). Testen mit `localStorage.rummelgrab = {"karte":"theater"}`. Die Raumlage muss zur Kamera-Karte aus Teil 1 passen und bleibt, wie sie ist.
 - Seit 2027-01-01 gibt es drei Karten (`map.js`, `KARTEN`). Zum Testen `localStorage.rummelgrab = {"karte":"lager|platz|variete"}` vor dem Laden setzen. Feste Orte nie als Zahl schreiben: `BX`/`BZ` (Büro-Keller-Block), `TX`/`TZ` (Torgang), `START`, `GATE`, `SPOTS`
 - Neue feste Dinge in der Szene bei `SICHT.add(objekt, x, z)` anmelden oder über `zusammen()` bauen, sonst werden sie immer gezeichnet. Nichts darf `.visible` angemeldeter Dinge selbst setzen

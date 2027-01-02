@@ -86,10 +86,7 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 #marks{position:absolute;inset:0}#marks i{position:absolute;width:22px;height:22px;margin:-11px;border:3px solid #ffd86b;border-radius:50%}#marks i.g{border-color:#8fe0d2;border-radius:3px}#marks i.k{border-color:#ff3b22;width:38px;height:38px;margin:-19px;border-width:5px}#marks i.n{border-color:#ff8f6b;border-radius:3px;transform:rotate(45deg)}
 #team{position:absolute;right:14px;top:66px;text-align:right;font-weight:600;font-size:16px;text-shadow:0 1px 4px #000}
 #topb{position:fixed;right:12px;top:10px;z-index:7;min-height:44px;padding:4px 14px;font-size:17px}
-#mini{position:fixed;inset:0;z-index:12;display:grid;place-items:center;align-content:center;gap:6px;background:#0006;touch-action:none}
-#mini>div{width:min(92vw,82vh*.9,400px);display:flex;justify-content:space-between;align-items:center;gap:10px}#mini .b{flex:none}#mini p{font-size:17px;line-height:1.15;font-weight:600;text-shadow:0 1px 3px #000}
-#mc{width:min(92vw,68vh*.9,400px);aspect-ratio:9/10;border:4px solid var(--brass);border-radius:12px;touch-action:none}
-#plan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#4a2a20;border-radius:4px;opacity:.94}
+.kniet #ask{top:auto;bottom:14px}@media(max-width:700px){.kniet #ask{bottom:200px}}.arbeit #topb,.arbeit #touch,.arbeit #dot,.arbeit #faeh{visibility:hidden}#mini{position:fixed;inset:0;z-index:12;touch-action:none}#mc{position:absolute;inset:0;cursor:none;touch-action:none}#mh{position:absolute;left:14px;top:14px;max-width:max(150px,calc(50vw - 62vh));width:max-content;background:#0b1517d9;padding:6px 14px;border-radius:6px;font-size:18px;line-height:1.2;font-weight:600;pointer-events:none}#mh.rot{background:#8c2b1de6;color:#fff1dc}#mx{position:absolute;right:14px;top:14px}@media(max-width:600px){#mh{max-width:calc(100vw - 130px);font-size:16px}}
 #touch{position:fixed;inset:0;z-index:6;pointer-events:none}#touch button{position:absolute;pointer-events:auto;width:70px;height:70px;border-radius:50%;border:2px solid #ffffff55;background:#10201fb0;font-weight:700;font-size:16px;padding:0;touch-action:none}
 #touch button.on{background:var(--brass);color:#1a130a}#stick{position:absolute;width:110px;height:110px;border-radius:50%;border:2px solid #ffffff44;margin:-55px}#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#ffffff55}
 #black{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:15}
@@ -116,7 +113,7 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
   <button id="tF" style="right:118px;bottom:18px">Licht</button><button id="tC" style="right:28px;bottom:18px">Ducken</button>
   <button id="tA" style="right:200px;bottom:22px" hidden></button><button id="tB" style="right:204px;bottom:104px" hidden></button><button id="tR" style="right:18px;bottom:206px">Kurbel</button><button id="tM" style="right:102px;bottom:186px">Plan</button></div>
 <button id="topb" class="b q" hidden>Pause</button>
-<div id="mini" hidden><div><p id="mh"></p><button class="b q" id="mx">Zurück</button></div><canvas id="mc" width="720" height="800"></canvas></div>
+<div id="mini" hidden><div id="mc"></div><p id="mh"></p><button class="b q" id="mx">Zurück</button></div>
 <canvas id="blut" width="640" height="400"></canvas><div id="maske"><i></i><i></i></div>
 <div id="kam" hidden><canvas id="kamn" width="200" height="120"></canvas><span id="kamo"></span><div id="kamp"><div id="kaml"></div><div id="kamt"></div><span class="dr"><i id="kamd"></i></span><div id="kamu"></div></div></div>
 <div id="netz" role="status" hidden><span id="netzt"></span></div><div id="black"></div><p id="skip" hidden>Tippen zum Überspringen</p><div id="los" hidden><span>Gleich geht es los</span><b id="losn"></b></div>
@@ -153,7 +150,9 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
   <p><b>Endlosnacht:</b> Erledige alle Aufgaben einer Welle, dann wählst du eine von drei Karten, die dich für diese Nacht stärker macht. Jede Welle hat eine Besonderheit, jede fünfte ist die Wilde Jagd. Schnell hintereinander erledigte Aufgaben und goldene Geschenke bringen extra Punkte.</p>
   <p><b>Büro und Strom:</b> Das Büro hat zwei Rolltore mit Hebel innen. Geschlossene Tore verlieren Druck, bei Stromausfall gehen sie auf. Strom holst du im Keller zurück: erst Generator, dann Hauptsicherung.</p>
   <p><b>Schreibtisch:</b> Setz dich mit E. 1 bis 8 oder A und D wechseln die Kamera, Leertaste schaltet sie aus, Q und R schließen die Tore, E steht auf. Stelz bleibt auch stehen, wenn du ihn durch eine Kamera ansiehst.</p>
-  <p><b>Reparieren:</b> E halten (Handy: Aktion antippen). Kommt der Kreis, drück die Leertaste oder klick, wenn der Zeiger im Feld steht (Handy: Aktion). Daneben knallt es, und alle Maschinen hören es. Zu zweit geht es schneller.</p>
+  <p><b>Aufgaben:</b> Du stellst dich fest vor das Gerät und greifst mit der Maus (Handy: Finger) selbst zu: ziehen, drehen, stecken. E oder Zurück lässt los. Solange du arbeitest, kannst du dich nicht umdrehen, und dein Blick hält Stelz nicht auf. Hör also gut hin!</p>
+  <p><b>Türen:</b> Alle Gebäude sind am Anfang zu. Öffne die Tür mit E, sie bleibt dann offen. Auch Maschinen drücken Türen auf.</p>
+  <p><b>Reparieren:</b> E drücken, dann kniest du dich an die Maschine und schaust dich mit der Maus frei um. Nochmal E steht wieder auf. Kommt der Kreis, drück die Leertaste oder klick, wenn der Zeiger im Feld steht (Handy: Aktion). Daneben knallt es, und alle Maschinen hören es. Zu zweit geht es schneller.</p>
   <p><b>Spuren:</b> Wer rennt, hinterlässt Fußabdrücke, Verletzte tropfen. Maschinen sehen beides leuchten.</p>
   <p><b>Lose und Talente:</b> Jede Runde bringt Lose. Damit holst du dir Talente und Kleidung. Zwei Talente nimmst du mit, für Überlebende und Maschinen getrennt.</p>
   <p><b>Am Boden:</b> Freunde können dir aufhelfen. Nach kurzer Zeit kommt etwas und schleppt dich in den Keller. Nur Licht oder ein Kamerablitz vertreibt es.</p><button class="b" data-menu>Zurück</button></section>
@@ -173,7 +172,7 @@ input[type=text]{width:100%;height:48px;padding:0 14px;background:#0d1c1e;border
 <section class="scr full" id="end" hidden><h2 id="eh"></h2><p id="ep"></p><div id="epkt"></div><button class="b" id="e1"></button><button class="b q" id="e3">Talente</button><button class="b q" id="e2">Hauptmenü</button></section>
 
 <script src="lib/three.min.js"></script><script src="lib/peerjs.min.js"></script><script src="netz.js"></script>
-<script src="figuren.js"></script><script src="map.js"></script><script src="klang.js"></script><script src="aufgaben.js"></script><script src="gasthaus.js"></script><script src="kulisse.js"></script><script src="licht.js"></script><script src="welt.js"></script><script src="reparatur.js"></script><script src="theaterraum.js"></script><script src="wesen.js"></script><script src="versteck.js"></script><script src="endlos.js"></script><script src="faehig.js"></script><script src="spiel.js"></script><script src="theater.js"></script>
+<script src="figuren.js"></script><script src="map.js"></script><script src="klang.js"></script><script src="aufgaben.js"></script><script src="gasthaus.js"></script><script src="kulisse.js"></script><script src="licht.js"></script><script src="welt.js"></script><script src="reparatur.js"></script><script src="theaterraum.js"></script><script src="arbeit.js"></script><script src="wesen.js"></script><script src="versteck.js"></script><script src="eingang.js"></script><script src="endlos.js"></script><script src="faehig.js"></script><script src="spiel.js"></script><script src="theater.js"></script>
 <script src="../erfolge.js"></script>
 </body>
 </html>

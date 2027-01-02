@@ -1,5 +1,19 @@
 # Update-Log (tägliche Aufgabe)
 
+## 2027-01-02 – Schwerpunkt A (Foxys Welt auf dem Handy)
+- Keine Codeänderung nötig. Foxys Welt (390 px): alle 7 Bereichs-Knöpfe (Foxys Weg, Magie/Seewege, Reiche/Grenzen, Völker/Zirkel, Verborgenes/Bewegung, Kreaturen/Lebenszeit, Legende) durchgeklickt: kein Seitenüberlauf, keine Skriptfehler, Screenshots (Kopf, Karte, Ortskarte) ok. Weihnachts-Schnee läuft noch bis 6.1. und stört nichts.
+- Hinweis zum Testen: In der Sandbox hängt `page.screenshot` ohne `animations:'disabled'` und ohne gesperrte externe Hosts (`page.route` für alles außer localhost); Playwright-Chromium (ohne `executablePath`) funktioniert, `/usr/bin/google-chrome` hängt.
+- Offen: Inhalt der einzelnen Bereiche nur auf Überlauf geprüft, nicht Text für Text gelesen; Letzter Dreh Spielphase weiter offen.
+
+### Für Foxy
+- Nichts.
+
+### Ideen für kommende Tage
+1. Letzter Dreh: Spielphase (Drehen, Einsatz, Tod) auf dem Handy testen (A).
+2. Klarwasser oder Mondschein: `__gwMiss` im Spiel durchklicken (A).
+3. Weitere CSS-`content:`-Texte in anderen Spielen auf deutsche Reste prüfen (A).
+4. Weihnachts-Deko nach dem 6.1. prüfen: Banner/Knopf 🎄 verschwinden sauber (A).
+
 ## 2027-01-01 – Schwerpunkt A (Neujahr-Deko, Letzter Dreh Englisch)
 - Neujahr-Feuerwerk (`events.js`, Datum per `page.clock` auf 1.1.2027): Thema `ev-feuerwerk` aktiv, kein Überlauf, keine Skriptfehler auf 390 und 1366 px, Screenshots ok.
 - `letzter-dreh/index.html`: Das Schild „LAUTSPRECHER“ über den Sprechertexten (CSS-`::before`) blieb auf Englisch deutsch, jetzt „LOUDSPEAKER“ über `html[lang="en"]`.

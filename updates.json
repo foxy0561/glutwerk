@@ -128,9 +128,14 @@
    ]
   },
   "funkenflug/": {
-   "last": "2027-01-01T11:10:05+01:00",
-   "n14": 10,
+   "last": "2027-01-02T13:37:01+01:00",
+   "n14": 11,
    "items": [
+    {
+     "d": "2027-01-02",
+     "t": "Jede Welt hat jetzt Wetter: Regen im Wald, Ascheregen auf der Glutinsel, Schneesturm in der Frostkluft, Gewitter im Wolkenzinn und Nebelschwaden im Nebelhorst",
+     "en": "Funkenflug: Every world now has weather: rain in the forest, falling ash on Cinder Isle, snowstorms in Rime Chasm, thunderstorms in Cloudspire and drifting mist in Mistperch"
+    },
     {
      "d": "2027-01-01",
      "t": "Gegner denken mit, umzingeln und weichen aus, neues Ausweichen mit Konter, echte Klänge und Orchestermusik, Maus bleibt im Portal gefangen, ein Esc öffnet das Menü",
@@ -542,5 +547,5 @@
    ]
   }
  },
- "stand": "2027-01-02T11:16+00:00"
+ "stand": "2027-01-02T12:37+00:00"
 }

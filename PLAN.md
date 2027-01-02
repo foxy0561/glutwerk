@@ -9,6 +9,7 @@ Gedächtnis der täglichen Aufgabe. Zuerst lesen, am Ende kurz ergänzen. Nichts
 - Keine Selbst-Updates ohne Foxys Schlüssel. Bis dahin nur der Hinweis „Launcher x.y.z ist da“.
 
 ## Offen
+- [ ] **ZUERST (Foxy, 02.01.2027):** „Fünf Nächte im Mondschein-Theater“ lässt sich seit 01.01. nicht installieren/aktualisieren: `mondschein/img/figuren/motte/fluegel_links.png konnte nicht geladen werden: Keine Verbindung (timeout: connect)`. Die Datei ist in Ordnung (raw.githubusercontent.com liefert sie mit 200 in 0,3 s, 433 883 Bytes). Also liegt es am Laden im Launcher: Verbindungsaufbau scheitert 4× (10 s connect-Timeout, 6 gleichzeitig). Vorschlag: connect-Timeout auf 20–30 s, mehr Versuche mit wachsender Pause, fehlgeschlagene Dateien nicht sofort abbrechen, sondern am Ende noch einmal einzeln (ohne Parallelität) nachladen; bei „timeout: connect“ auch ohne `?v=` und über die andere Adresse probieren; im Fehlertext sagen, dass es an der Verbindung liegt und man „Erneut versuchen“ drücken kann (Knopf dafür). Nachstellen mit einem Test, der Verbindungen künstlich verzögert/abbricht.
 - [ ] Favoriten: Lieblingsspiele stehen vorne
 - [x] (0.1.4) Spielzeit je Spiel auf der Detailseite (Daten stehen in `glutwerk-stats`)
 - [x] (0.1.5) Bilder auf der Detailseite groß ansehen und durchblättern (`schau.ts`)

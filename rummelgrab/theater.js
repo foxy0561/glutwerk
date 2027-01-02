@@ -13,6 +13,9 @@ const THEATER = (() => {
     const geo = (() => { const g = new T3.PlaneGeometry(w, 3.4, 24, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 5) * .12); g.computeVertexNormals(); return g; })();
     vorhang = [-1, 1].map(s => { const m = new T3.Mesh(geo, stoff); m.position.set(s < 0 ? VORHANG.x0 + w / 2 : VORHANG.x1 - w / 2, 1.7, VORHANG.z); m.userData.s = s; sc.add(m); if (typeof SICHT !== 'undefined') SICHT.add(m, m.position.x, VORHANG.z); return m; });
     const stange = new T3.Mesh(new T3.CylinderGeometry(.05, .05, VORHANG.x1 - VORHANG.x0 + 1, 8), new T3.MeshStandardMaterial({ color: 0x8a6a2a, metalness: .6, roughness: .4 })); stange.rotation.z = Math.PI / 2; stange.position.set((VORHANG.x0 + VORHANG.x1) / 2, 3.45, VORHANG.z); sc.add(stange); if (typeof SICHT !== 'undefined') SICHT.add(stange, stange.position.x, VORHANG.z);
+    // Vorhang zu Fidels Zauberbühne direkt hinter dem Bürostuhl (wie in Teil 1), halb offen
+    [-1, 1].forEach(s => { const m = new T3.Mesh(geo, stoff); m.scale.x = .55; m.scale.y = .95; m.position.set(s < 0 ? 100 + w * .55 / 2 : 108 - w * .55 / 2, 1.62, 65.2); sc.add(m); if (typeof SICHT !== 'undefined') SICHT.add(m, m.position.x, 65.2); });
+    { const st2 = stange.clone(); st2.scale.y = 8.6 / (VORHANG.x1 - VORHANG.x0 + 1); st2.position.set(104, 3.2, 65.2); sc.add(st2); if (typeof SICHT !== 'undefined') SICHT.add(st2, 104, 65.2); }
     // Showknopf: kleines Pult mit rotem Knopf am Bühnenrand
     const pult = new T3.Group(); pult.position.set(KNOPF.x, 0, KNOPF.z); sc.add(pult); if (typeof SICHT !== 'undefined') SICHT.add(pult, KNOPF.x, KNOPF.z);
     const holz = new T3.MeshStandardMaterial({ color: 0x3a2416, roughness: .8 });

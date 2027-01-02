@@ -5,7 +5,7 @@ const cen = i => i * CELL + CELL / 2, idx = v => Math.floor(v / CELL);
 const ch = (c, r) => (r < 0 || c < 0 || r >= ROWS || c >= COLS) ? '#' : MAP[r][c];
 const BX = KARTE.block[0] * 2, BZ = KARTE.block[1] * 2, TX = KARTE.tor[0] * 2, TZ = KARTE.tor[1] * 2; // Lage des Büro-Keller-Blocks und des Torgangs in Metern
 let gateOpen = false;
-const shut = [false, false], DOORS = [{ x: 97 + BX, z: 7 + BZ, lx: 98.1 + BX, lz: 9 + BZ }, { x: 103 + BX, z: 13 + BZ, lx: 105 + BX, lz: 11.9 + BZ }]; // Rolltore des Büros, lx/lz = Hebel innen
+const shut = [false, false], DOORS = KARTE.tueren ? KARTE.tueren.map(d => ({ ...d })) : [{ x: 97 + BX, z: 7 + BZ, lx: 98.1 + BX, lz: 9 + BZ }, { x: 103 + BX, z: 13 + BZ, lx: 105 + BX, lz: 11.9 + BZ }]; // Theater: Tore links und rechts wie in Teil 1 (rot/hrot = Drehung von Tor und Hebel) // Rolltore des Büros, lx/lz = Hebel innen
 const doorAt = (c, r) => { const k = ch(c, r); return k === '1' ? 0 : k === '2' ? 1 : -1; }, blocked = (c, r) => { const d = doorAt(c, r); return d >= 0 && shut[d]; };
 const solid = (c, r) => { const k = ch(c, r); return k === 'G' ? !gateOpen : r >= ROWS && gateOpen ? false : k === '1' || k === '2' ? blocked(c, r) : k !== '.'; };
 const zufall = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; // fester Zufall: Alle im Raum haben dieselbe Einrichtung

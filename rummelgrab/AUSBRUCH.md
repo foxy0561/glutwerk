@@ -18,7 +18,7 @@ Raster wie in `map.js` (1 Zeichen = 2 x 2 m). Lage der Räume genau wie auf der 
 - Norden: Bühne (CAM 1, Mitte) und Teichraum (CAM 7, rechts daneben, mit Teich).
 - Mitte: Werkstatt (CAM 3, links), Speisesaal (CAM 2, Mitte, unter der Bühne), Küche (CAM 6, rechts).
 - Süden: Westflur (CAM 4) von der Werkstatt hinunter zur linken Bürotür, Ostflur (CAM 5) von der Küche hinunter zur rechten Bürotür, Lüftungsschacht (CAM 8) vom Teichraum außen an der Ostseite entlang und dann über dem Büro hinein (kriechbar).
-- Büro (Mitte unten) mit beiden Türen und Lüftungsklappe, dahinter der Vorhang zu Fidels Zauberbühne (hinterer Bereich).
+- Büro (Mitte unten) genau wie in Teil 1: Rolltor links (zum Westflur) und Rolltor rechts (zum Ostflur), direkt hinter dem Stuhl der Vorhang zu Fidels Zauberbühne, die zum Büro gehört (kein Flur dazwischen). Die Tore stehen in `KARTE.tueren` (Lage, Drehung von Tor und Hebel).
 - Türen, die in Teil 1 zu waren (Bürotüren, Lüftungsklappe, Lieferanten- und Eingangstüren), sind in Teil 2 offen oder lassen sich öffnen.
 - Im Büro kann man sich hinsetzen und die Kameras von damals benutzen (CAM 1–8, zeigen die echte 3D-Welt).
 - Keller mit Generator und Hauptsicherung (Strom wiederherstellen) unter der Werkstatt, Treppe im Westflur.

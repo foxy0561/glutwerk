@@ -62,9 +62,14 @@
    ]
   },
   "rummelgrab/": {
-   "last": "2027-01-01T20:17:38+01:00",
-   "n14": 21,
+   "last": "2027-01-02T14:33:24+01:00",
+   "n14": 22,
    "items": [
+    {
+     "d": "2027-01-02",
+     "t": "An Geräten greifst du jetzt mit der eigenen Hand zu, an Maschinen kniest du dich hin, dazu Türen an allen Gebäuden, Lampen hängen an Seilen und Masten, kein Schnee mehr drinnen",
+     "en": "You now work devices with your own hand, kneel down at machines, all buildings have doors, lamps hang on ropes and posts, no more snow indoors"
+    },
     {
      "d": "2027-01-01",
      "t": "Die Motte schließt im Schreckmoment ihre Flügel wie ein Zelt um dich, rollt den Rüssel aus und stäubt dir ihren Flügelstaub ins Gesicht. Zwischendurch gleitet sie jetzt mit ausgebreiteten Flügeln",
@@ -119,11 +124,6 @@
      "d": "2026-12-30",
      "t": "Neu sind Talente für Überlebende und Maschinen, Lose und Ränge, neue Kleidung, Reparaturen mit Reaktionstest und Spuren am Boden",
      "en": "Rummelgrab: New talents for survivors and machines, tickets and ranks, new clothing, repairs with reaction tests, and tracks on the floor"
-    },
-    {
-     "d": "2026-12-30",
-     "t": "Echter Hebel an der Wand öffnet das Tor. E halten und mit der Maus nach unten ziehen",
-     "en": "Rummelgrab: A real wall lever now opens the gate. Hold E and drag the mouse down"
     }
    ]
   },
@@ -552,5 +552,5 @@
    ]
   }
  },
- "stand": "2027-01-02T13:00+00:00"
+ "stand": "2027-01-02T13:33+00:00"
 }

@@ -1,5 +1,4 @@
 # Baut die Theater-Karte für „Mondschein-Theater: Ausbruch“ (1 Zeichen = 2 x 2 m)
-# Hilfsskript (nicht im Spiel geladen): erzeugt den Plan der Theater-Karte. Braucht block.py-Teil unten angepasst; Ergebnis steht fertig in map.js.
 import json,sys
 exec(open('/home/claude/ausbruch/block.py').read().split('for r in')[0])
 W,H=96,50
@@ -32,11 +31,10 @@ door(60,18,2,True)             # Saal - Küche
 door(74,19,2,True)             # Küche - Lieferhof (Hintertür)
 door(41,6,2)                   # Bühne - Garten (Notausgang)
 # Westflur (CAM 4): aus der Werkstatt nach unten, dann nach rechts zur linken Bürotür
-room(32,23,36,32,'flur');door(33,23,3)
-room(36,28,46,32,'flur');rect(36,29,36,31,'.')
+room(32,23,36,32,'flur')
+room(36,23,50,26,'flur');rect(36,24,36,25,'.')   # vorderer Gang links: zum linken Bürotor
 # Ostflur (CAM 5): aus der Küche nach unten, dann nach links zur rechten Bürotür (über den Südflur des Blocks)
-room(64,23,68,32,'flur');door(65,23,3)
-room(55,27,64,31,'flur');rect(64,28,64,30,'.')
+room(53,23,68,26,'flur')                          # vorderer Gang rechts: zum rechten Bürotor
 # Haupteingang: Vorhalle unten links am Westflur
 room(24,28,32,35,'foyer');rect(32,29,32,31,'.');door(27,35,3)
 # Büro-Keller-Block (aus dem Varieté übernommen, genau gleich)
@@ -44,15 +42,22 @@ for r in range(0,24):
   for c in range(57,82):
     if 72<=c<=81 or (c>=57 and r>=18):
       G[r+26][c-26]=V[r][c]
-for z in [["flur",46,26,48,34],["flur",46,32,48,34],["buero",49,26,55,31],["garderobe",49,32,55,38],["treppe",46,35,47,38],["keller",46,39,55,48],["keller",36,45,45,48],["treppe",32,45,35,48]]:Z.append(z)
+for z in [["flur",46,26,48,34],["flur",46,32,48,34],["buero",49,26,55,32],["garderobe",49,33,55,35],["treppe",46,35,47,38],["keller",46,39,55,48],["keller",36,45,45,48],["treppe",32,45,35,48]]:Z.append(z)
 # Westflur an den Block anschließen, Block-Flur links schließen, Südflur rechts zum Ostflur öffnen
-rect(45,26,45,34,'#');rect(45,29,45,31,'.')
-# Büro wie in Teil 1: Türen links und rechts, hinter dem Stuhl Fidels Zauberbühne als Teil des Büros
-G[32][51]='#';G[29][55]='2'
-rect(50,32,53,32,'.')                 # Durchgang hinter dem Stuhl (Vorhang)
-G[33][48]='#';G[34][48]='#'           # Südflur endet am Kellerabgang
-rect(49,33,54,37,'.')                 # Zauberbühne (früher Südflur-Stück und kleine Küche)
-put(50,37,'oooo')                    # Bühnenpodest hinten
+rect(45,26,45,34,'#')
+# Büro genau wie in Teil 1: beide Tore vorne (links und rechts vom Schreibtisch), Schreibtisch an der Vorderwand,
+# hinter dem Stuhl die Rückwand mit der Nische (Vorhang) zu Fidels Zauberbühne
+door(33,23,3);door(65,23,3)          # Türen von Werkstatt und Küche in die vorderen Gänge
+G[29][48]='#';G[32][51]='#'           # alte Seitentür und Tür nach hinten zu
+rect(49,27,54,31,'.')                 # Büro leer räumen
+G[26][49]='1';G[26][54]='2'           # Rolltore in der Vorderwand
+rect(50,24,53,25,'#')                 # Wand zwischen den beiden vorderen Gängen (dahinter die Lüftung)
+rect(46,26,47,26,'.')                 # Kellerabgang vom linken Gang aus
+G[27][51]='d';G[27][52]='d'           # Schreibtisch vorne in der Mitte
+rect(51,32,52,32,'.')                 # Nische in der Rückwand (Mitte, wie in Teil 1)
+G[33][48]='#';G[34][48]='#'
+rect(49,33,54,38,'#');rect(51,33,52,34,'.')   # Zauberbühne: flache Nische wie in Teil 1
+G[33][55]='#';G[34][55]='#'
 rect(45,35,45,44,'#')
 # Rund um den Kellerabgang: Wand über dem Keller, Einstieg von draußen links
 rect(31,44,31,47,'.')
@@ -64,7 +69,7 @@ put(81,12,'KKKKK');put(81,13,'KKKKK');put(81,14,'KKKKK');put(81,15,'KKDKK')
 TX,TZ=8,27
 G[H-1][12+TX]='G';G[H-1][13+TX]='G'
 # Stationen (jede genau einmal): I,Q,N,O,J liegen im Block
-for ch,c,r in [('A',30,17),('B',58,8),('C',44,20),('E',72,21),('F',90,30),('H',66,16),('P',26,21),('R',70,8),('S',84,36)]:G[r][c]=ch
+for ch,c,r in [('A',30,17),('I',28,21),('B',58,8),('C',44,20),('E',72,21),('F',90,30),('H',66,16),('P',26,21),('R',70,8),('S',84,36)]:G[r][c]=ch
 put(49,16,'ccMcc')
 # Einrichtung
 for r in [16,19,21]:
@@ -112,8 +117,8 @@ for r in range(1,H-1):
       while plan[r][k]=='.' and plan[r-1][k]=='#' and plan[r+1][k]=='#':run+=1;k+=1
       if run<=3 and zone(c,r)!='hof':rahmen.append([c,r])
 m=lambda c:c*2+1
-kams=[["Bühne",m(39),m(7),m(49),m(12)],["Speisesaal",m(59),m(15),m(46),m(20)],["Werkstatt",m(36),m(15),m(28),m(20)],["Westflur",m(33),m(24),m(40),m(30)],["Ostflur",m(67),m(24),m(60),m(34)],["Küche",m(61),m(22),m(70),m(16)],["Teichraum",m(73),m(7),m(64),m(12)],["???","W"]]
-namen=[["Bühne",49,10],["Teichraum",67,10],["Werkstatt",30,19],["Speisesaal",48,21],["Küche",67,19],["Westflur",34,26],["Ostflur",66,28],["Eingang",28,32],["Büro",52,29],["Zauberbühne",52,35],["Keller",51,42],["Altes Lager",86,25],["Garten",40,3],["Parkplatz",12,44],["Lieferhof",76,30]]
+kams=[["Bühne",m(39),m(7),m(49),m(12)],["Speisesaal",m(59),m(15),m(46),m(20)],["Werkstatt",m(36),m(15),m(28),m(20)],["Westflur",m(33),m(31),m(40),m(24)],["Ostflur",m(67),m(24),m(55),m(25)],["Küche",m(61),m(22),m(70),m(16)],["Teichraum",m(73),m(7),m(64),m(12)],["???","W"]]
+namen=[["Bühne",49,10],["Teichraum",67,10],["Werkstatt",30,19],["Speisesaal",48,21],["Küche",67,19],["Westflur",34,28],["Ostflur",60,24],["Eingang",28,32],["Büro",52,29],["Zauberbühne",52,34],["Keller",51,42],["Altes Lager",86,25],["Garten",40,3],["Parkplatz",12,44],["Lieferhof",76,30]]
 spawn={"hauer":[82,20],"stelz":[90,26],"motte":[84,32],"pfennig":[88,14]}
 json.dump({'plan':plan,'zonen':Z,'tor':[TX,TZ],'lampen':lampen,'rahmen':rahmen,'kams':kams,'namen':namen,'spawn':spawn},open('/home/claude/ausbruch/theater.json','w'))
 print(len(lampen),'lampen',len(rahmen),'rahmen')

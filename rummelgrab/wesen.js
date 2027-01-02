@@ -3,7 +3,7 @@
 const WERKSTATT = { x: 101 + BX, z: 43.25 + BZ, y: -DEEP, vor: 41.7 + BZ }; // vor = hier steht das Wesen beim Nähen
 /* Kameras im Haus. yaw wie beim Spieler: Blick nach (-sin, -cos) */
 const KAM = KARTE.kams.map(k => k[1] === 'W' ? { n: k[0], x: 94.6 + BX, y: -.4, z: 40.6 + BZ, zx: 101.5 + BX, zz: 43 + BZ } : { n: k[0], x: k[1], y: 4.1, z: k[2], zx: k[3], zz: k[4] }).map(k => { const d = Math.hypot(k.zx - k.x, k.zz - k.z), b = gy(k.zx, k.zz) + 1; return { ...k, yaw: Math.atan2(-(k.zx - k.x), -(k.zz - k.z)), pitch: Math.atan2(b - k.y, d) }; });
-const STUHL = { x: 104.5 + BX, z: 10 + BZ };
+const STUHL = KARTE.stuhl ? { ...KARTE.stuhl } : { x: 104.5 + BX, z: 10 + BZ }; // Theater: Stuhl vorne am Schreibtisch wie in Teil 1
 
 /* DAS WESEN: groß, gebückt, aus Stoffresten. Kein Gesicht, nur eine Naht, die aufgeht. Zwei Arme zum Tragen, zwei Nadelarme zum Nähen. */
 FIG.wesen = () => {
@@ -74,9 +74,9 @@ const KOST = (() => {
 
 /* Monitore auf dem Schreibtisch */
 const MONITOR = (() => {
-  const { add, grp, mat, box, cyl } = FIG, g = SICHT.add(grp(WORLD.scene, STUHL.x, 0, 8.62 + BZ), STUHL.x, 8.62 + BZ), M = WORLD.M, c = document.createElement('canvas'); c.width = 160; c.height = 100; const k = c.getContext('2d'), t = new T3.CanvasTexture(c), glas = new T3.MeshBasicMaterial({ map: t, fog: false }), gehaeuse = mat(0x4b4034, .7, .1); t.colorSpace = T3.SRGBColorSpace;
+  const { add, grp, mat, box, cyl } = FIG, g = SICHT.add(grp(WORLD.scene, STUHL.x, 0, (STUHL.z - 1.38)), STUHL.x, (STUHL.z - 1.38)), M = WORLD.M, c = document.createElement('canvas'); c.width = 160; c.height = 100; const k = c.getContext('2d'), t = new T3.CanvasTexture(c), glas = new T3.MeshBasicMaterial({ map: t, fog: false }), gehaeuse = mat(0x4b4034, .7, .1); t.colorSpace = T3.SRGBColorSpace;
   add(g, box(2.2, .04, .42), M.steel, 0, 1.24, -.05); for (const s of [-1.05, 1.05]) add(g, box(.04, .42, .36), M.steel, s, 1.04, -.05); [-.72, 0, .72].forEach((x, i) => { const m = grp(g, x, 1.52, 0); m.rotation.y = -x * .35; add(m, box(.66, .5, .4), gehaeuse, 0, 0, -.08); add(m, box(.58, .42, .03), M.dark, 0, 0, .12); add(m, new T3.PlaneGeometry(.5, .35), glas, 0, .01, .137); add(m, cyl(.014, .014, .02, 8), M.brass, .27, -.21, .14, Math.PI / 2); });
-  let n = 0; return { frame(time, dt, x, z, an) { if ((n -= dt) > 0 || Math.hypot(x - STUHL.x, z - 9 - BZ) > 12) return; n = .11; k.fillStyle = an ? '#0d1a16' : '#020303'; k.fillRect(0, 0, 160, 100); if (an) { for (let i = 0; i < 260; i++) { k.fillStyle = `rgba(150,200,175,${Math.random() * .35})`; k.fillRect(Math.random() * 160, Math.random() * 100, 2 + Math.random() * 5, 1); } k.fillStyle = '#9fd6b8'; k.font = '700 15px monospace'; k.fillText('KAM ' + (1 + Math.floor(time / 2) % 8), 8, 20); k.strokeStyle = '#4f7f69'; k.strokeRect(24 + Math.sin(time) * 8, 36, 50, 46); k.strokeRect(92, 44, 34, 38); } t.needsUpdate = true; } };
+  let n = 0; return { frame(time, dt, x, z, an) { if ((n -= dt) > 0 || Math.hypot(x - STUHL.x, z - (STUHL.z - 1)) > 12) return; n = .11; k.fillStyle = an ? '#0d1a16' : '#020303'; k.fillRect(0, 0, 160, 100); if (an) { for (let i = 0; i < 260; i++) { k.fillStyle = `rgba(150,200,175,${Math.random() * .35})`; k.fillRect(Math.random() * 160, Math.random() * 100, 2 + Math.random() * 5, 1); } k.fillStyle = '#9fd6b8'; k.font = '700 15px monospace'; k.fillText('KAM ' + (1 + Math.floor(time / 2) % 8), 8, 20); k.strokeStyle = '#4f7f69'; k.strokeRect(24 + Math.sin(time) * 8, 36, 50, 46); k.strokeRect(92, 44, 34, 38); } t.needsUpdate = true; } };
 })();
 GROSS.wesen = [2.4, .4];
 for (let i = FREE.length - 1; i >= 0; i--) if (FREE[i][1] === 21 + KARTE.block[1] && FREE[i][0] >= 48 + KARTE.block[0] && FREE[i][0] <= 52 + KARTE.block[0]) FREE.splice(i, 1); // hier darf nichts liegen

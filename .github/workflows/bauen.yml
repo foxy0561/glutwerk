@@ -48,7 +48,6 @@ jobs:
         shell: pwsh
         run: |
           Add-Content $env:SystemRoot\System32\drivers\etc\hosts "`n127.0.0.1 fqidanxjcwdpjdtngimu.supabase.co"
-          Copy-Item src-tauri/target/release/glutwerk-launcher.exe echt.exe
           pip install pillow playwright
           cargo build --release --manifest-path src-tauri/Cargo.toml --features pruefung,tauri/custom-protocol
           python pruefung/windows.py

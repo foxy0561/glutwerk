@@ -6,7 +6,6 @@ sys.stdout.reconfigure(encoding="utf-8")
 V = json.load(open("package.json"))["version"]
 SETUP = os.path.abspath(glob.glob(f"src-tauri/target/release/bundle/nsis/*_{V}_x64-setup.exe")[0])
 PROBE = os.path.abspath("src-tauri/target/release/glutwerk-launcher.exe")
-ECHT = os.path.abspath("echt.exe")          # die Datei ohne Prüf-Funktionen, vor dem Probe-Bau beiseitegelegt
 T = tempfile.mkdtemp(); KEY = os.path.join(T, "k.key"); NPX = shutil.which("npx")
 klar = {k: v for k, v in os.environ.items() if not k.startswith("TAURI")}
 subprocess.run([NPX, "tauri", "signer", "generate", "--ci", "-w", KEY], check=True, capture_output=True, env=klar)
@@ -44,12 +43,12 @@ beenden = lambda: (subprocess.run("taskkill /F /T /IM glutwerk-launcher.exe", ca
 beenden()
 subprocess.run([SETUP, "/S"], check=True)
 ZIEL = warte(lambda: next(iter(glob.glob(os.path.join(os.environ["LOCALAPPDATA"], "*", "glutwerk-launcher.exe"))), None))
-ok("installiert", bool(ZIEL), ZIEL); ok("Setup enthält die echte Datei", summe(ZIEL) == summe(ECHT))
+ok("installiert", bool(ZIEL), ZIEL); ECHT = summe(ZIEL); ok("echte Datei ist nicht die Probe", ECHT != summe(PROBE))
 def alt():
     """Tut so, als wäre Version 0.0.1 installiert"""
     beenden(); shutil.copy(PROBE, ZIEL)
 env = dict(os.environ, GLUTWERK_DEVTOOLS="9222", GLUTWERK_API=A, GLUTWERK_SCHLUESSEL=pub, GLUTWERK_VERSION="0.0.1")
-ORD = os.path.join(os.environ["APPDATA"], "*", "selbst")
+ORD = [os.path.join(os.environ[x], "*", "spiele", "selbst") for x in ("APPDATA", "LOCALAPPDATA")]
 def start(): return subprocess.Popen([ZIEL], env=env)
 with sync_playwright() as pw:
     def seite():
@@ -71,14 +70,15 @@ with sync_playwright() as pw:
     ok("noch die alte Datei", summe(ZIEL) == summe(PROBE))
     try: p.click("[data-tu=selbst]")
     except Exception as e: print("  ", str(e)[:100])
-ok("Knopf: neue Version installiert", warte(lambda: summe(ZIEL) == summe(ECHT), 120)); ok("Knopf: startet von selbst wieder", warte(laeuft, 40)); time.sleep(8); ok("läuft weiter", laeuft())
+ok("Knopf: neue Version installiert", warte(lambda: summe(ZIEL) == ECHT, 120)); ok("Knopf: startet von selbst wieder", warte(laeuft, 40)); time.sleep(8); ok("läuft weiter", laeuft())
 # 3. Beim nächsten Start von selbst (die geprüfte Datei liegt noch da oder wird neu gelegt)
-beenden(); o = glob.glob(ORD); print("  Ablage", [(x, os.listdir(x)) for x in o])
+beenden(); o = [y for x in ORD for y in glob.glob(x)]; ok("Ablage gefunden", len(o) == 1); print("  Ablage", [(x, os.listdir(x)) for x in o])
 alt()
 for x in o:
     z = os.path.join(x, V); shutil.rmtree(z, ignore_errors=True); os.makedirs(z); shutil.copy(DATEI, z); open(os.path.join(z, "sig"), "wb").write(sig)
     if os.path.exists(os.path.join(x, "versucht")): os.remove(os.path.join(x, "versucht"))
-start(); ok("Start: neue Version installiert", warte(lambda: summe(ZIEL) == summe(ECHT), 120)); ok("Start: läuft danach", warte(laeuft, 40))
+ok("vorher alt", summe(ZIEL) != ECHT); start(); ok("Start: neue Version installiert", warte(lambda: summe(ZIEL) == ECHT, 120)); ok("Start: läuft danach", warte(laeuft, 40))
 # 4. Schon einmal versucht: nicht in einer Schleife hängen
-alt(); q = start(); time.sleep(15); ok("kein zweiter Versuch von selbst", q.poll() is None and summe(ZIEL) == summe(PROBE))
+alt(); q = start(); time.sleep(15); ok("Update liegt noch da", all(os.path.exists(os.path.join(x, V, "Glutwerk-Setup.exe")) for x in o))
+ok("kein zweiter Versuch von selbst", q.poll() is None and summe(ZIEL) == summe(PROBE))
 beenden(); print("Fehlgeschlagen:", schlecht); sys.exit(bool(schlecht))

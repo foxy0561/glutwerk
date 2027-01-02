@@ -1,6 +1,7 @@
 """Spielt ein echtes Selbst-Update unter Windows durch: installieren, laden, prüfen, neu starten.
 Der Schlüssel ist ein Wegwerf-Schlüssel nur für diesen Lauf, das Release kommt von einem eigenen kleinen Server."""
-import glob, hashlib, http.server, json, os, shutil, subprocess, sys, tempfile, threading, time, urllib.request
+import glob, hashlib, json, os, shutil, subprocess, sys, tempfile, time
+import api
 from playwright.sync_api import sync_playwright
 sys.stdout.reconfigure(encoding="utf-8")
 V = json.load(open("package.json"))["version"]
@@ -13,19 +14,13 @@ DATEI = os.path.join(T, "Glutwerk-Setup.exe"); shutil.copy(SETUP, DATEI)
 subprocess.run([NPX, "tauri", "signer", "sign", "-f", KEY, "-p", "", "--app-version", V, DATEI], check=True, capture_output=True, env=klar)
 pub, sig = open(KEY + ".pub").read().strip(), open(DATEI + ".sig", "rb").read()
 gesamt = open(DATEI, "rb").read(); A = "http://127.0.0.1:9555"; S = {"daten": gesamt}
-class H(http.server.BaseHTTPRequestHandler):
-    def log_message(self, *a): pass
+class H(api.Api):
     def do_GET(self):
-        art = "application/octet-stream"; code = 200
         if self.path.endswith("/releases/latest") and "foxy0561/glutwerk/" in self.path:
-            b = json.dumps({"tag_name": f"launcher-v{V}", "assets": [{"name": n, "size": len(d), "browser_download_url": f"{A}/{n}"} for n, d in [("Glutwerk-Setup.exe", S["daten"]), ("Glutwerk-Setup.exe.sig", sig)]]}).encode(); art = "application/json"
-        elif self.path == "/Glutwerk-Setup.exe": b = S["daten"]
-        elif self.path == "/Glutwerk-Setup.exe.sig": b = sig
-        else:
-            try: b = urllib.request.urlopen(urllib.request.Request("https://api.github.com" + self.path, headers={"User-Agent": "pruefung"}), timeout=20).read(); art = "application/json"
-            except Exception as e: b, code = str(e).encode(), 502
-        self.send_response(code); self.send_header("Content-Type", art); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
-threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", 9555), H).serve_forever, daemon=True).start()
+            return self.antwort(200, {"Content-Type": "application/json"}, json.dumps({"tag_name": f"launcher-v{V}", "assets": [{"name": n, "size": len(d), "browser_download_url": f"{A}/{n}"} for n, d in [("Glutwerk-Setup.exe", S["daten"]), ("Glutwerk-Setup.exe.sig", sig)]]}).encode())
+        if b := {"/Glutwerk-Setup.exe": S["daten"], "/Glutwerk-Setup.exe.sig": sig}.get(self.path): return self.antwort(200, {"Content-Type": "application/octet-stream"}, b)
+        super().do_GET()
+api.an(9555, H)
 schlecht = []
 def ok(n, c, x=""):
     print("OK  " if c else "FAIL", n, x, flush=True)
@@ -47,7 +42,7 @@ ok("installiert", bool(ZIEL), ZIEL); ECHT = summe(ZIEL); ok("echte Datei ist nic
 def alt():
     """Tut so, als wäre Version 0.0.1 installiert"""
     beenden(); shutil.copy(PROBE, ZIEL)
-env = dict(os.environ, GLUTWERK_DEVTOOLS="9222", GLUTWERK_API=A, GLUTWERK_SCHLUESSEL=pub, GLUTWERK_VERSION="0.0.1")
+env = dict({k: v for k, v in os.environ.items() if k != "GITHUB_TOKEN"}, GLUTWERK_DEVTOOLS="9222", GLUTWERK_API=A, GLUTWERK_SCHLUESSEL=pub, GLUTWERK_VERSION="0.0.1")
 ORD = [os.path.join(os.environ[x], "*", "spiele", "selbst") for x in ("APPDATA", "LOCALAPPDATA")]
 def start(): return subprocess.Popen([ZIEL], env=env)
 with sync_playwright() as pw:

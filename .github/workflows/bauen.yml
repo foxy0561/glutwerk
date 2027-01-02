@@ -46,6 +46,7 @@ jobs:
         id: probe
         continue-on-error: true
         shell: pwsh
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
         run: |
           Add-Content $env:SystemRoot\System32\drivers\etc\hosts "`n127.0.0.1 fqidanxjcwdpjdtngimu.supabase.co"
           pip install pillow playwright
@@ -55,6 +56,7 @@ jobs:
         id: selbst
         continue-on-error: true
         timeout-minutes: 12
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
         run: python pruefung/selbst.py
       - name: Schlüssel-Helfer ausprobieren
         id: helfer

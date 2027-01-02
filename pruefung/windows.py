@@ -6,7 +6,8 @@ sys.stdout.reconfigure(encoding="utf-8")
 EXE = os.path.abspath("src-tauri/target/release/glutwerk-launcher.exe")
 os.makedirs("bilder", exist_ok=True)
 from playwright.sync_api import sync_playwright
-env = dict(os.environ, GLUTWERK_DEVTOOLS="9222")
+import api
+env = dict({k: v for k, v in os.environ.items() if k != "GITHUB_TOKEN"}, GLUTWERK_DEVTOOLS="9222", GLUTWERK_API=api.an(9554))
 app = subprocess.Popen([EXE], env=env)
 pw = sync_playwright().start(); br = None
 for _ in range(40):

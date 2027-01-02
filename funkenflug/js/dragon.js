@@ -37,32 +37,6 @@ const geoCache = {};
 const G = (key, make) => geoCache[key] || (geoCache[key] = make());
 const SPH = (r, w = 12, h = 10) => G('s' + r + w + h, () => new THREE.SphereGeometry(r, w, h));
 
-function wingShape(kind) {
-  const shapes = [];
-  if (kind === 'feather') {
-    for (let i = 0; i < 5; i++) {
-      const a = -0.3 + i * 0.22, L = 1.55 - i * 0.17, W = 0.17;
-      const s = new THREE.Shape();
-      for (let k = 0; k <= 16; k++) {
-        const u = (k / 16) * Math.PI * 2, ex = (Math.cos(u) + 1) * L / 2, ey = Math.sin(u) * W;
-        const x = ex * Math.cos(a) - ey * Math.sin(a), y = ex * Math.sin(a) + ey * Math.cos(a);
-        k ? s.lineTo(x, y) : s.moveTo(x, y);
-      }
-      shapes.push(s);
-    }
-    return shapes;
-  }
-  const s = new THREE.Shape();
-  const pts = {
-    bat: [[0, 0], [0.55, -0.16], [1.55, -0.25], [1.25, 0.32], [1.0, 0.2], [0.8, 0.55], [0.55, 0.36], [0.32, 0.62], [0, 0.45]],
-    blade: [[0, 0], [1.75, -0.12], [0.7, 0.28], [0.25, 0.58], [0, 0.4]],
-  }[kind];
-  if (pts) { s.moveTo(...pts[0]); for (const p of pts.slice(1)) s.lineTo(...p); }
-  else s.absellipse(0.72, 0.15, 0.74, 0.42, 0, Math.PI * 2, false, 0); // rund
-  shapes.push(s);
-  return shapes;
-}
-
 // ---------- Körper aus einem Guss: Hals, Rumpf und Schwanz sind eine Haut über Knochen ----------
 // Querschnitte vom Kopf zum Schwanz: [z, y, halbe Breite, halbe Höhe]
 const TAIL_Z = -0.58, SEG = 0.3, TAIL_Y = 0.82;
@@ -192,7 +166,7 @@ function bodyGeometry(segs, crest, eyes) {
       const up = [-r.d.z, r.d.y], bk = [r.d.y, r.d.z], base = r.ry - 0.035;
       const V = (x, b, o) => [x, r.p.y + up[0] * o + bk[0] * b, r.p.z + up[1] * o + bk[1] * b];
       const A = V(0, -l, base), B = V(wd, 0, base - 0.01), C = V(0, l, base), D = V(-wd, 0, base - 0.01), T = V(0, l * 0.75, base + h);
-      for (const f of [[A, T, B], [B, T, C], [C, T, D], [D, T, A]]) for (const v of f) { idx.push(pos.length / 3); put(...v, 1, r.s, r.rx, ACCENT, w); }
+      for (const f of [[A, B, T], [B, C, T], [C, D, T], [D, A, T]]) for (const v of f) { idx.push(pos.length / 3); put(...v, 1, r.s, r.rx, ACCENT, w); }
       gap = l * 2.05;
     }
   }
@@ -269,6 +243,138 @@ if (vBody.w > 8.5) totalEmissiveRadiance += vBody.w > 9.5 ? vec3(0.8) : uEye;`)
   return m;
 }
 
+// ---------- Flügel: Oberarm, Unterarm und Finger als Knochen, dazwischen Haut oder Federn. Beide Flügel sind ein Netz ----------
+// Ausgebreitet, [außen, vorn] ab der Schulter: Ellbogen, Handgelenk, Fingerspitzen, Ansatz am Rücken. bay: Hinterrand eingebuchtet (+) oder rund (-)
+const WING_AT = [0.2, 1.08, 0.24];
+const WINGS = {
+  bat: { elbow: [0.48, -0.2], wrist: [0.9, 0.2], tips: [[2.1, -0.16], [1.93, -0.78], [1.48, -1.14], [0.92, -1.2]], back: [-0.08, -0.66], bay: 0.2, bow: 0.12, dome: 0.085 },
+  blade: { elbow: [0.5, -0.14], wrist: [1.0, 0.16], tips: [[2.35, -0.46], [1.72, -0.72], [1.1, -0.86]], back: [-0.08, -0.6], bay: 0.3, bow: 0.16, dome: 0.06 },
+  round: { elbow: [0.44, -0.16], wrist: [0.8, 0.2], tips: [[1.78, 0.16], [1.86, -0.46], [1.5, -0.98], [0.92, -1.18]], back: [-0.08, -0.66], bay: -0.13, bow: 0.05, dome: 0.1 },
+  feather: { elbow: [0.46, -0.18], wrist: [0.88, 0.16], tips: [[2.1, -0.22], [1.86, -0.8], [1.42, -1.08], [0.92, -1.12]], back: [-0.08, -0.64], bay: -0.03, bow: 0.1, dome: 0.03 },
+};
+const W_SKIN = 0, W_ARM = 1, W_CLAW = 2, W_QUILL = 3, W_COVER = 4;
+const ELBOW_U = 0.5, step01 = (x, a, b) => THREE.MathUtils.smoothstep(x, a, b);
+
+// Fingerlinie: v = 0 Handgelenk, 1 Spitze (auch etwas darüber hinaus)
+function fingerPoint(w, i, v) {
+  const [x0, z0] = w.wrist, [x1, z1] = w.tips[i], dx = x1 - x0, dz = z1 - z0, b = w.bow * 2 * v * (1 - v);
+  return [x0 + dx * v - dz * b, 0.14 * v * (1 - v) * 2 - 0.1 * v * v, z0 + dz * v + dx * b];
+}
+// Knochen ab b0 je Seite: Oberarm, Unterarm, dann je Finger Grundglied und Endglied. Knochen 0 = Rumpf
+function wingGeometry(w, b0) {
+  const pos = [], info = [], si = [], sw = [], idx = [], n = w.tips.length, per = 2 + n * 2, feather = w === WINGS.feather;
+  const E = [w.elbow[0], 0.05, w.elbow[1]], H = [w.wrist[0], 0, w.wrist[1]], mix = (a, b, t) => a.map((q, i) => q + (b[i] - q) * t);
+  const fingerW = (i, v, k) => { const t = step01(v, 0.32, 0.68); return [[3 + i * 2, k * (1 - t)], [4 + i * 2, k * t]]; };
+  const armW = (u, k) => { const t = step01(u, ELBOW_U - 0.12, ELBOW_U + 0.12); return [[2, k * (1 - t)], [1, k * t]]; }; // u: 0 Hand, 1 Schulter
+  const armP = (u) => (u < ELBOW_U ? mix(H, E, u / ELBOW_U) : mix(E, [0, 0, 0], (u - ELBOW_U) / (1 - ELBOW_U)));
+  // Fläche: t läuft vom vordersten Finger (0) bis zum Rücken (n), v vom Arm zum Hinterrand
+  const surf = (t, v) => {
+    const i = Math.max(0, Math.min(n - 1, Math.floor(t))), u = Math.max(0, Math.min(1, t - i)), q = v * (1 - (i === n - 1 ? Math.max(w.bay, w.bay * 0.3) : w.bay) * 4 * u * (1 - u) * v);
+    let p, g;
+    if (i < n - 1) { p = mix(fingerPoint(w, i, q), fingerPoint(w, i + 1, q), u); g = [...fingerW(i, q, 1 - u), ...fingerW(i + 1, q, u)]; } else {
+      const f = fingerPoint(w, i, q), s = mix(H, [w.tips[i][0], -0.1, w.tips[i][1]], q), e = mix([w.tips[i][0], -0.1, w.tips[i][1]], [w.back[0], -0.07, w.back[1]], u), k = (1 - u) ** 2;
+      p = mix(armP(u), e, q).map((x, j) => x + (f[j] - s[j]) * k);
+      const arm = (1 - Math.min(1, q)) ** 1.5 * step01(u, 0, 0.25);
+      g = [...fingerW(i, q, (1 - u) * (1 - arm)), [0, u * (1 - arm)], ...armW(u, arm)];
+    }
+    const bulge = 4 * u * (1 - u) * Math.sin(Math.PI * Math.min(1, v * 0.82 + 0.06));
+    p[1] += w.dome * bulge;
+    return { p, g, u, bulge };
+  };
+  for (const sx of [1, -1]) {
+    const off = b0 - 1 + (sx < 0 ? per : 0);
+    const put = (p, g, code, u, v, bulge) => {
+      pos.push(WING_AT[0] * sx + p[0] * sx, WING_AT[1] + p[1], WING_AT[2] + p[2]); info.push(code, u, v, bulge);
+      const best = g.slice().sort((a, b) => b[1] - a[1]).slice(0, 4), sum = best.reduce((a, b) => a + b[1], 0);
+      for (let k = 0; k < 4; k++) { const b = best[k] || [0, 0]; si.push(b[0] ? b[0] + off : 0); sw.push(b[1] / sum); }
+      return pos.length / 3 - 1;
+    };
+    const tri = (a, b, c) => (sx > 0 ? idx.push(a, b, c) : idx.push(a, c, b));
+    const grid = (N, M, fn) => { // N Schritte nach innen, M Schritte nach hinten
+      const base = pos.length / 3;
+      for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) fn(i / N, j / M);
+      for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = base + i * (M + 1) + j, b = a + M + 1; tri(a, a + 1, b); tri(b, a + 1, b + 1); }
+    };
+    const tube = (N, R, at, rad, code, wt) => {
+      const base = pos.length / 3, d = new THREE.Vector3(), s = new THREE.Vector3(), y = new THREE.Vector3(0, 1, 0);
+      const rings = [[0, -1, 0], [0, -0.6, 0.8]]; // Enden sind rund geschlossen: [Stelle, Versatz, Dicke]
+      for (let i = 0; i <= N; i++) rings.push([i / N, 0, 1]);
+      rings.push([1, 0.6, 0.8], [1, 1, 0]);
+      for (const [k, o, th] of rings) {
+        const r0 = rad(k), r = r0 * th, p = at(k), a = at(Math.max(0, k - 0.02)), b = at(Math.min(1, k + 0.02));
+        d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(); s.crossVectors(y, d).normalize(); const up = new THREE.Vector3().crossVectors(d, s); p[0] += d.x * o * r0; p[1] += d.y * o * r0; p[2] += d.z * o * r0;
+        for (let j = 0; j < R; j++) { const c = Math.cos(j / R * Math.PI * 2) * r, e = Math.sin(j / R * Math.PI * 2) * r; put([p[0] + s.x * c + up.x * e, p[1] + s.y * c + up.y * e, p[2] + s.z * c + up.z * e], wt(k), code, 0, k, 0); }
+      }
+      for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < R; j++) { const a = base + i * R + j, b = base + i * R + (j + 1) % R; tri(a, b, a + R); tri(b, b + R, a + R); }
+    };
+    // Arm von der Schulter bis zur Hand, am Ellbogen rund
+    tube(10, 7, (k) => { const u = 1 - k, r = 0.1, a = armP(Math.max(0, u - r)), b = armP(Math.min(1, u + r)), m = armP(u), f = Math.max(0, 1 - Math.abs(u - ELBOW_U) / r) * 0.5; return mix(m, mix(a, b, 0.5), f); },
+      (k) => 0.085 - 0.042 * step01(k, 0, 0.5) + 0.012 * Math.exp(-(((k - 0.5) / 0.07) ** 2)) + 0.014 * step01(k, 0.9, 1), W_ARM, (k) => armW(1 - k, 1));
+    // kleine Haut vor dem Ellbogen
+    grid(6, 2, (a, b) => { const m = armP(a), c = mix(H, [0, 0, 0], a), p = mix(c, m, b); p[2] += 0.05 * Math.sin(a * Math.PI) * (1 - b); put(p, armW(a, 1), feather ? W_COVER : W_SKIN, 0.5, b * 0.3, 0); });
+    if (feather) {
+      // Lange Schwungfedern, darüber kurze Deckfedern; jede liegt wie ein Dachziegel leicht schräg
+      const feathers = (list, len, lift, code) => list.forEach(([t, hw], i) => {
+        const L = len * (i % 2 ? 0.965 : 1);
+        grid(2, 7, (a, b0) => {
+          const b = 1 - (1 - b0) ** 1.7, v = 0.04 + b * (L - 0.04), c = a * 2 - 1, wd = b > 0.7 ? Math.sqrt(Math.max(0.03, 1 - ((b - 0.7) / 0.3) ** 2)) : 1, s = surf(Math.max(0, Math.min(n, t + c * hw * wd)), v);
+          s.p[1] += lift + c * 0.014 * b + (1 - c * c) * 0.012;
+          put(s.p, s.g, code, a, b, s.bulge * 0.4);
+        });
+      });
+      const row = (k, m) => { const l = []; for (let i = 0; i < k * (n - 1); i++) l.push([(i + 0.35) / k, 0.72 / k]); for (let i = 0; i < m; i++) l.push([n - 1 + (i + 0.4) / m, 0.78 / m]); return l; };
+      feathers(row(3, 8), 1, 0, W_QUILL); feathers(row(2, 7), 0.56, 0.03, W_COVER);
+    } else {
+      for (let i = 0; i < n; i++) grid(i < n - 1 ? 6 : 10, 7, (a, b) => { const s = surf(i + Math.min(a, 0.99999), b); put(s.p, s.g, W_SKIN, a, b, s.bulge); });
+      for (let i = 0; i < n; i++) tube(6, 5, (k) => fingerPoint(w, i, k * 1.03), (k) => 0.031 * (1 - k) ** 0.8 + 0.006 + 0.008 * Math.exp(-(((k - 0.5) / 0.05) ** 2)), W_ARM, (k) => fingerW(i, k, 1));
+      // Daumenkralle am Handgelenk
+      tube(3, 5, (k) => [H[0] + 0.02 + 0.05 * k, 0.02 + 0.05 * Math.sin(k * 2.4), H[2] + 0.02 + 0.17 * k], (k) => 0.032 * (1 - k) + 0.001, W_CLAW, () => [[2, 1]]);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aWing', new THREE.Float32BufferAttribute(info, 4));
+  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+  g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
+// Adern, Saum, Federkiele und Farbverlauf rechnet die Grafikkarte. uWind wölbt die Haut beim Schlagen.
+function wingMaterial(wing, body, claw) {
+  const m = new THREE.MeshStandardMaterial({ color: wing, roughness: 0.6, side: THREE.DoubleSide });
+  const u = { uWind: { value: 0 }, uSkin: { value: body.color }, uClaw: { value: claw.color } };
+  m.userData.wind = u.uWind;
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aWing; varying vec3 vWing; uniform float uWind;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWing = aWing.xyz; transformed += normal * sign(normal.y) * aWing.w * uWind;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWing; uniform vec3 uSkin, uClaw;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+float thin = 0.0;
+{
+  int part = int(vWing.x + 0.5); float u = vWing.y, v = vWing.z, c = abs(u - 0.5) * 2.0;
+  if (part == 1) diffuseColor.rgb = uSkin;
+  else if (part == 2) diffuseColor.rgb = uClaw;
+  else if (part == 0) { // Flughaut: am Arm dunkel, zum Rand hell, feine Adern schräg von den Fingern weg
+    float q = v * 5.0 - c * 1.3, w = fwidth(q) + 0.001, d = abs(fract(q) - 0.5);
+    float vein = (1.0 - smoothstep(0.03, 0.05 + w, d)) * clamp(1.2 - w * 2.5, 0.0, 1.0) * smoothstep(0.12, 0.3, v);
+    diffuseColor.rgb *= mix(0.62, 1.08, smoothstep(0.0, 0.95, v)) * (1.0 - 0.2 * vein) * (1.0 - 0.16 * c * c);
+    diffuseColor.rgb *= 1.0 - 0.38 * smoothstep(0.945, 0.965, v);
+    thin = 1.0;
+  } else { // Federn: heller Kiel, feine Äste, Deckfedern in Körperfarbe
+    float q = v * 26.0 - c * 5.0, w = fwidth(q);
+    diffuseColor.rgb = mix(diffuseColor.rgb, uSkin, part == 4 ? 1.0 : 0.0) * mix(0.72, 1.12, v) * (1.0 - 0.1 * clamp(1.0 - w, 0.0, 1.0) * step(0.5, fract(q)));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), (part == 4 ? 0.12 : 0.3) * (1.0 - smoothstep(0.05, 0.09 + fwidth(c), c)) * (1.0 - v));
+    diffuseColor.rgb *= 1.0 - 0.28 * smoothstep(0.72, 1.0, c);
+    thin = 0.6;
+  }
+}`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * thin * (gl_FrontFacing ? 0.04 : 0.2);'); // Licht scheint durch die Haut
+  };
+  m.customProgramCacheKey = () => 'ff-drachenfluegel-1';
+  return m;
+}
+
 export function buildDragon(cfgIn) {
   const cfg = sanitizeDragon(cfgIn);
   const mat = (c, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.65, flatShading: true, ...extra });
@@ -297,8 +403,23 @@ export function buildDragon(cfgIn) {
   const crest = cfg.pattern === 'crest';
   const skin = new THREE.SkinnedMesh(G('body' + segN + crest + cfg.eyes, () => bodyGeometry(segN, crest, cfg.eyes)), skinMaterial(body, acc, light, cfg.pattern, cfg.eye));
   skin.castShadow = true; rig.add(skin);
+
+  // Flügelknochen: Oberarm, Unterarm, Finger. fold = Drehung, die den Flügel zusammenfaltet
+  const W = WINGS[cfg.wings], bodyBones = [spine, neck1, neck2, ...tailSegs, head, jaw, ...lids], wings = [];
+  const back = (a, b) => Math.atan2(a[1] - b[1], b[0] - a[0]); // Winkel in der Flügelfläche: 0 = nach außen, + = nach hinten
+  for (const sx of [1, -1]) {
+    const arm = bone(spine, WING_AT[0] * sx, WING_AT[1], WING_AT[2]), fore = bone(arm, W.elbow[0] * sx, 0.05, W.elbow[1]);
+    const a0 = back([0, 0], W.elbow), a1 = back(W.elbow, W.wrist), armF = 1.3 - a0, foreF = -1.2 - a1 - armF;
+    const fingers = W.tips.map((t, i) => {
+      const m = fingerPoint(W, i, 0.5), a = back(W.wrist, t), base = bone(fore, (W.wrist[0] - W.elbow[0]) * sx, -0.05, W.wrist[1] - W.elbow[1]);
+      const end = bone(base, (m[0] - W.wrist[0]) * sx, m[1], m[2] - W.wrist[1]);
+      return { base, end, fold: 1.6 + i * 0.02 - a - armF - foreF, sin: Math.sin(a), cos: Math.cos(a) };
+    });
+    for (const b of [arm, fore, ...fingers.map((f) => f.base)]) b.rotation.order = 'XZY';
+    wings.push({ sx, arm, fore, fingers, armF, foreF, bones: [arm, fore, ...fingers.flatMap((f) => [f.base, f.end])] });
+  }
   root.updateMatrixWorld(true);
-  const skeleton = new THREE.Skeleton([spine, neck1, neck2, ...tailSegs, head, jaw, ...lids]);
+  const skeleton = new THREE.Skeleton([...bodyBones, ...wings[0].bones, ...wings[1].bones]);
   skin.bind(skeleton, skin.matrixWorld);
   skin.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, -0.6), segN > 5 ? 3 : 2.3); // fest, gilt für jede Pose
 
@@ -341,18 +462,11 @@ export function buildDragon(cfgIn) {
     legs.push(lg); knees.push(knee);
   }
 
-  // Flügel
-  const wingGeo = G('wing' + cfg.wings, () => {
-    const g = new THREE.ShapeGeometry(wingShape(cfg.wings)); g.rotateX(-Math.PI / 2); return g;
-  });
-  const wings = [];
-  for (const sx of [1, -1]) {
-    const p = new THREE.Group(); p.position.set(0.26 * sx, 1.12, 0.2); p.scale.x = sx; rig.add(p);
-    M(wingGeo, wingM, 0, 0, 0, p);
-    const arm = M(G('bone', () => new THREE.CylinderGeometry(0.035, 0.02, 1.3, 5)), body, 0.65, 0.01, -0.06, p);
-    arm.rotation.z = Math.PI / 2;
-    wings.push(p);
-  }
+  // Flügel: ein Netz für beide Seiten, hängt am selben Skelett wie der Körper
+  const wingSkin = new THREE.SkinnedMesh(G('wing' + cfg.wings + bodyBones.length, () => wingGeometry(W, bodyBones.length)), wingMaterial(cfg.wing, body, clawM));
+  wingSkin.castShadow = true; rig.add(wingSkin); wingSkin.updateMatrixWorld(true);
+  wingSkin.bind(skeleton, wingSkin.matrixWorld);
+  wingSkin.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.1, -0.2), 3);
 
   // Schwanzspitze
   const tip = new THREE.Group(); tip.position.z = -SEG; tailSegs[segN - 1].add(tip);
@@ -378,23 +492,42 @@ export function buildDragon(cfgIn) {
   const lerp = THREE.MathUtils.lerp;
   const lidOpen = cfg.eyes === 'sleepy' ? 0.18 : -0.62, lidTilt = cfg.eyes === 'sleepy' ? -0.12 : 0.2;
   let blink = 1 + Math.random() * 3;
-  const wingState = { z: 1, y: 0.9, s: 0.7 };
+  // z = Schlag (+ = hoch), fold = 1 zusammengefaltet, x = Neigung; lag1/lag2 hinken hinterher: Hand, Fingerspitzen und Haut schwingen nach
+  const wing = { z: 0.55, fold: 1, x: -0.25, lag1: 0.55, lag2: 0.55 };
+  function moveWings(dt, mode, move, an, sp, bank) {
+    let z, fold, x = 0, speed = 10;
+    if (mode === 'fly') { const p = time * 9; z = 0.2 + Math.sin(p) * 0.72; fold = 0.05 + Math.max(0, Math.cos(p)) * 0.2; x = Math.cos(p) * -0.16; speed = 30; } // beim Hochziehen halb eingeklappt
+    else if (mode === 'glide') { z = 0.16 + Math.sin(time * 2) * 0.05; fold = 0; x = 0.05; speed = 8; }
+    else if (mode === 'air') { z = 0.4 + Math.sin(time * 12) * 0.5; fold = 0.16; speed = 16; }
+    else if (mode === 'ram') { z = 0.5 + Math.sin(time * 18) * 0.04; fold = 1; x = -0.1; }
+    else { z = 0.55 + Math.sin(time * 1.5) * 0.03 + Math.sin(time * 22) * 0.05 * move; fold = 1 - 0.03 * move; x = -0.25; }
+    // Angriffe: Flügel helfen beim Ausholen und Abstützen
+    if (an === 'claw1' || an === 'claw2') { fold -= 0.35 * sp; z += 0.25 * sp; }
+    else if (an === 'spin') { fold = 0.45; z = 0.35; x = 0; speed = 16; }
+    else if (an === 'upper') { fold = 0.1; z = 0.9 - 1.3 * sp; speed = 20; }
+    else if (an === 'pound') { fold = 0.55; z = 1; speed = 16; }
+    else if (an === 'hurt') { fold = Math.min(fold, 0.6); z += 0.3 * sp; speed = 16; }
+    const to = (r) => 1 - Math.exp(-r * dt);
+    wing.z = lerp(wing.z, z, to(speed)); wing.fold = lerp(wing.fold, fold, to(mode === 'fly' ? 14 : 9)); wing.x = lerp(wing.x, x, to(10));
+    wing.lag1 = lerp(wing.lag1, wing.z, to(13)); wing.lag2 = lerp(wing.lag2, wing.lag1, to(12));
+    const f = wing.fold, clamp = THREE.MathUtils.clamp, hand = clamp((wing.lag1 - wing.z) * 0.9, -0.7, 0.7), tipB = clamp((wing.lag2 - wing.lag1) * 1.1, -0.6, 0.6) + 0.1 * (1 - f);
+    wingSkin.material.userData.wind.value = clamp((wing.lag1 - wing.z) * 0.45, -0.16, 0.16) * (1 - f);
+    for (const w of wings) {
+      const s = w.sx, g = clamp(f + (mode === 'glide' ? Math.max(0, bank * -s) * 0.25 : 0), 0, 1.1); // in der Kurve zieht er den inneren Flügel etwas ein
+      w.arm.rotation.set(wing.x, w.armF * g * s, wing.z * s);
+      w.fore.rotation.set(0, w.foreF * g * s, hand * s);
+      for (const q of w.fingers) {
+        q.base.rotation.set(tipB * 0.4 * q.sin, q.fold * g * s, tipB * 0.4 * q.cos * s);
+        q.end.rotation.set(tipB * q.sin, 0, tipB * q.cos * s);
+      }
+    }
+  }
   function update(dt, st = {}) {
     time += dt;
     const mode = st.mode || 'ground', move = st.move || 0;
-    let wz, wy, ws;
-    if (mode === 'fly') { wz = 0.15 + Math.sin(time * 9) * 0.8; wy = 0.1; ws = 1; }
-    else if (mode === 'glide') { wz = 0.1 + Math.sin(time * 2) * 0.05; wy = 0.15; ws = 1; }
-    else if (mode === 'air') { wz = 0.5 + Math.sin(time * 12) * 0.6; wy = 0.3; ws = 0.9; }
-    else if (mode === 'ram') { wz = 1.3; wy = 1.1; ws = 0.6; }
-    else { wz = 0.55 + Math.sin(time * 2) * 0.04; wy = 1.2; ws = 0.62; }
-    const k = Math.min(1, dt * (mode === 'fly' ? 30 : 10));
-    wingState.z = lerp(wingState.z, wz, k); wingState.y = lerp(wingState.y, wy, k); wingState.s = lerp(wingState.s, ws, k);
-    wings[0].rotation.set(0, wingState.y, wingState.z); wings[1].rotation.set(0, -wingState.y, -wingState.z);
-    for (const w of wings) { const s = wingState.s; w.scale.set(Math.sign(w.scale.x) * s, s, s); }
-
     const onGround = mode === 'ground' || mode === 'ram';
     const an = st.anim || '', at = st.animT || 0, sp = Math.sin(Math.min(1, at) * Math.PI);
+    moveWings(dt, mode, onGround ? move : 0, an, sp, st.bank || 0);
     legs.forEach((l, i) => {
       let target = onGround ? Math.sin(time * (mode === 'ram' ? 18 : 11) + (i === 0 || i === 3 ? 0 : Math.PI)) * (mode === 'ram' ? 1 : 0.7) * Math.max(move, mode === 'ram' ? 1 : 0) : (i < 2 ? -0.6 : 0.9);
       if ((an === 'claw1' && i === 0) || (an === 'claw2' && i === 1) || (an === 'airclaw' && i < 2)) target = -2.3 * sp;
@@ -447,6 +580,6 @@ export function buildDragon(cfgIn) {
     const shut = an === 'hurt' ? 0.8 : blink < 0 ? Math.sin((-blink / 0.16) * Math.PI) : 0, squint = st.breathing || mode === 'ram' || an ? 0.3 : 0;
     for (let i = 0; i < 2; i++) lids[i].rotation.set( Math.max(lidOpen + squint, lerp(lidOpen, 1.35, shut)), lids[i].rotation.y, (i ? -1 : 1) * (lidTilt + squint * 0.5) * (1 - shut));
   }
-  function dispose() { skeleton.dispose(); skin.material.dispose(); }
+  function dispose() { skeleton.dispose(); skin.material.dispose(); wingSkin.material.dispose(); }
   return { group: root, update, dispose, mouth, head, cfg };
 }

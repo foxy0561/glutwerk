@@ -37,16 +37,17 @@ Je Lauf eine Verbesserung, getestet, dann erst hochgeladen.
 
 Eigene Aufgabe nur für Aussehen und Animation des Drachen. Oben = als Nächstes.
 
-1. Flügel mit Fingerknochen und gewölbter Haut, die sich am Boden richtig zusammenfalten und beim Schlagen nachschwingen
-2. Laufbewegung mit Gewicht: Schultern und Hüfte federn, Pfoten rollen ab, eigener Galopp im Hornsturm
-3. Hörner mit weichem Schwung, dicker Wurzel, feiner Spitze und Rillen, die sauber aus dem Schädel wachsen
-4. Beine mit Fesselgelenk und breiteren Pfoten mit einzelnen Zehen
-5. Leben im Stand: Ohren zucken, sich umsehen (auch mit den Augen), nach einer Weile hinsetzen oder gähnen
-6. Landung: Beine federn ein, Flügel bremsen, kleine Staubwolke
-7. Feine Schuppen und Farbverlauf auf Rücken, Beinen und Kopf, passend zu den Mustern auf dem Körper
-8. Neue Teile im Editor: Ohren (Flossen, Fell, keine) und Rückenkamm als Segel
-9. Glut im Maul: Rachen leuchtet in der Atemfarbe auf, bevor und während der Atem kommt
-10. Schwanzspitzen runder formen: Stachel, Keule und Flosse gehen weich in den Schwanz über
+1. Laufbewegung mit Gewicht: Schultern und Hüfte federn, Pfoten rollen ab, eigener Galopp im Hornsturm
+2. Hörner mit weichem Schwung, dicker Wurzel, feiner Spitze und Rillen, die sauber aus dem Schädel wachsen
+3. Beine mit Fesselgelenk und breiteren Pfoten mit einzelnen Zehen
+4. Leben im Stand: Ohren zucken, sich umsehen (auch mit den Augen), nach einer Weile hinsetzen oder gähnen
+5. Landung: Beine federn ein, Flügel bremsen, kleine Staubwolke
+6. Feine Schuppen und Farbverlauf auf Rücken, Beinen und Kopf, passend zu den Mustern auf dem Körper
+7. Neue Teile im Editor: Ohren (Flossen, Fell, keine) und Rückenkamm als Segel
+8. Glut im Maul: Rachen leuchtet in der Atemfarbe auf, bevor und während der Atem kommt
+9. Schwanzspitzen runder formen: Stachel, Keule und Flosse gehen weich in den Schwanz über
+10. Flügelmuster im Editor: Streifen, Augenflecken oder ein andersfarbiger Saum auf der Flughaut
+11. Start und Landung mit Flügeln: kräftiger Abdruck beim Abheben, weites Aufspannen kurz vor dem Boden
 
 ## Gefundene Fehler (zuerst beheben)
 
@@ -62,6 +63,9 @@ Eigene Aufgabe nur für Aussehen und Animation des Drachen. Oben = als Nächstes
 ### 2027-01-02
 - Wetter je Welt: Nebelschwaden im Nebelhorst, Regen im Moosflüsterwald, Ascheregen auf der Glutinsel, Schneesturm in der Frostkluft, Gewitter mit fernem Donner im Wolkenzinn. Es zieht alle paar Minuten langsam auf und wieder ab, Himmel, Licht und Ferne ändern sich mit. Reine Stimmung, Gegner bleiben gut sichtbar. Alle im Raum sehen dasselbe Wetter. Kein Blitzlicht bei "Weniger Animationen", kein fernes Gewitter im Bosskampf.
 - Geprüft: alle fünf Welten, Übung, alter Spielstand, zu zweit (lokal), Handygröße hoch und quer, beide Grafikstufen, Pause. Rechenzeit je Bild am PC unverändert. Nicht geprüft: Regenklang mit echten Ohren, Leistung auf einem echten Handy.
+- Drache: Neue Flügel statt flacher Pappe. Arm mit Ellbogen, Daumenkralle, Fingerknochen und gewölbte Haut mit Adern; der Federflügel hat einzelne Schwung- und Deckfedern. Am Boden falten sie sich an den Körper, beim Schlagen schwingen Hand und Spitzen nach, in Kurven und bei Angriffen bewegen sie sich mit. Alle vier Flügelarten sind größer. Gilt auch für Mitspieler, Ahnin Brasa und Vorrak. 4 Drachen mit Schatten: 264 statt 288 Zeichenaufrufe, 77.500 statt 61.800 Dreiecke, Rechenzeit am PC etwa 1,3 statt 1,0 ms je Bild.
+- Behoben: Rückenzacken (Muster "Kamm") waren von oben durchsichtig. Die Editor-Vorschau am Handy zeigt jetzt den Drachen samt Flügeln.
+- Bilder auf der Spielkarte zeigen die neuen Flügel.
 
 ### 2027-01-01
 - Auf Foxys Wunsch: Gegner denken mit. Sie rufen ihr Lager, umzingeln den Drachen, stimmen Angriffe ab, zielen voraus, weichen Hornsturm, Atem und Krallen aus, decken sich (Grunz mit Schild), ziehen sich verletzt zurück und werfen Steine nach Fliegern. Mehr Lebenskraft, Lebensbalken, Standfestigkeit. Kein Durchrennen mehr. Bosse zäher und klüger.

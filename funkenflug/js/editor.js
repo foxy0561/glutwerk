@@ -18,7 +18,7 @@ export function createEditor(onDone) {
   const glow = new THREE.Mesh(new THREE.RingGeometry(1.62, 1.75, 40), new THREE.MeshBasicMaterial({ color: '#ffd27a' }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.01; scene.add(glow);
 
-  let cfg = defaultDragon(), dragon = null, spin = 0.6, dragging = false, lastX = 0, firstTime = false;
+  let cfg = defaultDragon(), dragon = null, spin = 0.6, dist = 7, dragging = false, lastX = 0, firstTime = false;
   const el = document.getElementById('editor');
 
   function rebuild() {
@@ -59,13 +59,13 @@ export function createEditor(onDone) {
     resize(w, h) {
       camera.aspect = w / h; camera.updateProjectionMatrix();
       // Drache links neben das Panel schieben (Desktop) bzw. nach oben (Handy)
-      const narrow = w < 700;
+      const narrow = w < 700; dist = narrow ? 11 : 7; // am Handy weiter weg, damit die Flügel ins Bild passen
       camera.setViewOffset(w, h, narrow ? 0 : Math.min(420, w) / 2, narrow ? h * 0.27 : 0, w, h);
     },
     update(dt) {
       time += dt;
       if (!dragging) spin += dt * 0.35;
-      camera.position.set(Math.sin(spin) * 7, 2.8, Math.cos(spin) * 7);
+      camera.position.set(Math.sin(spin) * dist, dist * 0.4, Math.cos(spin) * dist);
       camera.lookAt(0, 0.9, 0);
       if (dragon) dragon.update(dt, { mode: Math.sin(time * 0.5) > 0.6 ? 'fly' : 'ground', move: 0 });
     },

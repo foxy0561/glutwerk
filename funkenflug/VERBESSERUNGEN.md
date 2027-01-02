@@ -6,28 +6,32 @@ Je Lauf eine Verbesserung, getestet, dann erst hochgeladen.
 ## Ideen (oben = als Nächstes)
 
 1. (Drache: eigene Aufgabe, siehe Abschnitt "Drache")
-2. Tageszeit und Wetter je Welt (Regen im Wald, Ascheregen auf der Glutinsel)
-3. Neue kleine Gegner mit eigenem Verhalten je Welt
-4. Ringflug-Rennen mit Bestzeit, auch gegen Freunde
-5. Einstellungen: Kamera-Tempo, Kamera umkehren, weniger Wackeln (Lautstärke und Grafikstufe gibt es schon)
-6. Zielhilfe am Handy und größere, verschiebbare Knöpfe
-7. Mehrspieler: gefallene Freunde wiederbeleben statt allein am Start neu beginnen
-8. Mehrspieler: kurze Zeichen über dem Kopf (Hallo, Hilfe, Hierher) ohne Chat
-9. Namensschilder im Mehrspieler schrumpfen aus der Nähe und zeigen Freunde am Bildschirmrand
-10. Knöpfe am Handy vibrieren leicht bei Treffern und zeigen, wenn eine Attacke gerade nicht geht
-11. Linkshänder-Modus am Handy: Joystick rechts, Knöpfe links
-12. Wegweiser: kleiner Leuchtfunke zeigt den Weg zum nächsten Ziel (Portal, Boss, Rätsel)
-13. Anführer im Lager: ein größerer Gegner mit Krone, der die anderen anfeuert und eine Kiste bewacht
-14. Lager gesäubert: kleiner Jubel und Bonus-Kristalle, wenn alle Gegner eines Lagers besiegt sind
-15. Bosse zielen im Mehrspieler abwechselnd auf alle Spieler, mit Zeichen über dem Ziel
-16. Große Gegner direkt vor der Kamera werden durchsichtig, damit man im Getümmel den eigenen Drachen sieht
-17. Boss-Kamera: rückt im Bosskampf etwas weiter weg und hält Boss und Drache zusammen im Bild
-18. Klang-Rätsel: Leuchtpilze oder Eiskristalle in der gehörten Reihenfolge antippen, dann öffnet sich eine Truhe
-19. Kurzes Zwischenbild nach jedem Siegel: Ahnin Brasa erzählt ein Stück der Geschichte
-20. Flug-Aufwertung bei Ahnin Brasa: längere Flugkraft und ein kurzer Schub in der Luft
-21. Menüs und Aufwertungen ganz mit dem Gamepad bedienen
-22. Sammel-Anzeige je Welt: wie viele Kristalle, Truhen und Rätsel noch fehlen
-23. Nach dem Sieg über Vorrak: Bosse noch einmal herausfordern, stärker und mit Bestzeit
+2. Neue kleine Gegner mit eigenem Verhalten je Welt
+3. Ringflug-Rennen mit Bestzeit, auch gegen Freunde
+4. Einstellungen: Kamera-Tempo, Kamera umkehren, weniger Wackeln (Lautstärke und Grafikstufe gibt es schon)
+5. Zielhilfe am Handy und größere, verschiebbare Knöpfe
+6. Mehrspieler: gefallene Freunde wiederbeleben statt allein am Start neu beginnen
+7. Mehrspieler: kurze Zeichen über dem Kopf (Hallo, Hilfe, Hierher) ohne Chat
+8. Namensschilder im Mehrspieler schrumpfen aus der Nähe und zeigen Freunde am Bildschirmrand
+9. Knöpfe am Handy vibrieren leicht bei Treffern und zeigen, wenn eine Attacke gerade nicht geht
+10. Linkshänder-Modus am Handy: Joystick rechts, Knöpfe links
+11. Wegweiser: kleiner Leuchtfunke zeigt den Weg zum nächsten Ziel (Portal, Boss, Rätsel)
+12. Anführer im Lager: ein größerer Gegner mit Krone, der die anderen anfeuert und eine Kiste bewacht
+13. Lager gesäubert: kleiner Jubel und Bonus-Kristalle, wenn alle Gegner eines Lagers besiegt sind
+14. Bosse zielen im Mehrspieler abwechselnd auf alle Spieler, mit Zeichen über dem Ziel
+15. Große Gegner direkt vor der Kamera werden durchsichtig, damit man im Getümmel den eigenen Drachen sieht
+16. Boss-Kamera: rückt im Bosskampf etwas weiter weg und hält Boss und Drache zusammen im Bild
+17. Klang-Rätsel: Leuchtpilze oder Eiskristalle in der gehörten Reihenfolge antippen, dann öffnet sich eine Truhe
+18. Kurzes Zwischenbild nach jedem Siegel: Ahnin Brasa erzählt ein Stück der Geschichte
+19. Flug-Aufwertung bei Ahnin Brasa: längere Flugkraft und ein kurzer Schub in der Luft
+20. Menüs und Aufwertungen ganz mit dem Gamepad bedienen
+21. Sammel-Anzeige je Welt: wie viele Kristalle, Truhen und Rätsel noch fehlen
+22. Nach dem Sieg über Vorrak: Bosse noch einmal herausfordern, stärker und mit Bestzeit
+23. Tageszeit je Welt: Abendrot und Nacht, in der Laternen, Pilze und Kristalle heller leuchten
+24. Wetter spürbar machen: Regenpfützen leiten Blitz-Atem weiter, Regen schwächt Feuer, Gegner sehen im Schneesturm schlechter
+25. Seltener Regenbogen nach dem Regen, an seinem Ende liegt kurz ein großer Kristall
+26. Büsche und Bäume wiegen sich im Sturm stärker, Tropfen spritzen auf Boden und Wasser
+27. Der Weltname beim Ankommen verschwindet sofort, wenn man gleich weiterreist (zwei Namen können übereinander stehen)
 
 ## Drache
 
@@ -54,6 +58,10 @@ Eigene Aufgabe nur für Aussehen und Animation des Drachen. Oben = als Nächstes
 - Mehrspieler mit 4 Spielern, Sturmgreif und Vorrak zu zweit
 
 ## Erledigt
+
+### 2027-01-02
+- Wetter je Welt: Nebelschwaden im Nebelhorst, Regen im Moosflüsterwald, Ascheregen auf der Glutinsel, Schneesturm in der Frostkluft, Gewitter mit fernem Donner im Wolkenzinn. Es zieht alle paar Minuten langsam auf und wieder ab, Himmel, Licht und Ferne ändern sich mit. Reine Stimmung, Gegner bleiben gut sichtbar. Alle im Raum sehen dasselbe Wetter. Kein Blitzlicht bei "Weniger Animationen", kein fernes Gewitter im Bosskampf.
+- Geprüft: alle fünf Welten, Übung, alter Spielstand, zu zweit (lokal), Handygröße hoch und quer, beide Grafikstufen, Pause. Rechenzeit je Bild am PC unverändert. Nicht geprüft: Regenklang mit echten Ohren, Leistung auf einem echten Handy.
 
 ### 2027-01-01
 - Auf Foxys Wunsch: Gegner denken mit. Sie rufen ihr Lager, umzingeln den Drachen, stimmen Angriffe ab, zielen voraus, weichen Hornsturm, Atem und Krallen aus, decken sich (Grunz mit Schild), ziehen sich verletzt zurück und werfen Steine nach Fliegern. Mehr Lebenskraft, Lebensbalken, Standfestigkeit. Kein Durchrennen mehr. Bosse zäher und klüger.

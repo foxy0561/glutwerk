@@ -12,9 +12,10 @@ import { Enemies } from './enemies.js';
 import { buildDragon, sanitizeDragon } from './dragon.js';
 import { createTransport, randomCode, cleanCode, MAX_PLAYERS } from './net.js';
 import { ACH, checkAchievements } from './achievements.js';
-import { sfx, unlockAudio, setVolumes, setListener, updateAmbience, audio } from './audio.js';
+import { sfx, unlockAudio, setVolumes, setListener, updateAmbience, updateWeatherSound, audio } from './audio.js';
 import { updateMusic, musicState } from './music.js';
 import { createGfx, Ambient } from './gfx.js';
+import { Weather } from './weather.js';
 import { Hazards } from './hazards.js';
 import { INTRO, OUTRO, BOSS_TEXT, PHASE_TEXT, mentorLine, buildMentor, Cutscene } from './story.js';
 import { getLang } from './i18n.js';
@@ -38,6 +39,7 @@ const fx = new FX(scene);
 if (!save.settings.quality) save.settings.quality = isTouch ? 'low' : 'high';
 const gfx = createGfx(renderer, scene, camera, save.settings.quality);
 const ambient = new Ambient(scene);
+const weather = new Weather(scene);
 const hazards = new Hazards(scene, fx);
 const cutscene = new Cutscene($('story'));
 let hitStop = 0, slowmo = 0, pauseWish = false, shake = 0, combo = 0, comboT = 0, mentor = null, mentorN = 0, mentorNear = false;
@@ -455,6 +457,7 @@ function loadWorld(id, state) {
   const d = world.def;
   scene.fog = new THREE.Fog(d.fog[0], d.fog[1], d.fog[2]);
   scene.background = new THREE.Color(d.fog[0]);
+  weather.set(world, gfx.quality);
   for (const s of world.enemySpawns) enemies.spawn(s.id, s.type, s.pos, id);
   if (world.bossSpawn && !st.bossDead && (id !== 'hub' || st.vorrak)) {
     const b = world.bossSpawn.pos.clone(); if (id === 'hub') b.y += 6;
@@ -970,7 +973,7 @@ function tick(dt) {
   if (world) {
     const on = screen === 'game' && !trav && player;
     updateMusic(world.id, on && bossFight() ? 1 + enemies.boss.phase : 0, on && enemies.fighting(player.pos));
-    updateAmbience(world.id); camera.getWorldDirection(tmpV); setListener(camera.position, Math.atan2(tmpV.x, tmpV.z));
+    updateAmbience(world.id); updateWeatherSound(weather.W && weather.W.loop, weather.s); camera.getWorldDirection(tmpV); setListener(camera.position, Math.atan2(tmpV.x, tmpV.z));
   }
   if (screen !== 'game' || trav) sightDist.value = 0;
   if (hitStop > 0) { hitStop -= dt; dt *= 0.08; } else if (slowmo > 0) { slowmo -= dt; dt *= 0.3; }
@@ -987,6 +990,7 @@ function tick(dt) {
     titleT += dt * 0.08; world.update(dt, null); ambient.update(dt, camera.position);
     camera.position.set(Math.sin(titleT) * 70, 30, Math.cos(titleT) * 70); camera.lookAt(0, 6, 0);
   }
+  if (world && !paused) weather.update(dt, canvas.height, screen !== 'game' || trav || bossFight(), () => sfx('thunder'));
   gfx.render();
 }
 
@@ -1009,4 +1013,4 @@ const roomParam = cleanCode(params.get('room') || params.get('join'));
 if (roomParam) { renderTitle('friends', { code: roomParam }); withDragon(() => { markStarted(); startJoin(roomParam); }); }
 requestAnimationFrame(frame);
 // Für Tests im Browser
-window.__ff = { musicState, audio, hearts,  tut, get trav() { return trav; }, toTitle, tick, get screen() { return screen; }, get hitStop() { return hitStop; }, hazards, gfx, get mentor() { return mentor; }, travel: (w) => emitEvent({ e: 'travel', world: w, state: worldState(w) }), save, get world() { return world; }, get player() { return player; }, enemies, sess, remotes, cam, camera, input };
+window.__ff = { weather, musicState, audio, hearts,  tut, get trav() { return trav; }, toTitle, tick, get screen() { return screen; }, get hitStop() { return hitStop; }, hazards, gfx, get mentor() { return mentor; }, travel: (w) => emitEvent({ e: 'travel', world: w, state: worldState(w) }), save, get world() { return world; }, get player() { return player; }, enemies, sess, remotes, cam, camera, input };

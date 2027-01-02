@@ -269,7 +269,8 @@ export function buildWorld(id, state = {}, quality = 'high') {
     const sc = sun.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.near = 1; sc.far = 220;
     sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
   }
-  group.add(hemi, sun, sun.target, skyDome(def.sky[0], def.sky[1], def.sunDir));
+  const sky = skyDome(def.sky[0], def.sky[1], def.sunDir);
+  group.add(hemi, sun, sun.target, sky);
 
   // Wolken am Horizont
   {
@@ -691,7 +692,7 @@ export function buildWorld(id, state = {}, quality = 'high') {
   let time = 0;
   return {
     id, def, group, groundAt, terrainAt, solidAt, platforms, colliders, crystals, chests, runes, portals, enemySpawns, bossSpawn, spawn, breakables,
-    sun, sunOff, mentorPos, arena: new THREE.Vector3(arena.x, bossSpawn.pos.y, arena.z),
+    sun, hemi, sky, sunOff, mentorPos, arena: new THREE.Vector3(arena.x, bossSpawn.pos.y, arena.z),
     killY: def.killY ?? (def.water ? def.water.level - 6 : -30),
     lavaY: def.water && def.water.lava ? def.water.level : null,
     waterY: def.water && !def.water.lava ? def.water.level : null,

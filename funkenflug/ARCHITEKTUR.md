@@ -36,6 +36,7 @@ js/achievements.js  Erfolge
 js/klangliste.js    Liste der Aufnahmen (Varianten, Schleifen, Orchestertöne)
 js/audio.js         Sound-Effekte mit Ort, Umgebung, Atem-Schleifen, Lautstärke (save.settings.sound / music, je 0 bis 2)
 js/music.js         Melodie je Welt (SONGS) und Boss-Fassung, taktweise aus der Spielschleife geplant
+js/weather.js       Wetter je Welt (Teilchen, Licht, Himmel, Gewitter)
 js/sight.js         Freie Sicht der Kamera
 js/upgrades.js      Aufwertungen bei Ahnin Brasa: Preise, Kauf, Wirkung
 ```
@@ -160,3 +161,9 @@ Ordner `funkenflug/` unverändert ins Glutwerk-Repo kopieren und auf der Launche
 - **Herzen** (`dropHeart`, main.js): jeder Spieler sieht und sammelt nur seine.
 - **Bosse** halten vor, beschießen Flieger, wehren sich gegen Dauer-Nahkampf, hängen ab Phase 2 Angriffe aneinander und erholen sich bis zum Phasenanfang, wenn alle weg sind.
 - Neue Events `ruf` (Alarm), `hzx`; neue Animationen `dodge`, `guard` hinten an `ANIMS` angehängt.
+
+## Update 8: Wetter
+
+- **weather.js**: `WEATHER` beschreibt das Wetter je Welt, `strengthAt(id, sek)` den Ablauf (klar, aufziehen, Wetter, abziehen). Er hängt nur an der Uhrzeit, darum sehen Host und Gäste dasselbe ohne Netzwerk-Nachricht. Reine Optik, keine Spiellogik.
+- `set(world)` in `loadWorld()`, `update()` in `tick()`. Eine Welt mit Wetter muss `sun`, `hemi` und `sky` liefern. Teilchen bewegt der Shader in einem Kasten um die Kamera.
+- Klang: `updateWeatherSound()` (audio.js), Regen ist gerechnetes Rauschen. Zum Testen `__ff.weather.force = 1` (0 bis 1, `null` = Uhrzeit).

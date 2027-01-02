@@ -85,8 +85,8 @@ const schleifen = {};
 function schleife(key, name, rate = 1) {
   if (schleifen[key]) return schleifen[key];
   const b = puffer[name]; if (!b) return null;
-  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = true; s.loopStart = 0.1; s.loopEnd = 0.1 + SCHLEIFE[name]; s.playbackRate.value = rate; g.gain.value = 0;
-  s.connect(g); g.connect(key.startsWith('a_') ? amb : master); s.start(0, 0.1); return (schleifen[key] = { s, g });
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = true; s.loopStart = 0.1; s.loopEnd = 0.1 + (SCHLEIFE[name] || REGEN); s.playbackRate.value = rate; g.gain.value = 0;
+  s.connect(g); g.connect(key[1] === '_' ? amb : master); s.start(0, 0.1); return (schleifen[key] = { s, g });
 }
 // Atem klingt weiter, solange er jedes Bild angestoßen wird
 function atem(key, name, vol, rate) {
@@ -103,6 +103,31 @@ export function updateAmbience(id) {
   const t = ctx.currentTime; umg = id;
   for (const k in schleifen) if (k.startsWith('a_')) { const l = schleifen[k]; l.g.gain.setTargetAtTime(0, t, 0.6); l.s.stop(t + 4); delete schleifen[k]; }
   for (const [n, v, r] of liste) { const l = schleife('a_' + n, n, r); if (l) l.g.gain.setTargetAtTime(v, t, 1.2); }
+}
+
+// Regen: gerechnetes Rauschen mit einzelnen Tropfen statt einer Aufnahme
+const REGEN = 5;
+function regenBauen() {
+  const rate = ctx.sampleRate, n = Math.ceil(rate * (REGEN + 0.2)), b = ctx.createBuffer(1, n, rate), d = b.getChannelData(0);
+  let tief = 0, grund = 0, tropfen = 0;
+  for (let i = 0; i < n; i++) {
+    const r = Math.random() * 2 - 1;
+    tief += (r - tief) * 0.35; grund += (tief - grund) * 0.04; // zwischen Rumpeln und Zischen
+    if (Math.random() < 160 / rate) tropfen = 0.3 + Math.random() * 0.5;
+    d[i] = (tief - grund) * 0.5 + tropfen * r * 0.5; tropfen *= 0.992;
+  }
+  return b;
+}
+// Wetterklang: loop = [Schleife, Lautstärke, Tempo] oder null, s = Stärke 0 bis 1
+let wetter = '';
+export function updateWeatherSound(loop, s) {
+  if (!ctx || ctx.state !== 'running') return;
+  const key = loop ? 'w_' + loop[0] + loop[2] : '', vol = loop ? Math.round(s * 20) / 20 * loop[1] : 0;
+  if (wetter === key + vol) return;
+  if (vol && loop[0] === 'regen' && !puffer.regen) puffer.regen = regenBauen();
+  if (vol && !schleife(key, loop[0], loop[2])) return; // lädt noch
+  wetter = key + vol;
+  for (const k in schleifen) if (k.startsWith('w_')) schleifen[k].g.gain.setTargetAtTime(k === key ? vol : 0, ctx.currentTime, 0.5);
 }
 
 const BODEN = { lava: 'fels', ice: 'schnee', cloud: 'wolke' };
@@ -150,6 +175,7 @@ export function sfx(name, v = 0, pos = null) {
     case 'clink': spiel('panzer', 0.6); break;
     case 'block': spiel('abwehr', 0.8, 0.95, pos); break;
     case 'roar': spiel('boss_wut', 1.2, BOSS_TON[v] || 0.9, null, 0, 0.02); spiel('beben', 0.6, 0.7); break;
+    case 'thunder': spiel('donner', 0.4, 0.6, null, 0.5 + Math.random() * 1.2); break; // fernes Gewitter
     case 'join': melodie('harfe', [67, 74], 0.1, 0.5, 0.5); break;
     // Gegner
     case 'foeCall': if (BOSS_TON[v]) spiel('boss_ruf', 1.1, BOSS_TON[v], pos); else spiel(v + '_ruf', 0.85, 1, pos); break;

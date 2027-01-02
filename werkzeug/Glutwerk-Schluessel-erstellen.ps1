@@ -46,8 +46,8 @@ try {
   Write-Host ''
   Write-Host '  SCHRITT 1: Geheimen Schlüssel bei GitHub eintragen' -ForegroundColor Yellow
   Write-Host '  Gleich öffnet sich GitHub. Dort:'
-  Write-Host '    Name:    LAUNCHER_SCHLUESSEL'
-  Write-Host '    Secret:  ins Feld klicken und Strg + V drücken (ist schon kopiert)'
+  Write-Host '    Name:    LAUNCHER_SCHLUESSEL  (abtippen)'
+  Write-Host '    Secret:  ins Feld klicken und Strg + V drücken (wird mit dem nächsten Enter kopiert, danach nichts anderes kopieren)'
   Write-Host '    Dann auf "Add secret".'
   Write-Host '  Diesen Schlüssel nirgendwo anders einfügen, auch nicht im Chat.' -ForegroundColor Red
   Write-Host ''

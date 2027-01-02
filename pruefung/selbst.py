@@ -74,11 +74,13 @@ ok("Knopf: neue Version installiert", warte(lambda: summe(ZIEL) == ECHT, 120)); 
 # 3. Beim nächsten Start von selbst (die geprüfte Datei liegt noch da oder wird neu gelegt)
 beenden(); o = [y for x in ORD for y in glob.glob(x)]; ok("Ablage gefunden", len(o) == 1); print("  Ablage", [(x, os.listdir(x)) for x in o])
 alt()
-for x in o:
-    z = os.path.join(x, V); shutil.rmtree(z, ignore_errors=True); os.makedirs(z); shutil.copy(DATEI, z); open(os.path.join(z, "sig"), "wb").write(sig)
-    if os.path.exists(os.path.join(x, "versucht")): os.remove(os.path.join(x, "versucht"))
+def lege(versucht):
+    """Geprüftes Update bereitlegen (der echte Launcher räumt es nach dem Installieren weg)"""
+    for x in o:
+        z = os.path.join(x, V); shutil.rmtree(z, ignore_errors=True); os.makedirs(z); shutil.copy(DATEI, z); open(os.path.join(z, "sig"), "wb").write(sig); open(os.path.join(x, "versucht"), "w").write(versucht)
+lege("")
 ok("vorher alt", summe(ZIEL) != ECHT); start(); ok("Start: neue Version installiert", warte(lambda: summe(ZIEL) == ECHT, 120)); ok("Start: läuft danach", warte(laeuft, 40))
 # 4. Schon einmal versucht: nicht in einer Schleife hängen
-alt(); q = start(); time.sleep(15); ok("Update liegt noch da", all(os.path.exists(os.path.join(x, V, "Glutwerk-Setup.exe")) for x in o))
+alt(); lege(V); q = start(); time.sleep(15); ok("Update liegt noch da", all(os.path.exists(os.path.join(x, V, "Glutwerk-Setup.exe")) for x in o))
 ok("kein zweiter Versuch von selbst", q.poll() is None and summe(ZIEL) == summe(PROBE))
 beenden(); print("Fehlgeschlagen:", schlecht); sys.exit(bool(schlecht))

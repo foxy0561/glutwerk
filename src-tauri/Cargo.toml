@@ -1,6 +1,6 @@
 [package]
 name = "glutwerk-launcher"
-version = "0.1.8"
+version = "0.1.9"
 description = "Glutwerk Launcher"
 authors = ["Foxy"]
 edition = "2021"

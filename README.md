@@ -46,9 +46,11 @@ cargo test --manifest-path src-tauri/Cargo.toml
 | `pruefung/windows.py` | Probelauf auf echtem Windows bei GitHub |
 | `pruefung/oberflaeche.py` | Schnelltest der Oberfläche ohne Windows, macht Bilder |
 
+## Selbst-Updates
+
+Die Setup-Datei wird beim Release unterschrieben. Der Launcher nimmt nur Dateien, deren Unterschrift zu `src-tauri/schluessel.pub` und zur Versionsnummer passt.
+Der geheime Teil liegt nur bei Foxy und als GitHub-Secret `LAUNCHER_SCHLUESSEL` (erstellt mit `werkzeug/Glutwerk-Schluessel-erstellen.ps1`).
+
 ## Noch offen
 
-- Launcher aktualisiert sich selbst: eingebaut, wird aktiv, sobald `src-tauri/schluessel.pub` gefüllt ist.
-  Foxy führt dafür einmal `werkzeug/Glutwerk-Schluessel-erstellen.ps1` aus (geheimer Teil nur als GitHub-Secret `LAUNCHER_SCHLUESSEL`).
-  Die Setup-Datei wird beim Release unterschrieben, der Launcher nimmt nur Dateien mit passender Unterschrift und Versionsnummer.
 - Eigenes Repo `glutwerk-launcher` statt des Zweigs `launcher`

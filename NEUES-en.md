@@ -2,6 +2,13 @@
 
 English version of `NEUES.md`, shown inside the launcher. Same versions, newest first.
 
+## 0.1.9
+
+- From now on the launcher updates itself: it downloads new versions in the background, but never while you are playing. This is the last version you have to download by hand.
+- When an update is ready, install it with "Restart now". Otherwise it installs itself on the next start.
+- Every update is checked for authenticity before it is installed. Anything altered is thrown away.
+- You can turn off "Update the launcher automatically" in the options.
+
 ## 0.1.8
 
 - After an internet problem, downloads continue exactly where they stopped, even in the middle of a file. Also if you close the launcher in between.

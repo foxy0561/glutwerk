@@ -2,6 +2,13 @@
 
 Für Spieler geschrieben, neueste Version oben. Der Abschnitt der aktuellen Version wird der Text beim Download.
 
+## 0.1.9
+
+- Der Launcher aktualisiert sich ab jetzt selbst: Neue Versionen lädt er im Hintergrund, aber nie, während du spielst. Diese Version musst du noch ein letztes Mal von Hand laden.
+- Ist ein Update bereit, startest du es mit „Jetzt neu starten“. Sonst kommt es beim nächsten Start von selbst.
+- Jedes Update wird vor dem Installieren auf Echtheit geprüft. Verändertes wird verworfen.
+- In den Optionen kannst du „Launcher selbst aktualisieren“ ausschalten.
+
 ## 0.1.8
 
 - Downloads machen nach einem Internet-Problem an der gleichen Stelle weiter, sogar mitten in einer Datei. Auch wenn du den Launcher zwischendurch schließt.

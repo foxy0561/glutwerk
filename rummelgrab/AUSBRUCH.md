@@ -49,7 +49,7 @@ Raster wie in `map.js` (1 Zeichen = 2 x 2 m). Lage der Räume genau wie auf der 
 
 ## Reihenfolge
 1. [x] Geschichte und Karte festlegen (dieses Dokument), Foxy zeigen
-2. [~] Neue Hauptkarte in `map.js` (`theater`, steht als erste Karte, Bau mit dem Plan oben): begehbar seit 02.01.2027 (alle Räume, Block Büro/Keller, Tor, 16 Stationen, Kameras CAM 1–7). Offen: schön machen (Bühne mit Vorhang, Teich im Teichraum, Lüftungs-Einstiege im Teichraum und Büro, Garten, Parkplatz mit alten Autos, Zaun, Lager-Einrichtung, Zauberbühne mit Vorhang hinter dem Büro), Zaunloch am Lager
+2. [~] Neue Hauptkarte in `map.js` (`theater`, steht als erste Karte, Bau mit dem Plan oben): begehbar seit 02.01.2027 (alle Räume, Block Büro/Keller, Tor, 16 Stationen, Kameras CAM 1–7). Bühne und Teich sind seit 02.01.2027 eingerichtet (`theaterraum.js`). Offen: schön machen (Lüftungs-Einstiege im Teichraum und Büro, Garten, Parkplatz mit alten Autos, Zaun, Lager-Einrichtung, Zauberbühne mit Vorhang hinter dem Büro), Zaunloch am Lager
 3. [ ] Otto, Eula, Kasimir, Fidel, Motte als 3D-Figuren nach Foxys Designs (`mondschein/img/figuren/`)
 4. [ ] Story-Modus mit Wehren, Büro-Kameras, Lager-Finale, Foxy-Karten
 5. [ ] Name „Mondschein-Theater: Ausbruch“ im Spiel und auf Glutwerk, Teil 1 als „Teil 1“ kennzeichnen, tägliche Aufgaben anpassen

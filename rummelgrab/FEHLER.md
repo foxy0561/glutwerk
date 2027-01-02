@@ -5,12 +5,13 @@ Gehört der täglichen Fehler- und Grafik-Aufgabe. Die Figuren macht eine andere
 ## Offen
 Nach Schwere sortiert.
 - Bildrate, Klänge und Kurbeln mit zwei Fingern sind auf echten Handys ungeprüft
+- Bühnenshow lockt nur Hauer an (nur er hört Lärm), laut `AUSBRUCH.md` sollen es alle Maschinen sein. Ist eine Spielregel, deshalb hier nicht geändert
+- Theater: Lampen hängen groß im Bild von KAM 1 und 2; Gebäude haben von außen keine Dächer; Plan-Namen Ostflur/Speisesaal eng beieinander (beim jeweiligen Rundgang)
 - Figuren-Ansicht im Handy-Querformat: Knöpfe liegen halb über der Figur
 - Stationen Kasse (C) und Kabel (E) sind glatte Kästen ohne Details (beim Rundgang „Stationen“ mitmachen)
 
 ## Grafik-Rundgang
 Zuletzt geprüft, älteste zuerst dran. Theater-Karte (Hauptkarte seit 02.01.2027) hat Vorrang, bis jeder Bereich einmal dran war.
-- Theater: Bühne und Teichraum: noch nie
 - Theater: Speisesaal, Werkstatt, Küche: noch nie
 - Theater: West- und Ostflur, Eingang, Büro, Zauberbühne: noch nie
 - Theater: Gelände (Garten, Parkplatz, Lieferhof, Zaun, Tor): noch nie
@@ -25,6 +26,7 @@ Zuletzt geprüft, älteste zuerst dran. Theater-Karte (Hauptkarte seit 02.01.202
 - Menüs und HUD: noch nie (am 31.12. nur kurz durchgesehen)
 - Lager West: 2026-12-31
 - Lager Ost und Tor: 2027-01-01
+- Theater: Bühne und Teichraum: 2027-01-02 (im Büro und an der Kellertreppe nur Fehler behoben, der Rundgang dort steht noch aus)
 
 ## Hinweise
 - Seit 2027-01-02 gibt es die Theater-Karte `theater` (erste Karte, Plan und Geschichte in `AUSBRUCH.md`). Testen mit `localStorage.rummelgrab = {"karte":"theater"}`. Die Raumlage muss zur Kamera-Karte aus Teil 1 passen und bleibt, wie sie ist.
@@ -36,7 +38,19 @@ Zuletzt geprüft, älteste zuerst dran. Theater-Karte (Hauptkarte seit 02.01.202
 - Schilder über `FIG.canvasTex` malen, dann werden sie nach dem Laden der Schrift von selbst neu gezeichnet
 - Beim Testen `requestPointerLock` abschalten, sonst pausiert das Spiel zwischen zwei Testschritten
 
+- `theaterraum.js` richtet Bühne und Teichraum ein (lädt vor spiel.js, tut auf anderen Karten nichts). Festes in `stat`, Hindernisse in `FORM`, Breites mit `weit()` statt SICHT, Bewegtes in `frame`. theater.js baut das Büro gleich beim Laden und streicht danach zugestellte Felder aus `FREE`
+- Auf der Theater-Karte liegen Türen und Treppe im Büro-Keller-Block anders als auf den Extra-Karten: Feste Dinge aus gasthaus.js (Rahmen, Schilder, Uhr) dort immer mitprüfen
+
 ## Log
+### 2027-01-02
+- Behoben (Theater): Man lief durch Schock-Podest, Zauberkiste, Aktenschrank, Garderobe und Show-Pult hindurch
+- Behoben: Freunde galten bei den Schneespuren als Maschine (große Abdrücke, lösten Lärm an der eigenen Stelle aus)
+- Behoben (Theater): Linkes Bürotor ging zu, obwohl jemand darin stand; Tore hießen am Schreibtisch „West“ und „Süd“, jetzt „links“ und „rechts“
+- Behoben (Theater): Büro und Vorhang wurden erst nach dem Rundenstart gebaut (17 Bilder nachgeladen, Ruckler), jetzt 0
+- Behoben (Theater): Türrahmen steckten in Flurwänden oder standen im Schnee, große Wanduhr ragte ins linke Tor, Schilder „Büro“ und „Keller“ hingen falsch, „KASSETTEN“ war abgeschnitten, Raumnamen und Kartentext fehlten auf Englisch
+- Grafik: Bühne und Teichraum nach Teil 1 eingerichtet, Kacheln nicht mehr verzerrt, Boden blendet weniger
+- Geprüft: Theater und Winterlager je 4 Schichten auf PC, Handy hoch (Englisch) und quer, Festplatz und Varieté auf PC, 4 Schreckmomente, Kameras, Menüs, Mehrspieler mit zwei Browsern. Endlosnacht nicht geprüft
+- Zeit pro Bild (reine Software-Grafik, große Schwankung): Büro gleich, draußen rund 20 % weniger (Wände werden zuletzt gezeichnet), Bühne rund 20 bis 35 % mehr, Teichraum 25 bis 60 % mehr (war vorher leer, liegt weiter unter dem Büro)
 ### 2027-01-01
 - Behoben: Wer im Spind oder Kostüm das letzte Leben verlor, sah statt des Schreckmoments nur die Tür oder den Kostümkopf von innen. `scare()` zieht einen jetzt vor das Versteck
 - Behoben: Offenes Minispiel schließt sich, wenn jemand anderes die Aufgabe, den Generator oder die Sicherung schon erledigt hat (`watchMe`)

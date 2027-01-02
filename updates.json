@@ -128,9 +128,14 @@
    ]
   },
   "funkenflug/": {
-   "last": "2027-01-02T13:37:01+01:00",
-   "n14": 11,
+   "last": "2027-01-02T13:40:40+01:00",
+   "n14": 12,
    "items": [
+    {
+     "d": "2027-01-02",
+     "t": "Dein Drache hat neue große Flügel mit Fingerknochen und gewölbter Haut, die sich am Boden zusammenfalten und beim Schlagen nachschwingen",
+     "en": "Funkenflug: Your dragon has new large wings with finger bones and curved skin that fold up on the ground and swing through with every beat"
+    },
     {
      "d": "2027-01-02",
      "t": "Jede Welt hat jetzt Wetter: Regen im Wald, Ascheregen auf der Glutinsel, Schneesturm in der Frostkluft, Gewitter im Wolkenzinn und Nebelschwaden im Nebelhorst",
@@ -547,5 +552,5 @@
    ]
   }
  },
- "stand": "2027-01-02T12:37+00:00"
+ "stand": "2027-01-02T12:41+00:00"
 }

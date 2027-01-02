@@ -531,6 +531,270 @@
      ]
     }
    ]
+  },
+  {
+   "von": "2026-12-27",
+   "bis": "2027-01-02",
+   "kopf": {
+    "de": "Rummelgrab wurde enorm ausgebaut (Überlebende, Editor, Büro mit Kameras, drei Karten, Endlosnacht), Funkenflug bekam neuen Drachen, Klänge und klügere Gegner, Glutwerk den Launcher-Download samt Anmeldung auf mehreren Geräten – dazu 10 neue Karten (jetzt 229).",
+    "en": "Rummelgrab grew massively (survivors, editor, office with cameras, three maps, Endless Night), Funkenflug got a new dragon, sounds and smarter enemies, Glutwerk got the launcher download and sign-in across devices – plus 10 new cards (229 now)."
+   },
+   "highlights": [
+    {
+     "de": "Windows-Launcher zum Herunterladen und freiwillige Anmeldung mit Name und Passwort auf allen Geräten.",
+     "en": "Windows launcher download and optional sign-in with name and password on all devices."
+    },
+    {
+     "de": "Rummelgrab: neue Überlebende, Charakter-Editor, Büro mit acht Kameras, Talente, drei große Karten und die Endlosnacht.",
+     "en": "Rummelgrab: new survivors, character editor, office with eight cameras, talents, three big maps and Endless Night."
+    },
+    {
+     "de": "Funkenflug: neuer weicher Drache mit Kopf und Maul, echte Klänge und Musik, klügere Gegner, Kristall-Laden bei Ahnin Brasa.",
+     "en": "Funkenflug: new soft-bodied dragon with head and jaw, real sounds and music, smarter enemies, crystal shop with Elder Brasa."
+    },
+    {
+     "de": "Mondschein-Theater: Schulklasse-Ereignis, Laden schmücken, Foto-Knopf, viele Kamera- und Stimmungsdetails.",
+     "en": "Moonlight Theater: school class event, shop decorations, photo button, lots of camera and mood details."
+    },
+    {
+     "de": "10 neue Karten, jetzt 229 insgesamt.",
+     "en": "10 new cards, 229 in total."
+    }
+   ],
+   "bereiche": [
+    {
+     "name": "Startseite / Glutwerk",
+     "neu": [
+      {
+       "de": "Den Launcher für Windows gibt es jetzt zum Herunterladen.",
+       "en": "The Windows launcher is now available to download."
+      },
+      {
+       "de": "Mit Name und Passwort kannst du dich freiwillig anmelden und auf jedem Gerät weiterspielen.",
+       "en": "You can sign in with name and password and continue on any device."
+      },
+      {
+       "de": "Jedes Spiel hat im Hauptmenü einen Beenden-Knopf, auch im Vollbild und im Launcher.",
+       "en": "Every game has a Quit button in its main menu, also in fullscreen and in the launcher."
+      },
+      {
+       "de": "Jedes Spiel zeigt im Hauptmenü klein seine Version und holt auf der Webseite von selbst die neueste.",
+       "en": "Every game shows its version in the main menu and fetches the newest one on the website by itself."
+      }
+     ],
+     "besser": [
+      {
+       "de": "Glut-Shop: Anprobe mit Vorher/Nachher, Hell/Dunkel, Preis-Summe und gespeicherten Kombis; die Vorschau bleibt beim Scrollen oben.",
+       "en": "Glut Shop: try-on with before/after, light/dark, price total and saved combos; the preview stays on top while scrolling."
+      },
+      {
+       "de": "Shop und Profilbild-Auswahl lassen sich besser mit der Tastatur bedienen (Tab bleibt im Fenster, Fokus bleibt auf dem Knopf, Pfeiltasten).",
+       "en": "Shop and avatar picker work better with the keyboard (Tab stays in the window, focus stays on the button, arrow keys)."
+      },
+      {
+       "de": "Fortschritt kommt schneller auf den anderen Geräten an.",
+       "en": "Progress reaches your other devices faster."
+      }
+     ]
+    },
+    {
+     "name": "Karten",
+     "neu": [
+      {
+       "de": "10 neue Karten, jetzt 229 insgesamt: Kristallwurm, Drachenzahn, Drachenflügel (Drako), Raketenwerfer, Minenfeld (Riftward), Ameisenpuppe, Tunnelgräberin (Ameisenbau), Lagerroboter, Schutzhelm (Kammerwerk) und Der Postbote (Glutwerk).",
+       "en": "10 new cards, 229 in total: Crystal Worm, Dragon Tooth, Dragon Wing (Drako), Rocket Launcher, Minefield (Riftward), Ant Pupa, Tunnel Digger (Ameisenbau), Warehouse Bot, Hard Hat (Kammerwerk) and The Postman (Glutwerk)."
+      },
+      {
+       "de": "Mehrere Geschenk-Packs auf einmal öffnen, dazu ein Überspringen-Knopf, der direkt zur Übersicht führt.",
+       "en": "Open several gift packs at once, plus a Skip button that jumps straight to the overview."
+      }
+     ],
+     "besser": [
+      {
+       "de": "Bilder von Flatterling und Dino (Kiko) sind größer und besser zu sehen.",
+       "en": "Images of Flatterling and Dino (Kiko) are larger and easier to see."
+      },
+      {
+       "de": "Computer-Decks um neue Karten ergänzt und in Testspielen ausgewogen.",
+       "en": "Computer decks updated with new cards and balanced in test games."
+      }
+     ],
+     "fix": [
+      {
+       "de": "Set-Liste auf dem Handy: Der Fortschrittsbalken verdeckt den Pfeil nicht mehr.",
+       "en": "Set list on phones: the progress bar no longer covers the arrow."
+      }
+     ]
+    },
+    {
+     "name": "Rummelgrab",
+     "neu": [
+      {
+       "de": "Neue Überlebende mit eigener Kleidung, Werkzeug und Gesichtern, dazu ein Charakter-Editor (Mützen, Frisuren, Bart, Brille, Farben, drei Speicherplätze).",
+       "en": "New survivors with their own clothes, tools and faces, plus a character editor (hats, hairstyles, beard, glasses, colors, three save slots)."
+      },
+      {
+       "de": "Im Mehrspieler melden sich alle bereit, dann startet der Gastgeber einen Countdown; wer aus der Runde fliegt, kommt von selbst wieder rein.",
+       "en": "In multiplayer everyone reports ready, then the host starts a countdown; players who drop out rejoin by themselves."
+      },
+      {
+       "de": "Büro mit Schreibtisch, acht Kameras und Tor-Steuerung vom Stuhl aus; wer am Boden liegt, wird geholt und in ein Kostüm eingenäht, wenn keiner rettet (Blut abschaltbar).",
+       "en": "Office with desk, eight cameras and gate control from the chair; downed players get dragged away and sewn into a costume unless rescued (blood can be turned off)."
+      },
+      {
+       "de": "Talente, Lose und Ränge, neue Kleidung, Reparaturen mit Reaktionstest, Spuren am Boden und Schleichen in der Hocke.",
+       "en": "Talents, loot tickets and ranks, new clothing, repairs with a reaction test, tracks on the ground and sneaking while crouched."
+      },
+      {
+       "de": "Türen zuhalten und auframmen, hohle Kostüme zum Verstecken, drei Leben und Haare mit Physik.",
+       "en": "Hold doors shut or ram them open, hollow costumes to hide in, three lives and hair with physics."
+      },
+      {
+       "de": "Drei große Karten, eine neue Endlosnacht mit Wellen und Karten und je sechs Fähigkeiten für Überlebende und Maschinen.",
+       "en": "Three big maps, a new Endless Night with waves and cards, and six abilities each for survivors and machines."
+      },
+      {
+       "de": "Ein echter Hebel an der Wand öffnet das Tor; neues Rolltor mit Schneelandschaft dahinter.",
+       "en": "A real lever on the wall opens the gate; new roller gate with a snowy landscape behind it."
+      },
+      {
+       "de": "Theater-Karte mit Bühne, Samtvorhang, Scheinwerfern und Teichraum (noch im Aufbau).",
+       "en": "Theater map with stage, velvet curtain, spotlights and pond room (still being built)."
+      }
+     ],
+     "besser": [
+      {
+       "de": "Die Maschinen sehen besser aus: Hauer mit neuen Pranken, Feuerluke und Atemdampf, Stelz mit Kameraauge und Schal, die Motte schließt ihre Flügel im Schreckmoment.",
+       "en": "The machines look better: Hauer with new paws, fire hatch and breath steam, Stelz with a camera eye and scarf, the moth closes its wings in the scare moment."
+      },
+      {
+       "de": "Das Winterlager sieht schöner aus (Wellblechwände, Betonboden, Kisten, Autoscooter, Schneewehen).",
+       "en": "The winter camp looks nicer (corrugated walls, concrete floor, crates, bumper cars, snowdrifts)."
+      },
+      {
+       "de": "Hitboxen passen zu den Möbeln; jede Rolle hat ein eigenes Werkzeug; echte Schrecksounds, die Karte liegt auf Tab.",
+       "en": "Hitboxes match the furniture; each role has its own tool; real scare sounds, the map is on Tab."
+      },
+      {
+       "de": "Im Spind siehst du nur noch durch die Schlitze; wirst du erwischt, siehst du wieder, wer dich holt.",
+       "en": "In a locker you only see through the slits; when caught you see who takes you again."
+      }
+     ],
+     "fix": [
+      {
+       "de": "Blickrichtung springt nicht mehr von selbst, kein Hängen mehr beim ersten Umschauen, weniger Ruckeln.",
+       "en": "Look direction no longer jumps on its own, no more stutter on the first look around, less jank."
+      },
+      {
+       "de": "Das Spiel wird nach vielen Runden nicht mehr schwerfällig; Esc in den Optionen führt zurück zur Pause.",
+       "en": "The game no longer gets sluggish after many rounds; Esc in the options returns to the pause menu."
+      },
+      {
+       "de": "Zusammen spielen hängt nicht mehr bei verdecktem Fenster; der Raum warnt bei verschiedenen Versionen.",
+       "en": "Playing together no longer freezes with a covered window; the room warns about different versions."
+      },
+      {
+       "de": "Minispiele schließen sich, wenn ein Freund schneller war.",
+       "en": "Minigames close when a friend was faster."
+      }
+     ]
+    },
+    {
+     "name": "Funkenflug",
+     "neu": [
+      {
+       "de": "Bei Ahnin Brasa tauschst du Kristalle gegen mehr Herzen, stärkeren Atem und stärkere Krallen.",
+       "en": "With Elder Brasa you trade crystals for more hearts, stronger breath and stronger claws."
+      },
+      {
+       "de": "Ein neues Ausweichen mit Konter.",
+       "en": "A new dodge with counterattack."
+      },
+      {
+       "de": "Jede Welt hat eine eigene Melodie, Bosse schnelle Kampfmusik; dazu Schritte, echte Klänge und Orchestermusik.",
+       "en": "Every world has its own melody, bosses fast battle music; plus footsteps, real sounds and orchestral music."
+      }
+     ],
+     "besser": [
+      {
+       "de": "Dein Drache hat einen neuen weichen Körper mit biegsamem Hals und Schwanz und einen Kopf mit Maul, das beim Feueratem aufgeht.",
+       "en": "Your dragon has a new soft body with a flexible neck and tail and a head whose jaw opens when breathing fire."
+      },
+      {
+       "de": "Gegner denken mit, umkreisen dich, greifen nacheinander an, umzingeln und weichen aus.",
+       "en": "Enemies think ahead, circle you, attack one after another, surround and dodge."
+      },
+      {
+       "de": "Freie Sicht: Kamera schaut nicht mehr in Berge, Bäume und Felsen vor dem Drachen werden durchsichtig.",
+       "en": "Clear view: the camera no longer looks into mountains, trees and rocks in front of the dragon turn see-through."
+      },
+      {
+       "de": "Am Handy überdecken sich Joystick, Knöpfe und Anzeigen nicht mehr; das Pausemenü ist aufgeräumt und hat Lautstärke.",
+       "en": "On phones joystick, buttons and displays no longer overlap; the pause menu is tidier and has volume."
+      }
+     ],
+     "fix": [
+      {
+       "de": "Mehrspieler friert nicht mehr ein, wenn der Gastgeber im Menü ist, und Spielstände gehen nicht mehr verloren.",
+       "en": "Multiplayer no longer freezes when the host is in the menu, and saves are no longer lost."
+      },
+      {
+       "de": "Gegner fallen nicht mehr von selbst in Lava oder Abgrund; die Maus bleibt im Portal gefangen und Esc öffnet das Menü.",
+       "en": "Enemies no longer fall into lava or pits by themselves; the mouse stays captured in the portal and Esc opens the menu."
+      }
+     ]
+    },
+    {
+     "name": "Mondschein-Theater",
+     "neu": [
+      {
+       "de": "Neues Laden-Ereignis „Schulklasse“: Eine Lehrerin kommt mit sechs Kindern und zahlt alles am Ende.",
+       "en": "New shop event “School Class”: a teacher comes with six children and pays everything at the end."
+      },
+      {
+       "de": "Den Laden kannst du schmücken (Lichterkette, Wimpel, Blumen, Kürbisse) und mit einem Foto-Knopf ein Polaroid machen.",
+       "en": "You can decorate your shop (string lights, bunting, flowers, pumpkins) and take a polaroid with the photo button."
+      },
+      {
+       "de": "Trinkgeld-Glas, Bewertungs-Zettel mit Sternen und Kritiken, die gerahmt an der Wand hängen.",
+       "en": "Tip jar, star rating notes and reviews hanging framed on the wall."
+      },
+      {
+       "de": "Viele Stimmungsdetails: Regen und Blitz im Menü, Büro-Start mit Uhr und Bildschirm, lebendiger Westflur, Schatten von Otto und Eula, eigene Spuren im Game-Over, Böller an Silvester.",
+       "en": "Lots of atmosphere: rain and lightning in the menu, office start-up with clock and screen, a livelier west hall, shadows of Otto and Eula, unique game-over traces, firecrackers on New Year's Eve."
+      },
+      {
+       "de": "Neue Hauptkarte für Teil 2 „Ausbruch“ in Arbeit (nur vorbereitet).",
+       "en": "New main map for part 2 “Ausbruch” in progress (preparation only)."
+      }
+     ],
+     "besser": [
+      {
+       "de": "Jede Kamera klingt und stört auf ihre eigene Art.",
+       "en": "Every camera sounds and glitches in its own way."
+      },
+      {
+       "de": "Optionen, Hauptmenü, Laden-Menüs und Anruf-Texte sind auf dem Handy besser bedienbar und lesbar.",
+       "en": "Options, main menu, shop menus and call texts are easier to use and read on phones."
+      }
+     ],
+     "fix": [
+      {
+       "de": "Anruf-Untertitel auf dem Handy repariert; Erfolgs-Meldungen liegen nicht mehr übereinander.",
+       "en": "Call subtitles on phones fixed; achievement toasts no longer overlap."
+      }
+     ]
+    },
+    {
+     "name": "Letzter Dreh",
+     "fix": [
+      {
+       "de": "Das Schild „Lautsprecher“ ist jetzt auch auf Englisch übersetzt.",
+       "en": "The “Loudspeaker” sign is now translated in English."
+      }
+     ]
+    }
+   ]
   }
  ]
 }

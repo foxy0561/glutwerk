@@ -338,9 +338,13 @@
    ]
   },
   "mondschein/": {
-   "last": "2027-01-01T14:00:23+01:00",
-   "n14": 55,
+   "last": "2027-01-02T10:42:50+01:00",
+   "n14": 56,
    "items": [
+    {
+     "d": "2027-01-02",
+     "t": "Geheime Zugabe im Abspann – tippe alle Kärtchen und Otto an"
+    },
     {
      "d": "2027-01-01",
      "t": "Lobt der Kritiker deinen Laden, hängt seine Kritik jetzt gerahmt in der Zeitung an der Wand (5 Sterne = Goldrahmen und Stil +1), der Feierabend zeigt schon das Tagesgericht von morgen, und die Pause hat ein eigenes Fenster mit Uhr und Strom-Anzeige",
@@ -395,11 +399,6 @@
      "d": "2026-12-29",
      "t": "Deinen Laden kannst du jetzt schmücken – Lichterkette, Wimpel, Blumen oder Kürbisse (in der Saison gratis); Anruf-Texte auf dem Handy größer",
      "en": "Moonlight Theater: You can now decorate your place – fairy lights, bunting, flowers or pumpkins (free in their season); phone call texts bigger on mobile"
-    },
-    {
-     "d": "2026-12-29",
-     "t": "Jede Figur hinterlässt jetzt auf dem Game-Over-Bildschirm eine eigene Spur – Trommelschlegel, Feder, Pfütze, Flügelstaub oder Spielkarte",
-     "en": "Moonlight Theater: Each animatronic now leaves its own trace on the game over screen – drumstick, feather, puddle, wing dust or playing card"
     }
    ]
   },
@@ -544,5 +543,5 @@
    ]
   }
  },
- "stand": "2027-01-02T05:48+00:00"
+ "stand": "2027-01-02T09:43+00:00"
 }

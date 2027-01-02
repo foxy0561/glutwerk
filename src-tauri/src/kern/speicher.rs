@@ -125,7 +125,7 @@ impl Kern {
     pub fn teil_ablegen(&self, sha: &str) -> Erg<()> {
         let (teil, ziel) = (self.teil_pfad(sha), self.datei_pfad(sha));
         std::fs::create_dir_all(ziel.parent().unwrap()).map_err(|e| platte(&e))?;
-        std::fs::OpenOptions::new().append(true).open(&teil).and_then(|f| f.sync_all()).map_err(|e| platte(&e))?;
+        std::fs::OpenOptions::new().write(true).open(&teil).and_then(|f| f.sync_all()).map_err(|e| platte(&e))?;
         std::fs::rename(&teil, &ziel).map_err(|e| platte(&e))
     }
     /// Halb geladene Datei, daran wird später weitergeladen

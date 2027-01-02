@@ -1,7 +1,7 @@
 //! Alles, was ins Internet geht: Abruf, Download mit Tempobremse, Abbruch und Fortsetzen.
 //! Jede Anfrage läuft in einem eigenen Thread. So reagiert „Pause“ sofort, auch wenn die Leitung gerade hängt.
 use super::{speicher::platte, Erg};
-use std::io::{Read, Write};
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{sync_channel, RecvTimeoutError};
@@ -98,17 +98,19 @@ impl Netz {
         if groesse > 0 && da == groesse {
             return Ok(200);
         }
-        let mut f = std::fs::OpenOptions::new().create(true).append(true).open(ziel).map_err(|e| platte(&e))?;
+        // Nicht „append“: damit darf man die Datei unter Windows nicht kürzen
+        let mut f = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(ziel).map_err(|e| platte(&e))?;
         if groesse > 0 && da > groesse {
             f.set_len(0).map_err(|e| platte(&e))?;
             melden(-(da as i64));
             da = 0;
         }
+        f.seek(SeekFrom::Start(da)).map_err(|e| platte(&e))?;
         let (bereich, start) = (format!("bytes={da}-"), da);
         // Ohne Kompression, sonst zählt der Server die Stelle in den gepackten Daten
         let kopf: &[(&str, &str)] = if da > 0 { &[("Range", &bereich), ("Accept-Encoding", "identity")] } else { &[] };
         let (gut, summe) = (std::cell::Cell::new(false), std::cell::Cell::new(da));
-        let f2 = f.try_clone().map_err(|e| platte(&e))?;
+        let mut f2 = f.try_clone().map_err(|e| platte(&e))?;
         let status = self
             .strom(url, kopf, nur_v4, abbruch, &mut |status, b| {
                 match status {
@@ -116,7 +118,7 @@ impl Netz {
                     200 => {
                         // Der Server kann nicht fortsetzen: von vorn
                         if start > 0 {
-                            f2.set_len(0).map_err(|e| platte(&e))?;
+                            f2.set_len(0).and_then(|_| f2.seek(SeekFrom::Start(0))).map_err(|e| platte(&e))?;
                             melden(-(start as i64));
                             summe.set(0);
                         }

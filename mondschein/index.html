@@ -2521,9 +2521,10 @@ function playCutscene(list,onEnd){initAudio();if(!G)newNight(1,[0,0,0,0]);stopAm
 function csStartScene(){csAudioReset();const sc=CS.list[CS.i];CS.t=0;CS.fired={};if(sc.start)sc.start();}
 function csEnd(){csAudioReset();const f=CS.onEnd;CS=null;f&&f();}
 function updateCS(dt){
-  const sc=CS.list[CS.i];CS.t+=dt;
+  const sc=CS.list[CS.i];CS.t+=dt;if(sc.tick)sc.tick(CS.t);
   for(const[i,[at,fn]]of(sc.ev||[]).entries())if(CS.t>=at&&!CS.fired[i]){CS.fired[i]=1;fn();}
-  if(pDown||csKey){CS.hold+=dt;if(CS.hold>0.9){csSkipped=true;csSkipAt=CS.i;csEnd();return;}}else CS.hold=Math.max(0,CS.hold-dt*2);
+  if(CS.noHold>0)CS.noHold-=dt;
+  if((pDown&&!(CS.noHold>0))||csKey){CS.hold+=dt;if(CS.hold>0.9){csSkipped=true;csSkipAt=CS.i;csEnd();return;}}else CS.hold=Math.max(0,CS.hold-dt*2);
   if(CS.t>=sc.dur){CS.i++;if(CS.i>=CS.list.length){csEnd();return;}csStartScene();}
 }
 function drawCS(){
@@ -3773,12 +3774,16 @@ function abCardPos(i,t){const t0=i<6?AB_T0+i*AB_DT:AB_LAST,u=t-t0;if(u<0)return 
   return{x:C.x+(S.x-C.x)*e,y:C.y+(S.y-C.y)*e-Math.sin(e*Math.PI)*60,s:1+(S.s-1)*e,r:C.r+(S.r-C.r)*e,hang:m>=1?u-2.65:-1};}
 // Schritt 22: Kärtchen (und Otto) antippen → die Figur reagiert kurz, ohne Text. abR[i] = Startzeit der Reaktion (i 0–6 Kärtchen, 7 Otto)
 let abR=[];
+// Schritt 29: „Zugabe“ – wer in einem Abspann alle 7 Kärtchen und Otto angetippt hat, bekommt am Schluss eine gemeinsame Verbeugung (abZ = Startzeit)
+let abTap=new Set(),abZ=null;const AB_ZD=1.6;
+function abBow(t){if(abZ==null)return 0;const u=t-abZ;if(u<0||u>AB_ZD)return 0;const e=v=>v*v*(3-2*v);return u<0.4?e(u/0.4):u<1?1:1-e((u-1)/0.6);}
+function abZugabePlan(t){if(abZ!=null||abTap.size<8)return;const sc=ABSPANN[0];abZ=Math.max(AB_DRUM_END+4.3,t+0.5);if(abZ+AB_ZD+0.9>sc.dur)sc.dur=Math.min(AB_DUR+5,abZ+AB_ZD+0.9);}
 const AB_RD=1.1,abRu=(i,t)=>abR[i]==null?-1:t-abR[i],abRk=(i,t)=>{const u=abRu(i,t);return u<0||u>AB_RD?0:Math.sin(Math.PI*u/AB_RD);};
 // welches Kärtchen liegt unter (x,y)? oberstes zuerst (die mittleren liegen über den gehängten)
 function abHit(t,x,y){const ps=AB_CARDS.map((_,i)=>abCardPos(i,t)),ord=[...ps.keys()].sort((a,b)=>(ps[a]&&ps[a].hang>=0?0:1)-(ps[b]&&ps[b].hang>=0?0:1)).reverse();
   for(const i of ord){const p=ps[i];if(!p)continue;const dx=x-p.x,dy=y-p.y,c=Math.cos(-p.r),sn=Math.sin(-p.r),lx=(dx*c-dy*sn)/p.s,ly=(dx*sn+dy*c)/p.s;if(Math.abs(lx)<150&&Math.abs(ly)<188)return i;}
   return x>90&&x<340&&y>360&&y<710?7:-1;}
-function abReact(i,t){if(abRu(i,t)>=0&&abRu(i,t)<0.6)return;abR[i]=t;const d=eb;if(!AC)return;
+function abReact(i,t){if(abRu(i,t)>=0&&abRu(i,t)<0.6)return;abR[i]=t;abTap.add(i);abZugabePlan(t);const d=eb;if(!AC)return;
   if(i===0){tone(659,0.5,{type:'triangle',gain:0.05,dest:d});tone(784,0.7,{type:'triangle',gain:0.05,when:0.32,dest:d});noise(0.3,{freq:600,q:0.5,gain:0.04,dest:d});}   // Eula plustert sich, zwei Walzer-Töne
   else if(i===1){for(const w of[0,0.28]){tone(190,0.22,{type:'sawtooth',gain:0.07,slide:105,when:w,dest:d});noise(0.12,{freq:400,q:2,gain:0.05,when:w,dest:d});}}   // Kasimir quakt
   else if(i===2){for(let j=0;j<5;j++)noise(0.07,{freq:1400,q:0.8,gain:0.035,when:j*0.09,dest:d});}   // Motte flattert
@@ -3794,6 +3799,8 @@ function abCard(i,p,t,warm=0,hov=0){const c=AB_CARDS[i];X=ctx;ctx.save();ctx.tra
   const rk=abRk(i,t),ru=abRu(i,t);
   // gehängte Kärtchen pendeln kurz nach (und beim Antippen/Draufzeigen)
   const sw=(p.hang>=0?Math.sin(p.hang*6)*0.06*Math.exp(-p.hang*1.5):0)+Math.sin(ru*9)*0.07*rk+(p.hang>=0?Math.sin(t*3)*0.02*hov:0);const pop=p.hang>=0?1+0.45*rk:1+0.05*rk;ctx.translate(0,p.hang>=0?rk*40:-rk*8);ctx.rotate(p.r+sw);ctx.scale(p.s*pop,p.s*pop);
+  // Verbeugung: gehängte kippen an der Klammer nach vorn, dein Kärtchen (steht) neigt sich von unten
+  const bw=abBow(t),pv=p.hang>=0?-200:182;if(bw>0){ctx.translate(0,pv);ctx.scale(1,1-0.32*bw);ctx.translate(0,-pv+bw*(p.hang>=0?26:10));}
   ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(-136,-172,288,364);
   ctx.fillStyle='#e6dcc4';ctx.fillRect(-144,-182,288,364);
   // Papierkörnung
@@ -3824,9 +3831,13 @@ function abCard(i,p,t,warm=0,hov=0){const c=AB_CARDS[i];X=ctx;ctx.save();ctx.tra
   ctx.restore();
   // warmes Licht auf dem Kärtchen (die Motte sitzt darauf)
   if(warm>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=warm;ctx.fillStyle='rgba(255,190,110,.16)';ctx.fillRect(-144,-182,288,364);ctx.restore();}
+  if(bw>0){ctx.fillStyle=`rgba(0,0,0,${0.28*bw})`;ctx.fillRect(-144,-182,288,364);}   // beim Vorneigen fällt weniger Licht aufs Bild
   ctx.strokeStyle='rgba(90,65,40,.35)';ctx.lineWidth=2;ctx.strokeRect(-126,-164,252,290);
   // Wäscheklammer, sobald es hängt
-  if(p.hang>=0||p.s<0.99){const a=p.hang>=0?1:clamp((1-p.s)/0.58*3-2,0,1);if(a>0){ctx.globalAlpha=a;ctx.fillStyle='#8a6a40';ctx.fillRect(-10,-200,20,40);ctx.fillStyle='#6a5030';ctx.fillRect(-2,-200,4,40);ctx.globalAlpha=1;}}
+  if(p.hang>=0||p.s<0.99){const a=p.hang>=0?1:clamp((1-p.s)/0.58*3-2,0,1);if(a>0){const gd=abTap.has(i);ctx.globalAlpha=a;if(gd)glowAt(0,-182,34,0.5*a,'255,200,110');ctx.fillStyle=gd?'#f2c14e':'#8a6a40';ctx.fillRect(-10,-200,20,40);ctx.fillStyle=gd?'#b8862a':'#6a5030';ctx.fillRect(-2,-200,4,40);
+    if(gd){ctx.fillStyle='rgba(255,235,170,.55)';ctx.fillRect(-8,-198,3,36);}ctx.globalAlpha=1;}}
+  // dein Kärtchen (hängt nicht): nach dem Antippen ein feiner Goldrand – wortloser Fortschritt Richtung „Zugabe“
+  else if(i===6&&abTap.has(6)){ctx.strokeStyle='rgba(216,170,72,.75)';ctx.lineWidth=3;ctx.strokeRect(-140,-178,280,356);}
   ctx.restore();}
 // Arm der Silhouette (Kärtchen-Koordinaten) und die kleine Laterne, die leicht pendelt
 function abDuLaterne(t,rk){const hx=56,hy=80,sw=Math.sin(t*1.7)*0.12+Math.sin(abRu(6,t)*9)*0.2*rk;
@@ -3838,13 +3849,18 @@ function abDuLaterne(t,rk){const hx=56,hy=80,sw=Math.sin(t*1.7)*0.12+Math.sin(ab
 // Flugbahn der Lichtmotte: vom Laternen-Kärtchen (oben) zu deinem Kärtchen (wer Fragment 7 kennt: auf die kleine Laterne in deiner Hand)
 function abMoth(t){const u=t-AB_DRUM_END-0.5;if(u<0)return null;const S=abSlot(4),Z=save.fragmente&&save.fragmente.includes(7)?{x:812,y:490}:{x:700,y:300},k=clamp(u/3.2,0,1),e=k*k*(3-2*k),f=Math.sin(k*Math.PI);
   return{x:S.x+(Z.x-S.x)*e+Math.sin(u*5.3)*30*f,y:S.y+10+(Z.y-S.y-10)*e+Math.sin(e*Math.PI)*-40+Math.cos(u*4.1)*14*f,a:Math.min(1,u/0.6),sitzt:k>=1,u};}
+// die Verbeugung selbst: Otto schlägt einmal, unsichtbares Publikum klatscht, geheimer Erfolg
+let abZ_f=0;
+function abZugabe(){(window.glutwerkErfolg||function(){})('mt-zugabe');if(!save.zugabe){save.zugabe=true;persist();}const d=eb;if(!AC||!d)return;
+  noise(0.35,{freq:110,type:'lowpass',gain:0.7,dest:d});tone(62,0.35,{gain:0.32,slide:40,dest:d});noise(0.9,{freq:5200,q:0.4,gain:0.05,when:0.05,dest:d});clapSounds(d,0.25,2.2,34);}
 const ABSPANN=[
  { dur:AB_DUR,
-   start(){abR=[];const b=eb=csBus();if(b){b.gain.value=0.55;drumSounds(b,0.6,AB_DRUM_END);clapSounds(b,AB_DRUM_END-0.2,AB_DRUM_END+2.6,26);
+   start(){abR=[];abTap=new Set();abZ=null;abZ_f=0;ABSPANN[0].dur=AB_DUR;const b=eb=csBus();if(b){b.gain.value=0.55;drumSounds(b,0.6,AB_DRUM_END);clapSounds(b,AB_DRUM_END-0.2,AB_DRUM_END+2.6,26);
      for(let i=0;i<7;i++){const w=(i<6?AB_T0+i*AB_DT:AB_LAST);noise(0.5,{freq:900,q:0.4,gain:0.05,attack:0.12,when:w,dest:b});if(i<6)noise(0.06,{freq:2600,q:1.5,gain:0.08,when:w+2.62,dest:b});}}},
    ev:[[AB_DRUM_END+3.7,()=>{tone(1568,1.6,{type:'triangle',gain:0.03,dest:eb});tone(2093,1.2,{type:'triangle',gain:0.015,when:0.2,dest:eb});}],
        [AB_DRUM_END+4.4,()=>{laternSong(eb,0,2.6,0,0.6);}]],
-   click(x,y,t){const i=abHit(t,x,y);if(i>=0)abReact(i,t);},
+   click(x,y,t){const i=abHit(t,x,y);if(i>=0){abReact(i,t);return true;}},
+   tick(t){if(abZ!=null&&t>=abZ&&!abZ_f){abZ_f=1;abZugabe();}},
    draw(t,k){X=ctx;
     // Samtvorhang im Dunkeln
     const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#160606');bg.addColorStop(1,'#070202');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
@@ -3859,14 +3875,14 @@ const ABSPANN=[
     // Otto trommelt (nickt im Takt), danach schaut er zu deinem Kärtchen
     const d=t<AB_DRUM_END?drumPose(t,0.6):{hit:0},ok=abRk(7,t),hit=Math.max(d.hit,ok),end=clamp((t-AB_DRUM_END)/1.5,0,1);
     const mo=abMoth(t),lk=mo?clamp((mo.x-210)/400,-1,1)*0.8:0;
-    renderAnim(ctx,'otto',210,664+hit*6,0.95,{look:hit*1.4*(1-end)+lk,act:hit*0.6,tilt:hit*0.015+Math.sin(t*0.4)*0.02,jaw:t<AB_DRUM_END||ok>0?0.2+0.15*Math.sin(t*6):0,head:ok*Math.sin(abRu(7,t)*12)*0.08});
+    const ob=abBow(t);renderAnim(ctx,'otto',210,664+hit*6+ob*8,0.95,{look:hit*1.4*(1-end)+lk*(1-ob),act:hit*0.6,tilt:hit*0.015+Math.sin(t*0.4)*0.02+ob*0.09,jaw:t<AB_DRUM_END||ok>0?0.2+0.15*Math.sin(t*6):0,head:ok*Math.sin(abRu(7,t)*12)*0.08});
     bassDrum(214,668,0.74,hit);
     // Kärtchen: gehängte zuerst, das aktuelle in der Mitte zuletzt (oben drauf)
     const ps=AB_CARDS.map((_,i)=>abCardPos(i,t)),hv=pointerType==='mouse'?abHit(t,mx,my):-1;
     const hOrd=[0,1,2,3,4,5,6].filter(i=>ps[i]&&ps[i].hang>=0).sort((a,b)=>abRk(a,t)-abRk(b,t));   // ein antipptes Kärtchen kommt kurz nach vorn
     for(const i of hOrd)abCard(i,ps[i],t,i===4&&mo&&mo.u<1?1-mo.u:0,hv===i?1:0);
     for(let i=0;i<7;i++)if(ps[i]&&!(ps[i].hang>=0))abCard(i,ps[i],t,i===6&&mo&&mo.sitzt?Math.min(1,(mo.u-3.2)*1.5):0);
-    if(mo)lightMoth(mo.x,mo.y,1.5,mo.sitzt?T*0.12:T,mo.a);
+    if(mo){const bw=mo.sitzt?abBow(t):0,my2=mo.y+bw*((612-mo.y)*0.32+10);lightMoth(mo.x,my2-bw*6,1.5,mo.sitzt?T*0.12+bw*3:T,mo.a);}
    } }];
 function playAbspann(){playCutscene(ABSPANN,()=>{if(!csSkipped&&!save.abspann){save.abspann=true;persist();}scene='memories';});}
 // ---- Galerie „Erinnerungen“ ----
@@ -6117,7 +6133,7 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus();initAudio();
   onClick(p.x,p.y,e.pointerType);});
 addEventListener('pointerup',e=>{
   if(scene==='laden'&&L&&L.zieh){if(e.pointerId!==L.zieh.pid)return;const p=toCanvas(e);lZiehEnde(p.x,p.y);}
-  pDown=false;optDrag=-1;
+  pDown=false;optDrag=-1;if(CS)CS.noHold=0;
   if(swipe&&scene==='play'&&!swipe.zieh){const p=toCanvas(e),dx=p.x-swipe.x,dy=p.y-swipe.y;if(dy>70&&Math.abs(dx)<dy*0.8&&performance.now()-swipe.t<700)toggleTurn();}swipe=null;
   if(e.pointerType!=='mouse'){if(scene==='laden'&&!lNachtModus())mx=my=-99;else mx=640;}});   // im Laden: kein Finger = keine Vorschau
 addEventListener('pointercancel',()=>{swipe=null;if(L)L.zieh=null;});
@@ -6131,7 +6147,7 @@ function onClick(x,y,pt){
   switch(scene){
   case'menu':{const hit=menuItems.find((m,i)=>menuTreff(i,x,y));if(hit)hit.f();break;}
   case'memories':memClick(x,y);break;
-  case'cutscene':{const sc=CS&&CS.list[CS.i];if(sc&&sc.click)sc.click(x,y,CS.t);break;}
+  case'cutscene':{const sc=CS&&CS.list[CS.i];if(sc&&sc.click&&sc.click(x,y,CS.t)===true)CS.noHold=0.4;break;}   // ein kurzer Tipp auf ein Kärtchen zählt nicht als Überspringen-Halten (langes Halten schon)
   case'laden':ladenClick(x,y);break;
   case'intro':if(sceneT>1.5)startNight(1);break;
   case'play':{const g=G;

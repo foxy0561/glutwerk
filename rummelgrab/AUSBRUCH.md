@@ -33,6 +33,11 @@ Raster wie in `map.js` (1 Zeichen = 2 x 2 m). Lage der Räume genau wie auf der 
 - Story-Modus (allein): mehr Action. Man kann sich wehren und Figuren kurz lahmlegen (Taschenlampen-Blitz mit Batterien, Elektroschocker aus Fidels Podest-Teilen, wenige Ladungen). Jede Figur behält ihre Eigenart aus Teil 1: Eula bewegt sich nicht, solange man sie ansieht; Otto läuft seine Wege; Kasimir kommt durch Lüftung und Wasser; die Motte wird von Licht angelockt (Taschenlampe an = Gefahr); Fidel kommt nur näher, wenn man ihm den Rücken zudreht.
 - Mehrspieler: wie bisher im Stil von Dead by Daylight (Stationen, Tor, Animatronic-Modus).
 
+## Eingebaut am 02.01.2027 (theater.js)
+- Bühnenshow als Falle: Pult mit rotem Knopf hinten links auf der Bühne. Drücken = Vorhang schwingt zu und auf, Spieluhr-Musik, 14 s lang Lärm auf der Bühne (lockt alle Maschinen im Gebäude an), danach 75 s Sperre. Offen: Musik hören bisher nur der Drückende, im Mehrspieler sollten alle sie hören.
+- Spuren im Schnee: draußen (Bereich `hof`) hinterlassen Spieler und Maschinen Abdrücke (Maschinen größer, 40 s sichtbar). Kommt eine Maschine einer frischen Spur von dir (unter 20 s alt) näher als 6 m, wittert sie dich (Lärm an deiner Stelle, höchstens alle 6 s).
+- Henriks Taschenlampe: liegt auf dem Aktenschrank im Büro, nur wenn Teil 1 durchgespielt ist (`mondschein_save_v1`: `beat5` oder Nacht > 5). Nehmen = Lampe 35 % heller, Akku hält 60 % länger (gilt für die Runde).
+
 ## Sammelsachen
 - Versteckte Foxy-Karten (nur Karten mit Foxy), gut versteckt auf der Theater-Karte. Sammlung im Menü. Ob sie auch in der Glutwerk-Kartensammlung freigeschaltet werden, entscheidet Foxy später.
 

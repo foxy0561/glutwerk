@@ -90,7 +90,7 @@ const SPUR = (() => {
   const leer = () => [F, B].forEach(P => { P.l.forEach((q, i) => { q.b = 0; q.tot = 1; setz(P, i, 0, 0, 0, 0); }); P.i = 0; }); leer();
   return {
     leer, modus(m, blut) { jagd = m; rot = blut; [F, B].forEach(P => { P.m.blending = m ? T3.AdditiveBlending : T3.NormalBlending; P.m.fog = !m; P.m.opacity = m ? .9 : P === F ? .34 : .8; P.m.needsUpdate = true; }); B.o.visible = m || blut; },
-    fuss: (x, z, w, seite, dauer) => neu(F, x + Math.cos(w) * seite * .11, z - Math.sin(w) * seite * .11, w, jagd ? 1.6 : 1, jagd ? 1.6 : 1, dauer), tropf: (x, z, dauer) => { const r = .035 + Math.random() * .05; neu(B, x + Math.random() * .3 - .15, z + Math.random() * .3 - .15, Math.random() * 6, r, r * (.7 + Math.random() * .6), dauer); },
+    fuss: (x, z, w, seite, dauer, g = 1) => neu(F, x + Math.cos(w) * seite * .11, z - Math.sin(w) * seite * .11, w, (jagd ? 1.6 : 1) * g, (jagd ? 1.6 : 1) * g, dauer), tropf: (x, z, dauer) => { const r = .035 + Math.random() * .05; neu(B, x + Math.random() * .3 - .15, z + Math.random() * .3 - .15, Math.random() * 6, r, r * (.7 + Math.random() * .6), dauer); },
     get zahl() { return [F, B].map(P => P.l.filter(q => q.b > t).length); },
     frame(zeit) { t = zeit; for (const P of [F, B]) { P.l.forEach((q, i) => { if (q.tot) return; const r = q.b - t; if (r <= 0) { q.tot = 1; return setz(P, i, 0, 0, 0, 0); } const k = Math.min(1, r / q.d * 1.6); if (jagd) c.set(P === F ? 0xff8a2a : rot ? 0xff1f14 : 0x2fd0c4).multiplyScalar(k * k); else { c.set(P === F ? 0x0b0907 : 0x4a0508); if (r < 1.2) setz(P, i, q.x, q.z, q.w, q.s * r / 1.2, q.u * r / 1.2); } P.o.setColorAt(i, c); }); P.o.instanceColor.needsUpdate = true; } }
   };

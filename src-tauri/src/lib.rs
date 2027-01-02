@@ -62,16 +62,18 @@ struct Start {
     laeuft: Option<Lauf>,
     ordner: String,
     belegt: u64,
+    /// Kann sich der Launcher selbst aktualisieren?
+    selbst: bool,
 }
 
 #[tauri::command]
 async fn start(app: AppHandle, k: State<'_, K>, l: State<'_, Laeuft>) -> Erg<Start> {
     let laeuft = l.0.lock().unwrap().clone();
     let k = k.inner().clone();
-    let version = app.package_info().version.to_string();
+    let version = hier(&app);
     arbeiten(move || {
         let z = k.zustand.lock().unwrap().clone();
-        Ok(Start { version, basis: z.pakete.contains_key(BASIS), einstellungen: z.einstellungen, laeuft, ordner: k.ordner.display().to_string(), belegt: k.belegt() })
+        Ok(Start { version, basis: z.pakete.contains_key(BASIS), einstellungen: z.einstellungen, laeuft, ordner: k.ordner.display().to_string(), belegt: k.belegt(), selbst: SELBST_GEHT && !k.schluessel.is_empty() })
     })
     .await
 }
@@ -90,6 +92,46 @@ struct Uebersicht {
     fehler: String,
     spiele: Vec<Stand>,
     programme: Vec<ProgrammStand>,
+}
+
+/// Installierte Version (die Prüfung unter Windows darf sich als alte Version ausgeben)
+fn hier(app: &AppHandle) -> String {
+    #[cfg(feature = "pruefung")]
+    if let Ok(v) = std::env::var("GLUTWERK_VERSION") {
+        return v;
+    }
+    app.package_info().version.to_string()
+}
+
+/// Es gibt nur ein Setup für Windows
+const SELBST_GEHT: bool = cfg!(windows);
+
+/// Neueste Launcher-Version im Hintergrund laden und prüfen. Ergebnis: die Version, die bereitliegt.
+#[tauri::command]
+async fn selbst_laden(app: AppHandle, k: State<'_, K>) -> Erg<Option<String>> {
+    let (k, hier) = (k.inner().clone(), hier(&app));
+    if !SELBST_GEHT {
+        return Ok(None);
+    }
+    arbeiten(move || k.selbst_laden(&hier)).await
+}
+
+/// Jetzt installieren: Setup starten und Platz machen. Es öffnet den Launcher danach wieder.
+#[tauri::command]
+async fn selbst_starten(app: AppHandle, k: State<'_, K>, l: State<'_, Laeuft>) -> Erg<()> {
+    if l.0.lock().unwrap().is_some() {
+        return Err("Bitte zuerst das Spiel schließen.".into());
+    }
+    let (k2, hier) = (k.inner().clone(), hier(&app));
+    let setup = arbeiten(move || k2.selbst_bereit(&hier).filter(|_| SELBST_GEHT).ok_or("Es liegt kein Update bereit.".into())).await?;
+    setup_starten(&setup.1)?;
+    app.exit(0);
+    Ok(())
+}
+
+/// Kleines Fenster mit Balken, keine Fragen, danach startet der Launcher neu
+fn setup_starten(setup: &std::path::Path) -> Erg<()> {
+    std::process::Command::new(setup).args(["/P", "/R", "/UPDATE"]).spawn().map(|_| ()).map_err(|e| format!("Das Update ließ sich nicht starten: {e}"))
 }
 
 /// Was ist installiert, was ist neu? `sofort` fragt GitHub auch, wenn die letzte Frage erst kurz her ist.
@@ -446,7 +488,7 @@ pub fn los() {
         })
         .manage(Laeuft::default())
         .invoke_handler(tauri::generate_handler![
-            start, stand, installieren, abbrechen, verwerfen, entfernen, reparieren, zurueck, spielen, spiel_beenden, einstellungen_setzen, fenster, link_oeffnen, ordner_oeffnen, netz_leeren, spiel_vollbild
+            start, stand, installieren, abbrechen, verwerfen, entfernen, reparieren, zurueck, spielen, spiel_beenden, einstellungen_setzen, fenster, link_oeffnen, ordner_oeffnen, netz_leeren, spiel_vollbild, selbst_laden, selbst_starten
         ])
         .setup(|app| {
             let mut adressen = Adressen::default();
@@ -460,7 +502,20 @@ pub fn los() {
                     ordner = o.into();
                 }
             }
-            app.manage::<K>(Arc::new(Kern::neu(ordner, adressen)?));
+            #[cfg(feature = "pruefung")]
+            if let Ok(t) = std::env::var("GLUTWERK_API") {
+                adressen.api = t;
+            }
+            let k: K = Arc::new(Kern::neu(ordner, adressen)?);
+            // Liegt ein geprüftes Update bereit, zuerst das: Der Launcher kommt gleich neu hoch
+            if SELBST_GEHT && k.selbst_an() {
+                if let Some((v, setup)) = k.selbst_bereit(&hier(app.handle())) {
+                    if k.selbst_versuch(&v) && setup_starten(&setup).is_ok() {
+                        std::process::exit(0);
+                    }
+                }
+            }
+            app.manage::<K>(k);
             let a = app.handle().clone();
             let (breite, hoehe) = startgroesse(&a);
             WebviewWindowBuilder::new(app, HAUPTFENSTER, WebviewUrl::CustomProtocol("glut://localhost/_launcher/index.html".parse()?))

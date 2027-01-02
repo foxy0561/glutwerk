@@ -3,9 +3,9 @@ export interface Stand { id: string; installiert: boolean; update: boolean; lade
 export interface Programm { tag: string; start: string; installer: boolean; groesse: number; zeit: number }
 export interface ProgrammStand { id: string; installiert: Programm | null; neu: string; groesse: number; fehler: string }
 export interface Uebersicht { online: boolean; fehler: string; spiele: Stand[]; programme: ProgrammStand[] }
-export interface Einstellungen { tempo_mb: number; beim_spielen: "minimieren" | "offen"; auto_update: boolean; spiel_vollbild: boolean }
+export interface Einstellungen { tempo_mb: number; beim_spielen: "minimieren" | "offen"; auto_update: boolean; spiel_vollbild: boolean; selbst_update: boolean }
 export interface Lauf { id: string; titel: string; seit: number }
-export interface StartInfo { version: string; basis: boolean; einstellungen: Einstellungen; laeuft: Lauf | null; ordner: string; belegt: number }
+export interface StartInfo { version: string; basis: boolean; einstellungen: Einstellungen; laeuft: Lauf | null; ordner: string; belegt: number; selbst: boolean }
 export interface Fortschritt { id: string; phase: "laden" | "pruefen" | "fertig" | "fehler" | "abgebrochen"; fertig: number; gesamt: number; datei: string; fehler: string }
 
 const T = (window as any).__TAURI__;

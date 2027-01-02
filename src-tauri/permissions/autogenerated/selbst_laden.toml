@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-selbst-laden"
+description = "Enables the selbst_laden command without any pre-configured scope."
+commands.allow = ["selbst_laden"]
+
+[[permission]]
+identifier = "deny-selbst-laden"
+description = "Denies the selbst_laden command without any pre-configured scope."
+commands.deny = ["selbst_laden"]

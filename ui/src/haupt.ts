@@ -55,9 +55,27 @@ function neuerLauncher(): string {
   for (let i = 0; i < 3; i++) if (v[i] !== h[i]) return v[i] > h[i] ? v.join(".") : "";
   return "";
 }
-const launcherHinweis = (): string => { const v = neuerLauncher(); return v ? `<div class="lneu"><span>${L(`Launcher ${v} ist da`, `Launcher ${v} is out`)}</span><button type="button" class="knopf klein" data-tu="link" data-id="${LADEN}" data-fokus="lneu">${L("Herunterladen", "Download")}</button></div>` : ""; };
+/** Geprüft und bereit zum Installieren. Lädt im Hintergrund, nie während man spielt. */
+let bereit = "", holtSelbst = false;
+async function selbstLaden(): Promise<void> {
+  if (!info.selbst || !info.einstellungen.selbst_update || laeuft || holtSelbst || !neuerLauncher() || bereit === neuerLauncher()) return;
+  holtSelbst = true; zeichne();
+  try { bereit = (await ruf<string | null>("selbst_laden")) || bereit; } catch (e) { console.warn(e); } finally { holtSelbst = false; zeichne(); }   // klappt es nicht, bleibt der Knopf zum Herunterladen
+}
+function launcherHinweis(): string {
+  if (bereit) return `<div class="lneu"><span>${L(`Launcher ${esc(bereit)} ist bereit`, `Launcher ${esc(bereit)} is ready`)}<small>${L("Kommt sonst beim nächsten Start von selbst.", "Otherwise installs itself on the next start.")}</small></span><button type="button" class="knopf klein" data-tu="selbst" data-fokus="lneu">${L("Jetzt neu starten", "Restart now")}</button></div>`;
+  const v = neuerLauncher(); if (!v) return "";
+  if (holtSelbst) return `<div class="lneu"><span>${L(`Launcher ${v} wird geladen`, `Downloading launcher ${v}`)}</span></div>`;
+  return `<div class="lneu"><span>${L(`Launcher ${v} ist da`, `Launcher ${v} is out`)}</span><button type="button" class="knopf klein" data-tu="link" data-id="${LADEN}" data-fokus="lneu">${L("Herunterladen", "Download")}</button></div>`;
+}
+/** Jetzt installieren: Der Launcher schließt sich und kommt neu hoch. Angefangene Downloads gehen danach weiter. */
+function selbstStarten(): void {
+  if (laeuft) { melde(L("Bitte zuerst das Spiel schließen.", "Please close the game first."), true); return; }
+  void ruf("selbst_starten").catch(e => { bereit = ""; melde(String(e), true); zeichne(); });
+}
 /** Updates von selbst laden, außer bei Spielen, die absichtlich auf einer alten Version stehen */
 function autoUpdates(): void {
+  void selbstLaden();
   if (stand[BASIS]?.update) einreihen(BASIS, "update");
   if (!info.einstellungen.auto_update) return;
   for (const a of schlange) if (a.phase === "fehler" && a.art === "update") a.phase = "wartet";
@@ -314,6 +332,7 @@ function optionen(): string {
     <div class="opt"><span><b>${L("Belegt", "Used")}: ${bytes(info.belegt)}</b><small class="pfad">${esc(info.ordner)}</small></span><button type="button" class="knopf klein" data-tu="ordner">${L("Ordner öffnen", "Open folder")}</button></div>
     <div class="opt"><span><b>${L("Alle Spiele reparieren", "Repair all games")}</b><small>${L("Prüft jede Datei und lädt kaputte neu.", "Checks every file and downloads broken ones again.")}</small></span><button type="button" class="knopf klein" data-tu="allesrep">${L("Prüfen", "Check")}</button></div>
     <h3>Launcher</h3>
+    ${info.selbst ? schalter("selbst_update", e.selbst_update, L("Launcher selbst aktualisieren", "Update the launcher automatically"), L("Lädt neue Versionen im Hintergrund und installiert sie beim nächsten Start.", "Downloads new versions in the background and installs them on the next start.")) : ""}
     <div class="opt"><span><b>${L("Neues im Launcher", "What's new in the launcher")}</b><small>${L(`Du hast Version ${esc(info.version)}. Hier steht, was sich geändert hat.`, `You have version ${esc(info.version)}. See what has changed.`)}</small></span><button type="button" class="knopf klein" data-tu="neues" data-fokus="neues">${L("Ansehen", "View")}</button></div>
     <h3>${L("Konto", "Account")}</h3>
     <div class="opt"><span><b>${esc(konto.name())}</b><small>${L("Name, Bild, Passwort, Geräte und Sicherung.", "Name, picture, password, devices and backup.")}</small></span><button type="button" class="knopf klein" data-tu="konto">${L("Konto öffnen", "Open account")}</button></div>
@@ -428,6 +447,7 @@ document.addEventListener("click", e => {
     case "alleweiter": alleWeiter(); break;
     case "netz": netzVersuche = 0; netzWieder(); break;
     case "neues": neues(info.version); break;
+    case "selbst": selbstStarten(); break;
     case "suchen": void pruefen(true).then(() => { if (!online) melde(netzfehler, true); else if (!spiele.some(s => hatUpdate(s.id)) && !stand[BASIS]?.update) melde(L("Alles ist aktuell.", "Everything is up to date.")); autoUpdates(); zeichne(); }); break;
     case "filter": nur = id as typeof nur; zeichne(); break;
     case "zurueck": zurueck(); break;

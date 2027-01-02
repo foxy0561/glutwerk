@@ -13,8 +13,9 @@ const H={};const E=(n,p)=>(H[n]||[]).forEach(f=>f({payload:p}));window.__E=E;
 const S=window.__S=JSON.parse(sessionStorage.__S||'null')||{basis:false,inst:{},upd:{},eins:{tempo_mb:0,beim_spielen:'minimieren',auto_update:true,spiel_vollbild:false},online:true};
 const save=()=>sessionStorage.__S=JSON.stringify(S);window.__save=save;const warte=ms=>new Promise(r=>setTimeout(r,ms));let ab=false;window.__log=[];
 const G=id=>id=='_basis'?4e6:id=='mondschein'?8e6:id=='rummelgrab'?2.5e6:9e5;
-const C={start:()=>({version:window.__V,basis:S.basis,einstellungen:S.eins,laeuft:null,ordner:'C:\\Users\\Foxy\\AppData\\Local\\io.github.foxy0561.glutwerk\\spiele',belegt:14.2e6}),
-stand:({ids})=>({online:S.online,fehler:S.online?'':'Keine Verbindung',spiele:ids.filter(i=>!i.startsWith('exe:')).map(id=>({id,installiert:id=='_basis'?S.basis:!!S.inst[id],update:!!S.upd[id],laden:S.inst[id]&&!S.upd[id]?0:G(id)*(S.upd[id]?.2:1),groesse:G(id),commit:'x',zeit:1,zurueck:!!S.inst[id],angehalten:!!(S.halt||{})[id]})),programme:ids.filter(i=>i.startsWith('exe:')).map(id=>({id,installiert:null,neu:'v1.2',groesse:88e6,fehler:''}))}),
+const C={start:()=>({version:window.__V,basis:S.basis,einstellungen:S.eins,laeuft:null,ordner:'C:\\Users\\Foxy\\AppData\\Local\\io.github.foxy0561.glutwerk\\spiele',belegt:14.2e6,selbst:!!S.selbst}),
+stand:({ids})=>({online:S.online,fehler:S.online?'':'Keine Verbindung',spiele:ids.filter(i=>!i.startsWith('exe:')).map(id=>({id,installiert:id=='_basis'?S.basis:!!S.inst[id],update:!!S.upd[id],laden:S.inst[id]&&!S.upd[id]?0:G(id)*(S.upd[id]?.2:1),groesse:G(id),commit:'x',zeit:1,zurueck:!!S.inst[id],angehalten:!!(S.halt||{})[id]})),programme:ids.filter(i=>i.startsWith('exe:')).map(id=>({id,installiert:null,neu:id=='exe:glutwerk'?S.neu||'':'v1.2',groesse:88e6,fehler:''}))}),
+selbst_laden:async()=>{window.__log.push('selbst laden');await warte(400);if(S.selbstfehler)throw 'Die Unterschrift stimmt nicht';return S.neu.slice(10)},selbst_starten:()=>{window.__log.push('selbst starten')},
 verwerfen:({id})=>{delete(S.teil||{})[id];window.__log.push('verworfen '+id);save()},
 installieren:async({id})=>{ab=false;const g=G(id),n=window.__LANG||12;S.teil=S.teil||{};for(let i=S.teil[id]||0;i<=n;i++){if(ab)throw 'abgebrochen';if(window.__WEG){await warte(60);throw 'Keine Verbindung. Der Download macht an der gleichen Stelle weiter, sobald das Internet wieder da ist.'}if(window.__KAPUTT==id)throw 'x.png konnte nicht geladen werden: Fehler 404';if(i==(S.teil[id]||0))window.__log.push('ab '+id+' '+i);S.teil[id]=i;save();E('fortschritt',{id,phase:'laden',fertig:g*i/n,gesamt:g,datei:'x',fehler:''});await warte(60)}if(id=='_basis')S.basis=true;else S.inst[id]=1;delete S.upd[id];delete S.teil[id];save()},
 abbrechen:()=>{ab=true},entfernen:({id})=>{delete S.inst[id];save()},reparieren:async()=>{await warte(300);return 0},zurueck:({id})=>{(S.halt=S.halt||{})[id]=1;S.upd[id]=1;save()},
@@ -143,4 +144,15 @@ with sync_playwright() as pw:
         p.keyboard.press("Escape"); p.wait_for_timeout(100); ok(f"{w}: Esc schließt Neues", p.locator(".lneues").count() == 0 and p.locator(".held").count() == 1)
         p.reload(); p.wait_for_selector(".held h1"); p.wait_for_timeout(900); ok(f"{w}: nur einmal", p.locator(".lneues").count() == 0)
         p.click("nav [data-id=opt]"); p.click("[data-tu=neues]"); p.keyboard.press("Tab"); p.keyboard.press("End"); p.wait_for_timeout(300); ok(f"{w}: über die Optionen", "0.1.3" in p.inner_text(".lneues") and p.evaluate("document.querySelector('.lnliste').scrollTop") > 0); p.click(".lneues button"); ok(f"{w}: Fokus zurück", p.evaluate("document.activeElement.dataset.fokus") == "neues")
+    # Der Launcher aktualisiert sich selbst
+    for w, h, s in [(1280, 760, "de-DE"), (900, 600, "en-US")]:
+        de = s == "de-DE"; log = lambda: p.evaluate("__log.filter(x=>typeof x=='string')")
+        def mit(**x):
+            p = neu(w, h, sprache=s); p.wait_for_selector(".held h1"); p.evaluate("x=>{Object.assign(__S,x);__S.eins.selbst_update=x.an;__save()}", {"neu": "launcher-v99.0.0", "selbst": True, "an": True, "selbstfehler": False, **x}); p.reload(); p.wait_for_selector(".held h1"); p.wait_for_timeout(1300); return p
+        p = mit(); p.screenshot(path=f"bilder/selbst-{w}.png"); ok(f"{w}: Update liegt bereit", ("99.0.0 ist bereit" if de else "99.0.0 is ready") in p.inner_text(".lneu") and log().count("selbst laden") == 1, p.inner_text(".lneu"))
+        p.click("[data-tu=selbst]"); ok(f"{w}: Jetzt neu starten", "selbst starten" in log()); p.click("nav [data-id=opt]"); p.wait_for_timeout(200); ok(f"{w}: Schalter da", p.is_checked("[data-opt=selbst_update]"))
+        p.locator("[data-opt=selbst_update]").scroll_into_view_if_needed(); p.screenshot(path=f"bilder/selbst-opt-{w}.png")
+        p = mit(an=False); ok(f"{w}: ausgeschaltet nur Hinweis", "selbst laden" not in log() and p.locator(".lneu [data-tu=link]").count() == 1)
+        p = mit(selbstfehler=True); ok(f"{w}: bei Fehler Knopf zum Herunterladen", p.locator(".lneu [data-tu=link]").count() == 1)
+        p = mit(selbst=False); p.click("nav [data-id=opt]"); ok(f"{w}: ohne Schlüssel wie bisher", "selbst laden" not in log() and p.locator("[data-opt=selbst_update]").count() == 0)
 print("Fehlgeschlagen:", schlecht); sys.exit(1 if schlecht else 0)

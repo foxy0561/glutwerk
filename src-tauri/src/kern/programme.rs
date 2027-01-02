@@ -13,19 +13,19 @@ use std::time::Duration;
 
 
 #[derive(Deserialize)]
-struct Datei {
-    name: String,
-    browser_download_url: String,
+pub(super) struct Datei {
+    pub name: String,
+    pub browser_download_url: String,
     #[serde(default)]
-    size: u64,
+    pub size: u64,
     #[serde(default)]
     digest: Option<String>,
 }
 #[derive(Deserialize)]
-struct Release {
-    tag_name: String,
+pub(super) struct Release {
+    pub tag_name: String,
     #[serde(default)]
-    assets: Vec<Datei>,
+    pub assets: Vec<Datei>,
 }
 
 pub fn repo_von(id: &str) -> Erg<&str> {
@@ -74,7 +74,7 @@ pub fn start_suchen(ordner: &Path) -> Option<String> {
 const MAX: u64 = 8 << 30;
 
 impl Kern {
-    fn release(&self, repo: &str) -> Erg<Release> {
+    pub(super) fn release(&self, repo: &str) -> Erg<Release> {
         let r = self.netz.holen(&format!("{}/repos/{BESITZER}/{repo}/releases/latest", self.adressen.api), &[("Accept", "application/vnd.github+json")], 8 << 20)?;
         match r.status {
             200 => serde_json::from_slice(&r.daten).map_err(|_| "GitHub hat unerwartet geantwortet".into()),

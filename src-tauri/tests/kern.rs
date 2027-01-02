@@ -16,6 +16,8 @@ struct Welt {
     anfragen: Vec<String>,
     release: Option<(String, String, Vec<u8>)>,
     falscher_digest: bool,
+    /// Launcher-Release: (Marke, Setup, Unterschrift)
+    launcher: Option<(String, Vec<u8>, String)>,
     /// Verbindung nach so vielen Bytes abreißen (0 = nie), so oft wie in `risse` steht
     reisst_nach: usize,
     risse: usize,
@@ -111,11 +113,23 @@ fn server_an() -> (String, W) {
     (adresse, w)
 }
 
+fn launcher_release(w: &Welt, a: &str) -> (u16, Vec<u8>, String) {
+    let (tag, d, sig) = w.launcher.as_ref().unwrap();
+    let mut l = vec![serde_json::json!({"name": "Glutwerk-Setup.exe", "size": d.len(), "browser_download_url": format!("{a}/setup")})];
+    if !sig.is_empty() {
+        l.push(serde_json::json!({"name": "Glutwerk-Setup.exe.sig", "size": sig.len(), "browser_download_url": format!("{a}/sig")}));
+    }
+    (200, serde_json::json!({"tag_name": tag, "assets": l}).to_string().into_bytes(), String::new())
+}
+
 fn antwort(w: &Welt, p: &str, etag: &str, a: &str) -> (u16, Vec<u8>, String) {
     let nix = (404, vec![], String::new());
     if let Some(r) = p.strip_prefix("/api/repos/foxy0561/glutwerk/") {
         if w.api_aus {
             return (403, vec![], String::new());
+        }
+        if r == "releases/latest" {
+            return launcher_release(w, a);
         }
         if r == "commits/main" {
             let e = format!("\"{}\"", w.commit);
@@ -134,6 +148,12 @@ fn antwort(w: &Welt, p: &str, etag: &str, a: &str) -> (u16, Vec<u8>, String) {
             dg = "0".repeat(64);
         }
         return (200, serde_json::json!({"tag_name": tag, "assets": [{"name": name, "size": d.len(), "digest": format!("sha256:{dg}"), "browser_download_url": format!("{a}/dl")}]}).to_string().into_bytes(), String::new());
+    }
+    if p == "/setup" {
+        return (200, w.launcher.as_ref().unwrap().1.clone(), String::new());
+    }
+    if p == "/sig" {
+        return (200, w.launcher.as_ref().unwrap().2.clone().into_bytes(), String::new());
     }
     if p == "/dl" {
         return (200, w.release.as_ref().unwrap().2.clone(), String::new());
@@ -515,4 +535,44 @@ fn programm_geht_weiter() {
     k.programm_installieren("exe:Spiel", &still).unwrap();
     assert!(k.programm_start("exe:Spiel").unwrap().exists());
     assert_eq!(std::fs::read_dir(k.ordner.join("teile")).unwrap().count(), 0);
+}
+
+/// Wegwerf-Schlüssel nur für diesen Test (der geheime Teil existiert nicht mehr). Unterschrieben ist "setup 9.9.9" als Version 9.9.9.
+const TEST_SCHLUESSEL: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBEMEQzQzBCODdENjAxNkQKUldSdEFkYUhDendORFp1YXAvb0dYamFybWJ3N3dnQUwyNVFmNzJ0d0pJcmdvU1Z0UHNnRkIxeWYK";
+const TEST_SIG: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSdEFkYUhDendORFdXWVdtUGdCNDhQTVkzYmxHdjBqVTQwSDdjVU5vcVJMaVVQdFZ2NnZ4WlZQdHZ1dFY4VGpoQVBCNGhnNVpLdkhKNUtEYVpnaUJNSzRVVTJIcnNHZ2dFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4ODg3NzY0CWZpbGU6R2x1dHdlcmstU2V0dXAuZXhlCXZlcnNpb246OS45LjkKY0NyYWFacGdXN1B4YXZFdVFWQ2NvWDdXWjJtSmhKbjkwUzBBY2tzWTNZTUNkWXh4cDJ4RE1RVFJOc1lYS0lLYVpVN0xxYk5lYS9RcmJRMG5YV0hDQnc9PQo=";
+
+#[test]
+fn launcher_aktualisiert_sich_nur_mit_echter_unterschrift() {
+    let (a, w) = server_an();
+    let (_o, mut k) = kern(&a);
+    let setze = |tag: &str, d: &[u8], sig: &str| w.lock().unwrap().launcher = Some((tag.into(), d.to_vec(), sig.into()));
+    setze("launcher-v9.9.9", b"setup 9.9.9", TEST_SIG);
+    k.schluessel = String::new();
+    assert_eq!(k.selbst_laden("0.1.8").unwrap(), None, "ohne Schlüssel aus");
+    k.schluessel = TEST_SCHLUESSEL.into();
+    // nicht neuer, fremde Marke, ohne Unterschrift: nichts tun
+    assert_eq!(k.selbst_laden("9.9.9").unwrap(), None);
+    assert_eq!(k.selbst_laden("10.0.0").unwrap(), None);
+    setze("v9.9.9", b"setup 9.9.9", TEST_SIG);
+    assert_eq!(k.selbst_laden("0.1.8").unwrap(), None);
+    setze("launcher-v9.9.9", b"setup 9.9.9", "");
+    assert_eq!(k.selbst_laden("0.1.8").unwrap(), None);
+    // verändert, falsche Versionsnummer, Unsinn als Unterschrift: verwerfen
+    for (tag, d, sig) in [("launcher-v9.9.9", &b"setup 9.9.X"[..], TEST_SIG), ("launcher-v9.9.10", b"setup 9.9.9", TEST_SIG), ("launcher-v9.9.9", b"setup 9.9.9", "quatsch")] {
+        setze(tag, d, sig);
+        assert!(k.selbst_laden("0.1.8").unwrap_err().contains("Unterschrift"), "{tag}");
+        assert!(k.selbst_bereit("0.1.8").is_none());
+    }
+    // alles echt
+    setze("launcher-v9.9.9", b"setup 9.9.9", TEST_SIG);
+    assert_eq!(k.selbst_laden("0.1.8").unwrap().unwrap(), "9.9.9");
+    let (v, p) = k.selbst_bereit("0.1.8").unwrap();
+    assert_eq!((v.as_str(), std::fs::read(&p).unwrap()), ("9.9.9", b"setup 9.9.9".to_vec()));
+    // von selbst nur ein Versuch
+    assert!(k.selbst_an() && k.selbst_versuch("9.9.9") && !k.selbst_versuch("9.9.9") && k.selbst_versuch("9.9.10"));
+    // nachträglich verändert: weg damit. Nach dem Update: aufräumen
+    std::fs::write(&p, b"setup boese").unwrap();
+    assert!(k.selbst_bereit("0.1.8").is_none() && !p.exists());
+    k.selbst_laden("0.1.8").unwrap();
+    assert!(k.selbst_bereit("9.9.9").is_none() && !p.exists());
 }

@@ -48,5 +48,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 ## Noch offen
 
-- Launcher aktualisiert sich selbst (braucht einen Signier-Schlüssel, den nur Foxy haben darf)
+- Launcher aktualisiert sich selbst: eingebaut, wird aktiv, sobald `src-tauri/schluessel.pub` gefüllt ist.
+  Foxy führt dafür einmal `werkzeug/Glutwerk-Schluessel-erstellen.ps1` aus (geheimer Teil nur als GitHub-Secret `LAUNCHER_SCHLUESSEL`).
+  Die Setup-Datei wird beim Release unterschrieben, der Launcher nimmt nur Dateien mit passender Unterschrift und Versionsnummer.
 - Eigenes Repo `glutwerk-launcher` statt des Zweigs `launcher`

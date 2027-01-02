@@ -8,6 +8,7 @@
 pub mod netz;
 pub mod pakete;
 pub mod programme;
+pub mod selbst;
 pub mod server;
 pub mod speicher;
 
@@ -52,12 +53,15 @@ pub struct Kern {
     /// Es läuft immer nur ein Download zur gleichen Zeit
     pub sperre: Mutex<()>,
     pub abbruch: Arc<AtomicBool>,
+    /// Öffentlicher Schlüssel für Launcher-Updates, leer = Selbst-Updates aus
+    pub schluessel: String,
+    pub selbst_sperre: Mutex<()>,
     zaehler: AtomicU64,
 }
 
 impl Kern {
     pub fn neu(ordner: PathBuf, adressen: Adressen) -> Erg<Self> {
-        for u in ["dateien", "teile", "tmp", "index", "netz", "programme"] {
+        for u in ["dateien", "teile", "tmp", "index", "netz", "programme", "selbst"] {
             std::fs::create_dir_all(ordner.join(u)).map_err(|e| format!("Ordner lässt sich nicht anlegen: {e}"))?;
         }
         // Zwischendateien wegräumen (angefangene Downloads liegen in „teile“ und bleiben)
@@ -79,6 +83,8 @@ impl Kern {
             releases: Mutex::default(),
             sperre: Mutex::new(()),
             abbruch: Arc::new(AtomicBool::new(false)),
+            schluessel: selbst::schluessel(),
+            selbst_sperre: Mutex::new(()),
             zaehler: AtomicU64::new(0),
         };
         k.karte_neu();

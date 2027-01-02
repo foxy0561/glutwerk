@@ -49,10 +49,12 @@ pub struct Einstellungen {
     pub beim_spielen: String,
     pub auto_update: bool,
     pub spiel_vollbild: bool,
+    /// Launcher-Updates von selbst laden und beim nächsten Start installieren
+    pub selbst_update: bool,
 }
 impl Default for Einstellungen {
     fn default() -> Self {
-        Einstellungen { tempo_mb: 0, beim_spielen: "minimieren".into(), auto_update: true, spiel_vollbild: false }
+        Einstellungen { tempo_mb: 0, beim_spielen: "minimieren".into(), auto_update: true, spiel_vollbild: false, selbst_update: true }
     }
 }
 

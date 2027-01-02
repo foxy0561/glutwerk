@@ -6,7 +6,7 @@ Gedächtnis der täglichen Aufgabe. Zuerst lesen, am Ende kurz ergänzen. Nichts
 - Reiner Spiele-Launcher für den PC. Die Webseite bleibt Schaufenster und fürs Handy. Karten ist im Launcher ein normales Spiel.
 - Anmeldung mit Name und Passwort ist Pflicht, der Fortschritt ist überall gleich.
 - **Keine** eingeblendeten Knöpfe, Laschen oder Fenster über laufenden Spielen (0.1.1 hatte das, Foxy wollte es nicht). Beendet wird im Hauptmenü des Spiels.
-- Keine Selbst-Updates ohne Foxys Schlüssel. Bis dahin nur der Hinweis „Launcher x.y.z ist da“.
+- Selbst-Updates sind fertig eingebaut (`kern/selbst.rs`, `pruefung/selbst.py`), schlafen aber, bis Foxys öffentlicher Schlüssel in `src-tauri/schluessel.pub` steht. Diese Datei, `kern/selbst.rs`, `werkzeug/` und die Signier-Schritte in `bauen.yml` nicht anfassen. Nie einen Schlüssel erzeugen oder in den Zweig legen. Bis dahin nichts davon in `NEUES.md` versprechen.
 - Jede Version bekommt einen Abschnitt in `NEUES.md` **und** `NEUES-en.md` (gleiche Versionen, sonst schlägt `npm test` fehl). Beides steht im Launcher unter „Neues im Launcher“.
 - Downloads dürfen nie von vorn anfangen: Angefangenes liegt in `teile/` und `zustand.angefangen`, nur „Abbrechen“ wirft es weg (`verwerfen`).
 

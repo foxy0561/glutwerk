@@ -572,8 +572,8 @@ function tryMove(a){
   if(Math.floor(Math.random()*20)+1>a.ai)return;
   const path=PATHS[a.id],loc=path[a.pos];
   if(a.id==='eula'&&g.camUp&&camOf(loc)===g.cam){if(Math.random()<0.3)SFX.hoot();return;} // Eula erstarrt beim Beobachten
-  if(loc==='westdoor'){if(g.doorL){a.pos=1;SFX.knock(seiteD('L'));tuerHieb('L');}else attack(a.id);return;}
-  if(loc==='eastdoor'){if(g.doorR){a.pos=1;SFX.knock(seiteD('R'));tuerHieb('R');}else attack(a.id);return;}
+  if(loc==='westdoor'){if(g.doorL){a.pos=1;SFX.knock(seiteD('L'));tuerHieb('L',a.id);}else attack(a.id);return;}
+  if(loc==='eastdoor'){if(g.doorR){a.pos=1;SFX.knock(seiteD('R'));tuerHieb('R',a.id);}else attack(a.id);return;}
   if(loc==='vent'){if(g.vent){a.pos=0;SFX.bang();SFX.splash();}else attack(a.id);return;}
   const prevCam=camOf(loc);a.pos++;const nl=path[a.pos],nc=camOf(nl);
   if(g.camUp&&(g.cam===prevCam||g.cam===nc))g.camGlitch=1.3;
@@ -1193,9 +1193,9 @@ function drawDoorLit(x0,side){
 // g.zu = Sekunden nach dem Aufschlag (Staub), g.hieb = Sekunden seit dem Klopfen, g.dellen = Dellen in dieser Nacht (nur Optik)
 const HIEBE=[0,.22,.44];
 function tuerZu(sd){const g=G;g.zu[sd]=.9;g.beben=Math.max(g.beben,.35);tone(46,.35,{gain:.22,slide:30});}
-function tuerHieb(sd){const g=G;g.hieb[sd]=0;g.beben=1;g.dellen[sd]=Math.min(5,g.dellen[sd]+1);if(g.dellen[sd]===5)(window.glutwerkErfolg||function(){})('mt-tuer-haelt');for(const w of HIEBE){tone(62,.3,{gain:.3,slide:34,when:w});noise(.25,{freq:900,q:5,gain:.12,when:w});}}
+function tuerHieb(sd,wer){const g=G;g.hieb[sd]=0;if(!g.hw)g.hw={L:null,R:null};g.hw[sd]=wer||null;g.beben=1;g.dellen[sd]=Math.min(5,g.dellen[sd]+1);if(g.dellen[sd]===5)(window.glutwerkErfolg||function(){})('mt-tuer-haelt');for(const w of HIEBE){tone(62,.3,{gain:.3,slide:34,when:w});noise(.25,{freq:900,q:5,gain:.12,when:w});}}
 function druck(k){if(G)G.pr={k,t:.16};}
-function tuerFx(dt){const g=G;g.beben=Math.max(0,g.beben-dt*1.6);for(const k of['L','R']){g.zu[k]=Math.max(0,g.zu[k]-dt);g.hieb[k]+=dt;}if(g.pr&&(g.pr.t-=dt)<=0)g.pr=null;tuerFigTick(dt);}
+function tuerFx(dt){const g=G;g.beben=Math.max(0,g.beben-dt*1.6);for(const k of['L','R']){g.zu[k]=Math.max(0,g.zu[k]-dt);const h0=g.hieb[k];g.hieb[k]+=dt;if(g.hw&&g.hw[k]&&h0<SPALT_STEH&&g.hieb[k]>=SPALT_STEH&&!g.powerOut&&!g.attacker)SFX.steps(0.22,seiteD(k));}if(g.pr&&(g.pr.t-=dt)<=0)g.pr=null;tuerFigTick(dt);}
 // ---- H7: Figuren an der Tür (nur Optik). g.tl = Sekunden im Türlicht, g.ta = Nachglühen der Augen nach dem Ausschalten ----
 const TUER_NACH=1.7;
 function tuerWer(sd){return sd==='L'?(isAt('otto','westdoor')?'otto':null):(isAt('eula','eastdoor')?'eula':null);}
@@ -1258,7 +1258,36 @@ function tuerPlatte(x0,side,a){const g=G,h=480*a,im=raumBild('tuer',maleTuer,240
   // Staub: rieselt bei Hieben vom Sturz, wirbelt beim Zuknallen unten auf
   if(hb<1.6)for(let i=0;i<26;i++){const q=hb-HIEBE[i%3]-hash(i+7)*.12;if(q<0||q>1)continue;X.fillStyle=`rgba(190,175,145,${.55*(1-q)})`;const r=1+hash(i+8)*2;X.fillRect(x0+hash(i+9)*240+Math.sin(q*6+i)*5,122+q*q*330*(.5+hash(i)),r,r*1.6);}
   if(g.zu[side]>0){const q=1-g.zu[side]/.9;for(let i=0;i<9;i++){const u=i/8-.5;fleck(x0+120+u*(230+q*110),600-q*(16+hash(i+3)*26),26+q*34,14+q*18,`rgba(165,150,125,${.26*(1-q)})`,'rgba(165,150,125,0)');}}
+  if(a>.97)tuerSpalt(x0,side);
 }
+// ---- H21: Geschlossene Tür lebt (nur Optik). Durch den Spalt unter der Tür fällt das Flurlicht (flackert mit flurK);
+// nach dem Klopfen stehen dort zwei Füße (Schatten im Lichtstreifen + lange Schatten in den Raum), dann gehen sie weg ----
+const SPALT_FUSS={otto:[24,30],eula:[13,22],kasi:[18,26],motte:[11,18],fidel:[15,24]};   // [Breite, Abstand] je Figur
+const SPALT_STEH=1.5,SPALT_GEH=1.9;
+function spaltFuesse(sd){const g=G,hb=g.hieb[sd],wer=g.hw&&g.hw[sd];if(!wer||hb>SPALT_STEH+SPALT_GEH)return null;
+  const d=sd==='L'?-1:1,[fw,ab]=SPALT_FUSS[wer]||SPALT_FUSS.otto,out=[];   // d = Richtung weg vom Büro (links raus bzw. rechts raus)
+  const q=Math.max(0,hb-SPALT_STEH)/SPALT_GEH,sch=q*q*(1.6+q);   // geht los, wird schneller
+  const sway=hb<SPALT_STEH?Math.sin(hb*5)*1.5*(hb<.66?1:.4):0;   // wippt bei den Hieben
+  for(const f of[0,1]){const step=q>0?Math.max(0,Math.sin(q*12.5+f*Math.PI))*7:0;   // abwechselnd anheben
+    out.push({x:120+(f?ab/2:-ab/2)+d*sch*170+sway,w:fw,lift:step,a:Math.max(0,1-q*1.15)});}
+  return out;}
+function tuerSpalt(x0,sd){const g=G;if(g.powerOut)return;
+  const k=flurK(sd==='L'?0:5)*(0.55+0.45*Math.sin(T*1.7+(sd==='L'?0:2))**2),y=600,xl=x0+6,xr=x0+234;
+  const ff=spaltFuesse(sd);
+  X.save();X.beginPath();X.rect(x0,560,240,100);X.clip();X.globalCompositeOperation='lighter';
+  // Lichtstreifen im Spalt + weicher Schein auf dem Büroboden
+  X.fillStyle=`rgba(255,214,150,${0.8*k})`;X.fillRect(xl,y-4,xr-xl,4);X.fillStyle=`rgba(255,240,205,${0.5*k})`;X.fillRect(xl+10,y-3,xr-xl-20,2);
+  X.fillStyle=verl(0,y,0,y+38,`rgba(255,205,140,${0.3*k})`,'rgba(255,205,140,0)');X.beginPath();X.moveTo(xl,y);X.lineTo(xr,y);X.lineTo(xr+30,y+38);X.lineTo(xl-30,y+38);X.closePath();X.fill();
+  X.restore();
+  if(!ff)return;
+  X.save();X.beginPath();X.rect(x0,560,240,100);X.clip();
+  for(const f of ff){if(f.a<=.02)continue;const cx=x0+f.x;if(cx<x0-20||cx>x0+260)continue;
+    // Fuß im Spalt: dunkle Lücke im Lichtstreifen (angehoben = schmaler)
+    X.fillStyle=`rgba(4,3,2,${0.95*f.a})`;const w=f.w*(1-f.lift/14);X.fillRect(cx-w/2,y-4,w,4);
+    // langer Schatten fällt in den Raum (Licht kommt von hinten), läuft nach vorn auseinander und verblasst
+    const sy=y,ey=y+36+f.lift*.5,ew=w*2;X.fillStyle=verl(0,sy,0,ey,`rgba(0,0,0,${0.8*f.a*Math.max(.5,k)})`,'rgba(0,0,0,0)');
+    X.beginPath();X.moveTo(cx-w/2,sy);X.lineTo(cx+w/2,sy);X.lineTo(cx+ew/2+(cx-x0-120)*.08,ey);X.lineTo(cx-ew/2+(cx-x0-120)*.08,ey);X.closePath();X.fill();}
+  X.restore();}
 function lightBtn(r,on,col,label,k){const p=G.pr&&G.pr.k===k?1:0;   // Knopf sinkt beim Drücken sichtbar ein
   X.fillStyle='#0b0b0c';rr(r.x,r.y,r.w,r.h,8);const cx=r.x+r.w/2,cy=r.y+r.h/2-4;
   X.fillStyle='#1d1e21';ell(cx,cy,21,21);X.strokeStyle='rgba(255,255,255,.12)';X.lineWidth=1.5;X.beginPath();X.arc(cx,cy,21,.4,2.7);X.stroke();
